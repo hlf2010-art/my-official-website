@@ -1,0 +1,259 @@
+import { useConfigs, useLang } from '../i18n';
+import { Mail, Phone, MessageCircle, Linkedin, Dribbble, ArrowUpRight, ArrowUp, Sparkles } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import { useIsMobile } from '../hooks/useIsMobile';
+import { openLinfengChat } from '../components/ChatWidget';
+
+function pickEntryIcon(text: string, href?: string): LucideIcon | null {
+  if (href && href.startsWith('mailto:')) return Mail;
+  if (href && href.startsWith('tel:')) return Phone;
+  if (text.includes('微信') || /wechat/i.test(text)) return MessageCircle;
+  if (/linkedin/i.test(text)) return Linkedin;
+  if (/dribbble/i.test(text)) return Dribbble;
+  if (href) return ArrowUpRight;
+  return null;
+}
+
+export default function Footer() {
+  const { footerConfig, chatConfig } = useConfigs();
+  const { lang } = useLang();
+  const isMobile = useIsMobile();
+
+  if (!footerConfig.visionText && !footerConfig.brandName && footerConfig.columns.length === 0) {
+    return null;
+  }
+
+  return (
+    <footer
+      id="footer"
+      style={{
+        position: 'relative',
+        width: '100%',
+        background: '#050A0F',
+        zIndex: 4,
+        overflow: 'hidden',
+      }}
+    >
+      {footerConfig.videoPath && (
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            opacity: 0.15,
+            zIndex: 0,
+          }}
+        >
+          <video
+            autoPlay
+            loop
+            muted
+            playsInline
+            style={{
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+            }}
+          >
+            <source src={footerConfig.videoPath} type="video/mp4" />
+          </video>
+        </div>
+      )}
+
+      <div
+        style={{
+          position: 'relative',
+          zIndex: 1,
+          padding: isMobile ? '14vh 8vw 8vh' : '20vh 8vw 8vh',
+        }}
+      >
+        {footerConfig.visionText && (
+          <div style={{ maxWidth: '720px', marginBottom: isMobile ? '64px' : '120px' }}>
+            <p
+              className="font-serif-display"
+              style={{
+                fontSize: '17px',
+                fontWeight: 300,
+                lineHeight: 2.2,
+                color: 'rgba(237,232,228,0.75)',
+                letterSpacing: '0.02em',
+              }}
+            >
+              {footerConfig.visionText}
+            </p>
+            <button
+              className="font-sans-body"
+              onClick={openLinfengChat}
+              style={{
+                marginTop: '28px',
+                background: 'none',
+                border: 'none',
+                padding: 0,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                color: 'rgba(237,232,228,0.6)',
+                fontSize: '13px',
+                letterSpacing: '0.12em',
+                cursor: 'pointer',
+                transition: 'color 0.3s ease',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.color = '#30B0D0';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.color = 'rgba(237,232,228,0.6)';
+              }}
+            >
+              <Sparkles size={13} strokeWidth={1.5} />
+              {chatConfig.entryLabel} →
+            </button>
+          </div>
+        )}
+
+        {footerConfig.columns.length > 0 && (
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: isMobile
+                ? '1fr'
+                : 'repeat(auto-fit, minmax(200px, 1fr))',
+              gap: isMobile ? '36px' : '48px',
+              paddingBottom: '60px',
+              borderBottom: '1px solid rgba(255,255,255,0.06)',
+            }}
+          >
+            {footerConfig.columns.map((col) => (
+              <div key={col.heading}>
+                <p
+                  className="font-sans-body"
+                  style={{
+                    fontSize: '11px',
+                    letterSpacing: '0.25em',
+                    color: 'rgba(237,232,228,0.3)',
+                    textTransform: 'uppercase',
+                    marginBottom: '16px',
+                  }}
+                >
+                  {col.heading}
+                </p>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  {col.entries.map((entry, idx) => {
+                    const EntryIcon = pickEntryIcon(entry.text, entry.href);
+                    const isMultiLine = entry.text.includes('\n');
+                    return entry.href ? (
+                      <a
+                        key={idx}
+                        href={entry.href}
+                        className="footer-entry"
+                        style={{
+                          color: '#EDE8E4',
+                          opacity: 0.6,
+                          fontSize: '15px',
+                          textDecoration: 'none',
+                          lineHeight: 1.8,
+                          transition: 'opacity 0.4s',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '9px',
+                        }}
+                        onMouseEnter={(e) => {
+                          (e.currentTarget as HTMLElement).style.opacity = '1';
+                        }}
+                        onMouseLeave={(e) => {
+                          (e.currentTarget as HTMLElement).style.opacity = '0.6';
+                        }}
+                      >
+                        {EntryIcon && (
+                          <EntryIcon size={14} strokeWidth={1.5} className="entry-icon" />
+                        )}
+                        {entry.text}
+                      </a>
+                    ) : (
+                      <span
+                        key={idx}
+                        className="footer-entry"
+                        style={{
+                          color: '#EDE8E4',
+                          opacity: 0.6,
+                          fontSize: '15px',
+                          lineHeight: 1.8,
+                          whiteSpace: 'pre-line',
+                          display: isMultiLine ? 'block' : 'inline-flex',
+                          alignItems: 'center',
+                          gap: '9px',
+                        }}
+                      >
+                        {EntryIcon && !isMultiLine && (
+                          <EntryIcon
+                            size={14}
+                            strokeWidth={1.5}
+                            className="entry-icon entry-icon-static"
+                          />
+                        )}
+                        {entry.text}
+                      </span>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '20px',
+            paddingTop: '32px',
+          }}
+        >
+          {footerConfig.brandName && (
+            <p
+              className="font-serif-display"
+              style={{
+                fontSize: '16px',
+                letterSpacing: '0.15em',
+                color: 'rgba(237,232,228,0.5)',
+              }}
+            >
+              {footerConfig.brandName}
+            </p>
+          )}
+          {footerConfig.copyright && (
+            <p
+              className="font-sans-body"
+              style={{
+                fontSize: '12px',
+                color: 'rgba(237,232,228,0.25)',
+              }}
+            >
+              {footerConfig.copyright}
+            </p>
+          )}
+          <button
+            aria-label={lang === 'en' ? 'Back to top' : '回到顶部'}
+            className="to-top"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            style={{
+              width: '44px',
+              height: '44px',
+              borderRadius: '50%',
+              border: '1px solid rgba(255,255,255,0.25)',
+              background: 'transparent',
+              color: 'rgba(237,232,228,0.7)',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+            }}
+          >
+            <ArrowUp size={16} strokeWidth={1.5} />
+          </button>
+        </div>
+      </div>
+    </footer>
+  );
+}

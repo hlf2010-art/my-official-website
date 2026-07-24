@@ -1,0 +1,538 @@
+import { useEffect, useRef, useState } from 'react';
+import { X, Send, Sparkles, Copy, Check, Mail, MessageCircle, Phone } from 'lucide-react';
+import { useConfigs, useLang } from '../i18n';
+import { useIsMobile } from '../hooks/useIsMobile';
+
+interface Msg {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
+const OPEN_EVENT = 'open-linfeng-chat';
+const LEAD_INTENT =
+  /(联系|邮箱|微信|电话|招聘|合作|机会|共事|contact|email|e-mail|hire|hiring|collaborat|opportunit|wechat|phone|reach)/i;
+
+export function openLinfengChat() {
+  window.dispatchEvent(new Event(OPEN_EVENT));
+}
+
+export default function ChatWidget() {
+  const { chatConfig, footerConfig } = useConfigs();
+  const { lang } = useLang();
+  const isMobile = useIsMobile();
+
+  const [open, setOpen] = useState(false);
+  const [pillVisible, setPillVisible] = useState(false);
+  const [messages, setMessages] = useState<Msg[]>([]);
+  const [input, setInput] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [copiedKey, setCopiedKey] = useState('');
+  const [navMenuOpen, setNavMenuOpen] = useState(false);
+  const listRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const onOpen = () => setOpen(true);
+    const onScroll = () => setPillVisible(window.scrollY > window.innerHeight * 0.85);
+    const onNavMenu = (e: Event) => setNavMenuOpen((e as CustomEvent<boolean>).detail);
+    window.addEventListener(OPEN_EVENT, onOpen);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('linfeng-nav-menu', onNavMenu);
+    onScroll();
+    return () => {
+      window.removeEventListener(OPEN_EVENT, onOpen);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('linfeng-nav-menu', onNavMenu);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (open) {
+      listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
+      setTimeout(() => inputRef.current?.focus(), 250);
+    }
+  }, [open]);
+
+  useEffect(() => {
+    listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' });
+  }, [messages]);
+
+  const userTurns = messages.filter((m) => m.role === 'user').length;
+  const showLead =
+    userTurns >= 3 || messages.some((m) => m.role === 'user' && LEAD_INTENT.test(m.content));
+
+  const copyText = async (key: string, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+    setCopiedKey(key);
+    setTimeout(() => setCopiedKey(''), 1600);
+  };
+
+  const send = async (raw: string) => {
+    const text = raw.trim();
+    if (!text || busy) return;
+    setError('');
+    const next: Msg[] = [...messages, { role: 'user', content: text }];
+    setMessages([...next, { role: 'assistant', content: '' }]);
+    setInput('');
+    setBusy(true);
+
+    try {
+      const resp = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lang, messages: next.slice(-12) }),
+      });
+      if (!resp.ok || !resp.body) throw new Error('bad_response');
+
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = '';
+      let acc = '';
+
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        const lines = buf.split('\n');
+        buf = lines.pop() || '';
+        for (const line of lines) {
+          const t = line.trim();
+          if (!t.startsWith('data:')) continue;
+          const data = t.slice(5).trim();
+          if (!data || data === '[DONE]') continue;
+          try {
+            const json = JSON.parse(data);
+            const delta = json.choices?.[0]?.delta?.content || '';
+            if (delta) {
+              acc += delta;
+              const snapshot = acc;
+              setMessages((cur) => {
+                const copyArr = [...cur];
+                copyArr[copyArr.length - 1] = { role: 'assistant', content: snapshot };
+                return copyArr;
+              });
+            }
+          } catch {
+            /* partial JSON chunk — wait for more */
+          }
+        }
+      }
+      if (!acc) throw new Error('empty_stream');
+    } catch {
+      setMessages((cur) =>
+        cur.length > 0 && cur[cur.length - 1].role === 'assistant' && !cur[cur.length - 1].content
+          ? cur.slice(0, -1)
+          : cur
+      );
+      setError(chatConfig.errorText);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const contactEntries = footerConfig.columns.find((c) => /联系|contact/i.test(c.heading))?.entries ?? [];
+
+  return (
+    <>
+      {/* Floating entry — appears after scrolling past hero */}
+      {!open && !navMenuOpen && (
+        <button
+          onClick={() => setOpen(true)}
+          className="font-sans-body chat-pill"
+          style={{
+            position: 'fixed',
+            right: isMobile ? '5vw' : '32px',
+            bottom: '28px',
+            zIndex: 200,
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '8px',
+            padding: '12px 22px',
+            borderRadius: '40px',
+            border: '1px solid rgba(255,255,255,0.25)',
+            background: 'rgba(5,10,15,0.72)',
+            backdropFilter: 'blur(14px)',
+            WebkitBackdropFilter: 'blur(14px)',
+            color: '#EDE8E4',
+            fontSize: '12px',
+            letterSpacing: '0.12em',
+            cursor: 'pointer',
+            boxShadow: '0 8px 32px rgba(0,0,0,0.45)',
+            opacity: pillVisible ? 1 : 0,
+            transform: pillVisible ? 'translateY(0)' : 'translateY(16px)',
+            pointerEvents: pillVisible ? 'auto' : 'none',
+            transition:
+              'opacity 0.5s cubic-bezier(0.22,1,0.36,1), transform 0.5s cubic-bezier(0.22,1,0.36,1), border-color 0.3s ease',
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.borderColor = 'rgba(48,176,208,0.7)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.borderColor = 'rgba(255,255,255,0.25)';
+          }}
+        >
+          <Sparkles size={13} strokeWidth={1.5} color="#30B0D0" />
+          {chatConfig.entryLabel}
+        </button>
+      )}
+
+      {/* Panel */}
+      {open && (
+        <div style={{ position: 'fixed', inset: 0, zIndex: 300 }}>
+          <div
+            onClick={() => setOpen(false)}
+            style={{ position: 'absolute', inset: 0, background: 'rgba(2,5,8,0.55)' }}
+          />
+          <div
+            role="dialog"
+            aria-label={chatConfig.panelTitle}
+            style={{
+              position: 'absolute',
+              right: isMobile ? 0 : '24px',
+              bottom: isMobile ? 0 : '24px',
+              top: isMobile ? 0 : 'auto',
+              left: isMobile ? 0 : 'auto',
+              width: isMobile ? '100%' : '400px',
+              height: isMobile ? '100%' : 'min(640px, 84vh)',
+              background: 'rgba(5,10,15,0.9)',
+              backdropFilter: 'blur(24px)',
+              WebkitBackdropFilter: 'blur(24px)',
+              border: '1px solid rgba(255,255,255,0.12)',
+              borderRadius: isMobile ? 0 : '18px',
+              display: 'flex',
+              flexDirection: 'column',
+              overflow: 'hidden',
+              boxShadow: '0 24px 80px rgba(0,0,0,0.6)',
+              animation: 'chatPanelIn 0.45s cubic-bezier(0.22,1,0.36,1)',
+            }}
+          >
+            {/* Header */}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'flex-start',
+                justifyContent: 'space-between',
+                padding: '22px 22px 16px',
+                borderBottom: '1px solid rgba(255,255,255,0.08)',
+              }}
+            >
+              <div>
+                <p
+                  className="font-serif-display"
+                  style={{
+                    margin: 0,
+                    fontSize: '20px',
+                    fontWeight: 300,
+                    letterSpacing: '0.06em',
+                    color: '#EDE8E4',
+                  }}
+                >
+                  {chatConfig.panelTitle}
+                </p>
+                <p
+                  className="font-sans-body"
+                  style={{
+                    margin: '6px 0 0',
+                    fontSize: '10px',
+                    letterSpacing: '0.2em',
+                    textTransform: 'uppercase',
+                    color: 'rgba(237,232,228,0.4)',
+                  }}
+                >
+                  {chatConfig.panelSubtitle}
+                </p>
+              </div>
+              <button
+                onClick={() => setOpen(false)}
+                aria-label="Close"
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: 'rgba(237,232,228,0.6)',
+                  cursor: 'pointer',
+                  padding: '4px',
+                }}
+              >
+                <X size={18} strokeWidth={1.5} />
+              </button>
+            </div>
+
+            {/* Messages */}
+            <div
+              ref={listRef}
+              style={{
+                flex: 1,
+                overflowY: 'auto',
+                padding: '20px 22px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '16px',
+              }}
+            >
+              {/* Greeting */}
+              <div
+                className="font-sans-body"
+                style={{
+                  fontSize: '14px',
+                  lineHeight: 1.9,
+                  fontWeight: 300,
+                  color: 'rgba(237,232,228,0.85)',
+                }}
+              >
+                {chatConfig.greeting}
+              </div>
+
+              {/* Suggestions (only before first user message) */}
+              {userTurns === 0 && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  {chatConfig.suggestions.map((s) => (
+                    <button
+                      key={s.label}
+                      onClick={() => send(s.prompt)}
+                      className="font-sans-body"
+                      style={{
+                        textAlign: 'left',
+                        background: 'rgba(255,255,255,0.05)',
+                        border: '1px solid rgba(255,255,255,0.14)',
+                        borderRadius: '12px',
+                        padding: '10px 14px',
+                        color: 'rgba(237,232,228,0.8)',
+                        fontSize: '13px',
+                        fontWeight: 300,
+                        letterSpacing: '0.03em',
+                        cursor: 'pointer',
+                        transition: 'all 0.3s ease',
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.borderColor = 'rgba(48,176,208,0.6)';
+                        e.currentTarget.style.background = 'rgba(48,176,208,0.08)';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.borderColor = 'rgba(255,255,255,0.14)';
+                        e.currentTarget.style.background = 'rgba(255,255,255,0.05)';
+                      }}
+                    >
+                      {s.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {messages.map((m, i) =>
+                m.role === 'user' ? (
+                  <div key={i} style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                    <div
+                      className="font-sans-body"
+                      style={{
+                        maxWidth: '82%',
+                        background: 'rgba(48,176,208,0.14)',
+                        border: '1px solid rgba(48,176,208,0.3)',
+                        borderRadius: '14px 14px 4px 14px',
+                        padding: '10px 14px',
+                        fontSize: '13.5px',
+                        lineHeight: 1.8,
+                        fontWeight: 300,
+                        color: '#EDE8E4',
+                        whiteSpace: 'pre-wrap',
+                      }}
+                    >
+                      {m.content}
+                    </div>
+                  </div>
+                ) : (
+                  <div
+                    key={i}
+                    className="font-sans-body"
+                    style={{
+                      fontSize: '14px',
+                      lineHeight: 1.9,
+                      fontWeight: 300,
+                      color: 'rgba(237,232,228,0.85)',
+                      whiteSpace: 'pre-wrap',
+                    }}
+                  >
+                    {m.content}
+                    {busy && i === messages.length - 1 && (
+                      <span className="chat-caret" style={{ color: '#30B0D0' }}>
+                        ▍
+                      </span>
+                    )}
+                  </div>
+                )
+              )}
+
+              {error && (
+                <p
+                  className="font-sans-body"
+                  style={{ margin: 0, fontSize: '12px', color: 'rgba(255,150,140,0.8)' }}
+                >
+                  {error}
+                </p>
+              )}
+
+              {/* Lead capture card */}
+              {showLead && !busy && (
+                <div
+                  style={{
+                    border: '1px solid rgba(255,255,255,0.14)',
+                    borderRadius: '14px',
+                    padding: '18px',
+                    background: 'rgba(255,255,255,0.04)',
+                    animation: 'chatPanelIn 0.5s cubic-bezier(0.22,1,0.36,1)',
+                  }}
+                >
+                  <p
+                    className="font-serif-display"
+                    style={{
+                      margin: 0,
+                      fontSize: '16px',
+                      fontWeight: 300,
+                      letterSpacing: '0.04em',
+                      color: '#EDE8E4',
+                    }}
+                  >
+                    {chatConfig.leadTitle}
+                  </p>
+                  <p
+                    className="font-sans-body"
+                    style={{
+                      margin: '8px 0 14px',
+                      fontSize: '12.5px',
+                      lineHeight: 1.8,
+                      fontWeight: 300,
+                      color: 'rgba(237,232,228,0.55)',
+                    }}
+                  >
+                    {chatConfig.leadBody}
+                  </p>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                    {contactEntries.map((entry) => {
+                      const Icon = entry.href?.startsWith('mailto:')
+                        ? Mail
+                        : entry.href?.startsWith('tel:')
+                          ? Phone
+                          : MessageCircle;
+                      const key = entry.text;
+                      return (
+                        <button
+                          key={key}
+                          onClick={() => copyText(key, entry.text.replace(/^微信：|^WeChat:\s*/i, ''))}
+                          className="font-sans-body"
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '10px',
+                            background: 'none',
+                            border: 'none',
+                            padding: '4px 0',
+                            color: 'rgba(237,232,228,0.85)',
+                            fontSize: '13px',
+                            letterSpacing: '0.04em',
+                            cursor: 'pointer',
+                            textAlign: 'left',
+                          }}
+                        >
+                          <Icon size={14} strokeWidth={1.5} color="#30B0D0" />
+                          <span style={{ flex: 1 }}>{entry.text}</span>
+                          {copiedKey === key ? (
+                            <Check size={13} strokeWidth={2} color="#30B0D0" />
+                          ) : (
+                            <Copy size={13} strokeWidth={1.5} color="rgba(237,232,228,0.4)" />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Input */}
+            <div
+              style={{
+                padding: '14px 16px',
+                borderTop: '1px solid rgba(255,255,255,0.08)',
+              }}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '10px',
+                  background: 'rgba(255,255,255,0.06)',
+                  border: '1px solid rgba(255,255,255,0.14)',
+                  borderRadius: '30px',
+                  padding: '6px 8px 6px 18px',
+                }}
+              >
+                <input
+                  ref={inputRef}
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.nativeEvent.isComposing) send(input);
+                  }}
+                  placeholder={chatConfig.placeholder}
+                  className="font-sans-body"
+                  style={{
+                    flex: 1,
+                    background: 'none',
+                    border: 'none',
+                    outline: 'none',
+                    color: '#EDE8E4',
+                    fontSize: '13.5px',
+                    fontWeight: 300,
+                    letterSpacing: '0.02em',
+                  }}
+                />
+                <button
+                  onClick={() => send(input)}
+                  disabled={busy || !input.trim()}
+                  aria-label="Send"
+                  style={{
+                    width: '36px',
+                    height: '36px',
+                    borderRadius: '50%',
+                    border: 'none',
+                    background: busy || !input.trim() ? 'rgba(255,255,255,0.1)' : '#EDE8E4',
+                    color: busy || !input.trim() ? 'rgba(237,232,228,0.4)' : '#050A0F',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    cursor: busy || !input.trim() ? 'default' : 'pointer',
+                    transition: 'all 0.3s ease',
+                    flexShrink: 0,
+                  }}
+                >
+                  <Send size={14} strokeWidth={1.8} />
+                </button>
+              </div>
+              <p
+                className="font-sans-body"
+                style={{
+                  margin: '10px 4px 0',
+                  fontSize: '10px',
+                  letterSpacing: '0.08em',
+                  color: 'rgba(237,232,228,0.3)',
+                  textAlign: 'center',
+                }}
+              >
+                {chatConfig.disclaimer}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
