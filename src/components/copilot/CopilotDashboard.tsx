@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Mic, SendHorizonal, ChevronRight, Check } from 'lucide-react';
-import { C, FONT, ALERTS, STEPS, FLOWS, SUGGESTIONS } from './copilotData';
+import { C, FONT, ALERTS, STEPS, FLOWS, SUGGESTIONS, SHOWCASE } from './copilotData';
 import type { ChatMsg, RiskAlert } from './copilotData';
 
 /* ---------- helpers ---------- */
@@ -174,10 +174,14 @@ function RiskCard({
 
 /* ---------- chat message ---------- */
 
-function MsgBubble({ msg, onAction, pressed = false }: { msg: ChatMsg; onAction?: (a: string) => void; pressed?: boolean }) {
+function MsgBubble({
+  msg, onAction, pressed = false, stepsShown,
+}: {
+  msg: ChatMsg; onAction?: (a: string) => void; pressed?: boolean; stepsShown?: number;
+}) {
   const isUser = msg.role === 'user';
   return (
-    <div style={{ display: 'flex', justifyContent: isUser ? 'flex-end' : 'flex-start' }}>
+    <div style={{ display: 'flex', justifyContent: isUser ? 'flex-end' : 'flex-start', animation: 'copilot-msg-in 0.45s cubic-bezier(0.22,1,0.36,1) both' }}>
       <div style={{
         maxWidth: '82%',
         background: isUser ? C.tealDim : C.bgCard,
@@ -186,6 +190,28 @@ function MsgBubble({ msg, onAction, pressed = false }: { msg: ChatMsg; onAction?
         padding: '10px 14px',
       }}>
         <div style={{ fontSize: 12.5, color: C.textHi, fontFamily: FONT, lineHeight: 1.7 }}>{msg.text}</div>
+        {msg.steps && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 8 }}>
+            {msg.steps.slice(0, stepsShown ?? msg.steps.length).map((s) => (
+              <div
+                key={s}
+                style={{
+                  display: 'flex', alignItems: 'center', gap: 8,
+                  animation: 'copilot-msg-in 0.4s ease both',
+                }}
+              >
+                <span style={{
+                  width: 15, height: 15, borderRadius: 8, flexShrink: 0,
+                  background: C.tealDim, border: `1px solid ${C.teal}66`,
+                  display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                }}>
+                  <Check size={9} color={C.teal} />
+                </span>
+                <span style={{ fontSize: 11.5, color: C.textMid, fontFamily: FONT }}>{s}</span>
+              </div>
+            ))}
+          </div>
+        )}
         {msg.params && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 10 }}>
             {msg.params.map((p) => (
@@ -253,20 +279,23 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<number | null>(null);
 
-  /* scripted conversation choreography for showcase — full resolution story:
-     spotlight → user asks → AI investigates → params stagger → evidence →
-     actions → "採納建議" pressed → confirmed, badge, stepper completes */
-  const demoUser = '機臺 NO.933008 的飛邊問題怎麼處理？';
-  const chatP = seg(p, 0.54, 0.66); // user question types out
-  const demoTyped = demoUser.slice(0, Math.round(demoUser.length * chatP));
-  const demoAiP = seg(p, 0.67, 0.8); // ai answer types out
-  const paramsP = seg(p, 0.78, 0.89); // param rows stagger in
-  const noteP = seg(p, 0.87, 0.92); // evidence note fades in
-  const actP = seg(p, 0.9, 0.94); // action buttons appear
-  const pressP = seg(p, 0.94, 0.96); // "採納建議" pressed
-  const doneP = seg(p, 0.955, 1); // accepted msg + badge + stepper completes
-  const spotP = seg(p, 0.44, 0.5) * (1 - seg(p, 0.93, 0.96)); // a1 card spotlight
-  const demoStep = p > 0.95 ? 3 : p > 0.76 ? 2 : p > 0.42 ? 1 : 0;
+  /* scripted conversation choreography — full multi-round resolution story:
+     spotlight → user asks → analysis steps tick off → diagnosis → params
+     stagger → evidence → operator pushback → risk answer → press → done */
+  const chatP = seg(p, 0.42, 0.5); // user question types out
+  const demoTyped = SHOWCASE.userQuestion.slice(0, Math.round(SHOWCASE.userQuestion.length * chatP));
+  const stepsP = seg(p, 0.5, 0.62); // analysis steps tick off one by one
+  const diagP = seg(p, 0.62, 0.72); // diagnosis text types out
+  const paramsP = seg(p, 0.7, 0.8); // param rows stagger in
+  const noteP = seg(p, 0.79, 0.84); // evidence note fades in
+  const fuP = seg(p, 0.84, 0.875); // operator pushback appears
+  const riskP = seg(p, 0.875, 0.925); // ai risk answer types out
+  const actP = seg(p, 0.915, 0.94); // action buttons appear
+  const pressP = seg(p, 0.94, 0.955); // "採納建議" pressed
+  const doneP = seg(p, 0.95, 1); // accepted msg + badge + stepper completes
+  const spotP = seg(p, 0.36, 0.42) * (1 - seg(p, 0.93, 0.955)); // a1 card spotlight
+  const demoStep = p > 0.945 ? 3 : p > 0.68 ? 2 : p > 0.34 ? 1 : 0;
+  const stepsShown = Math.floor(stepsP * (SHOWCASE.analysisSteps.length + 0.999));
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: 99999, behavior: interactive ? 'smooth' : 'auto' });
@@ -339,26 +368,36 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
     if (interactive) return [];
     const out: ChatMsg[] = [];
     if (chatP > 0.03) out.push({ role: 'user', text: demoTyped });
-    if (demoAiP > 0) {
-      const full = FLOWS.a1[1];
-      const rows = Math.floor(paramsP * ((full.params?.length ?? 0) + 0.999));
+    if (stepsP > 0.02) {
+      out.push({ role: 'ai', text: SHOWCASE.analysisIntro, steps: SHOWCASE.analysisSteps });
+    }
+    if (diagP > 0) {
+      const full = SHOWCASE.diagnosis;
       out.push({
-        ...full,
-        text: full.text.slice(0, Math.round(full.text.length * ease(demoAiP))),
-        params: full.params?.slice(0, rows),
-        note: noteP > 0.35 ? full.note : undefined,
+        role: 'ai',
+        text: full.text.slice(0, Math.round(full.text.length * ease(diagP))),
+        params: full.params.slice(0, Math.floor(paramsP * (full.params.length + 0.999))),
+        note: noteP > 0.4 ? full.note : undefined,
+      });
+    }
+    if (fuP > 0.4) out.push({ role: 'user', text: SHOWCASE.followUp.user });
+    if (riskP > 0) {
+      const full = SHOWCASE.followUp;
+      out.push({
+        role: 'ai',
+        text: full.ai.slice(0, Math.round(full.ai.length * ease(riskP))),
         actions: actP > 0.5 ? full.actions : undefined,
       });
     }
-    if (pressP > 0.55) out.push({ role: 'user', text: '採納建議' });
-    if (doneP > 0.2) out.push(FLOWS.accepted[0]);
+    if (pressP > 0.55) out.push({ role: 'user', text: SHOWCASE.acceptUser });
+    if (doneP > 0.25) out.push({ role: 'ai', text: SHOWCASE.accepted });
     return out;
-  }, [interactive, chatP, demoAiP, paramsP, noteP, actP, pressP, doneP, demoTyped]);
+  }, [interactive, chatP, stepsP, diagP, paramsP, noteP, fuP, riskP, actP, pressP, doneP, demoTyped]);
 
   const shownMsgs = interactive ? msgs : showcaseMsgs;
-  const cardP = (i: number) => seg(p, 0.26 + i * 0.05, 0.38 + i * 0.05);
-  const donutP = seg(p, 0.12, 0.28);
-  const frameP = ease(seg(p, 0, 0.1));
+  const cardP = (i: number) => seg(p, 0.2 + i * 0.04, 0.3 + i * 0.04);
+  const donutP = seg(p, 0.08, 0.2);
+  const frameP = ease(seg(p, 0, 0.08));
 
   return (
     <div
@@ -426,7 +465,7 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
 
         {/* main */}
         <div style={{ flex: 1, padding: '22px 22px 18px', display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0 }}>
-          <div style={{ opacity: interactive ? 1 : seg(p, 0.06, 0.16) }}>
+          <div style={{ opacity: interactive ? 1 : seg(p, 0.04, 0.12) }}>
             <div style={{ fontSize: 'clamp(17px, 1.9vw, 23px)', color: C.textHi, fontWeight: 600, letterSpacing: '0.02em' }}>
               您好，我是成型智能調參 AI 助手
             </div>
@@ -450,7 +489,7 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
             </div>
             {ALERTS.map((a, i) => (
               <div key={a.id} style={{ position: 'relative' }}>
-                {((interactive && solved.has(a.id)) || (!interactive && a.id === 'a1' && doneP > 0.2)) && (
+                {((interactive && solved.has(a.id)) || (!interactive && a.id === 'a1' && doneP > 0.25)) && (
                   <span style={{
                     position: 'absolute', top: 8, right: 8, zIndex: 2,
                     fontSize: 10, color: C.teal, background: C.tealDim,
@@ -483,7 +522,8 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
                   key={i}
                   msg={m}
                   onAction={interactive ? handleAction : undefined}
-                  pressed={!interactive && i === 1 && pressP > 0.5 && doneP <= 0.2}
+                  pressed={!interactive && i === 4 && pressP > 0.5 && doneP <= 0.25}
+                  stepsShown={!interactive && i === 1 ? stepsShown : undefined}
                 />
               ))}
               {typing && (
@@ -551,6 +591,10 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
       </div>
 
       <style>{`
+        @keyframes copilot-msg-in {
+          from { opacity: 0; transform: translateY(10px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
         @keyframes copilot-pulse {
           0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(229,72,77,0.5); }
           50% { transform: scale(1.07); box-shadow: 0 0 0 7px rgba(229,72,77,0); }

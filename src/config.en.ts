@@ -263,8 +263,9 @@ export const copilotShowcaseConfig: CopilotShowcaseConfig = {
   scenes: [
     "Alerts stream in and triage themselves by severity.",
     "One tap on \u201CResolve\u201D — the copilot starts investigating.",
-    "It pulls process curves and similar cases to draft tuning advice.",
+    "Process curves, similar cases, material windows — pulled at once.",
     "Every recommendation shows its evidence, scope, and risks.",
+    "Operators can push back — and get a verifiable answer.",
     "The final call always stays with the operator.",
   ],
 }

@@ -94,7 +94,36 @@ export interface ChatMsg {
   params?: { label: string; from: string; to: string }[];
   note?: string;
   actions?: string[];
+  steps?: string[];
 }
+
+/* Full showcase screenplay — a multi-round resolution story with analysis
+   process, root-cause diagnosis, operator pushback, and human decision */
+export const SHOWCASE = {
+  userQuestion: '機臺 NO.933008 的飛邊問題怎麼處理？',
+  analysisIntro: '收到。正在排查機臺 NO.933008 飛邊問題：',
+  analysisSteps: [
+    '調取近 2 小時工藝曲線',
+    '檢索同模具歷史案例（14 起）',
+    '比對 PE 材料工藝窗口',
+  ],
+  diagnosis: {
+    text: '飛邊出現前，射出壓力峰值偏高且鎖模力接近下限。結合歷史相似案例（命中率 87%），建議如下調整：',
+    params: [
+      { label: '射出壓力', from: '57 Mpa', to: '52 Mpa' },
+      { label: '熔體溫度', from: '237 °C', to: '233 °C' },
+      { label: '鎖模力確認', from: '未校驗', to: '重新校驗' },
+    ],
+    note: '依據：過去 90 天同模具 14 起飛邊案例 · 影響範圍：僅當前任務 PE_96624 · 風險提示：降壓可能增加短射風險，建議首件全檢。',
+  },
+  followUp: {
+    user: '降壓會不會造成短射？',
+    ai: '有此風險，幅度約 0.3%。建議首件全檢並觀察 3 個週期——若短射發生率超過 0.5%，系統將自動回滾至原參數並通知您。',
+    actions: ['採納建議', '繼續追問'],
+  },
+  acceptUser: '採納建議',
+  accepted: '已記錄您的決策，參數調整單已生成並進入「發送記錄」。執行結果將回填知識庫，成為可複用的調參經驗。',
+};
 
 /* Scripted resolution flows — grounded in the case study's design principles:
    渐进式信息收集 · 建议可解释可验证 · 人工保留最终决策权 */

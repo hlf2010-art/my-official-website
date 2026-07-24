@@ -8,8 +8,8 @@ import { useIsMobile } from '../hooks/useIsMobile';
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
 /* Scene captions crossfade at these scroll-progress centers */
-const SCENE_CENTERS = [0.2, 0.38, 0.56, 0.74, 0.92];
-const SCENE_WIDTH = 0.09;
+const SCENE_CENTERS = [0.13, 0.28, 0.5, 0.68, 0.85, 0.95];
+const SCENE_WIDTH = 0.07;
 
 /**
  * Scroll-driven live demo of the Manufacturing Copilot.
@@ -66,7 +66,7 @@ export default function CopilotShowcase() {
       ref={trackRef}
       style={{
         position: 'relative',
-        height: isMobile ? '460vh' : '560vh',
+        height: isMobile ? '540vh' : '660vh',
       }}
     >
       <div
