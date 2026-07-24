@@ -103,6 +103,13 @@ export interface FooterConfig {
 
 export interface ProjectDetailConfig {
   backLabel: string
+  demoLabel: string
+}
+
+export interface CopilotShowcaseConfig {
+  sectionLabel: string
+  title: string
+  caption: string
 }
 
 export interface ChatSuggestion {
@@ -363,6 +370,13 @@ export const footerConfig: FooterConfig = {
 
 export const projectDetailConfig: ProjectDetailConfig = {
   backLabel: "← 返回",
+  demoLabel: "交互式 Demo · 点击预警卡片或输入问题试试",
+}
+
+export const copilotShowcaseConfig: CopilotShowcaseConfig = {
+  sectionLabel: "LIVE DEMO / 动态演示",
+  title: "智造副驾，正在运转",
+  caption: "向下滚动，看 AI 如何排查预警、给出可解释的调参建议。",
 }
 
 export const chatConfig: ChatConfig = {

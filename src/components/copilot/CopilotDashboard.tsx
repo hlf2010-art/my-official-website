@@ -1,0 +1,509 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Mic, SendHorizonal, ChevronRight, Check } from 'lucide-react';
+import { C, FONT, ALERTS, STEPS, FLOWS, SUGGESTIONS } from './copilotData';
+import type { ChatMsg, RiskAlert } from './copilotData';
+
+/* ---------- helpers ---------- */
+
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const seg = (p: number, a: number, b: number) => clamp01((p - a) / (b - a));
+const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+
+function levelColor(l: string) {
+  return l === '高' ? C.danger : l === '中' ? C.warn : C.teal;
+}
+
+/* ---------- donut ---------- */
+
+function Donut({ progress, size = 132 }: { progress: number; size?: number }) {
+  const total = 18;
+  const counts = [
+    { v: 1, color: C.danger, label: '高風險預警' },
+    { v: 5, color: C.warn, label: '中風險預警' },
+    { v: 12, color: C.teal, label: '低風險預警' },
+  ];
+  const r = 54;
+  const circ = 2 * Math.PI * r;
+  let acc = 0;
+  const shown = Math.round(total * ease(progress));
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
+      <svg width={size} height={size} viewBox="0 0 140 140" style={{ flexShrink: 0 }}>
+        <circle cx="70" cy="70" r={r} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="13" />
+        {counts.map((s, i) => {
+          const start = acc / total;
+          acc += s.v;
+          const len = (s.v / total) * circ * ease(progress);
+          const offset = -start * circ;
+          return (
+            <circle
+              key={i}
+              cx="70" cy="70" r={r} fill="none"
+              stroke={s.color} strokeWidth="13" strokeLinecap="round"
+              strokeDasharray={`${Math.max(0, len - 3)} ${circ}`}
+              strokeDashoffset={offset}
+              transform="rotate(-90 70 70)"
+              style={{ transition: 'stroke-dasharray 0.2s linear' }}
+            />
+          );
+        })}
+        <text x="70" y="66" textAnchor="middle" fill={C.textHi} fontSize="30" fontWeight="600" fontFamily={FONT}>
+          {shown}
+        </text>
+        <text x="70" y="88" textAnchor="middle" fill={C.textMid} fontSize="11" fontFamily={FONT}>
+          個預警
+        </text>
+      </svg>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {counts.map((s) => (
+          <div key={s.label} style={{ display: 'flex', alignItems: 'center', gap: 8, opacity: seg(progress, 0.6, 0.95) }}>
+            <span style={{ width: 8, height: 8, borderRadius: 4, background: s.color }} />
+            <span style={{ fontSize: 11, color: C.textMid, fontFamily: FONT, whiteSpace: 'nowrap' }}>{s.label}</span>
+            <span style={{ fontSize: 11, color: C.textHi, fontFamily: FONT, marginLeft: 'auto', paddingLeft: 12 }}>
+              {Math.round(s.v * ease(progress))}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- risk card ---------- */
+
+function RiskCard({
+  alert, appear, interactive, onSolve,
+}: {
+  alert: RiskAlert; appear: number; interactive: boolean; onSolve?: (a: RiskAlert) => void;
+}) {
+  const [hover, setHover] = useState(false);
+  const lc = levelColor(alert.level);
+  const t = ease(appear);
+  return (
+    <div
+      onMouseEnter={() => interactive && setHover(true)}
+      onMouseLeave={() => setHover(false)}
+      style={{
+        background: hover ? C.bgCardHover : C.bgCard,
+        border: `1px solid ${hover ? C.border : C.borderSoft}`,
+        borderRadius: 12,
+        padding: '14px 16px',
+        opacity: t,
+        transform: `translateY(${(1 - t) * 26}px)`,
+        transition: 'background 0.25s, border 0.25s',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 8,
+      }}
+    >
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <span style={{ fontSize: 12, color: C.warn, fontFamily: FONT, letterSpacing: '0.04em' }}>
+          風險預警&nbsp;&nbsp;{alert.date}
+        </span>
+        <span style={{
+          fontSize: 10, fontFamily: FONT, padding: '2px 8px', borderRadius: 6,
+          color: lc, background: `${lc}22`, border: `1px solid ${lc}55`, whiteSpace: 'nowrap',
+        }}>
+          風險級別&nbsp;{alert.level}
+        </span>
+      </div>
+      <div style={{ fontSize: 12.5, color: C.textHi, fontFamily: FONT, lineHeight: 1.6 }}>{alert.issue}</div>
+      {alert.hasChart && (
+        <svg width="100%" height="46" viewBox="0 0 260 46" preserveAspectRatio="none" style={{ margin: '2px 0' }}>
+          <line x1="0" y1="10" x2="260" y2="10" stroke={C.danger} strokeWidth="1" strokeDasharray="4 4" opacity="0.6" />
+          <line x1="0" y1="38" x2="260" y2="38" stroke={C.warn} strokeWidth="1" strokeDasharray="4 4" opacity="0.6" />
+          <polyline
+            points="0,16 40,15 80,18 120,17 160,22 200,27 230,31 260,34"
+            fill="none" stroke={C.teal} strokeWidth="2"
+          />
+          <rect x="196" y="18" width="34" height="18" fill={C.warn} opacity="0.18" rx="3" />
+        </svg>
+      )}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: 'auto' }}>
+        <div style={{ fontSize: 11, color: C.textLow, fontFamily: FONT, lineHeight: 1.7 }}>
+          類型&nbsp;&nbsp;{alert.kind}<br />上報人&nbsp;&nbsp;{alert.reporter}
+        </div>
+        <button
+          onClick={() => interactive && onSolve?.(alert)}
+          style={{
+            fontSize: 11, fontFamily: FONT, color: C.danger,
+            background: C.dangerDim, border: `1px solid ${C.danger}55`,
+            borderRadius: 8, padding: '5px 14px',
+            cursor: interactive ? 'pointer' : 'default',
+            display: 'inline-flex', alignItems: 'center', gap: 4,
+            transition: 'transform 0.2s, background 0.2s',
+            transform: hover ? 'translateX(2px)' : 'none',
+          }}
+        >
+          去解決 <ChevronRight size={12} />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- chat message ---------- */
+
+function MsgBubble({ msg, onAction }: { msg: ChatMsg; onAction?: (a: string) => void }) {
+  const isUser = msg.role === 'user';
+  return (
+    <div style={{ display: 'flex', justifyContent: isUser ? 'flex-end' : 'flex-start' }}>
+      <div style={{
+        maxWidth: '82%',
+        background: isUser ? C.tealDim : C.bgCard,
+        border: `1px solid ${isUser ? C.teal + '44' : C.borderSoft}`,
+        borderRadius: isUser ? '12px 12px 4px 12px' : '12px 12px 12px 4px',
+        padding: '10px 14px',
+      }}>
+        <div style={{ fontSize: 12.5, color: C.textHi, fontFamily: FONT, lineHeight: 1.7 }}>{msg.text}</div>
+        {msg.params && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 10 }}>
+            {msg.params.map((p) => (
+              <div key={p.label} style={{
+                display: 'flex', alignItems: 'center', gap: 10,
+                background: 'rgba(0,0,0,0.25)', borderRadius: 8, padding: '7px 10px',
+              }}>
+                <span style={{ fontSize: 11, color: C.textMid, fontFamily: FONT, minWidth: 64 }}>{p.label}</span>
+                <span style={{ fontSize: 12, color: C.textLow, fontFamily: FONT, textDecoration: 'line-through' }}>{p.from}</span>
+                <span style={{ fontSize: 12, color: C.teal, fontFamily: FONT }}>→</span>
+                <span style={{ fontSize: 12.5, color: C.teal, fontFamily: FONT, fontWeight: 600 }}>{p.to}</span>
+              </div>
+            ))}
+          </div>
+        )}
+        {msg.note && (
+          <div style={{ fontSize: 11, color: C.textMid, fontFamily: FONT, lineHeight: 1.7, marginTop: 8, borderLeft: `2px solid ${C.warn}66`, paddingLeft: 10 }}>
+            {msg.note}
+          </div>
+        )}
+        {msg.actions && onAction && (
+          <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
+            {msg.actions.map((a, i) => (
+              <button
+                key={a}
+                onClick={() => onAction(a)}
+                style={{
+                  fontSize: 11, fontFamily: FONT, cursor: 'pointer',
+                  padding: '6px 14px', borderRadius: 16,
+                  color: i === 0 ? '#0B1210' : C.teal,
+                  background: i === 0 ? C.teal : 'transparent',
+                  border: `1px solid ${C.teal}${i === 0 ? '' : '66'}`,
+                  fontWeight: i === 0 ? 600 : 400,
+                }}
+              >
+                {a}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- main dashboard ---------- */
+
+interface Props {
+  mode: 'showcase' | 'interactive';
+  progress?: number; // 0..1, showcase only
+}
+
+export default function CopilotDashboard({ mode, progress = 1 }: Props) {
+  const interactive = mode === 'interactive';
+  const p = progress;
+
+  const [msgs, setMsgs] = useState<ChatMsg[]>([]);
+  const [input, setInput] = useState('');
+  const [typing, setTyping] = useState(false);
+  const [step, setStep] = useState(0);
+  const [solved, setSolved] = useState<Set<string>>(new Set());
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const timerRef = useRef<number | null>(null);
+
+  /* scripted conversation pieces for showcase */
+  const demoUser = '機臺 NO.933008 的飛邊問題怎麼處理？';
+  const chatP = seg(p, 0.7, 0.86);
+  const demoTyped = demoUser.slice(0, Math.round(demoUser.length * chatP));
+  const demoAiP = seg(p, 0.88, 1);
+
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: 99999, behavior: 'smooth' });
+  }, [msgs, typing]);
+
+  useEffect(() => () => { if (timerRef.current) window.clearInterval(timerRef.current); }, []);
+
+  const pushAi = (full: ChatMsg) => {
+    if (timerRef.current) window.clearInterval(timerRef.current);
+    setTyping(true);
+    let i = 0;
+    setMsgs((m) => [...m, { ...full, text: '', params: undefined, note: undefined, actions: undefined }]);
+    timerRef.current = window.setInterval(() => {
+      i += 2;
+      const done = i >= full.text.length;
+      setMsgs((m) => {
+        const copy = [...m];
+        copy[copy.length - 1] = done ? full : { ...full, text: full.text.slice(0, i), params: undefined, note: undefined, actions: undefined };
+        return copy;
+      });
+      if (done) {
+        if (timerRef.current) window.clearInterval(timerRef.current);
+        setTyping(false);
+      }
+    }, 24);
+  };
+
+  const runFlow = (key: string) => {
+    const flow = FLOWS[key];
+    if (!flow) return;
+    const [u, ai] = flow;
+    setMsgs((m) => [...m, u]);
+    window.setTimeout(() => pushAi(ai), 350);
+  };
+
+  const handleSolve = (a: RiskAlert) => {
+    if (typing) return;
+    setStep(1);
+    runFlow(FLOWS[a.id] ? a.id : 'generic_alerts');
+  };
+
+  const handleAction = (a: string) => {
+    if (typing) return;
+    if (a === '採納建議') {
+      setStep(3);
+      setMsgs((m) => [...m, { role: 'user', text: '採納建議' }]);
+      window.setTimeout(() => pushAi(FLOWS.accepted[0]), 300);
+    } else if (a === '處理高風險預警') {
+      handleSolve(ALERTS[0]);
+    } else {
+      setMsgs((m) => [...m, { role: 'user', text: a }]);
+      window.setTimeout(() => pushAi(FLOWS.fallback[0]), 300);
+    }
+  };
+
+  const handleSend = (raw?: string) => {
+    const text = (raw ?? input).trim();
+    if (!text || typing) return;
+    setInput('');
+    setMsgs((m) => [...m, { role: 'user', text }]);
+    let key = 'fallback';
+    if (/飛邊|933008/.test(text)) key = 'a1';
+    else if (/長度|933010|排查/.test(text)) key = 'a2';
+    else if (/方案|調參|生成/.test(text)) key = 'generic_plan';
+    else if (/高風險|預警|警報/.test(text)) key = 'generic_alerts';
+    window.setTimeout(() => pushAi(FLOWS[key][1] ?? FLOWS.fallback[0]), 350);
+  };
+
+  const showcaseMsgs = useMemo<ChatMsg[]>(() => {
+    if (interactive) return [];
+    const out: ChatMsg[] = [];
+    if (chatP > 0.05) out.push({ role: 'user', text: demoTyped });
+    if (demoAiP > 0) {
+      const full = FLOWS.a1[1];
+      out.push({
+        ...full,
+        text: full.text.slice(0, Math.round(full.text.length * ease(demoAiP))),
+        params: demoAiP > 0.55 ? full.params : undefined,
+        note: demoAiP > 0.9 ? full.note : undefined,
+        actions: undefined,
+      });
+    }
+    return out;
+  }, [interactive, chatP, demoAiP, demoTyped]);
+
+  const shownMsgs = interactive ? msgs : showcaseMsgs;
+  const cardP = (i: number) => seg(p, 0.4 + i * 0.07, 0.55 + i * 0.07);
+  const donutP = seg(p, 0.15, 0.4);
+  const frameP = ease(seg(p, 0, 0.12));
+
+  return (
+    <div
+      style={{
+        fontFamily: FONT,
+        background: `radial-gradient(120% 90% at 8% 0%, ${C.glowOrange}, transparent 55%), radial-gradient(100% 80% at 100% 100%, ${C.glowTeal}, transparent 55%), linear-gradient(160deg, ${C.bgDeep}, #0E1220)`,
+        border: `1px solid ${C.borderSoft}`,
+        borderRadius: 18,
+        overflow: 'hidden',
+        opacity: interactive ? 1 : frameP,
+        transform: interactive ? 'none' : `translateY(${(1 - frameP) * 40}px) scale(${0.96 + frameP * 0.04})`,
+        boxShadow: '0 30px 80px rgba(0,0,0,0.5)',
+      }}
+    >
+      {/* window bar */}
+      <div style={{
+        display: 'flex', alignItems: 'center', gap: 8,
+        padding: '12px 18px', borderBottom: `1px solid ${C.borderSoft}`,
+        background: 'rgba(0,0,0,0.22)',
+      }}>
+        {['#E5484D', '#E8C35A', '#2FD4A7'].map((c) => (
+          <span key={c} style={{ width: 10, height: 10, borderRadius: 5, background: c, opacity: 0.85 }} />
+        ))}
+        <span style={{ marginLeft: 10, fontSize: 11, color: C.textMid, letterSpacing: '0.08em' }}>
+          成型智能調參 AI Copilot · 量產調參工作台
+        </span>
+        <span style={{ marginLeft: 'auto', fontSize: 10, color: C.textLow, letterSpacing: '0.08em' }}>
+          系統時間：2023-12-22, 15:22
+        </span>
+      </div>
+
+      <div style={{ display: 'flex', minHeight: 460 }}>
+        {/* stepper rail */}
+        <div
+          className="copilot-rail"
+          style={{
+            width: 168, flexShrink: 0, padding: '22px 16px',
+            borderRight: `1px solid ${C.borderSoft}`,
+            background: 'rgba(0,0,0,0.16)',
+          }}
+        >
+          <div style={{ fontSize: 12, color: C.textHi, marginBottom: 18, letterSpacing: '0.06em' }}>質檢調參流程</div>
+          {STEPS.map((s, i) => {
+            const active = interactive ? i <= step : p > 0.12 + i * 0.05;
+            return (
+              <div key={s} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', position: 'relative', paddingBottom: 22 }}>
+                {i < STEPS.length - 1 && (
+                  <span style={{ position: 'absolute', left: 11, top: 26, bottom: 0, width: 1, background: active ? C.teal + '55' : C.borderSoft }} />
+                )}
+                <span style={{
+                  width: 22, height: 22, borderRadius: 11, flexShrink: 0,
+                  border: `1.5px solid ${active ? C.teal : C.border}`,
+                  background: active ? C.tealDim : 'transparent',
+                  color: active ? C.teal : C.textLow,
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  fontSize: 10.5, transition: 'all 0.3s',
+                }}>
+                  {interactive && i < step ? <Check size={11} /> : i + 1}
+                </span>
+                <span style={{ fontSize: 12, color: active ? C.textHi : C.textLow, paddingTop: 3, transition: 'color 0.3s' }}>{s}</span>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* main */}
+        <div style={{ flex: 1, padding: '22px 22px 18px', display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0 }}>
+          <div style={{ opacity: interactive ? 1 : seg(p, 0.05, 0.2) }}>
+            <div style={{ fontSize: 'clamp(17px, 1.9vw, 23px)', color: C.textHi, fontWeight: 600, letterSpacing: '0.02em' }}>
+              您好，我是成型智能調參 AI 助手
+            </div>
+            <div style={{ fontSize: 12.5, color: C.textMid, marginTop: 6 }}>
+              您可將調參需求描述給我，系統將快速生成調參方案。
+            </div>
+          </div>
+
+          {/* alert row */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: 12 }}>
+            <div style={{
+              background: C.bgCard, border: `1px solid ${C.borderSoft}`, borderRadius: 12,
+              padding: '14px 16px', gridRow: 'span 2', display: 'flex', flexDirection: 'column', gap: 12,
+            }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span style={{ fontSize: 13, color: C.textHi, fontWeight: 600 }}>系統預警狀態中心</span>
+              </div>
+              <div style={{ fontSize: 10.5, color: C.textLow }}>系統時間：2023-12-22, 15:22</div>
+              <Donut progress={interactive ? 1 : donutP} />
+              <div style={{ fontSize: 10.5, color: C.textLow, marginTop: 'auto' }}>*請點擊右側預警卡片進行檢查</div>
+            </div>
+            {ALERTS.map((a, i) => (
+              <div key={a.id} style={{ position: 'relative' }}>
+                {interactive && solved.has(a.id) && (
+                  <span style={{
+                    position: 'absolute', top: 8, right: 8, zIndex: 2,
+                    fontSize: 10, color: C.teal, background: C.tealDim,
+                    padding: '2px 8px', borderRadius: 6, border: `1px solid ${C.teal}44`,
+                  }}>已處理</span>
+                )}
+                <RiskCard
+                  alert={a}
+                  appear={interactive ? 1 : cardP(i)}
+                  interactive={interactive}
+                  onSolve={(al) => { setSolved((s) => new Set(s).add(al.id)); handleSolve(al); }}
+                />
+              </div>
+            ))}
+          </div>
+
+          {/* conversation */}
+          {shownMsgs.length > 0 && (
+            <div
+              ref={scrollRef}
+              style={{
+                display: 'flex', flexDirection: 'column', gap: 10,
+                maxHeight: 300, overflowY: 'auto',
+                padding: '4px 2px',
+              }}
+            >
+              {shownMsgs.map((m, i) => (
+                <MsgBubble key={i} msg={m} onAction={interactive ? handleAction : undefined} />
+              ))}
+              {typing && (
+                <div style={{ fontSize: 11, color: C.textLow, paddingLeft: 6 }}>AI 正在輸入…</div>
+              )}
+            </div>
+          )}
+
+          {/* chat bar */}
+          <div style={{
+            marginTop: 'auto',
+            display: 'flex', alignItems: 'center', gap: 10,
+            background: 'rgba(0,0,0,0.3)',
+            border: `1px solid ${C.teal}44`,
+            borderRadius: 12, padding: '8px 8px 8px 16px',
+          }}>
+            <input
+              value={interactive ? input : demoTyped}
+              onChange={(e) => interactive && setInput(e.target.value)}
+              onKeyDown={(e) => interactive && e.key === 'Enter' && handleSend()}
+              readOnly={!interactive}
+              placeholder={interactive ? '描述調參需求，或點擊預警卡片「去解決」…' : '機臺 NO.933008: 生產任務 PE_96624 出現 5 個飛邊產品'}
+              style={{
+                flex: 1, background: 'transparent', border: 'none', outline: 'none',
+                color: C.textHi, fontSize: 12.5, fontFamily: FONT, minWidth: 0,
+              }}
+            />
+            <Mic size={16} color={C.textLow} style={{ flexShrink: 0 }} />
+            <button
+              onClick={() => interactive && handleSend()}
+              style={{
+                display: 'inline-flex', alignItems: 'center', gap: 6,
+                background: C.teal, color: '#0B1210', border: 'none',
+                borderRadius: 9, padding: '8px 18px',
+                fontSize: 12.5, fontFamily: FONT, fontWeight: 600,
+                cursor: interactive ? 'pointer' : 'default',
+              }}
+            >
+              提問 <SendHorizonal size={13} />
+            </button>
+          </div>
+
+          {/* suggestions */}
+          {interactive && msgs.length === 0 && (
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              {SUGGESTIONS.map((s) => (
+                <button
+                  key={s}
+                  onClick={() => handleSend(s)}
+                  style={{
+                    fontSize: 11, color: C.textMid, background: 'transparent',
+                    border: `1px solid ${C.border}`, borderRadius: 14,
+                    padding: '5px 12px', cursor: 'pointer', fontFamily: FONT,
+                    transition: 'color 0.2s, border-color 0.2s',
+                  }}
+                  onMouseEnter={(e) => { e.currentTarget.style.color = C.teal; e.currentTarget.style.borderColor = C.teal + '66'; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.color = C.textMid; e.currentTarget.style.borderColor = C.border; }}
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      <style>{`
+        @media (max-width: 720px) {
+          .copilot-rail { display: none; }
+        }
+      `}</style>
+    </div>
+  );
+}

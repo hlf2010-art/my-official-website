@@ -8,6 +8,7 @@ import type {
   ExperienceConfig,
   FooterConfig,
   ProjectDetailConfig,
+  CopilotShowcaseConfig,
   ChatConfig,
   ProjectData,
 } from './config'
@@ -252,6 +253,13 @@ export const footerConfig: FooterConfig = {
 
 export const projectDetailConfig: ProjectDetailConfig = {
   backLabel: "← Back",
+  demoLabel: "Interactive demo — click an alert or ask something",
+}
+
+export const copilotShowcaseConfig: CopilotShowcaseConfig = {
+  sectionLabel: "LIVE DEMO",
+  title: "Manufacturing Copilot, running live",
+  caption: "Scroll to watch the AI triage alerts and draft explainable tuning advice — every recommendation shows its reasoning.",
 }
 
 export const chatConfig: ChatConfig = {
