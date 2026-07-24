@@ -270,6 +270,20 @@ export const copilotShowcaseConfig: CopilotShowcaseConfig = {
   ],
 }
 
+export const briefingShowcaseConfig: CopilotShowcaseConfig = {
+  sectionLabel: "LIVE DEMO",
+  title: "Briefing Agent, drafting live",
+  caption: "Keep scrolling — watch scattered inputs grow into a coherent executive narrative.",
+  scenes: [
+    "Fragments pour in — notes, sheets, screenshots, voice memos.",
+    "The agent tags and sorts every piece into place.",
+    "An outline assembles page by page; the narrative arc emerges.",
+    "High-value pages are flagged for human review.",
+    "Layout A or B — a person chooses, not the AI.",
+    "Confirmed. Export a first draft that stays fully editable.",
+  ],
+}
+
 export const chatConfig: ChatConfig = {
   entryLabel: "Ask AI Linfeng",
   panelTitle: "Ask Linfeng",

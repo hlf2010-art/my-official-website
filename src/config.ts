@@ -388,6 +388,20 @@ export const copilotShowcaseConfig: CopilotShowcaseConfig = {
   ],
 }
 
+export const briefingShowcaseConfig: CopilotShowcaseConfig = {
+  sectionLabel: "LIVE DEMO / 动态演示",
+  title: "简报智能体，正在起草",
+  caption: "继续滚动，看碎片素材如何长成一份有逻辑的高管叙事。",
+  scenes: [
+    "碎片素材倒入——纪要、表格、截图、语音。",
+    "AI 自动打标、归类，素材各就其位。",
+    "叙事大纲逐页生成，逻辑线浮现。",
+    "高价值页面，标出「需人工确认」。",
+    "版式 A 或 B，由人选，不由 AI 选。",
+    "确认之后，导出可继续编辑的初稿。",
+  ],
+}
+
 export const chatConfig: ChatConfig = {
   entryLabel: "与 AI 临风对话",
   panelTitle: "Ask Linfeng",
