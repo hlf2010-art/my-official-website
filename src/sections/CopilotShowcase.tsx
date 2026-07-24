@@ -1,18 +1,29 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import CopilotDashboard from '../components/copilot/CopilotDashboard';
 import { useConfigs } from '../i18n';
 import { useIsMobile } from '../hooks/useIsMobile';
 
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+
+/* Scene captions crossfade at these scroll-progress centers */
+const SCENE_CENTERS = [0.2, 0.38, 0.56, 0.74, 0.92];
+const SCENE_WIDTH = 0.09;
+
 /**
  * Scroll-driven live demo of the Manufacturing Copilot.
- * A 320vh track with a CSS-sticky viewport; ScrollTrigger maps scroll
- * progress (0..1) to the dashboard's staged animation.
+ * A long scroll track with a CSS-sticky viewport; ScrollTrigger feeds a
+ * lerped progress value into the dashboard's staged choreography —
+ * Apple-product-page style: the story plays as you scroll, reverses as
+ * you scroll back.
  */
 export default function CopilotShowcase() {
   const { copilotShowcaseConfig } = useConfigs();
   const isMobile = useIsMobile();
   const trackRef = useRef<HTMLDivElement>(null);
+  const targetRef = useRef(0);
+  const smoothRef = useRef(0);
   const [progress, setProgress] = useState(0);
 
   useLayoutEffect(() => {
@@ -22,19 +33,40 @@ export default function CopilotShowcase() {
       trigger: el,
       start: 'top top',
       end: 'bottom bottom',
-      onUpdate: (self) => setProgress(self.progress),
+      onUpdate: (self) => {
+        targetRef.current = self.progress;
+      },
     });
     return () => st.kill();
   }, []);
 
+  /* critically-damped-ish smoothing — turns wheel steps into fluid motion */
+  useEffect(() => {
+    const tick = () => {
+      const t = targetRef.current;
+      const s = smoothRef.current;
+      const next = s + (t - s) * 0.12;
+      if (Math.abs(next - s) > 0.0004 || Math.abs(t - next) < 0.0004) {
+        smoothRef.current = Math.abs(t - next) < 0.0004 ? t : next;
+        setProgress(smoothRef.current);
+      }
+    };
+    gsap.ticker.add(tick);
+    return () => {
+      gsap.ticker.remove(tick);
+    };
+  }, []);
+
   const textShadow = '0 2px 24px rgba(0,0,0,0.45)';
+  const p = progress;
+  const introOp = clamp01(1 - Math.abs(p - 0.02) / SCENE_WIDTH);
 
   return (
     <div
       ref={trackRef}
       style={{
         position: 'relative',
-        height: isMobile ? '280vh' : '340vh',
+        height: isMobile ? '460vh' : '560vh',
       }}
     >
       <div
@@ -45,12 +77,12 @@ export default function CopilotShowcase() {
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'center',
-          padding: isMobile ? '72px 16px 40px' : '72px 2rem 48px',
+          padding: isMobile ? '64px 14px 32px' : '64px 2rem 40px',
           boxSizing: 'border-box',
         }}
       >
         {/* header */}
-        <div style={{ maxWidth: 1120, margin: '0 auto', width: '100%', marginBottom: isMobile ? 18 : 28 }}>
+        <div style={{ maxWidth: 1120, margin: '0 auto', width: '100%', marginBottom: isMobile ? 14 : 24 }}>
           <div
             className="font-sans-body"
             style={{
@@ -67,7 +99,7 @@ export default function CopilotShowcase() {
           <h2
             className="font-serif-display"
             style={{
-              fontSize: isMobile ? 'clamp(28px, 7vw, 40px)' : 'clamp(36px, 4.2vw, 60px)',
+              fontSize: isMobile ? 'clamp(26px, 6.4vw, 38px)' : 'clamp(34px, 3.8vw, 56px)',
               fontWeight: 200,
               letterSpacing: '0.06em',
               lineHeight: 1.15,
@@ -79,25 +111,50 @@ export default function CopilotShowcase() {
           >
             {copilotShowcaseConfig.title}
           </h2>
-          <p
-            className="font-sans-body"
-            style={{
-              fontSize: isMobile ? 13 : 15,
-              fontWeight: 300,
-              lineHeight: 1.8,
-              color: 'rgba(255,255,255,0.78)',
-              margin: 0,
-              maxWidth: 560,
-              textShadow,
-            }}
-          >
-            {copilotShowcaseConfig.caption}
-          </p>
+
+          {/* crossfading scene narration — fixed height to avoid layout shift */}
+          <div style={{ position: 'relative', height: isMobile ? 46 : 30, maxWidth: 620 }}>
+            <p
+              className="font-sans-body"
+              style={{
+                position: 'absolute',
+                inset: 0,
+                fontSize: isMobile ? 12.5 : 14.5,
+                fontWeight: 300,
+                lineHeight: 1.7,
+                color: 'rgba(255,255,255,0.78)',
+                margin: 0,
+                textShadow,
+                opacity: introOp,
+              }}
+            >
+              {copilotShowcaseConfig.caption}
+            </p>
+            {copilotShowcaseConfig.scenes.map((s, i) => (
+              <p
+                key={i}
+                className="font-sans-body"
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  fontSize: isMobile ? 12.5 : 14.5,
+                  fontWeight: 300,
+                  lineHeight: 1.7,
+                  color: 'rgba(255,255,255,0.78)',
+                  margin: 0,
+                  textShadow,
+                  opacity: clamp01(1 - Math.abs(p - SCENE_CENTERS[i]) / SCENE_WIDTH),
+                }}
+              >
+                {s}
+              </p>
+            ))}
+          </div>
         </div>
 
         {/* dashboard */}
         <div style={{ maxWidth: 1120, margin: '0 auto', width: '100%' }}>
-          <CopilotDashboard mode="showcase" progress={progress} />
+          <CopilotDashboard mode="showcase" progress={p} />
         </div>
       </div>
     </div>

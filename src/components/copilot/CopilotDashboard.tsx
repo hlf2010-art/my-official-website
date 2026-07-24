@@ -72,25 +72,29 @@ function Donut({ progress, size = 132 }: { progress: number; size?: number }) {
 /* ---------- risk card ---------- */
 
 function RiskCard({
-  alert, appear, interactive, onSolve,
+  alert, appear, interactive, onSolve, spotlight = 0,
 }: {
-  alert: RiskAlert; appear: number; interactive: boolean; onSolve?: (a: RiskAlert) => void;
+  alert: RiskAlert; appear: number; interactive: boolean; onSolve?: (a: RiskAlert) => void; spotlight?: number;
 }) {
   const [hover, setHover] = useState(false);
   const lc = levelColor(alert.level);
   const t = ease(appear);
+  const sp = spotlight;
   return (
     <div
       onMouseEnter={() => interactive && setHover(true)}
       onMouseLeave={() => setHover(false)}
       style={{
-        background: hover ? C.bgCardHover : C.bgCard,
-        border: `1px solid ${hover ? C.border : C.borderSoft}`,
+        position: 'relative',
+        zIndex: sp > 0.3 ? 2 : 0,
+        background: hover || sp > 0.3 ? C.bgCardHover : C.bgCard,
+        border: `1px solid ${sp > 0.3 ? C.teal + 'AA' : hover ? C.border : C.borderSoft}`,
+        boxShadow: sp > 0.05 ? `0 14px 44px rgba(47,212,167,${(0.14 * sp).toFixed(3)})` : 'none',
         borderRadius: 12,
         padding: '14px 16px',
         opacity: t,
-        transform: `translateY(${(1 - t) * 26}px)`,
-        transition: 'background 0.25s, border 0.25s',
+        transform: `translateY(${(1 - t) * 26}px) scale(${(1 + sp * 0.025).toFixed(4)})`,
+        transition: 'background 0.25s, border 0.25s, box-shadow 0.25s',
         display: 'flex',
         flexDirection: 'column',
         gap: 8,
@@ -133,6 +137,7 @@ function RiskCard({
             display: 'inline-flex', alignItems: 'center', gap: 4,
             transition: 'transform 0.2s, background 0.2s',
             transform: hover ? 'translateX(2px)' : 'none',
+            animation: sp > 0.4 ? 'copilot-pulse 0.9s ease-in-out infinite' : 'none',
           }}
         >
           去解決 <ChevronRight size={12} />
@@ -144,7 +149,7 @@ function RiskCard({
 
 /* ---------- chat message ---------- */
 
-function MsgBubble({ msg, onAction }: { msg: ChatMsg; onAction?: (a: string) => void }) {
+function MsgBubble({ msg, onAction, pressed = false }: { msg: ChatMsg; onAction?: (a: string) => void; pressed?: boolean }) {
   const isUser = msg.role === 'user';
   return (
     <div style={{ display: 'flex', justifyContent: isUser ? 'flex-end' : 'flex-start' }}>
@@ -176,19 +181,22 @@ function MsgBubble({ msg, onAction }: { msg: ChatMsg; onAction?: (a: string) => 
             {msg.note}
           </div>
         )}
-        {msg.actions && onAction && (
+        {msg.actions && (onAction || pressed !== undefined) && (
           <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
             {msg.actions.map((a, i) => (
               <button
                 key={a}
-                onClick={() => onAction(a)}
+                onClick={() => onAction?.(a)}
                 style={{
-                  fontSize: 11, fontFamily: FONT, cursor: 'pointer',
+                  fontSize: 11, fontFamily: FONT, cursor: onAction ? 'pointer' : 'default',
                   padding: '6px 14px', borderRadius: 16,
                   color: i === 0 ? '#0B1210' : C.teal,
                   background: i === 0 ? C.teal : 'transparent',
                   border: `1px solid ${C.teal}${i === 0 ? '' : '66'}`,
                   fontWeight: i === 0 ? 600 : 400,
+                  transform: pressed && i === 0 ? 'scale(0.9)' : 'scale(1)',
+                  filter: pressed && i === 0 ? 'brightness(1.35)' : 'none',
+                  transition: 'transform 0.18s, filter 0.18s',
                 }}
               >
                 {a}
@@ -220,15 +228,24 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<number | null>(null);
 
-  /* scripted conversation pieces for showcase */
+  /* scripted conversation choreography for showcase — full resolution story:
+     spotlight → user asks → AI investigates → params stagger → evidence →
+     actions → "採納建議" pressed → confirmed, badge, stepper completes */
   const demoUser = '機臺 NO.933008 的飛邊問題怎麼處理？';
-  const chatP = seg(p, 0.7, 0.86);
+  const chatP = seg(p, 0.54, 0.66); // user question types out
   const demoTyped = demoUser.slice(0, Math.round(demoUser.length * chatP));
-  const demoAiP = seg(p, 0.88, 1);
+  const demoAiP = seg(p, 0.67, 0.8); // ai answer types out
+  const paramsP = seg(p, 0.78, 0.89); // param rows stagger in
+  const noteP = seg(p, 0.87, 0.92); // evidence note fades in
+  const actP = seg(p, 0.9, 0.94); // action buttons appear
+  const pressP = seg(p, 0.94, 0.96); // "採納建議" pressed
+  const doneP = seg(p, 0.955, 1); // accepted msg + badge + stepper completes
+  const spotP = seg(p, 0.44, 0.5) * (1 - seg(p, 0.93, 0.96)); // a1 card spotlight
+  const demoStep = p > 0.95 ? 3 : p > 0.76 ? 2 : p > 0.42 ? 1 : 0;
 
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: 99999, behavior: 'smooth' });
-  }, [msgs, typing]);
+    scrollRef.current?.scrollTo({ top: 99999, behavior: interactive ? 'smooth' : 'auto' });
+  }, [msgs, typing, p, interactive]);
 
   useEffect(() => () => { if (timerRef.current) window.clearInterval(timerRef.current); }, []);
 
@@ -296,24 +313,27 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
   const showcaseMsgs = useMemo<ChatMsg[]>(() => {
     if (interactive) return [];
     const out: ChatMsg[] = [];
-    if (chatP > 0.05) out.push({ role: 'user', text: demoTyped });
+    if (chatP > 0.03) out.push({ role: 'user', text: demoTyped });
     if (demoAiP > 0) {
       const full = FLOWS.a1[1];
+      const rows = Math.floor(paramsP * ((full.params?.length ?? 0) + 0.999));
       out.push({
         ...full,
         text: full.text.slice(0, Math.round(full.text.length * ease(demoAiP))),
-        params: demoAiP > 0.55 ? full.params : undefined,
-        note: demoAiP > 0.9 ? full.note : undefined,
-        actions: undefined,
+        params: full.params?.slice(0, rows),
+        note: noteP > 0.35 ? full.note : undefined,
+        actions: actP > 0.5 ? full.actions : undefined,
       });
     }
+    if (pressP > 0.55) out.push({ role: 'user', text: '採納建議' });
+    if (doneP > 0.2) out.push(FLOWS.accepted[0]);
     return out;
-  }, [interactive, chatP, demoAiP, demoTyped]);
+  }, [interactive, chatP, demoAiP, paramsP, noteP, actP, pressP, doneP, demoTyped]);
 
   const shownMsgs = interactive ? msgs : showcaseMsgs;
-  const cardP = (i: number) => seg(p, 0.4 + i * 0.07, 0.55 + i * 0.07);
-  const donutP = seg(p, 0.15, 0.4);
-  const frameP = ease(seg(p, 0, 0.12));
+  const cardP = (i: number) => seg(p, 0.26 + i * 0.05, 0.38 + i * 0.05);
+  const donutP = seg(p, 0.12, 0.28);
+  const frameP = ease(seg(p, 0, 0.1));
 
   return (
     <div
@@ -357,7 +377,7 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
         >
           <div style={{ fontSize: 12, color: C.textHi, marginBottom: 18, letterSpacing: '0.06em' }}>質檢調參流程</div>
           {STEPS.map((s, i) => {
-            const active = interactive ? i <= step : p > 0.12 + i * 0.05;
+            const active = interactive ? i <= step : i <= demoStep;
             return (
               <div key={s} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', position: 'relative', paddingBottom: 22 }}>
                 {i < STEPS.length - 1 && (
@@ -371,7 +391,7 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   fontSize: 10.5, transition: 'all 0.3s',
                 }}>
-                  {interactive && i < step ? <Check size={11} /> : i + 1}
+                  {(interactive ? i < step : i < demoStep) ? <Check size={11} /> : i + 1}
                 </span>
                 <span style={{ fontSize: 12, color: active ? C.textHi : C.textLow, paddingTop: 3, transition: 'color 0.3s' }}>{s}</span>
               </div>
@@ -381,7 +401,7 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
 
         {/* main */}
         <div style={{ flex: 1, padding: '22px 22px 18px', display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0 }}>
-          <div style={{ opacity: interactive ? 1 : seg(p, 0.05, 0.2) }}>
+          <div style={{ opacity: interactive ? 1 : seg(p, 0.06, 0.16) }}>
             <div style={{ fontSize: 'clamp(17px, 1.9vw, 23px)', color: C.textHi, fontWeight: 600, letterSpacing: '0.02em' }}>
               您好，我是成型智能調參 AI 助手
             </div>
@@ -405,7 +425,7 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
             </div>
             {ALERTS.map((a, i) => (
               <div key={a.id} style={{ position: 'relative' }}>
-                {interactive && solved.has(a.id) && (
+                {((interactive && solved.has(a.id)) || (!interactive && a.id === 'a1' && doneP > 0.2)) && (
                   <span style={{
                     position: 'absolute', top: 8, right: 8, zIndex: 2,
                     fontSize: 10, color: C.teal, background: C.tealDim,
@@ -416,6 +436,7 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
                   alert={a}
                   appear={interactive ? 1 : cardP(i)}
                   interactive={interactive}
+                  spotlight={!interactive && a.id === 'a1' ? spotP : 0}
                   onSolve={(al) => { setSolved((s) => new Set(s).add(al.id)); handleSolve(al); }}
                 />
               </div>
@@ -433,7 +454,12 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
               }}
             >
               {shownMsgs.map((m, i) => (
-                <MsgBubble key={i} msg={m} onAction={interactive ? handleAction : undefined} />
+                <MsgBubble
+                  key={i}
+                  msg={m}
+                  onAction={interactive ? handleAction : undefined}
+                  pressed={!interactive && i === 1 && pressP > 0.5 && doneP <= 0.2}
+                />
               ))}
               {typing && (
                 <div style={{ fontSize: 11, color: C.textLow, paddingLeft: 6 }}>AI 正在輸入…</div>
@@ -500,6 +526,10 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
       </div>
 
       <style>{`
+        @keyframes copilot-pulse {
+          0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(229,72,77,0.5); }
+          50% { transform: scale(1.07); box-shadow: 0 0 0 7px rgba(229,72,77,0); }
+        }
         @media (max-width: 720px) {
           .copilot-rail { display: none; }
         }

@@ -110,6 +110,7 @@ export interface CopilotShowcaseConfig {
   sectionLabel: string
   title: string
   caption: string
+  scenes: string[]
 }
 
 export interface ChatSuggestion {
@@ -377,6 +378,13 @@ export const copilotShowcaseConfig: CopilotShowcaseConfig = {
   sectionLabel: "LIVE DEMO / 动态演示",
   title: "智造副驾，正在运转",
   caption: "向下滚动，看 AI 如何排查预警、给出可解释的调参建议。",
+  scenes: [
+    "预警实时汇聚，按风险自动分级。",
+    "一线点下「去解决」，AI 开始排查。",
+    "调取工艺曲线与历史案例，生成调参建议。",
+    "每条建议都附带依据、影响范围与风险提示。",
+    "采纳与否，永远由人决定。",
+  ],
 }
 
 export const chatConfig: ChatConfig = {

@@ -260,6 +260,13 @@ export const copilotShowcaseConfig: CopilotShowcaseConfig = {
   sectionLabel: "LIVE DEMO",
   title: "Manufacturing Copilot, running live",
   caption: "Scroll to watch the AI triage alerts and draft explainable tuning advice — every recommendation shows its reasoning.",
+  scenes: [
+    "Alerts stream in and triage themselves by severity.",
+    "One tap on \u201CResolve\u201D — the copilot starts investigating.",
+    "It pulls process curves and similar cases to draft tuning advice.",
+    "Every recommendation shows its evidence, scope, and risks.",
+    "The final call always stays with the operator.",
+  ],
 }
 
 export const chatConfig: ChatConfig = {
