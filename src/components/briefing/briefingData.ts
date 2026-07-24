@@ -63,7 +63,7 @@ export const DECISION = {
   optionA: '左右分栏 · 观点 + 证据',
   optionB: '全宽图表 · 数据先行',
   confirm: '确认版式',
-  stamped: '已确认',
+  stamped: '已应用 · 人工确认',
   exportReady: '初稿已就绪 —— 18 页，全部可继续编辑',
   exportCta: '导出 PPTX',
 };

@@ -1,6 +1,6 @@
 import {
   FileText, Table2, Image as ImageIcon, Mic, FileStack,
-  Check, Download, Sparkles,
+  Check, Download, Sparkles, MousePointer2,
 } from 'lucide-react';
 import { B, FONT, BSTEPS, FRAGS, OUTLINE, DECISION } from './briefingData';
 
@@ -124,11 +124,108 @@ function OutlineRowView({ index, p }: { index: number; p: number }) {
 
 /* ---------- act 3: decision panel + export ---------- */
 
+/* ---------- act 3: real slide thumbnails + simulated cursor ---------- */
+
+function MiniSlide({ variant, dimmed }: { variant: 'A' | 'B'; dimmed: boolean }) {
+  return (
+    <div
+      style={{
+        aspectRatio: '16 / 9',
+        background: '#FAFAF7',
+        borderRadius: 6,
+        overflow: 'hidden',
+        display: 'flex',
+        flexDirection: 'column',
+        padding: '7% 7% 5%',
+        opacity: dimmed ? 0.45 : 1,
+        transition: 'opacity 0.4s',
+        boxShadow: '0 6px 18px rgba(0,0,0,0.35)',
+      }}
+    >
+      <div style={{ fontSize: 7.5, fontWeight: 700, color: '#1A1D1A', fontFamily: FONT, lineHeight: 1.35 }}>
+        {variant === 'A' ? '推荐路径 B：先压毛利换份额，三年反超' : '路径 B 累计收益曲线：第三年转正'}
+      </div>
+      <div style={{ width: 22, height: 2, background: '#147B58', margin: '4px 0 6px' }} />
+      {variant === 'A' ? (
+        <div style={{ flex: 1, display: 'flex', gap: '6%' }}>
+          <div style={{ flex: 0.95, display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <span style={{ fontSize: 6, color: '#FFFFFF', background: '#147B58', borderRadius: 3, padding: '2px 5px', alignSelf: 'flex-start', fontFamily: FONT }}>观点</span>
+            {['以 -18% 毛利切入头部客户', '次年产能爬坡摊薄成本', '第三年份额红利兑现'].map((t) => (
+              <div key={t} style={{ display: 'flex', gap: 3, alignItems: 'flex-start' }}>
+                <span style={{ width: 3, height: 3, borderRadius: 2, background: '#147B58', marginTop: 3, flexShrink: 0 }} />
+                <span style={{ fontSize: 5.5, color: '#3A3F3A', fontFamily: FONT, lineHeight: 1.5 }}>{t}</span>
+              </div>
+            ))}
+          </div>
+          <div style={{ flex: 1.05, borderLeft: '1px solid #E3E6E1', paddingLeft: '6%' }}>
+            <svg width="100%" height="100%" viewBox="0 0 100 60" preserveAspectRatio="none">
+              <line x1="4" y1="50" x2="98" y2="50" stroke="#C9CFC7" strokeWidth="1" />
+              {[[10, 16, 24, 10], [38, 24, 32, 16], [66, 34, 40, 24]].map(([x, h1, h2, h3], i) => (
+                <g key={i}>
+                  <rect x={x} y={50 - h1} width="7" height={h1} fill="#147B58" />
+                  <rect x={x + 8.5} y={50 - h2} width="7" height={h2} fill="#4BD583" />
+                  <rect x={x + 17} y={50 - h3} width="7" height={h3} fill="#C9CFC7" />
+                </g>
+              ))}
+            </svg>
+          </div>
+        </div>
+      ) : (
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 3 }}>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
+            <span style={{ fontSize: 13, fontWeight: 700, color: '#147B58', fontFamily: `'Cormorant Garamond', serif` }}>¥2.4M</span>
+            <span style={{ fontSize: 5.5, color: '#6B7268', fontFamily: FONT }}>第三年累计净收益转正</span>
+          </div>
+          <svg width="100%" height="72%" viewBox="0 0 200 56" preserveAspectRatio="none">
+            <line x1="0" y1="30" x2="200" y2="30" stroke="#C9CFC7" strokeWidth="1" strokeDasharray="3 3" />
+            {[18, 12, 8, 10, 16, 24].map((h, i) => (
+              <rect key={i} x={8 + i * 33} y={i >= 3 ? 30 - h : 30} width="20" height={h} fill={i >= 3 ? '#147B58' : '#C96A5A'} rx="1" />
+            ))}
+            <polyline points="18,26 51,24 84,22 117,16 150,9 183,3" fill="none" stroke="#147B58" strokeWidth="1.5" />
+          </svg>
+        </div>
+      )}
+      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4, fontSize: 4.5, color: '#9AA09A', fontFamily: FONT }}>
+        <span>来源：市场数据.xlsx · 竞品截图 ×3</span>
+        <span>03</span>
+      </div>
+    </div>
+  );
+}
+
+/* simulated cursor — keyframed glide, click dips and ripples */
+const CURSOR_KEYS = [
+  { p: 0.745, x: 92, y: 112, o: 0 },
+  { p: 0.775, x: 60, y: 80, o: 1 },
+  { p: 0.815, x: 22, y: 56, o: 1 },
+  { p: 0.84, x: 22, y: 56, o: 1 },
+  { p: 0.872, x: 90, y: 56, o: 1 },
+  { p: 0.895, x: 90, y: 56, o: 1 },
+  { p: 0.94, x: 62, y: 28, o: 0 },
+  { p: 1.01, x: 62, y: 28, o: 0 },
+];
+
+function cursorAt(p: number) {
+  for (let i = 0; i < CURSOR_KEYS.length - 1; i++) {
+    const a = CURSOR_KEYS[i];
+    const b = CURSOR_KEYS[i + 1];
+    if (p <= b.p) {
+      const t = ease(clamp01((p - a.p) / (b.p - a.p)));
+      return { x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), o: lerp(a.o, b.o, t) };
+    }
+  }
+  return CURSOR_KEYS[CURSOR_KEYS.length - 1];
+}
+
 function DecisionPanel({ p }: { p: number }) {
-  const enter = ease(seg(p, 0.72, 0.8));
-  const chosen = seg(p, 0.8, 0.84);
-  const pressed = seg(p, 0.85, 0.87) > 0 && seg(p, 0.87, 0.89) === 0;
-  const stamped = seg(p, 0.875, 0.9);
+  const enter = ease(seg(p, 0.72, 0.79));
+  const chosen = seg(p, 0.81, 0.835) > 0.5;
+  const click1 = p >= 0.812 && p < 0.836;
+  const press = p >= 0.868 && p < 0.892;
+  const stamped = seg(p, 0.885, 0.9);
+  const rip1 = seg(p, 0.812, 0.852);
+  const rip2 = seg(p, 0.868, 0.908);
+  const cur = cursorAt(p);
   if (enter <= 0) return null;
   return (
     <div
@@ -142,48 +239,42 @@ function DecisionPanel({ p }: { p: number }) {
         transform: `translateY(${(1 - enter) * 20}px)`,
         transition: 'border-color 0.4s',
         position: 'relative',
+        overflow: 'hidden',
       }}
     >
-      <div style={{ fontSize: 11, color: B.textMid, fontFamily: FONT, marginBottom: 10 }}>
-        第 03 页「推荐路径与代价」— 选择版式
+      {/* panel header */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
+        <span style={{ fontSize: 11.5, color: B.textHi, fontFamily: FONT, fontWeight: 600 }}>第 03 页 · 决策页</span>
+        <span style={{ fontSize: 10, color: B.textMid, fontFamily: FONT }}>推荐路径与代价</span>
+        <span
+          style={{
+            marginLeft: 'auto', fontSize: 9, fontFamily: FONT, padding: '2px 8px', borderRadius: 5,
+            color: B.info, background: 'rgba(127,168,224,0.1)', border: '1px solid rgba(127,168,224,0.28)',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          AI 排版 · 2 个候选
+        </span>
       </div>
+
       <div style={{ display: 'flex', gap: 10, alignItems: 'stretch' }}>
-        {/* option A — split layout wireframe */}
-        {[
-          { key: 'A', label: DECISION.optionA, split: true },
-          { key: 'B', label: DECISION.optionB, split: false },
-        ].map((opt) => {
-          const active = opt.key === 'A' && chosen > 0.5;
+        {(['A', 'B'] as const).map((key) => {
+          const active = key === 'A' && chosen;
           return (
             <div
-              key={opt.key}
+              key={key}
               style={{
                 flex: 1,
+                position: 'relative',
                 border: `1.5px solid ${active ? B.accent : B.borderSoft}`,
                 background: active ? B.accentDim : 'rgba(0,0,0,0.2)',
                 borderRadius: 9,
-                padding: 8,
+                padding: 6,
                 transition: 'all 0.3s',
               }}
             >
-              <div style={{ display: 'flex', gap: 4, height: 34, marginBottom: 6 }}>
-                {opt.split ? (
-                  <>
-                    <div style={{ flex: 1.2, background: `${B.accent}33`, borderRadius: 3 }} />
-                    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 3 }}>
-                      <div style={{ flex: 1, background: 'rgba(255,255,255,0.09)', borderRadius: 2 }} />
-                      <div style={{ flex: 1, background: 'rgba(255,255,255,0.09)', borderRadius: 2 }} />
-                      <div style={{ flex: 1, background: 'rgba(255,255,255,0.09)', borderRadius: 2 }} />
-                    </div>
-                  </>
-                ) : (
-                  <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 3 }}>
-                    <div style={{ flex: 2, background: 'rgba(255,255,255,0.09)', borderRadius: 2 }} />
-                    <div style={{ flex: 1, background: 'rgba(255,255,255,0.06)', borderRadius: 2 }} />
-                  </div>
-                )}
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <MiniSlide variant={key} dimmed={key === 'B' && chosen} />
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 6 }}>
                 <span
                   style={{
                     width: 11, height: 11, borderRadius: 6,
@@ -194,23 +285,41 @@ function DecisionPanel({ p }: { p: number }) {
                   }}
                 />
                 <span style={{ fontSize: 10, color: active ? B.textHi : B.textMid, fontFamily: FONT }}>
-                  {opt.key} · {opt.label}
+                  {key} · {key === 'A' ? DECISION.optionA : DECISION.optionB}
+                </span>
+                <span style={{ marginLeft: 'auto', fontSize: 8.5, color: B.textLow, fontFamily: FONT, whiteSpace: 'nowrap' }}>
+                  16:9 · v3
                 </span>
               </div>
+              {active && (
+                <span
+                  style={{
+                    position: 'absolute', top: -8, right: 10,
+                    fontSize: 9, fontFamily: FONT, fontWeight: 600,
+                    color: '#FFFFFF', background: B.green,
+                    borderRadius: 5, padding: '2px 8px',
+                    boxShadow: '0 4px 12px rgba(0,0,0,0.4)',
+                  }}
+                >
+                  当前版式
+                </span>
+              )}
             </div>
           );
         })}
-        {/* confirm button / stamp */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minWidth: 96 }}>
+
+        {/* confirm — disabled until a layout is chosen */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minWidth: 104 }}>
           {stamped > 0.5 ? (
             <span
               style={{
                 display: 'inline-flex', alignItems: 'center', gap: 5,
-                fontSize: 11, fontFamily: FONT, fontWeight: 600,
+                fontSize: 10.5, fontFamily: FONT, fontWeight: 600,
                 color: B.accent, border: `1.5px solid ${B.accent}`,
                 borderRadius: 8, padding: '6px 12px',
-                transform: `rotate(-6deg) scale(${lerp(1.4, 1, ease(stamped))})`,
+                transform: `rotate(-7deg) scale(${lerp(1.4, 1, ease(stamped))})`,
                 opacity: stamped,
+                whiteSpace: 'nowrap',
               }}
             >
               <Check size={12} /> {DECISION.stamped}
@@ -219,19 +328,59 @@ function DecisionPanel({ p }: { p: number }) {
             <span
               style={{
                 fontSize: 11, fontFamily: FONT, fontWeight: 600,
-                color: '#FFFFFF', background: B.green,
+                color: chosen ? '#FFFFFF' : B.textLow,
+                background: chosen ? B.green : 'rgba(255,255,255,0.07)',
                 borderRadius: 16, padding: '7px 16px',
-                transform: pressed ? 'scale(0.88)' : 'scale(1)',
-                filter: pressed ? 'brightness(1.25)' : 'none',
-                transition: 'transform 0.15s, filter 0.15s',
+                transform: press ? 'scale(0.86)' : 'scale(1)',
+                filter: press ? 'brightness(1.3)' : 'none',
+                transition: 'all 0.2s',
                 whiteSpace: 'nowrap',
               }}
             >
-              {DECISION.confirm}
+              {chosen ? '确认并应用' : '选择版式后继续'}
             </span>
           )}
         </div>
       </div>
+
+      {/* click ripples */}
+      {[
+        { r: rip1, x: 22, y: 56 },
+        { r: rip2, x: 90, y: 56 },
+      ].map(
+        (rip, i) =>
+          rip.r > 0 &&
+          rip.r < 1 && (
+            <span
+              key={i}
+              style={{
+                position: 'absolute', left: `${rip.x}%`, top: `${rip.y}%`,
+                width: 20, height: 20, borderRadius: 10,
+                border: `1.5px solid ${B.accent}`,
+                transform: `translate(-50%, -50%) scale(${(0.4 + rip.r * 1.8).toFixed(3)})`,
+                opacity: 1 - rip.r,
+                pointerEvents: 'none', zIndex: 3,
+              }}
+            />
+          )
+      )}
+
+      {/* simulated cursor */}
+      {cur.o > 0.01 && (
+        <div
+          style={{
+            position: 'absolute', left: `${cur.x}%`, top: `${cur.y}%`,
+            opacity: cur.o,
+            transform: `scale(${click1 || press ? 0.74 : 1})`,
+            transformOrigin: 'top left',
+            transition: 'transform 0.12s',
+            pointerEvents: 'none', zIndex: 4,
+            filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.6))',
+          }}
+        >
+          <MousePointer2 size={17} color="#0E1712" fill="#FFFFFF" />
+        </div>
+      )}
     </div>
   );
 }
