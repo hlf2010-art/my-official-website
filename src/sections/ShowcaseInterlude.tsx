@@ -101,7 +101,7 @@ export default function ShowcaseInterlude() {
           }}
         >
           <span style={{ color: '#2FD4A7' }}>{interludeConfig.lineA}</span>
-          <span style={{ color: '#E5B45B' }}>{interludeConfig.lineB}</span>
+          <span style={{ color: '#4BD583' }}>{interludeConfig.lineB}</span>
         </div>
 
         {/* thin breathing rule */}
@@ -110,7 +110,7 @@ export default function ShowcaseInterlude() {
             marginTop: isMobile ? 26 : 36,
             width: `${(fadeIn * (isMobile ? 120 : 200)).toFixed(0)}px`,
             height: 1,
-            background: 'linear-gradient(90deg, #2FD4A7, #E5B45B)',
+            background: 'linear-gradient(90deg, #2FD4A7, #4BD583)',
             opacity: op * 0.7,
           }}
         />

@@ -48,7 +48,7 @@ function FragChip({ index, p }: { index: number; p: number }) {
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <Icon size={14} color={B.amber} style={{ flexShrink: 0 }} />
+        <Icon size={14} color={B.accent} style={{ flexShrink: 0 }} />
         <span style={{ fontSize: 12, color: B.textHi, fontFamily: FONT, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
           {f.name}
         </span>
@@ -58,7 +58,7 @@ function FragChip({ index, p }: { index: number; p: number }) {
         <span
           style={{
             fontSize: 9.5, fontFamily: FONT, padding: '1px 8px', borderRadius: 5,
-            color: B.amber, background: B.amberDim, border: `1px solid ${B.amber}44`,
+            color: B.accent, background: B.accentDim, border: `1px solid ${B.accent}44`,
             opacity: seg(tidy, 0.55, 0.9), whiteSpace: 'nowrap',
           }}
         >
@@ -84,14 +84,14 @@ function OutlineRowView({ index, p }: { index: number; p: number }) {
         padding: '10px 14px',
         borderRadius: 10,
         background: spotlight > 0.2 ? B.bgCardHover : B.bgCard,
-        border: `1px solid ${spotlight > 0.3 ? B.amber + 'AA' : B.borderSoft}`,
+        border: `1px solid ${spotlight > 0.3 ? B.accent + 'AA' : B.borderSoft}`,
         boxShadow: spotlight > 0.05 ? `0 10px 34px rgba(229,180,91,${(0.1 * spotlight).toFixed(3)})` : 'none',
         opacity: enter,
         transform: `translateY(${(1 - enter) * 24}px)`,
         transition: 'border-color 0.3s, box-shadow 0.3s, background 0.3s',
       }}
     >
-      <span style={{ fontSize: 15, color: B.amber, fontFamily: `'Cormorant Garamond', serif`, fontWeight: 500, minWidth: 26 }}>
+      <span style={{ fontSize: 15, color: B.accent, fontFamily: `'Cormorant Garamond', serif`, fontWeight: 500, minWidth: 26 }}>
         {row.no}
       </span>
       <span style={{ fontSize: 13, color: B.textHi, fontFamily: FONT, fontWeight: 500 }}>{row.title}</span>
@@ -108,7 +108,7 @@ function OutlineRowView({ index, p }: { index: number; p: number }) {
         <span
           style={{
             fontSize: 9.5, fontFamily: FONT, padding: '2px 8px', borderRadius: 5,
-            color: B.amber, background: B.amberDim, border: `1px solid ${B.amber}66`,
+            color: B.accent, background: B.accentDim, border: `1px solid ${B.accent}66`,
             whiteSpace: 'nowrap', animation: 'briefing-pulse 1s ease-in-out infinite',
           }}
         >
@@ -135,7 +135,7 @@ function DecisionPanel({ p }: { p: number }) {
       style={{
         marginTop: 10,
         background: B.bgCard,
-        border: `1px solid ${stamped > 0.5 ? B.green + '66' : B.amber + '55'}`,
+        border: `1px solid ${stamped > 0.5 ? B.green + '66' : B.accent + '55'}`,
         borderRadius: 12,
         padding: '12px 14px',
         opacity: enter,
@@ -159,8 +159,8 @@ function DecisionPanel({ p }: { p: number }) {
               key={opt.key}
               style={{
                 flex: 1,
-                border: `1.5px solid ${active ? B.amber : B.borderSoft}`,
-                background: active ? B.amberDim : 'rgba(0,0,0,0.2)',
+                border: `1.5px solid ${active ? B.accent : B.borderSoft}`,
+                background: active ? B.accentDim : 'rgba(0,0,0,0.2)',
                 borderRadius: 9,
                 padding: 8,
                 transition: 'all 0.3s',
@@ -169,7 +169,7 @@ function DecisionPanel({ p }: { p: number }) {
               <div style={{ display: 'flex', gap: 4, height: 34, marginBottom: 6 }}>
                 {opt.split ? (
                   <>
-                    <div style={{ flex: 1.2, background: `${B.amber}33`, borderRadius: 3 }} />
+                    <div style={{ flex: 1.2, background: `${B.accent}33`, borderRadius: 3 }} />
                     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 3 }}>
                       <div style={{ flex: 1, background: 'rgba(255,255,255,0.09)', borderRadius: 2 }} />
                       <div style={{ flex: 1, background: 'rgba(255,255,255,0.09)', borderRadius: 2 }} />
@@ -187,8 +187,8 @@ function DecisionPanel({ p }: { p: number }) {
                 <span
                   style={{
                     width: 11, height: 11, borderRadius: 6,
-                    border: `1.5px solid ${active ? B.amber : B.textLow}`,
-                    background: active ? B.amber : 'transparent',
+                    border: `1.5px solid ${active ? B.accent : B.textLow}`,
+                    background: active ? B.accent : 'transparent',
                     transition: 'all 0.25s',
                     flexShrink: 0,
                   }}
@@ -207,7 +207,7 @@ function DecisionPanel({ p }: { p: number }) {
               style={{
                 display: 'inline-flex', alignItems: 'center', gap: 5,
                 fontSize: 11, fontFamily: FONT, fontWeight: 600,
-                color: B.green, border: `1.5px solid ${B.green}`,
+                color: B.accent, border: `1.5px solid ${B.accent}`,
                 borderRadius: 8, padding: '6px 12px',
                 transform: `rotate(-6deg) scale(${lerp(1.4, 1, ease(stamped))})`,
                 opacity: stamped,
@@ -219,7 +219,7 @@ function DecisionPanel({ p }: { p: number }) {
             <span
               style={{
                 fontSize: 11, fontFamily: FONT, fontWeight: 600,
-                color: '#17140E', background: B.amber,
+                color: '#FFFFFF', background: B.green,
                 borderRadius: 16, padding: '7px 16px',
                 transform: pressed ? 'scale(0.88)' : 'scale(1)',
                 filter: pressed ? 'brightness(1.25)' : 'none',
@@ -250,7 +250,7 @@ export default function BriefingBoard({ progress = 1 }: { progress?: number }) {
     <div
       style={{
         fontFamily: FONT,
-        background: `radial-gradient(120% 90% at 10% 0%, ${B.glowAmber}, transparent 55%), linear-gradient(160deg, ${B.bgDeep}, #100E09)`,
+        background: `radial-gradient(120% 90% at 10% 0%, ${B.glowGreen}, transparent 55%), linear-gradient(160deg, ${B.bgDeep}, #090F0C)`,
         border: `1px solid ${B.borderSoft}`,
         borderRadius: 18,
         overflow: 'hidden',
@@ -274,7 +274,7 @@ export default function BriefingBoard({ progress = 1 }: { progress?: number }) {
           简报智能体 · 高管叙事工作台
         </span>
         <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 10, color: B.textLow, letterSpacing: '0.08em' }}>
-          <Sparkles size={11} color={B.amber} /> AI 工作流运行中
+          <Sparkles size={11} color={B.accent} /> AI 工作流运行中
         </span>
       </div>
 
@@ -294,14 +294,14 @@ export default function BriefingBoard({ progress = 1 }: { progress?: number }) {
             return (
               <div key={s} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', position: 'relative', paddingBottom: 22 }}>
                 {i < BSTEPS.length - 1 && (
-                  <span style={{ position: 'absolute', left: 11, top: 26, bottom: 0, width: 1, background: active ? B.amber + '55' : B.borderSoft }} />
+                  <span style={{ position: 'absolute', left: 11, top: 26, bottom: 0, width: 1, background: active ? B.accent + '55' : B.borderSoft }} />
                 )}
                 <span
                   style={{
                     width: 22, height: 22, borderRadius: 11, flexShrink: 0,
-                    border: `1.5px solid ${active ? B.amber : B.border}`,
-                    background: active ? B.amberDim : 'transparent',
-                    color: active ? B.amber : B.textLow,
+                    border: `1.5px solid ${active ? B.accent : B.border}`,
+                    background: active ? B.accentDim : 'transparent',
+                    color: active ? B.accent : B.textLow,
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     fontSize: 10.5, transition: 'all 0.3s',
                   }}
@@ -365,8 +365,8 @@ export default function BriefingBoard({ progress = 1 }: { progress?: number }) {
               style={{
                 marginTop: 10,
                 display: 'flex', alignItems: 'center', gap: 12,
-                background: B.amberDim,
-                border: `1px solid ${B.amber}55`,
+                background: B.accentDim,
+                border: `1px solid ${B.accent}55`,
                 borderRadius: 12,
                 padding: '11px 16px',
                 opacity: exportP,
@@ -379,7 +379,7 @@ export default function BriefingBoard({ progress = 1 }: { progress?: number }) {
                   marginLeft: 'auto',
                   display: 'inline-flex', alignItems: 'center', gap: 6,
                   fontSize: 12, fontFamily: FONT, fontWeight: 600,
-                  color: '#17140E', background: B.amber,
+                  color: '#FFFFFF', background: B.green,
                   borderRadius: 9, padding: '7px 16px', whiteSpace: 'nowrap',
                 }}
               >

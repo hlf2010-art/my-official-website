@@ -1,21 +1,21 @@
-/* Design tokens for the Briefing Agent showcase — warm amber "executive
-   narrative" identity, deliberately distinct from the Copilot's cool teal */
+/* Design tokens for the Briefing Agent showcase — BCG emerald identity
+   (official brand green #147B58, brighter tints derived on the same ladder),
+   deliberately distinct from the Copilot's cool teal */
 
 export const B = {
-  bgDeep: '#17140E',
-  bgCard: '#221E15',
-  bgCardHover: '#2A251A',
-  border: '#3D3524',
+  bgDeep: '#0E1712',
+  bgCard: '#182620',
+  bgCardHover: '#1F3028',
+  border: '#2C4036',
   borderSoft: 'rgba(255,255,255,0.07)',
-  textHi: '#F4EEE2',
-  textMid: '#A89F8C',
-  textLow: '#6B6353',
-  amber: '#E5B45B',
-  amberDim: 'rgba(229,180,91,0.14)',
-  green: '#7BC47F',
-  greenDim: 'rgba(123,196,127,0.14)',
+  textHi: '#EEF3EE',
+  textMid: '#9AA8A0',
+  textLow: '#5C6A62',
+  green: '#147B58', // official BCG green — solid brand moments
+  accent: '#4BD583', // brighter emerald tint for luminous accents on dark
+  accentDim: 'rgba(20,123,88,0.2)',
   info: '#7FA8E0',
-  glowAmber: 'rgba(229,180,91,0.09)',
+  glowGreen: 'rgba(20,123,88,0.12)',
 };
 
 export const FONT = `'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif`;
