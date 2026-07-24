@@ -3,6 +3,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { useConfigs } from '../i18n';
 import { useIsMobile } from '../hooks/useIsMobile';
 import CopilotShowcase from './CopilotShowcase';
+import ShowcaseInterlude from './ShowcaseInterlude';
 import BriefingShowcase from './BriefingShowcase';
 
 interface Props {
@@ -66,8 +67,9 @@ export default function ImmersiveGallery({ onSelect }: Props) {
         </h2>
       </div>
 
-      {/* Lead exhibits — scroll-driven live demos */}
+      {/* Lead exhibits — scroll-driven live demos with a breathing interlude */}
       <CopilotShowcase />
+      <ShowcaseInterlude />
       <BriefingShowcase />
 
       {/* Projects — asymmetric alternating layout on desktop, stacked on mobile */}

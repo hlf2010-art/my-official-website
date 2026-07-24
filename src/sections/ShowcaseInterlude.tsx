@@ -1,0 +1,120 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useConfigs } from '../i18n';
+import { useIsMobile } from '../hooks/useIsMobile';
+
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const seg = (p: number, a: number, b: number) => clamp01((p - a) / (b - a));
+const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+
+/**
+ * Breathing interlude between the two live-demo booths.
+ * A single statement fades in, holds, and releases — colored as a bridge:
+ * copilot teal → briefing amber.
+ */
+export default function ShowcaseInterlude() {
+  const { interludeConfig } = useConfigs();
+  const isMobile = useIsMobile();
+  const trackRef = useRef<HTMLDivElement>(null);
+  const targetRef = useRef(0);
+  const smoothRef = useRef(0);
+  const [progress, setProgress] = useState(0);
+
+  useLayoutEffect(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    const st = ScrollTrigger.create({
+      trigger: el,
+      start: 'top top',
+      end: 'bottom bottom',
+      onUpdate: (self) => {
+        targetRef.current = self.progress;
+      },
+    });
+    return () => st.kill();
+  }, []);
+
+  useEffect(() => {
+    const tick = () => {
+      const t = targetRef.current;
+      const s = smoothRef.current;
+      const next = s + (t - s) * 0.12;
+      if (Math.abs(next - s) > 0.0004 || Math.abs(t - next) < 0.0004) {
+        smoothRef.current = Math.abs(t - next) < 0.0004 ? t : next;
+        setProgress(smoothRef.current);
+      }
+    };
+    gsap.ticker.add(tick);
+    return () => {
+      gsap.ticker.remove(tick);
+    };
+  }, []);
+
+  const p = progress;
+  const fadeIn = ease(seg(p, 0.08, 0.38));
+  const fadeOut = seg(p, 0.66, 0.94);
+  const op = fadeIn * (1 - fadeOut);
+  const drift = (1 - fadeIn) * 34 - fadeOut * 34;
+  const textShadow = '0 2px 24px rgba(0,0,0,0.45)';
+
+  return (
+    <div ref={trackRef} style={{ position: 'relative', height: '180vh' }}>
+      <div
+        style={{
+          position: 'sticky',
+          top: 0,
+          height: '100vh',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '0 6vw',
+          textAlign: 'center',
+        }}
+      >
+        <div
+          className="font-sans-body"
+          style={{
+            fontSize: 11,
+            letterSpacing: '0.35em',
+            textTransform: 'uppercase',
+            color: 'rgba(255,255,255,0.55)',
+            marginBottom: isMobile ? 22 : 30,
+            opacity: op,
+            transform: `translateY(${drift * 0.6}px)`,
+            textShadow,
+          }}
+        >
+          {interludeConfig.kicker}
+        </div>
+        <div
+          className="font-serif-display"
+          style={{
+            fontSize: isMobile ? 'clamp(34px, 8.5vw, 54px)' : 'clamp(44px, 6vw, 88px)',
+            fontWeight: 200,
+            letterSpacing: '0.08em',
+            lineHeight: 1.25,
+            opacity: op,
+            transform: `translateY(${drift}px) scale(${0.97 + fadeIn * 0.03})`,
+            textShadow,
+          }}
+        >
+          <span style={{ color: '#2FD4A7' }}>{interludeConfig.lineA}</span>
+          <span style={{ color: '#E5B45B' }}>{interludeConfig.lineB}</span>
+        </div>
+
+        {/* thin breathing rule */}
+        <div
+          style={{
+            marginTop: isMobile ? 26 : 36,
+            width: `${(fadeIn * (isMobile ? 120 : 200)).toFixed(0)}px`,
+            height: 1,
+            background: 'linear-gradient(90deg, #2FD4A7, #E5B45B)',
+            opacity: op * 0.7,
+          }}
+        />
+      </div>
+    </div>
+  );
+}

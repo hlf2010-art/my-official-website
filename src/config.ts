@@ -113,6 +113,12 @@ export interface CopilotShowcaseConfig {
   scenes: string[]
 }
 
+export interface InterludeConfig {
+  kicker: string
+  lineA: string
+  lineB: string
+}
+
 export interface ChatSuggestion {
   label: string
   prompt: string
@@ -400,6 +406,12 @@ export const briefingShowcaseConfig: CopilotShowcaseConfig = {
     "版式 A 或 B，由人选，不由 AI 选。",
     "确认之后，导出可继续编辑的初稿。",
   ],
+}
+
+export const interludeConfig: InterludeConfig = {
+  kicker: "两个产品，同一条原则",
+  lineA: "AI 起草，",
+  lineB: "人做决策。",
 }
 
 export const chatConfig: ChatConfig = {

@@ -9,6 +9,7 @@ import type {
   FooterConfig,
   ProjectDetailConfig,
   CopilotShowcaseConfig,
+  InterludeConfig,
   ChatConfig,
   ProjectData,
 } from './config'
@@ -282,6 +283,12 @@ export const briefingShowcaseConfig: CopilotShowcaseConfig = {
     "Layout A or B — a person chooses, not the AI.",
     "Confirmed. Export a first draft that stays fully editable.",
   ],
+}
+
+export const interludeConfig: InterludeConfig = {
+  kicker: "Two products, one principle.",
+  lineA: "AI drafts.",
+  lineB: " Humans decide.",
 }
 
 export const chatConfig: ChatConfig = {
