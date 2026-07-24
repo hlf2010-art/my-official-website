@@ -97,6 +97,22 @@ export default function CopilotShowcase() {
           boxSizing: 'border-box',
         }}
       >
+        {/* scroll progress — thin teal rule along the viewport top */}
+        <div
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            height: 2,
+            width: `${(p * 100).toFixed(2)}%`,
+            background: 'linear-gradient(90deg, #1B8A6B, #2FD4A7)',
+            opacity: p > 0.005 && p < 0.995 ? 0.85 : 0,
+            transition: 'opacity 0.4s',
+            zIndex: 10,
+            pointerEvents: 'none',
+          }}
+        />
+
         {/* header */}
         <div style={{ maxWidth: 1120, margin: '0 auto', width: '100%', marginBottom: isMobile ? 14 : 24 }}>
           <div

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Mic, SendHorizonal, ChevronRight, Check, MousePointer2 } from 'lucide-react';
+import { useIsMobile } from '../../hooks/useIsMobile';
 import { C, FONT, ALERTS, STEPS, FLOWS, SUGGESTIONS, SHOWCASE } from './copilotData';
 import type { ChatMsg, RiskAlert } from './copilotData';
 
@@ -203,9 +204,9 @@ function RiskCard({
 /* ---------- chat message ---------- */
 
 function MsgBubble({
-  msg, onAction, pressed = false, stepsShown,
+  msg, onAction, pressed = false, stepsShown, caret = false,
 }: {
-  msg: ChatMsg; onAction?: (a: string) => void; pressed?: boolean; stepsShown?: number;
+  msg: ChatMsg; onAction?: (a: string) => void; pressed?: boolean; stepsShown?: number; caret?: boolean;
 }) {
   const isUser = msg.role === 'user';
   return (
@@ -217,7 +218,10 @@ function MsgBubble({
         borderRadius: isUser ? '12px 12px 4px 12px' : '12px 12px 12px 4px',
         padding: '10px 14px',
       }}>
-        <div style={{ fontSize: 12.5, color: C.textHi, fontFamily: FONT, lineHeight: 1.7 }}>{msg.text}</div>
+        <div style={{ fontSize: 12.5, color: C.textHi, fontFamily: FONT, lineHeight: 1.7 }}>
+          {msg.text}
+          {caret && <span className="copilot-caret" style={{ color: C.teal, marginLeft: 1 }}>▍</span>}
+        </div>
         {msg.steps && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 8 }}>
             {msg.steps.slice(0, stepsShown ?? msg.steps.length).map((s) => (
@@ -297,6 +301,7 @@ interface Props {
 
 export default function CopilotDashboard({ mode, progress = 1 }: Props) {
   const interactive = mode === 'interactive';
+  const isMobile = useIsMobile();
   const p = progress;
 
   const [msgs, setMsgs] = useState<ChatMsg[]>([]);
@@ -554,6 +559,12 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
                   onAction={interactive ? handleAction : undefined}
                   pressed={!interactive && i === 4 && pressP > 0.5 && doneP <= 0.25}
                   stepsShown={!interactive && i === 1 ? stepsShown : undefined}
+                  caret={
+                    !interactive &&
+                    ((i === 0 && chatP > 0.03 && chatP < 1) ||
+                      (i === 2 && diagP > 0 && diagP < 1) ||
+                      (i === 4 && riskP > 0 && riskP < 1))
+                  }
                 />
               ))}
               {typing && (
@@ -620,8 +631,9 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
         </div>
       </div>
 
-      {/* simulated cursor + click ripples — showcase only */}
-      {!interactive &&
+      {/* simulated cursor + click ripples — showcase only, hidden on mobile
+          where the stacked layout makes absolute positions unreliable */}
+      {!interactive && !isMobile &&
         [
           { r: seg(p, 0.405, 0.448), x: 68.5, y: 58 },
           { r: seg(p, 0.938, 0.98), x: 21, y: 84 },
@@ -642,7 +654,7 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
               />
             )
         )}
-      {!interactive &&
+      {!interactive && !isMobile &&
         (() => {
           const cur = cursorAt(p);
           const clicking = (p >= 0.405 && p < 0.43) || (p >= 0.938 && p < 0.96);
@@ -667,6 +679,14 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
         @keyframes copilot-msg-in {
           from { opacity: 0; transform: translateY(10px); }
           to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes copilot-caret-blink {
+          0%, 49% { opacity: 1; }
+          50%, 100% { opacity: 0; }
+        }
+        .copilot-caret {
+          display: inline-block;
+          animation: copilot-caret-blink 0.9s step-end infinite;
         }
         @keyframes copilot-pulse {
           0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(229,72,77,0.5); }

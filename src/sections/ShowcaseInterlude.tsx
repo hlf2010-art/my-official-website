@@ -56,6 +56,7 @@ export default function ShowcaseInterlude() {
   const fadeOut = seg(p, 0.66, 0.94);
   const op = fadeIn * (1 - fadeOut);
   const drift = (1 - fadeIn) * 34 - fadeOut * 34;
+  const hold = seg(p, 0.38, 0.66); // slow inhale during the hold
   const textShadow = '0 2px 24px rgba(0,0,0,0.45)';
 
   return (
@@ -93,7 +94,7 @@ export default function ShowcaseInterlude() {
           style={{
             fontSize: isMobile ? 'clamp(34px, 8.5vw, 54px)' : 'clamp(44px, 6vw, 88px)',
             fontWeight: 200,
-            letterSpacing: '0.08em',
+            letterSpacing: `${(0.08 + hold * 0.06).toFixed(3)}em`,
             lineHeight: 1.25,
             opacity: op,
             transform: `translateY(${drift}px) scale(${0.97 + fadeIn * 0.03})`,

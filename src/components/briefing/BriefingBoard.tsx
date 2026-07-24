@@ -2,6 +2,7 @@ import {
   FileText, Table2, Image as ImageIcon, Mic, FileStack,
   Check, Download, Sparkles, MousePointer2,
 } from 'lucide-react';
+import { useIsMobile } from '../../hooks/useIsMobile';
 import { B, FONT, BSTEPS, FRAGS, OUTLINE, DECISION } from './briefingData';
 
 /* ---------- helpers ---------- */
@@ -218,6 +219,7 @@ function cursorAt(p: number) {
 }
 
 function DecisionPanel({ p }: { p: number }) {
+  const isMobile = useIsMobile();
   const enter = ease(seg(p, 0.72, 0.79));
   const chosen = seg(p, 0.81, 0.835) > 0.5;
   const click1 = p >= 0.812 && p < 0.836;
@@ -257,7 +259,7 @@ function DecisionPanel({ p }: { p: number }) {
         </span>
       </div>
 
-      <div style={{ display: 'flex', gap: 10, alignItems: 'stretch' }}>
+      <div className="briefing-options" style={{ display: 'flex', gap: 10, alignItems: 'stretch' }}>
         {(['A', 'B'] as const).map((key) => {
           const active = key === 'A' && chosen;
           return (
@@ -309,7 +311,7 @@ function DecisionPanel({ p }: { p: number }) {
         })}
 
         {/* confirm — disabled until a layout is chosen */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minWidth: 104 }}>
+        <div className="briefing-confirm" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minWidth: 104 }}>
           {stamped > 0.5 ? (
             <span
               style={{
@@ -343,11 +345,12 @@ function DecisionPanel({ p }: { p: number }) {
         </div>
       </div>
 
-      {/* click ripples */}
-      {[
-        { r: rip1, x: 22, y: 56 },
-        { r: rip2, x: 90, y: 56 },
-      ].map(
+      {/* click ripples — hidden on mobile (stacked layout shifts positions) */}
+      {!isMobile &&
+        [
+          { r: rip1, x: 22, y: 56 },
+          { r: rip2, x: 90, y: 56 },
+        ].map(
         (rip, i) =>
           rip.r > 0 &&
           rip.r < 1 && (
@@ -365,8 +368,8 @@ function DecisionPanel({ p }: { p: number }) {
           )
       )}
 
-      {/* simulated cursor */}
-      {cur.o > 0.01 && (
+      {/* simulated cursor — desktop only */}
+      {!isMobile && cur.o > 0.01 && (
         <div
           style={{
             position: 'absolute', left: `${cur.x}%`, top: `${cur.y}%`,
@@ -546,6 +549,8 @@ export default function BriefingBoard({ progress = 1 }: { progress?: number }) {
         }
         @media (max-width: 720px) {
           .briefing-rail { display: none; }
+          .briefing-options { flex-direction: column; }
+          .briefing-confirm { min-height: 52px; }
         }
       `}</style>
     </div>
