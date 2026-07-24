@@ -38,7 +38,7 @@ export interface RiskAlert {
   issue: string;
   kind: string;
   reporter: string;
-  hasChart?: boolean;
+  chart?: 'trend' | 'bars';
 }
 
 export const ALERTS: RiskAlert[] = [
@@ -51,6 +51,7 @@ export const ALERTS: RiskAlert[] = [
     issue: '機臺 NO.933008：生產任務 PE_96624 出現 5 個飛邊產品',
     kind: '產品質量問題',
     reporter: '李師傅',
+    chart: 'bars',
   },
   {
     id: 'a2',
@@ -61,7 +62,7 @@ export const ALERTS: RiskAlert[] = [
     issue: '機臺 NO.933010：成品長度趨勢下降並逼近警告下限，請協助排查風險',
     kind: '成品質量監控',
     reporter: '系統',
-    hasChart: true,
+    chart: 'trend',
   },
   {
     id: 'a3',

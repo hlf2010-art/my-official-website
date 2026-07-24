@@ -112,7 +112,7 @@ function RiskCard({
         </span>
       </div>
       <div style={{ fontSize: 12.5, color: C.textHi, fontFamily: FONT, lineHeight: 1.6 }}>{alert.issue}</div>
-      {alert.hasChart && (
+      {alert.chart === 'trend' && (
         <svg width="100%" height="46" viewBox="0 0 260 46" preserveAspectRatio="none" style={{ margin: '2px 0' }}>
           <line x1="0" y1="10" x2="260" y2="10" stroke={C.danger} strokeWidth="1" strokeDasharray="4 4" opacity="0.6" />
           <line x1="0" y1="38" x2="260" y2="38" stroke={C.warn} strokeWidth="1" strokeDasharray="4 4" opacity="0.6" />
@@ -121,6 +121,31 @@ function RiskCard({
             fill="none" stroke={C.teal} strokeWidth="2"
           />
           <rect x="196" y="18" width="34" height="18" fill={C.warn} opacity="0.18" rx="3" />
+        </svg>
+      )}
+      {alert.chart === 'bars' && (
+        <svg width="100%" height="46" viewBox="0 0 260 46" preserveAspectRatio="none" style={{ margin: '2px 0' }}>
+          {/* 警告閾值：單週期 ≥2 件 */}
+          <line x1="0" y1="28.8" x2="260" y2="28.8" stroke={C.warn} strokeWidth="1" strokeDasharray="4 4" opacity="0.6" />
+          {[0, 1, 0, 1, 5].map((v, i) => {
+            const x = 16 + i * 50;
+            const h = v * 5.6;
+            const last = i === 4;
+            return (
+              <g key={i}>
+                <rect
+                  x={x} y={40 - h} width="30" height={Math.max(h, 1.5)} rx="2"
+                  fill={last ? C.danger : C.teal} opacity={last ? 0.95 : 0.5}
+                />
+                {last && (
+                  <text x={x + 15} y={40 - h - 5} textAnchor="middle" fill={C.danger} fontSize="10" fontWeight="600" fontFamily={FONT}>
+                    5 件
+                  </text>
+                )}
+              </g>
+            );
+          })}
+          <line x1="0" y1="40" x2="260" y2="40" stroke={C.borderSoft} strokeWidth="1" />
         </svg>
       )}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: 'auto' }}>
