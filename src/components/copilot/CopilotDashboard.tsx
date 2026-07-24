@@ -511,6 +511,7 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
           {shownMsgs.length > 0 && (
             <div
               ref={scrollRef}
+              className="copilot-chat-scroll"
               style={{
                 display: 'flex', flexDirection: 'column', gap: 10,
                 maxHeight: 300, overflowY: 'auto',
