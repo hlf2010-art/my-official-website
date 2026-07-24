@@ -6,10 +6,16 @@ import { useConfigs } from '../i18n';
 import { useIsMobile } from '../hooks/useIsMobile';
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const ease = (t: number) => 1 - Math.pow(1 - t, 3);
 
 /* Scene captions crossfade at these scroll-progress centers */
 const SCENE_CENTERS = [0.13, 0.28, 0.5, 0.68, 0.85, 0.95];
 const SCENE_WIDTH = 0.07;
+
+/* Camera pan: as the conversation plays, the whole dashboard glides up so
+   the chat area enters the viewport (donut/cards exit top). */
+const PAN_START = 0.44;
+const PAN_END = 0.74;
 
 /**
  * Scroll-driven live demo of the Manufacturing Copilot.
@@ -22,9 +28,11 @@ export default function CopilotShowcase() {
   const { copilotShowcaseConfig } = useConfigs();
   const isMobile = useIsMobile();
   const trackRef = useRef<HTMLDivElement>(null);
+  const dashRef = useRef<HTMLDivElement>(null);
   const targetRef = useRef(0);
   const smoothRef = useRef(0);
   const [progress, setProgress] = useState(0);
+  const [shift, setShift] = useState(0);
 
   useLayoutEffect(() => {
     const el = trackRef.current;
@@ -49,6 +57,14 @@ export default function CopilotShowcase() {
       if (Math.abs(next - s) > 0.0004 || Math.abs(t - next) < 0.0004) {
         smoothRef.current = Math.abs(t - next) < 0.0004 ? t : next;
         setProgress(smoothRef.current);
+      }
+      /* camera pan follows the conversation — measured, not guessed */
+      const p = smoothRef.current;
+      const el = dashRef.current;
+      if (el) {
+        const need = Math.max(0, el.offsetTop + el.offsetHeight + 28 - window.innerHeight);
+        const nextShift = ease(clamp01((p - PAN_START) / (PAN_END - PAN_START))) * need;
+        setShift((prev) => (Math.abs(prev - nextShift) > 0.5 ? nextShift : prev));
       }
     };
     gsap.ticker.add(tick);
@@ -152,8 +168,17 @@ export default function CopilotShowcase() {
           </div>
         </div>
 
-        {/* dashboard */}
-        <div style={{ maxWidth: 1120, margin: '0 auto', width: '100%' }}>
+        {/* dashboard — pans up as the conversation plays */}
+        <div
+          ref={dashRef}
+          style={{
+            maxWidth: 1120,
+            margin: '0 auto',
+            width: '100%',
+            transform: `translateY(${(-shift).toFixed(1)}px)`,
+            willChange: 'transform',
+          }}
+        >
           <CopilotDashboard mode="showcase" progress={p} />
         </div>
       </div>
