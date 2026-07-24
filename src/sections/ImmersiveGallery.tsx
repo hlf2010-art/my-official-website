@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { useConfigs } from '../i18n';
 import { useIsMobile } from '../hooks/useIsMobile';
+import CopilotShowcase from './CopilotShowcase';
 
 interface Props {
   onSelect: (id: string) => void;
@@ -64,11 +65,15 @@ export default function ImmersiveGallery({ onSelect }: Props) {
         </h2>
       </div>
 
+      {/* Lead exhibit — scroll-driven live demo of the Manufacturing Copilot */}
+      <CopilotShowcase />
+
       {/* Projects — asymmetric alternating layout on desktop, stacked on mobile */}
       <div
         style={{
           position: 'relative',
           padding: '0 2rem',
+          marginTop: isMobile ? '8vh' : '12vh',
         }}
       >
         {PROJECTS.map((project, i) => {

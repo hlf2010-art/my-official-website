@@ -8,7 +8,6 @@ import ChatWidget from './components/ChatWidget';
 import HeroField from './sections/HeroField';
 import PhilosophyCarousel from './sections/PhilosophyCarousel';
 import ImmersiveGallery from './sections/ImmersiveGallery';
-import CopilotShowcase from './sections/CopilotShowcase';
 import MediumsGlossary from './sections/MediumsGlossary';
 import Experience from './sections/Experience';
 import Footer from './sections/Footer';
@@ -118,10 +117,6 @@ function App() {
 
       <div id="gallery" style={{ position: 'relative', zIndex: 3 }}>
         <ImmersiveGallery onSelect={handleSelectProject} />
-      </div>
-
-      <div id="copilot-demo" style={{ position: 'relative', zIndex: 4 }}>
-        <CopilotShowcase />
       </div>
 
       <div style={{ position: 'relative', zIndex: 50 }}>
