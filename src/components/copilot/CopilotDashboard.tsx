@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Mic, SendHorizonal, ChevronRight, Check } from 'lucide-react';
+import { Mic, SendHorizonal, ChevronRight, Check, MousePointer2 } from 'lucide-react';
 import { C, FONT, ALERTS, STEPS, FLOWS, SUGGESTIONS, SHOWCASE } from './copilotData';
 import type { ChatMsg, RiskAlert } from './copilotData';
 
@@ -8,6 +8,34 @@ import type { ChatMsg, RiskAlert } from './copilotData';
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const seg = (p: number, a: number, b: number) => clamp01((p - a) / (b - a));
 const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+/* simulated cursor — glides to 「去解決」 then to 「採納建議」, with clicks */
+const CURSOR_KEYS = [
+  { p: 0.3, x: 88, y: 96, o: 0 },
+  { p: 0.345, x: 77, y: 74, o: 1 },
+  { p: 0.4, x: 68.5, y: 58, o: 1 },
+  { p: 0.43, x: 68.5, y: 58, o: 1 },
+  { p: 0.48, x: 82, y: 82, o: 0 },
+  { p: 0.895, x: 82, y: 82, o: 0 },
+  { p: 0.912, x: 36, y: 82, o: 1 },
+  { p: 0.938, x: 21, y: 84, o: 1 },
+  { p: 0.96, x: 21, y: 84, o: 1 },
+  { p: 0.99, x: 42, y: 68, o: 0 },
+  { p: 1.01, x: 42, y: 68, o: 0 },
+];
+
+function cursorAt(p: number) {
+  for (let i = 0; i < CURSOR_KEYS.length - 1; i++) {
+    const a = CURSOR_KEYS[i];
+    const b = CURSOR_KEYS[i + 1];
+    if (p <= b.p) {
+      const t = ease(clamp01((p - a.p) / (b.p - a.p)));
+      return { x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), o: lerp(a.o, b.o, t) };
+    }
+  }
+  return CURSOR_KEYS[CURSOR_KEYS.length - 1];
+}
 
 function levelColor(l: string) {
   return l === '高' ? C.danger : l === '中' ? C.warn : C.teal;
@@ -402,6 +430,7 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
   return (
     <div
       style={{
+        position: 'relative',
         fontFamily: FONT,
         background: `radial-gradient(120% 90% at 8% 0%, ${C.glowOrange}, transparent 55%), radial-gradient(100% 80% at 100% 100%, ${C.glowTeal}, transparent 55%), linear-gradient(160deg, ${C.bgDeep}, #0E1220)`,
         border: `1px solid ${C.borderSoft}`,
@@ -590,6 +619,49 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
           )}
         </div>
       </div>
+
+      {/* simulated cursor + click ripples — showcase only */}
+      {!interactive &&
+        [
+          { r: seg(p, 0.405, 0.448), x: 68.5, y: 58 },
+          { r: seg(p, 0.938, 0.98), x: 21, y: 84 },
+        ].map(
+          (rip, i) =>
+            rip.r > 0 &&
+            rip.r < 1 && (
+              <span
+                key={i}
+                style={{
+                  position: 'absolute', left: `${rip.x}%`, top: `${rip.y}%`,
+                  width: 20, height: 20, borderRadius: 10,
+                  border: `1.5px solid ${C.teal}`,
+                  transform: `translate(-50%, -50%) scale(${(0.4 + rip.r * 1.8).toFixed(3)})`,
+                  opacity: 1 - rip.r,
+                  pointerEvents: 'none', zIndex: 5,
+                }}
+              />
+            )
+        )}
+      {!interactive &&
+        (() => {
+          const cur = cursorAt(p);
+          const clicking = (p >= 0.405 && p < 0.43) || (p >= 0.938 && p < 0.96);
+          return cur.o > 0.01 ? (
+            <div
+              style={{
+                position: 'absolute', left: `${cur.x}%`, top: `${cur.y}%`,
+                opacity: cur.o,
+                transform: `scale(${clicking ? 0.74 : 1})`,
+                transformOrigin: 'top left',
+                transition: 'transform 0.12s',
+                pointerEvents: 'none', zIndex: 6,
+                filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.6))',
+              }}
+            >
+              <MousePointer2 size={17} color="#0E1220" fill="#FFFFFF" />
+            </div>
+          ) : null;
+        })()}
 
       <style>{`
         @keyframes copilot-msg-in {
