@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { X, Send, Sparkles, Copy, Check, Mail, MessageCircle, Phone } from 'lucide-react';
+import { X, Send, Sparkles, Copy, Check, Mail, MessageCircle, Phone, Maximize2, Minimize2 } from 'lucide-react';
 import { useConfigs, useLang } from '../i18n';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { lenisStore } from '../lib/lenis';
+import { Markdown } from '../lib/markdown';
 
 interface Msg {
   role: 'user' | 'assistant';
@@ -42,6 +43,7 @@ export default function ChatWidget() {
   const isMobile = useIsMobile();
 
   const [open, setOpen] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const [pillVisible, setPillVisible] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState('');
@@ -234,12 +236,15 @@ export default function ChatWidget() {
             aria-label={chatConfig.panelTitle}
             style={{
               position: 'absolute',
-              right: isMobile ? 0 : '24px',
-              bottom: isMobile ? 0 : '24px',
+              right: isMobile ? 0 : expanded ? '50%' : '24px',
+              bottom: isMobile ? 0 : expanded ? '50%' : '24px',
               top: isMobile ? 0 : 'auto',
               left: isMobile ? 0 : 'auto',
-              width: isMobile ? '100%' : '400px',
-              height: isMobile ? '100dvh' : 'min(640px, 84vh)',
+              transform: !isMobile && expanded ? 'translate(50%, 50%)' : 'none',
+              width: isMobile ? '100%' : expanded ? 'min(880px, 94vw)' : '400px',
+              height: isMobile ? '100dvh' : expanded ? 'min(820px, 92dvh)' : 'min(640px, 84vh)',
+              transition:
+                'width 0.55s cubic-bezier(0.22,1,0.36,1), height 0.55s cubic-bezier(0.22,1,0.36,1), right 0.55s cubic-bezier(0.22,1,0.36,1), bottom 0.55s cubic-bezier(0.22,1,0.36,1), transform 0.55s cubic-bezier(0.22,1,0.36,1)',
               background: 'rgba(5,10,15,0.9)',
               backdropFilter: 'blur(24px)',
               WebkitBackdropFilter: 'blur(24px)',
@@ -291,9 +296,35 @@ export default function ChatWidget() {
                   </p>
                 </div>
               </div>
-              <button
-                onClick={() => setOpen(false)}
-                aria-label="Close"
+              <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                {!isMobile && (
+                  <button
+                    onClick={() => setExpanded((v) => !v)}
+                    aria-label={expanded ? 'Collapse' : 'Expand'}
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      color: 'rgba(237,232,228,0.6)',
+                      cursor: 'pointer',
+                      padding: '4px',
+                      transition: 'color 0.3s cubic-bezier(0.22,1,0.36,1), transform 0.2s cubic-bezier(0.22,1,0.36,1)',
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.color = '#EDE8E4';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.color = 'rgba(237,232,228,0.6)';
+                    }}
+                  >
+                    {expanded ? <Minimize2 size={16} strokeWidth={1.5} /> : <Maximize2 size={16} strokeWidth={1.5} />}
+                  </button>
+                )}
+                <button
+                  onClick={() => {
+                    setOpen(false);
+                    setExpanded(false);
+                  }}
+                  aria-label="Close"
                 style={{
                   background: 'none',
                   border: 'none',
@@ -304,6 +335,7 @@ export default function ChatWidget() {
               >
                 <X size={18} strokeWidth={1.5} />
               </button>
+              </div>
             </div>
 
             {/* Messages */}
@@ -375,7 +407,7 @@ export default function ChatWidget() {
 
               {messages.map((m, i) =>
                 m.role === 'user' ? (
-                  <div key={i} style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                  <div key={i} className="chat-msg-in" style={{ display: 'flex', justifyContent: 'flex-end' }}>
                     <div
                       className="font-sans-body"
                       style={{
@@ -397,6 +429,7 @@ export default function ChatWidget() {
                 ) : (
                   <div
                     key={i}
+                    className="chat-msg-in"
                     style={{ display: 'flex', alignItems: 'flex-start', gap: 10, position: 'relative' }}
                     onMouseEnter={() => setHoveredMsg(i)}
                     onMouseLeave={() => setHoveredMsg(null)}
@@ -426,10 +459,12 @@ export default function ChatWidget() {
                             lineHeight: 1.9,
                             fontWeight: 300,
                             color: 'rgba(237,232,228,0.85)',
-                            whiteSpace: 'pre-wrap',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: 6,
                           }}
                         >
-                          {m.content}
+                          <Markdown text={m.content} />
                           {busy && i === messages.length - 1 && (
                             <span className="chat-caret" style={{ color: '#30B0D0' }}>
                               ▍

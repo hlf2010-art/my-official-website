@@ -264,6 +264,20 @@
   display: inline-block;
   animation: chatDotBounce 1.1s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
+/* Message entrance — fade + rise on mount */
+@keyframes chatMsgIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.chat-msg-in {
+  animation: chatMsgIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
 .chat-pill:hover {
   border-color: rgba(48, 176, 208, 0.7);
 }
