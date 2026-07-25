@@ -120,158 +120,98 @@ export default function ImmersiveGallery({ onSelect }: Props) {
           </h3>
         </div>
 
-        {archiveProjects.map((project, i) => {
-          const isLeft = i % 2 === 0;
-          return (
-            <div
-              key={project.id}
-              style={{
-                display: 'flex',
-                justifyContent: isMobile ? 'flex-start' : isLeft ? 'flex-start' : 'flex-end',
-                marginTop: isMobile
-                  ? 0
-                  : i === 0
-                    ? 0
-                    : i === 1
-                      ? '-32vh'
-                      : '-14vh',
-                marginBottom: isMobile ? '12vh' : 0,
-                paddingLeft: isMobile ? 0 : isLeft ? '5vw' : '40vw',
-                paddingRight: isMobile ? 0 : isLeft ? '40vw' : '5vw',
-              }}
-            >
+        {/* Index list — one line per project, catalog-style */}
+        <div>
+          {archiveProjects.map((project, i) => {
+            const client = project.meta.find((m) => m.label === '客户' || m.label === 'Client')?.value ?? '';
+            const outcome = project.meta.find((m) => m.label === '成果' || m.label === 'Outcome')?.value ?? '';
+            const hovered = hoveredId === project.id;
+            return (
               <div
-                style={{
-                  width: isMobile ? '100%' : '45vw',
-                  maxWidth: 600,
-                }}
+                key={project.id}
+                onClick={() => onSelect(project.id)}
                 onMouseEnter={() => setHoveredId(project.id)}
                 onMouseLeave={() => setHoveredId(null)}
+                style={{
+                  display: 'flex',
+                  flexDirection: isMobile ? 'column' : 'row',
+                  alignItems: isMobile ? 'flex-start' : 'baseline',
+                  justifyContent: 'space-between',
+                  gap: isMobile ? 6 : 24,
+                  padding: isMobile ? '18px 0' : '26px 0',
+                  borderTop: i === 0 ? '1px solid rgba(255,255,255,0.14)' : 'none',
+                  borderBottom: '1px solid rgba(255,255,255,0.14)',
+                  cursor: 'pointer',
+                  background: hovered ? 'rgba(255,255,255,0.03)' : 'transparent',
+                  transition: 'background 0.4s cubic-bezier(0.22,1,0.36,1)',
+                }}
               >
+                <div style={{ display: 'flex', alignItems: 'baseline', gap: isMobile ? 10 : 16, flexWrap: 'wrap' }}>
+                  <h3
+                    className="font-serif-display"
+                    style={{
+                      fontSize: isMobile ? 18 : 22,
+                      fontWeight: 300,
+                      color: '#ffffff',
+                      letterSpacing: '0.06em',
+                      margin: 0,
+                      textShadow,
+                      transform: hovered ? 'translateX(6px)' : 'translateX(0)',
+                      transition: 'transform 0.45s cubic-bezier(0.22,1,0.36,1)',
+                    }}
+                  >
+                    {project.title}
+                  </h3>
+                  <span
+                    className="font-sans-body"
+                    style={{
+                      fontSize: 12,
+                      fontWeight: 300,
+                      color: 'rgba(255,255,255,0.72)',
+                      letterSpacing: '0.04em',
+                      textShadow,
+                    }}
+                  >
+                    {client}
+                  </span>
+                </div>
                 <div
-                  onClick={() => onSelect(project.id)}
                   style={{
-                    width: '100%',
-                    aspectRatio: '1024 / 1536',
-                    position: 'relative',
-                    overflow: 'hidden',
-                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'baseline',
+                    gap: isMobile ? 10 : 18,
+                    flexShrink: 0,
                   }}
                 >
-                  <img
-                    src={project.image}
-                    alt={project.title}
+                  <span
+                    className="font-sans-body"
                     style={{
-                      width: '100%',
-                      height: '100%',
-                      objectFit: 'cover',
-                      display: 'block',
-                      transition: 'transform 0.6s ease',
+                      fontSize: 11,
+                      fontWeight: 300,
+                      color: 'rgba(255,255,255,0.5)',
+                      letterSpacing: '0.08em',
+                      textShadow,
                     }}
-                    loading="lazy"
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.transform = 'scale(1.03)';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.transform = 'scale(1)';
+                  >
+                    {project.year} · {outcome}
+                  </span>
+                  <ArrowUpRight
+                    size={15}
+                    strokeWidth={1.5}
+                    color="#30B0D0"
+                    style={{
+                      alignSelf: 'center',
+                      opacity: hovered || isMobile ? 1 : 0,
+                      transform: hovered || isMobile ? 'translate(0, 0)' : 'translate(-4px, 4px)',
+                      transition:
+                        'opacity 0.4s cubic-bezier(0.22,1,0.36,1), transform 0.4s cubic-bezier(0.22,1,0.36,1)',
                     }}
                   />
                 </div>
-
-                {/* Meta */}
-                <div
-                  style={{
-                    marginTop: 24,
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'flex-start',
-                  }}
-                >
-                  <div>
-                    <div
-                      className="font-sans-body"
-                      style={{
-                        fontSize: 10,
-                        letterSpacing: '0.2em',
-                        color: 'rgba(255,255,255,0.6)',
-                        textTransform: 'uppercase',
-                        marginBottom: 8,
-                        textShadow,
-                      }}
-                    >
-                      {project.id}
-                    </div>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
-                      <h3
-                        className="font-serif-display"
-                        onClick={() => onSelect(project.id)}
-                        style={{
-                          fontSize: 20,
-                          fontWeight: 300,
-                          color: '#ffffff',
-                          letterSpacing: '0.08em',
-                          margin: 0,
-                          textShadow,
-                          cursor: 'pointer',
-                          display: 'inline-block',
-                          borderBottom: '1px solid transparent',
-                          transition: 'border-color 0.3s ease',
-                        }}
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.borderBottomColor = 'rgba(255,255,255,0.55)';
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.borderBottomColor = 'transparent';
-                        }}
-                      >
-                        {project.title}
-                      </h3>
-                      <ArrowUpRight
-                        size={16}
-                        strokeWidth={1.5}
-                        color="#30B0D0"
-                        style={{
-                          opacity: hoveredId === project.id || isMobile ? 1 : 0,
-                          transform:
-                            hoveredId === project.id || isMobile
-                              ? 'translate(0, 0)'
-                              : 'translate(-5px, 5px)',
-                          transition:
-                            'opacity 0.4s cubic-bezier(0.22,1,0.36,1), transform 0.4s cubic-bezier(0.22,1,0.36,1)',
-                        }}
-                      />
-                    </span>
-                  </div>
-                  <div style={{ textAlign: 'right' }}>
-                    <div
-                      className="font-sans-body"
-                      style={{
-                        fontSize: 10,
-                        letterSpacing: '0.15em',
-                        color: 'rgba(255,255,255,0.6)',
-                        textShadow,
-                      }}
-                    >
-                      {project.location}
-                    </div>
-                    <div
-                      className="font-sans-body"
-                      style={{
-                        fontSize: 10,
-                        letterSpacing: '0.15em',
-                        color: 'rgba(255,255,255,0.6)',
-                        marginTop: 4,
-                        textShadow,
-                      }}
-                    >
-                      {project.year}
-                    </div>
-                  </div>
-                </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
     </section>
   );
