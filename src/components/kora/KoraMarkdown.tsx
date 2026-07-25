@@ -3,9 +3,21 @@ import { K } from './koraData';
 
 /* Minimal markdown renderer for Nora's chat bubbles (light theme):
  * **bold**, `code`, [links](url), bare URLs, unordered/ordered lists,
- * paragraphs and blank-line spacing. No italic (CJK-hostile). */
+ * paragraphs and blank-line spacing. No italic (CJK-hostile).
+ *
+ * Links with a custom non-http scheme (e.g. [Wei Chen](candidate:c1)) are
+ * interactive deep-links: rendered as inline buttons and routed to onOpen
+ * instead of navigating away. */
 
-function renderInline(text: string): React.ReactNode[] {
+export type MdOpenHandler = (href: string) => void;
+
+const linkStyle: React.CSSProperties = {
+  color: K.indigo,
+  textDecoration: 'none',
+  borderBottom: `1px solid rgba(79,70,229,0.35)`,
+};
+
+function renderInline(text: string, onOpen?: MdOpenHandler): React.ReactNode[] {
   const nodes: React.ReactNode[] = [];
   const regex =
     /(\*\*[^*]+\*\*)|(`[^`]+`)|(\[[^\]]+\]\([^)\s]+\))|(https?:\/\/[^\s)，。；]+)/g;
@@ -18,7 +30,7 @@ function renderInline(text: string): React.ReactNode[] {
     if (tok.startsWith('**')) {
       nodes.push(
         <strong key={k++} style={{ fontWeight: 700, color: K.textHi }}>
-          {tok.slice(2, -2)}
+          {renderInline(tok.slice(2, -2), onOpen)}
         </strong>
       );
     } else if (tok.startsWith('`')) {
@@ -41,21 +53,41 @@ function renderInline(text: string): React.ReactNode[] {
     } else if (tok.startsWith('[')) {
       const mm = tok.match(/^\[([^\]]+)\]\(([^)]+)\)/);
       if (mm) {
-        nodes.push(
-          <a
-            key={k++}
-            href={mm[2]}
-            target="_blank"
-            rel="noreferrer"
-            style={{
-              color: K.indigo,
-              textDecoration: 'none',
-              borderBottom: `1px solid rgba(79,70,229,0.35)`,
-            }}
-          >
-            {mm[1]}
-          </a>
-        );
+        const [, label, href] = mm;
+        if (!/^https?:\/\//i.test(href)) {
+          /* custom scheme — deep-link inside the board, not a navigation */
+          nodes.push(
+            onOpen ? (
+              <button
+                key={k++}
+                onClick={() => onOpen(href)}
+                className="kora-press"
+                style={{
+                  ...linkStyle,
+                  background: 'none',
+                  border: 'none',
+                  borderBottom: linkStyle.borderBottom,
+                  padding: 0,
+                  font: 'inherit',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                {label}
+              </button>
+            ) : (
+              <span key={k++} style={{ ...linkStyle, fontWeight: 600 }}>
+                {label}
+              </span>
+            )
+          );
+        } else {
+          nodes.push(
+            <a key={k++} href={href} target="_blank" rel="noreferrer" style={linkStyle}>
+              {label}
+            </a>
+          );
+        }
       } else nodes.push(tok);
     } else {
       nodes.push(
@@ -64,12 +96,7 @@ function renderInline(text: string): React.ReactNode[] {
           href={tok}
           target="_blank"
           rel="noreferrer"
-          style={{
-            color: K.indigo,
-            textDecoration: 'none',
-            borderBottom: `1px solid rgba(79,70,229,0.35)`,
-            wordBreak: 'break-all',
-          }}
+          style={{ ...linkStyle, wordBreak: 'break-all' }}
         >
           {tok}
         </a>
@@ -81,7 +108,7 @@ function renderInline(text: string): React.ReactNode[] {
   return nodes;
 }
 
-export function KoraMarkdown({ text }: { text: string }) {
+export function KoraMarkdown({ text, onOpen }: { text: string; onOpen?: MdOpenHandler }) {
   const lines = text.split('\n');
   const blocks: React.ReactNode[] = [];
   let list: { ordered: boolean; items: string[] } | null = null;
@@ -89,7 +116,7 @@ export function KoraMarkdown({ text }: { text: string }) {
   const flush = () => {
     if (!list) return;
     const items = list.items;
-    const inner = items.map((it, i) => <li key={i}>{renderInline(it)}</li>);
+    const inner = items.map((it, i) => <li key={i}>{renderInline(it, onOpen)}</li>);
     const style: React.CSSProperties = {
       margin: '3px 0',
       paddingLeft: 16,
@@ -127,7 +154,7 @@ export function KoraMarkdown({ text }: { text: string }) {
       if (line.trim()) {
         blocks.push(
           <p key={idx} style={{ margin: 0 }}>
-            {renderInline(line)}
+            {renderInline(line, onOpen)}
           </p>
         );
       } else {

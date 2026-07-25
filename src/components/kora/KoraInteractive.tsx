@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  Search, Sparkles, Check, ChevronRight, X, SendHorizonal, Mic, Clock, Globe, Paperclip, Calendar, MapPin,
+  Search, Sparkles, Check, ChevronLeft, ChevronRight, X, SendHorizonal, Mic, Clock, Globe, Paperclip, Calendar, MapPin,
 } from 'lucide-react';
 import { RadarCard, UploadCard, TrackerRow, Avatar, MatchCard } from './KoraBoard';
 import { KoraMarkdown } from './KoraMarkdown';
@@ -225,7 +225,7 @@ export default function KoraInteractive() {
   const [empMsgs, setEmpMsgs] = useState<EmpMsg[]>([
     {
       role: 'ai',
-      text: `I ranked **${CANDIDATES.length} candidates** for "${SEARCH_TEXT}" — **Wei Chen** leads at **90%**.\n\nOpen a profile, or reject anyone who misses the bar and tell me why — I re-weight the board in real time.`,
+      text: `I ranked **${CANDIDATES.length} candidates** for "${SEARCH_TEXT}" — [Wei Chen](candidate:c1) leads at **90%**.\n\nOpen a profile, or reject anyone who misses the bar and tell me why — I re-weight the board in real time.`,
       done: true,
     },
   ]);
@@ -270,11 +270,40 @@ export default function KoraInteractive() {
   );
   if (rejected.size > 0) shownCandidates.push(REPLACEMENT);
 
+  /* prev/next inside the profile drawer — follows the ranked board order */
+  const drawerIndex = drawer ? shownCandidates.findIndex((c) => c.id === drawer.id) : -1;
+  const goDrawer = (offset: number) => {
+    if (drawerIndex < 0) return;
+    const next = shownCandidates[drawerIndex + offset];
+    if (next) { setDrawer(next); setInvited(false); }
+  };
+
+  /* keyboard: ←/→ flips profiles, Esc closes — ignored while typing in any field */
+  useEffect(() => {
+    if (!drawer) return;
+    const onKey = (e: KeyboardEvent) => {
+      const el = document.activeElement;
+      if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) return;
+      if (e.key === 'Escape') setDrawer(null);
+      else if (e.key === 'ArrowLeft') goDrawer(-1);
+      else if (e.key === 'ArrowRight') goDrawer(1);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
   const showToast = (text: string) => {
     setToastText(text);
     setToast(true);
     if (toastTimer.current) window.clearTimeout(toastTimer.current);
     toastTimer.current = window.setTimeout(() => setToast(false), 2600);
+  };
+
+  /* deep-links from chat markdown, e.g. [Wei Chen](candidate:c1) → profile drawer */
+  const openChatLink = (href: string) => {
+    if (!href.startsWith('candidate:')) return;
+    const c = [...CANDIDATES, REPLACEMENT].find((x) => x.id === href.slice('candidate:'.length));
+    if (c) { setDrawer(c); setInvited(false); }
   };
 
   const later = (fn: () => void, ms: number) => { chatEventTimer.current.push(window.setTimeout(fn, ms)); };
@@ -302,11 +331,11 @@ export default function KoraInteractive() {
 
   const empReply = (text: string): string => {
     if (/visa|sponsor|h-?1b/i.test(text))
-      return '**No sponsorship needed:**\n- Corey Wang\n- Jiale Li\n\n**Needs H-1B sponsorship:**\n- Wei Chen\n- Amanda Bai\n- Lily Tang\n\nI flag this early so the offer stage never surprises you.';
+      return '**No sponsorship needed:**\n- [Corey Wang](candidate:c3)\n- [Jiale Li](candidate:c5)\n\n**Needs H-1B sponsorship:**\n- [Wei Chen](candidate:c1)\n- [Amanda Bai](candidate:c2)\n- [Lily Tang](candidate:c4)\n\nI flag this early so the offer stage never surprises you.';
     if (/timezone|overlap|gmt|hour/i.test(text))
-      return '**Lily Tang** offers the widest window — **6h with Berlin**.\n\n- Wei Chen, Corey Wang, Jiale Li — **4h with SF**\n- Amanda Bai — **5h with London**';
+      return '[Lily Tang](candidate:c4) offers the widest window — **6h with Berlin**.\n\n- [Wei Chen](candidate:c1), [Corey Wang](candidate:c3), [Jiale Li](candidate:c5) — **4h with SF**\n- [Amanda Bai](candidate:c2) — **5h with London**';
     if (/best|top|who|fit|react|recommend|rank/i.test(text))
-      return `**Wei Chen** leads at **${scores.c1}%** — 94 hard skills, 4h overlap with SF.\n\n- **Corey Wang** — ${scores.c3}%, deepest experience\n- **Amanda Bai** — strongest English (94)\n\nOpen any profile for the full breakdown.`;
+      return `[Wei Chen](candidate:c1) leads at **${scores.c1}%** — 94 hard skills, 4h overlap with SF.\n\n- [Corey Wang](candidate:c3) — ${scores.c3}%, deepest experience\n- [Amanda Bai](candidate:c2) — strongest English (94)\n\nOpen any profile for the full breakdown.`;
     if (/reject|reason|learn|teach/i.test(text))
       return 'Hit **"Not a Fit"** on any card and pick a reason:\n\n1. I log the lesson\n2. Remaining matches re-weight in real time\n3. Similar profiles get deprioritized from now on';
     return 'I can rank candidates, explain match scores, compare **visa or timezone fit** — or reject a card on the left and watch me learn.';
@@ -341,7 +370,7 @@ export default function KoraInteractive() {
     Object.entries(L.deltas).forEach(([cid, d]) => { if (proj[cid] !== undefined) proj[cid] += d; });
     const pool = [...CANDIDATES.filter((c) => c.id !== id && !rejected.has(c.id)), REPLACEMENT];
     const leader = pool.reduce((a, b) => ((proj[b.id] ?? b.score) > (proj[a.id] ?? a.score) ? b : a));
-    later(() => pushEmpAi(`Done — **${leader.name}** now leads at **${proj[leader.id] ?? leader.score}%**. A replacement profile (**${REPLACEMENT.name}**) was added to the board.`), 1650);
+    later(() => pushEmpAi(`Done — **[${leader.name}](candidate:${leader.id})** now leads at **${proj[leader.id] ?? leader.score}%**. A replacement profile ([${REPLACEMENT.name}](candidate:${REPLACEMENT.id})) was added to the board.`), 1650);
     if (rejectTimer.current) window.clearTimeout(rejectTimer.current);
     rejectTimer.current = window.setTimeout(() => {
       const targets = Object.entries(L.deltas).filter(([cid, d]) => d !== 0 && cid !== id && !rejected.has(cid));
@@ -368,7 +397,7 @@ export default function KoraInteractive() {
   const handleInvite = (c: Candidate) => {
     setInvited(true);
     setEmpMsgs((m) => [...m, { role: 'event', text: `You invited ${c.name} to interview` }]);
-    later(() => pushEmpAi(`Invite sent to **${c.name}**. I'll draft the intro email and propose slots inside your **${c.overlap}** overlap window.`), 420);
+    later(() => pushEmpAi(`Invite sent to **[${c.name}](candidate:${c.id})**. I'll draft the intro email and propose slots inside your **${c.overlap}** overlap window.`), 420);
   };
 
   const TRACKER_ACTION_RESULT: Record<string, string> = {
@@ -654,6 +683,7 @@ export default function KoraInteractive() {
           {/* profile drawer */}
           {drawer && (
             <div
+              key={drawer.id}
               className="kora-drawer"
               data-lenis-prevent
               style={{
@@ -673,10 +703,35 @@ export default function KoraInteractive() {
                     <div style={{ fontSize: 14, fontWeight: 600, color: K.textHi, fontFamily: FONT }}>{drawer.name}</div>
                     <div style={{ fontSize: 10, color: K.textMid, fontFamily: FONT, marginTop: 2 }}>{drawer.loc} · Exp {drawer.exp}</div>
                   </div>
+                  {drawerIndex >= 0 && (
+                    <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0 }}>
+                      <button
+                        className="kora-press"
+                        onClick={() => goDrawer(-1)}
+                        disabled={drawerIndex === 0}
+                        aria-label="Previous candidate"
+                        style={{ background: 'none', border: 'none', cursor: drawerIndex === 0 ? 'default' : 'pointer', padding: 2, display: 'inline-flex', opacity: drawerIndex === 0 ? 0.3 : 1, transition: `opacity 0.25s ${EASE_EXPO}` }}
+                      >
+                        <ChevronLeft size={13} color={K.textMid} />
+                      </button>
+                      <span style={{ fontSize: 9, color: K.textLow, fontFamily: FONT, minWidth: 27, textAlign: 'center', fontVariantNumeric: 'tabular-nums' }}>
+                        {drawerIndex + 1} / {shownCandidates.length}
+                      </span>
+                      <button
+                        className="kora-press"
+                        onClick={() => goDrawer(1)}
+                        disabled={drawerIndex === shownCandidates.length - 1}
+                        aria-label="Next candidate"
+                        style={{ background: 'none', border: 'none', cursor: drawerIndex === shownCandidates.length - 1 ? 'default' : 'pointer', padding: 2, display: 'inline-flex', opacity: drawerIndex === shownCandidates.length - 1 ? 0.3 : 1, transition: `opacity 0.25s ${EASE_EXPO}` }}
+                      >
+                        <ChevronRight size={13} color={K.textMid} />
+                      </button>
+                    </div>
+                  )}
                   <button
                     className="kora-press"
                     onClick={() => setDrawer(null)}
-                    style={{ marginLeft: 'auto', background: 'none', border: 'none', cursor: 'pointer', padding: 2, display: 'inline-flex', flexShrink: 0 }}
+                    style={{ marginLeft: drawerIndex >= 0 ? 6 : 'auto', background: 'none', border: 'none', cursor: 'pointer', padding: 2, display: 'inline-flex', flexShrink: 0 }}
                   >
                     <X size={13} color={K.textLow} />
                   </button>
@@ -908,7 +963,7 @@ export default function KoraInteractive() {
                         {m.role === 'ai' && (
                           <div style={{ fontSize: 8.5, fontWeight: 700, color: K.indigo, fontFamily: FONT, letterSpacing: '0.1em', marginBottom: 2 }}>NORA</div>
                         )}
-                        {m.role === 'ai' ? <KoraMarkdown text={m.text} /> : m.text}
+                        {m.role === 'ai' ? <KoraMarkdown text={m.text} onOpen={openChatLink} /> : m.text}
                       </div>
                     </div>
                   )
@@ -965,7 +1020,7 @@ export default function KoraInteractive() {
                         {m.role === 'ai' && (
                           <div style={{ fontSize: 8.5, fontWeight: 700, color: K.indigo, fontFamily: FONT, letterSpacing: '0.1em', marginBottom: 2 }}>NORA</div>
                         )}
-                        {m.role === 'ai' ? <KoraMarkdown text={m.text} /> : m.text}
+                        {m.role === 'ai' ? <KoraMarkdown text={m.text} onOpen={openChatLink} /> : m.text}
                       </div>
                     </div>
                     {m.role === 'ai' && m.matches && m.done && (
