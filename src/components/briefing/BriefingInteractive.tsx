@@ -156,7 +156,7 @@ export default function BriefingInteractive() {
         </div>
       </div>
 
-      <div className="brix-split" style={{ display: 'flex', minHeight: 560 }}>
+      <div className="brix-split" style={{ display: 'flex', height: 'clamp(540px, 72vh, 680px)' }}>
         {/* ===== left: live workbench — the deck grows here ===== */}
         <div
           ref={wbScrollRef}
@@ -164,7 +164,7 @@ export default function BriefingInteractive() {
           style={{
             flex: '1 1 55%', minWidth: 0, padding: 18,
             display: 'flex', flexDirection: 'column', gap: 12,
-            overflowY: 'auto', maxHeight: 680,
+            overflowY: 'auto',
           }}
         >
           {/* ---- brief card — fills in as the conversation answers ---- */}
@@ -695,7 +695,7 @@ export default function BriefingInteractive() {
           transition-duration: 0.07s;
         }
         @media (max-width: 860px) {
-          .brix-split { flex-direction: column; }
+          .brix-split { flex-direction: column; height: auto !important; }
           .brix-agent {
             order: 1; flex: none !important;
             border-left: none !important;

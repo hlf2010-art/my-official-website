@@ -879,14 +879,14 @@ function InteractiveCopilot({
         </span>
       </div>
 
-      <div className="copilot-split" style={{ display: 'flex', minHeight: 560 }}>
+      <div className="copilot-split" style={{ display: 'flex', height: 'clamp(540px, 72vh, 660px)' }}>
         {/* ===== left: live workbench ===== */}
         <div
           className="copilot-wb"
           style={{
             flex: '1 1 55%', minWidth: 0, padding: 18,
             display: 'flex', flexDirection: 'column', gap: 12,
-            overflowY: 'auto', maxHeight: 660,
+            overflowY: 'auto',
           }}
         >
           {/* alert overview */}
@@ -1256,7 +1256,7 @@ function InteractiveCopilot({
           50% { opacity: 0.35; transform: scale(0.72); }
         }
         @media (max-width: 860px) {
-          .copilot-split { flex-direction: column; }
+          .copilot-split { flex-direction: column; height: auto !important; }
           .copilot-agent {
             order: 1; flex: none !important;
             border-left: none !important;

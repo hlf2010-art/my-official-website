@@ -484,16 +484,20 @@ export default function KoraInteractive() {
         </div>
       </div>
 
-      <div className="kora-split" style={{ display: 'flex', minHeight: 580 }}>
+      <div className="kora-split" style={{ display: 'flex', height: 'clamp(560px, 74vh, 700px)' }}>
         {/* ===== left: live workbench ===== */}
         <div
           className="kora-wb"
-          style={{
-            flex: '1 1 55%', minWidth: 0, padding: '16px 16px 14px',
-            position: 'relative', overflowY: 'auto', maxHeight: 700,
-            display: 'flex', flexDirection: 'column', gap: 12,
-          }}
+          style={{ flex: '1 1 55%', minWidth: 0, position: 'relative', display: 'flex', flexDirection: 'column' }}
         >
+          <div
+            className="kora-wb-scroll"
+            style={{
+              flex: 1, minHeight: 0, overflowY: 'auto',
+              padding: '16px 16px 14px',
+              display: 'flex', flexDirection: 'column', gap: 12,
+            }}
+          >
           {view === 'employer' ? (
             <>
               <div className="kora-topbar" style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
@@ -628,6 +632,7 @@ export default function KoraInteractive() {
               </div>
             </>
           )}
+          </div>
 
           {/* toast */}
           {toast && (
@@ -994,7 +999,7 @@ export default function KoraInteractive() {
           transition-duration: 0.07s;
         }
         @media (max-width: 960px) {
-          .kora-split { flex-direction: column; }
+          .kora-split { flex-direction: column; height: auto !important; }
           .kora-agent {
             order: 1; flex: none !important;
             border-left: none !important;
