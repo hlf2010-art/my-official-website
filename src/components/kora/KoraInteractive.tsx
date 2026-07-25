@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  Search, Sparkles, Check, ChevronRight, X, SendHorizonal, Mic, Clock, Globe, Paperclip,
+  Search, Sparkles, Check, ChevronRight, X, SendHorizonal, Mic, Clock, Globe, Paperclip, Calendar, MapPin,
 } from 'lucide-react';
 import { RadarCard, UploadCard, TrackerRow, Avatar, MatchCard } from './KoraBoard';
 import { KoraMarkdown } from './KoraMarkdown';
@@ -660,74 +660,119 @@ export default function KoraInteractive() {
                 position: 'absolute', top: 12, right: 12, bottom: 12, width: 400, maxWidth: '80%',
                 ...glassLight,
                 borderRadius: 16,
-                padding: '16px 16px 14px',
-                display: 'flex', flexDirection: 'column', gap: 9,
+                display: 'flex', flexDirection: 'column',
                 zIndex: 5, overflowY: 'auto',
                 animation: `kora-pop-in 0.55s ${SPRING} both`,
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <Avatar photo={drawer.photo} initials={drawer.initials} tint={drawer.tint} size={38} />
-                <div>
-                  <div style={{ fontSize: 13.5, fontWeight: 600, color: K.textHi, fontFamily: FONT }}>{drawer.name}</div>
-                  <div style={{ fontSize: 10, color: K.textMid, fontFamily: FONT }}>{drawer.loc} · Exp {drawer.exp}</div>
+              {/* 1 · identity + match hero */}
+              <div style={{ padding: '14px 16px 12px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
+                  <Avatar photo={drawer.photo} initials={drawer.initials} tint={drawer.tint} size={44} />
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontSize: 14, fontWeight: 600, color: K.textHi, fontFamily: FONT }}>{drawer.name}</div>
+                    <div style={{ fontSize: 10, color: K.textMid, fontFamily: FONT, marginTop: 2 }}>{drawer.loc} · Exp {drawer.exp}</div>
+                  </div>
+                  <button
+                    className="kora-press"
+                    onClick={() => setDrawer(null)}
+                    style={{ marginLeft: 'auto', background: 'none', border: 'none', cursor: 'pointer', padding: 2, display: 'inline-flex', flexShrink: 0 }}
+                  >
+                    <X size={13} color={K.textLow} />
+                  </button>
                 </div>
+                <div style={{ display: 'flex', alignItems: 'flex-end', gap: 12, marginTop: 14 }}>
+                  <span style={{ fontSize: 30, fontWeight: 700, color: K.indigo, fontFamily: FONT, lineHeight: 1 }}>
+                    {scores[drawer.id] ?? drawer.score}
+                    <span style={{ fontSize: 12, fontWeight: 600, color: K.textLow }}>%</span>
+                  </span>
+                  <div style={{ flex: 1, paddingBottom: 4 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 8, letterSpacing: '0.12em', color: K.textLow, fontFamily: FONT, textTransform: 'uppercase', marginBottom: 4 }}>
+                      <span>Nora Match</span>
+                      <span>Confidence, not a decision</span>
+                    </div>
+                    <div style={{ height: 5, borderRadius: 3, background: 'rgba(30,41,59,0.07)' }}>
+                      <div style={{ width: `${scores[drawer.id] ?? drawer.score}%`, height: 5, borderRadius: 3, background: `linear-gradient(90deg, ${K.indigo}, ${K.purple})`, animation: `kora-bar-grow 0.7s 0.1s ${SPRING} both` }} />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* 2 · cross-border facts */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, padding: '0 16px 12px' }}>
+                {[
+                  { Icon: Clock, label: 'Timezone', value: `GMT+8 · ${drawer.overlap}`, tone: K.textHi },
+                  { Icon: Globe, label: 'Visa', value: drawer.visa, tone: drawer.visa.startsWith('No') ? K.green : K.textHi },
+                  { Icon: Calendar, label: 'Availability', value: 'In 2 weeks', tone: K.textHi },
+                  { Icon: MapPin, label: 'Location', value: drawer.loc, tone: K.textHi },
+                ].map(({ Icon, label, value, tone }) => (
+                  <div key={label} style={{ background: 'rgba(255,255,255,0.55)', border: `1px solid ${K.border}`, borderRadius: 10, padding: '7px 9px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 8, letterSpacing: '0.12em', textTransform: 'uppercase', color: K.textLow, fontFamily: FONT, marginBottom: 3 }}>
+                      <Icon size={9} color={K.textLow} /> {label}
+                    </div>
+                    <div style={{ fontSize: 10.5, fontWeight: 600, color: tone, fontFamily: FONT, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{value}</div>
+                  </div>
+                ))}
+              </div>
+
+              {/* 3 · explainable match breakdown */}
+              <div style={{ padding: '12px 16px 13px', borderTop: `1px solid ${K.border}`, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <div style={{ fontSize: 8, color: K.textLow, fontFamily: FONT, letterSpacing: '0.12em', textTransform: 'uppercase' }}>
+                  Match Breakdown
+                </div>
+                {drawer.breakdown.map((b, i) => (
+                  <div key={b.label}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
+                      <span style={{ fontSize: 10, color: K.textMid, fontFamily: FONT }}>{b.label}</span>
+                      <span style={{ fontSize: 10, color: K.indigo, fontFamily: FONT, fontWeight: 600 }}>{b.v}%</span>
+                    </div>
+                    <div style={{ height: 5, borderRadius: 3, background: 'rgba(30,41,59,0.07)' }}>
+                      <div
+                        style={{
+                          width: `${b.v}%`, height: 5, borderRadius: 3,
+                          background: `linear-gradient(90deg, ${K.indigo}, ${K.purple})`,
+                          animation: `kora-bar-grow 0.7s ${0.06 * i}s ${SPRING} both`,
+                        }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* 4 · why this match — summary + skill tags */}
+              <div style={{ padding: '12px 16px 13px', borderTop: `1px solid ${K.border}` }}>
+                <div style={{ fontSize: 8, color: K.textLow, fontFamily: FONT, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 6 }}>
+                  Why this match
+                </div>
+                <div style={{ fontSize: 10.5, color: K.textMid, fontFamily: FONT, lineHeight: 1.65 }}>{drawer.summary}</div>
+                <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', marginTop: 9 }}>
+                  {drawer.tags.map((t) => (
+                    <span key={t} style={{ fontSize: 9.5, fontFamily: FONT, color: K.indigoDeep, background: 'rgba(79,70,229,0.07)', border: '1px solid rgba(79,70,229,0.3)', borderRadius: 8, padding: '3px 9px' }}>
+                      {t}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* 5 · decision CTA — pinned to the bottom */}
+              <div style={{ marginTop: 'auto', padding: '12px 16px 14px', borderTop: `1px solid ${K.border}` }}>
                 <button
                   className="kora-press"
-                  onClick={() => setDrawer(null)}
-                  style={{ marginLeft: 'auto', background: 'none', border: 'none', cursor: 'pointer', padding: 2, display: 'inline-flex' }}
+                  onClick={() => !invited && handleInvite(drawer)}
+                  style={{
+                    width: '100%',
+                    fontSize: 11, fontFamily: FONT, fontWeight: 600,
+                    color: invited ? K.green : '#FFFFFF',
+                    background: invited ? K.greenDim : K.indigo,
+                    border: invited ? `1px solid ${K.green}55` : 'none',
+                    borderRadius: 10, padding: '9px 0', cursor: 'pointer',
+                    display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 5,
+                    transition: `color 0.3s ${EASE_EXPO}, background-color 0.3s ${EASE_EXPO}, border-color 0.3s ${EASE_EXPO}`,
+                  }}
                 >
-                  <X size={13} color={K.textLow} />
+                  {invited ? (<><Check size={12} /> Invited</>) : 'Invite to Interview'}
                 </button>
               </div>
-              {/* cross-border facts */}
-              <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 9.5, color: K.textMid, fontFamily: FONT, whiteSpace: 'nowrap' }}>
-                  <Clock size={10} color={K.textLow} /> GMT+8 · {drawer.overlap} overlap
-                </span>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 9.5, fontFamily: FONT, whiteSpace: 'nowrap', color: drawer.visa.startsWith('No') ? K.green : K.textMid }}>
-                  <Globe size={10} color={drawer.visa.startsWith('No') ? K.green : K.textLow} /> {drawer.visa}
-                </span>
-              </div>
-              {/* explainable match breakdown */}
-              <div style={{ fontSize: 9, color: K.textLow, fontFamily: FONT, letterSpacing: '0.1em', textTransform: 'uppercase', marginTop: 2 }}>
-                Match Breakdown
-              </div>
-              {drawer.breakdown.map((b, i) => (
-                <div key={b.label}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-                    <span style={{ fontSize: 10, color: K.textMid, fontFamily: FONT }}>{b.label}</span>
-                    <span style={{ fontSize: 10, color: K.indigo, fontFamily: FONT, fontWeight: 600 }}>{b.v}%</span>
-                  </div>
-                  <div style={{ height: 6, borderRadius: 3, background: 'rgba(30,41,59,0.07)' }}>
-                    <div
-                      style={{
-                        width: `${b.v}%`, height: 6, borderRadius: 3,
-                        background: `linear-gradient(90deg, ${K.indigo}, ${K.purple})`,
-                        animation: `kora-bar-grow 0.7s ${0.06 * i}s ${SPRING} both`,
-                      }}
-                    />
-                  </div>
-                </div>
-              ))}
-              <div style={{ fontSize: 10, color: K.textLow, fontFamily: FONT }}>{drawer.summary}</div>
-              <div style={{ fontSize: 10, color: K.textLow, fontFamily: FONT }}>GMT+8 · Available in 2 weeks</div>
-              <button
-                className="kora-press"
-                onClick={() => !invited && handleInvite(drawer)}
-                style={{
-                  marginTop: 'auto',
-                  fontSize: 11, fontFamily: FONT, fontWeight: 600,
-                  color: invited ? K.green : '#FFFFFF',
-                  background: invited ? K.greenDim : K.indigo,
-                  border: invited ? `1px solid ${K.green}55` : 'none',
-                  borderRadius: 10, padding: '8px 0', cursor: 'pointer',
-                  display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 5,
-                  transition: `color 0.3s ${EASE_EXPO}, background-color 0.3s ${EASE_EXPO}, border-color 0.3s ${EASE_EXPO}`,
-                }}
-              >
-                {invited ? (<><Check size={12} /> Invited</>) : 'Invite to Interview'}
-              </button>
             </div>
           )}
         </div>
