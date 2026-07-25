@@ -18,7 +18,6 @@ import type { Persona } from './briefingData';
  */
 
 const EASE_EXPO = 'cubic-bezier(0.22, 1, 0.36, 1)';
-const ISTEPS = ['澄清 Brief', '生成初稿', '人工确认', '导出交付'];
 
 const SH_CARD = '0 1px 2px rgba(0,0,0,0.22), 0 5px 14px rgba(0,0,0,0.18)';
 
@@ -503,42 +502,71 @@ export default function BriefingInteractive() {
             display: 'flex', flexDirection: 'column',
           }}
         >
-          {/* task status */}
-          <div style={{ padding: '14px 16px 12px', borderBottom: `1px solid ${B.borderSoft}` }}>
-            <div style={{ fontSize: 10, color: B.textLow, letterSpacing: '0.14em', marginBottom: 8 }}>任務狀態</div>
-            <div style={{ fontSize: 12.5, color: B.textHi, lineHeight: 1.6, minHeight: 20 }}>
-              {taskText(stage, missing, allAnswered, stamped, exported, persona)}
-            </div>
-            <div style={{ display: 'flex', alignItems: 'flex-start', marginTop: 12 }}>
-              {ISTEPS.map((s, i) => {
-                const done = i < stage || (i === 2 && stamped && stage >= 3) || (i === 3 && exported);
-                const lit = i <= stage;
+          {/* document header — a deck's identity, not a stepper */}
+          <div style={{ padding: '13px 16px 12px', borderBottom: `1px solid ${B.borderSoft}`, background: 'rgba(0,0,0,0.14)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <span
+                style={{
+                  width: 26, height: 26, borderRadius: 7, flexShrink: 0,
+                  background: B.accentDim, border: `1px solid ${B.accent}44`,
+                  display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                }}
+              >
+                <FileText size={12} color={B.accent} />
+              </span>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontSize: 12.5, color: B.textHi, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {({ associate: 'PL 框架页面 · 精修稿', consultant: '客户进展汇报 · 初稿', partner: '签单叙事 · 双版本对照' } as Record<Persona['id'], string>)[persona.id]}
+                </div>
+                <div style={{ fontSize: 10, color: B.textLow, marginTop: 2 }}>
+                  {taskText(stage, missing, allAnswered, stamped, exported, persona)}
+                </div>
+              </div>
+              <span
+                style={{
+                  marginLeft: 'auto', flexShrink: 0,
+                  fontSize: 9, color: B.info, whiteSpace: 'nowrap',
+                  background: 'rgba(127,168,224,0.1)', border: '1px solid rgba(127,168,224,0.28)',
+                  borderRadius: 6, padding: '2px 8px',
+                }}
+              >
+                模板 v3
+              </span>
+              {(() => {
+                const st =
+                  stage === 0 ? { t: '澄清中', c: B.textLow, bg: 'rgba(255,255,255,0.06)', pulse: false }
+                  : stage === 1 ? { t: '起草中…', c: B.accent, bg: B.accentDim, pulse: true }
+                  : stage === 2 ? { t: '待人工确认', c: B.info, bg: 'rgba(127,168,224,0.12)', pulse: true }
+                  : exported ? { t: '已导出', c: '#FFFFFF', bg: B.green, pulse: false }
+                  : { t: '可导出', c: B.accent, bg: B.accentDim, pulse: false };
                 return (
-                  <div key={s} style={{ flex: 1, position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
-                    {i > 0 && (
-                      <span
-                        style={{
-                          position: 'absolute', top: 4, left: 'calc(-50% + 6px)', right: 'calc(50% + 6px)', height: 1,
-                          background: i <= stage ? `${B.accent}66` : B.borderSoft,
-                          transition: `background 0.45s ${EASE_EXPO}`,
-                        }}
-                      />
-                    )}
-                    <span
-                      style={{
-                        width: 8, height: 8, borderRadius: 4, zIndex: 1,
-                        background: lit ? B.accent : 'transparent',
-                        border: `1.5px solid ${lit ? B.accent : B.border}`,
-                        boxShadow: i === stage ? `0 0 9px ${B.accent}99` : 'none',
-                        transition: `all 0.45s ${EASE_EXPO}`,
-                      }}
-                    />
-                    <span style={{ fontSize: 9.5, letterSpacing: '0.04em', color: lit ? B.textHi : B.textLow, transition: `color 0.45s ${EASE_EXPO}`, whiteSpace: 'nowrap' }}>
-                      {done ? '✓ ' : ''}{s}
-                    </span>
-                  </div>
+                  <span
+                    style={{
+                      flexShrink: 0, fontSize: 9.5, fontWeight: 600, whiteSpace: 'nowrap',
+                      color: st.c, background: st.bg, borderRadius: 6, padding: '3px 9px',
+                      animation: st.pulse ? 'brix-pulse 1.2s ease-in-out infinite' : 'none',
+                      transition: `all 0.4s ${EASE_EXPO}`,
+                    }}
+                  >
+                    {st.t}
+                  </span>
                 );
-              })}
+              })()}
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 11 }}>
+              <div style={{ flex: 1, height: 3, borderRadius: 2, background: 'rgba(255,255,255,0.07)', overflow: 'hidden' }}>
+                <div
+                  style={{
+                    width: `${stage === 0 ? 0 : stage <= 2 ? 22 : 100}%`,
+                    height: 3, borderRadius: 2,
+                    background: `linear-gradient(90deg, ${B.green}, ${B.accent})`,
+                    transition: `width 0.9s ${EASE_EXPO}`,
+                  }}
+                />
+              </div>
+              <span style={{ fontSize: 9, color: B.textLow, fontFamily: `'SFMono-Regular', 'Menlo', 'Consolas', monospace`, whiteSpace: 'nowrap' }}>
+                {stage === 0 ? '0 / 18 页' : stage <= 2 ? '4 / 18 页 · 大纲' : '18 / 18 页 · 全稿'}
+              </span>
             </div>
           </div>
 

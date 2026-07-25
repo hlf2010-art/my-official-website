@@ -39,8 +39,6 @@ interface EmpMsg {
   done?: boolean;
 }
 
-const EMP_STEPS = ['Match', 'Review', 'Decide', 'Learn'];
-
 /* ---------- employer candidate card (interactive) ---------- */
 
 function EmpCard({
@@ -421,7 +419,6 @@ export default function KoraInteractive() {
 
   /* employer task status */
   const reWeighting = learning !== null || Object.keys(adjusting).length > 0;
-  const empStepIdx = drawer ? 1 : reWeighting ? 3 : invited || rejected.size > 0 ? 2 : 0;
   const empTaskText = drawer
     ? `Reviewing ${drawer.name} · match breakdown open`
     : reWeighting
@@ -742,72 +739,70 @@ export default function KoraInteractive() {
             display: 'flex', flexDirection: 'column',
           }}
         >
-          {/* task status */}
-          <div style={{ padding: '13px 16px 11px', borderBottom: `1px solid ${K.border}`, background: 'rgba(255,255,255,0.5)' }}>
-            {view === 'employer' ? (
-              <>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 7 }}>
-                  <span style={{ fontSize: 9, color: K.textLow, letterSpacing: '0.14em', fontFamily: FONT }}>TASK STATUS</span>
-                  <span style={{ marginLeft: 'auto', fontSize: 9, color: K.textLow, fontFamily: FONT, whiteSpace: 'nowrap' }}>
-                    {shownCandidates.length} ranked · {rejected.size} rejected{invited ? ' · 1 invited' : ''}
+          {/* nora presence header — an agent you talk to, not a stepper */}
+          <div style={{ padding: '12px 16px', borderBottom: `1px solid ${K.border}`, background: 'rgba(255,255,255,0.5)' }}>
+            <style>{'@keyframes kora-presence { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(0.72); opacity: 0.65; } }'}</style>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
+              <span style={{ position: 'relative', flexShrink: 0 }}>
+                <span
+                  style={{
+                    width: 30, height: 30, borderRadius: 15,
+                    background: `linear-gradient(135deg, ${K.indigo}, ${K.purple})`,
+                    display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                    boxShadow: SH.indigo,
+                  }}
+                >
+                  <Sparkles size={13} color="#fff" />
+                </span>
+                <span
+                  style={{
+                    position: 'absolute', bottom: -1, right: -1,
+                    width: 9, height: 9, borderRadius: 5,
+                    background: K.green, border: '2px solid #FFFFFF', boxSizing: 'content-box',
+                    animation: typing || empTyping || reWeighting ? 'kora-presence 1.1s ease-in-out infinite' : 'none',
+                  }}
+                />
+              </span>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <span style={{ fontSize: 12.5, fontWeight: 700, color: K.textHi, fontFamily: FONT }}>Nora</span>
+                  <span
+                    style={{
+                      fontSize: 8, fontWeight: 600, color: K.indigo, background: K.indigoDim,
+                      borderRadius: 5, padding: '2px 6px', letterSpacing: '0.08em', fontFamily: FONT,
+                    }}
+                  >
+                    AI AGENT
                   </span>
                 </div>
-                <div style={{ fontSize: 12, color: K.textHi, fontFamily: FONT, lineHeight: 1.5, minHeight: 18 }}>{empTaskText}</div>
-                <div style={{ display: 'flex', alignItems: 'flex-start', marginTop: 11 }}>
-                  {EMP_STEPS.map((s, i) => {
-                    const lit = i <= empStepIdx;
-                    return (
-                      <div key={s} style={{ flex: 1, position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5 }}>
-                        {i > 0 && (
-                          <span
-                            style={{
-                              position: 'absolute', top: 4, left: 'calc(-50% + 6px)', right: 'calc(50% + 6px)', height: 1,
-                              background: lit ? 'rgba(79,70,229,0.4)' : K.border,
-                              transition: `background 0.45s ${EASE_EXPO}`,
-                            }}
-                          />
-                        )}
-                        <span
-                          style={{
-                            width: 8, height: 8, borderRadius: 4, zIndex: 1,
-                            background: lit ? K.indigo : 'transparent',
-                            border: `1.5px solid ${lit ? K.indigo : K.textLow}`,
-                            boxShadow: i === empStepIdx ? '0 0 9px rgba(79,70,229,0.5)' : 'none',
-                            transition: `all 0.45s ${EASE_EXPO}`,
-                          }}
-                        />
-                        <span style={{ fontSize: 9, letterSpacing: '0.04em', color: lit ? K.textHi : K.textLow, fontFamily: FONT, transition: `color 0.45s ${EASE_EXPO}` }}>
-                          {s}
-                        </span>
-                      </div>
-                    );
-                  })}
+                <div style={{ fontSize: 10, color: K.textMid, fontFamily: FONT, marginTop: 2, lineHeight: 1.5 }}>
+                  {view === 'employer' ? empTaskText : typing ? 'Nora is typing…' : 'Working your pipeline — matches, applications, interview prep'}
                 </div>
-              </>
-            ) : (
-              <>
-                <div style={{ fontSize: 9, color: K.textLow, letterSpacing: '0.14em', fontFamily: FONT, marginBottom: 7 }}>YOUR PIPELINE</div>
-                <div style={{ fontSize: 12, color: K.textHi, fontFamily: FONT, lineHeight: 1.5 }}>
-                  Nora is working your pipeline — ask her anything.
-                </div>
-                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 9 }}>
-                  {[
-                    { t: '12 new matches', c: K.indigo, bg: K.indigoDim },
-                    { t: '10+ auto-applied', c: K.purple, bg: K.purpleDim },
-                    { t: '1 interview confirmed', c: K.green, bg: K.greenDim },
-                  ].map((kpi) => (
-                    <span
-                      key={kpi.t}
-                      style={{
-                        fontSize: 9.5, fontFamily: FONT, fontWeight: 600, color: kpi.c,
-                        background: kpi.bg, borderRadius: 8, padding: '3px 9px', whiteSpace: 'nowrap',
-                      }}
-                    >
-                      {kpi.t}
-                    </span>
-                  ))}
-                </div>
-              </>
+              </div>
+              {view === 'employer' && (
+                <span style={{ marginLeft: 'auto', fontSize: 9, color: K.textLow, fontFamily: FONT, whiteSpace: 'nowrap', textAlign: 'right', lineHeight: 1.6 }}>
+                  {shownCandidates.length} ranked · {rejected.size} rejected{invited ? ' · 1 invited' : ''}
+                </span>
+              )}
+            </div>
+            {view === 'seeker' && (
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 9 }}>
+                {[
+                  { t: '12 new matches', c: K.indigo, bg: K.indigoDim },
+                  { t: '10+ auto-applied', c: K.purple, bg: K.purpleDim },
+                  { t: '1 interview confirmed', c: K.green, bg: K.greenDim },
+                ].map((kpi) => (
+                  <span
+                    key={kpi.t}
+                    style={{
+                      fontSize: 9.5, fontFamily: FONT, fontWeight: 600, color: kpi.c,
+                      background: kpi.bg, borderRadius: 8, padding: '3px 9px', whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {kpi.t}
+                  </span>
+                ))}
+              </div>
             )}
           </div>
 

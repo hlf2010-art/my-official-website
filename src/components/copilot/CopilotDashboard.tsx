@@ -805,6 +805,17 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
 
 const TASK_STEPS = ['排查', '方案', '決策', '留痕'];
 
+/* andon lamp color — factory status lights, not UI chrome */
+function wbLampColor(status: WbState['status']) {
+  switch (status) {
+    case 'proposed':
+    case 'rolledback': return C.warn;
+    case 'rejected': return C.danger;
+    case 'idle': return C.textLow;
+    default: return C.teal;
+  }
+}
+
 function wbStepIndex(status: WbState['status']) {
   switch (status) {
     case 'investigating': return 0;
@@ -1119,32 +1130,42 @@ function InteractiveCopilot({
             display: 'flex', flexDirection: 'column',
           }}
         >
-          {/* task status */}
-          <div style={{ padding: '14px 16px 12px', borderBottom: `1px solid ${C.borderSoft}` }}>
-            <div style={{ fontSize: 10, color: C.textLow, letterSpacing: '0.14em', marginBottom: 8 }}>任務狀態</div>
-            <div style={{ fontSize: 12.5, color: C.textHi, lineHeight: 1.6, minHeight: 20 }}>{wbTaskText(wb)}</div>
-            <div style={{ display: 'flex', alignItems: 'flex-start', marginTop: 12 }}>
+          {/* andon console strip */}
+          <div style={{ padding: '13px 16px 13px', borderBottom: `1px solid ${C.borderSoft}`, background: 'rgba(255,255,255,0.015)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <span style={{
+                width: 10, height: 10, borderRadius: 5, flexShrink: 0,
+                background: wbLampColor(wb.status),
+                boxShadow: `0 0 10px ${wbLampColor(wb.status)}AA, inset 0 1px 1px rgba(255,255,255,0.35)`,
+                animation: wb.status === 'investigating' || wb.status === 'proposed'
+                  ? 'copilot-pulse-dot 1.1s ease-in-out infinite' : 'none',
+                transition: 'background 0.4s ease',
+              }} />
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div style={{
+                  fontSize: 12.5, color: C.textHi, fontWeight: 600, letterSpacing: '0.02em',
+                  fontFamily: "'SFMono-Regular', Menlo, Consolas, monospace",
+                  whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+                }}>
+                  {wb.alert ? `工單 ${wb.alert.task} · 機臺 ${wb.alert.machine}` : '— 待辦工單 —'}
+                </div>
+                <div style={{ fontSize: 11, color: C.textMid, lineHeight: 1.5, marginTop: 3, minHeight: 16 }}>{wbTaskText(wb)}</div>
+              </div>
+            </div>
+            <div style={{ display: 'flex', gap: 6, marginTop: 12 }}>
               {TASK_STEPS.map((s, i) => (
-                <div key={s} style={{ flex: 1, position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
-                  {i > 0 && (
-                    <span style={{
-                      position: 'absolute', top: 4, left: 'calc(-50% + 6px)', right: 'calc(50% + 6px)', height: 1,
-                      background: i <= stepIdx ? `${C.teal}66` : C.borderSoft,
-                      transition: `background 0.45s ${EASE_EXPO}`,
-                    }} />
-                  )}
-                  <span style={{
-                    width: 8, height: 8, borderRadius: 4, zIndex: 1,
-                    background: i <= stepIdx ? C.teal : 'transparent',
-                    border: `1.5px solid ${i <= stepIdx ? C.teal : C.border}`,
-                    boxShadow: i === stepIdx ? `0 0 9px ${C.teal}99` : 'none',
-                    transition: `all 0.45s ${EASE_EXPO}`,
+                <div key={s} style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{
+                    height: 3, borderRadius: 2,
+                    background: i <= stepIdx ? C.teal : 'rgba(255,255,255,0.09)',
+                    boxShadow: i === stepIdx ? `0 0 8px ${C.teal}88` : 'none',
+                    transition: `background 0.45s ${EASE_EXPO}, box-shadow 0.45s ${EASE_EXPO}`,
                   }} />
-                  <span style={{
-                    fontSize: 9.5, letterSpacing: '0.06em',
+                  <div style={{
+                    fontSize: 9, letterSpacing: '0.1em', marginTop: 6,
                     color: i <= stepIdx ? C.textHi : C.textLow,
                     transition: `color 0.45s ${EASE_EXPO}`,
-                  }}>{s}</span>
+                  }}>{s}</div>
                 </div>
               ))}
             </div>
