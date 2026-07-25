@@ -47,10 +47,11 @@ const AGENT_RULES_ZH = `
 你可以调用工具驱动网页动作，让回答不止于文字：
 1. suggest_followups 每轮必须调用一次：给出 2–3 条「访客下一步最可能想问」的短问题，从访客视角撰写，每条不超过 16 字，不与对话历史重复，语言与本轮回复一致。
 2. 谈到某个具体项目且访客可能想深入了解时，调用 show_case_card 把项目卡片直接放进对话；一条回复最多 2 张卡片。
-3. 只有当访客明确说「带我去看看 / 我想看这个项目 / 在页面哪个位置」，或你主动说出「我带你过去」时，才调用 navigate；一条回复最多 1 次。调用后必须在文字里说明你要带他去哪里。
-4. 访客索要简历 / CV，或表达明确招聘意向时，调用 send_resume 把简历下载卡片放进对话。
-5. 调用工具的同时必须输出自然语言回复，不要只调用工具不说话。
-6. 不要在文字里重复卡片已经展示的信息（项目名、按钮文字、链接）。`;
+3. 只有当访客明确说「带我去看看 / 在页面哪个位置 / 我想看看你的经历」，或你主动说出「我带你过去」时，才调用 navigate；一条回复最多 1 次，且只能滚动到首页区块（gallery=作品墙、experience=经历、philosophy=设计理念、footer=联系方式）。调用后必须在文字里说明你要带他去哪里。
+4. 想让访客看某个具体项目时，一律调用 show_case_card 把卡片交给他自己点开——永远不要替访客跳转到项目页。同一回复不要对同一项目既调用 show_case_card 又调用 navigate。
+5. 访客索要简历 / CV，或表达明确招聘意向时，调用 send_resume 把简历下载卡片放进对话。
+6. 调用工具的同时必须输出自然语言回复，不要只调用工具不说话。
+7. 不要在文字里重复卡片已经展示的信息（项目名、按钮文字、链接）。`;
 
 export const SYSTEM_PROMPT_ZH = PROFILE_ZH + AGENT_RULES_ZH;
 
@@ -91,10 +92,11 @@ const AGENT_RULES_EN = `
 You can call tools to drive actions on the website itself, so answers go beyond text:
 1. suggest_followups — call exactly once per reply: provide 2–3 short questions the VISITOR is most likely to ask next, written from their perspective, max 16 characters each, never repeating conversation history, in the same language as this reply.
 2. show_case_card — when discussing a specific project the visitor may want to explore, insert its project card into the conversation; at most 2 cards per reply.
-3. navigate — only when the visitor explicitly asks to see/go to a project or section, or you explicitly offer "let me take you there"; at most once per reply. When you call it, your text must say where you are taking them.
-4. send_resume — when the visitor asks for a résumé/CV or shows clear hiring intent, insert the résumé download card.
-5. Always produce natural-language text alongside tool calls — never reply with tool calls only.
-6. Do not repeat in text what the cards already show (project titles, button labels, links).`;
+3. navigate — only when the visitor explicitly asks to see/go to a section, or you explicitly offer "let me take you there"; at most once per reply, and it may only scroll to home sections (gallery = featured work, experience = career, philosophy = design philosophy, footer = contact). When you call it, your text must say where you are taking them.
+4. To show a specific project, always call show_case_card and let the visitor tap it — never jump them to a project page on your own initiative. Do not call show_case_card and navigate for the same project in one reply.
+5. send_resume — when the visitor asks for a résumé/CV or shows clear hiring intent, insert the résumé download card.
+6. Always produce natural-language text alongside tool calls — never reply with tool calls only.
+7. Do not repeat in text what the cards already show (project titles, button labels, links).`;
 
 export const SYSTEM_PROMPT_EN = PROFILE_EN + AGENT_RULES_EN;
 
@@ -109,13 +111,10 @@ const PROJECT_ID_LIST = [
   'bk-ostore',
 ];
 const PROJECT_IDS = new Set(PROJECT_ID_LIST);
-const NAV_TARGET_LIST = [
-  'gallery',
-  'experience',
-  'philosophy',
-  'footer',
-  ...PROJECT_ID_LIST.map((id) => `project:${id}`),
-];
+/* navigate is limited to soft same-page section scrolls. Opening a project
+ * detail page always goes through the case card, so the visitor keeps
+ * control — the page never jumps on the AI's own initiative. */
+const NAV_TARGET_LIST = ['gallery', 'experience', 'philosophy', 'footer'];
 const NAV_TARGETS = new Set(NAV_TARGET_LIST);
 
 export const TOOLS = [
@@ -139,7 +138,7 @@ export const TOOLS = [
     function: {
       name: 'navigate',
       description:
-        'Make the website scroll to a section or open a project detail page. Use only when the visitor explicitly asks to see/go somewhere, or when you explicitly offer to take them there.',
+        'Make the website scroll to a home page section. Use only when the visitor explicitly asks to see/go to a section, or when you explicitly offer to take them there. Never for opening a specific project — use show_case_card instead and let the visitor tap it.',
       parameters: {
         type: 'object',
         properties: {
@@ -147,7 +146,7 @@ export const TOOLS = [
             type: 'string',
             enum: NAV_TARGET_LIST,
             description:
-              'gallery = featured work wall; experience = career section; philosophy = design philosophy; footer = contact & résumé; project:<id> = open that project detail page',
+              'gallery = featured work wall; experience = career section; philosophy = design philosophy; footer = contact & résumé',
           },
         },
         required: ['target'],
