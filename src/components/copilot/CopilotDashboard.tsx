@@ -72,7 +72,6 @@ function Donut({ progress, size = 132 }: { progress: number; size?: number }) {
               strokeDasharray={`${Math.max(0, len - 3)} ${circ}`}
               strokeDashoffset={offset}
               transform="rotate(-90 70 70)"
-              style={{ transition: 'stroke-dasharray 0.2s linear' }}
             />
           );
         })}
@@ -441,6 +440,7 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
         border: `1px solid ${C.borderSoft}`,
         borderRadius: 18,
         overflow: 'hidden',
+        contain: 'layout style',
         opacity: interactive ? 1 : frameP,
         transform: interactive ? 'none' : `translateY(${(1 - frameP) * 40}px) scale(${0.96 + frameP * 0.04})`,
         boxShadow: '0 30px 80px rgba(0,0,0,0.5)',
