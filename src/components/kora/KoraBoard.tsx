@@ -10,6 +10,7 @@ import {
 } from './koraData';
 import type { Candidate, TrackRow, MatchJob } from './koraData';
 import { glassLight, glassDark, SH, EASE_EXPO } from './glass';
+import { KoraMarkdown } from './KoraMarkdown';
 
 /* ---------- helpers ---------- */
 
@@ -541,7 +542,7 @@ function ChatSheet({ p }: { p: number }) {
                 fontSize: 11.5, color: K.textHi, fontFamily: FONT, lineHeight: 1.6,
               }}
             >
-              {aText}
+              <KoraMarkdown text={aText} />
               {aP > 0.01 && aP < 1 && <span className="kora-caret" style={{ color: K.indigo }}>▍</span>}
             </div>
           </div>

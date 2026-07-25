@@ -193,7 +193,7 @@ export const TRACKER: TrackRow[] = [
 export const CHAT = {
   question: 'What roles fit me best right now?',
   answer:
-    "Based on your Skill Map, senior frontend roles at overseas startups are your sweet spot. I've queued 12 new matches — 3 offer full remote with visa sponsorship.",
+    "Based on your Skill Map, **senior frontend roles at overseas startups** are your sweet spot. I've queued **12 new matches** — 3 offer **full remote with visa sponsorship**.",
   disclaimer: 'Nora can make mistakes. Check important info.',
 };
 
