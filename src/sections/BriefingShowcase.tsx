@@ -65,7 +65,7 @@ export default function BriefingShowcase() {
     const tick = () => {
       const t = targetRef.current;
       const s = smoothRef.current;
-      const next = s + (t - s) * 0.12;
+      const next = s + (t - s) * (isMobile ? 0.2 : 0.12);
       if (Math.abs(next - s) > 0.0004 || Math.abs(t - next) < 0.0004) {
         smoothRef.current = Math.abs(t - next) < 0.0004 ? t : next;
         const q = Math.round(smoothRef.current * 1000) / 1000;
@@ -92,7 +92,7 @@ export default function BriefingShowcase() {
       ref={trackRef}
       style={{
         position: 'relative',
-        height: isMobile ? '460vh' : '560vh',
+        height: isMobile ? '560vh' : '560vh',
       }}
     >
       <div

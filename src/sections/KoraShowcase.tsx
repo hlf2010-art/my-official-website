@@ -12,9 +12,10 @@ const ease = (t: number) => 1 - Math.pow(1 - t, 3);
 const SCENE_CENTERS = [0.13, 0.3, 0.52, 0.74, 0.85, 0.94];
 const SCENE_WIDTH = 0.07;
 
-/* Camera pan — glides up slightly as the chat sheet rises at the end */
-const PAN_START = 0.82;
-const PAN_END = 0.97;
+/* Camera pan — glides up as the chat sheet rises; finishes exactly when
+   the final match cards land, so mobile users see the full ending */
+const PAN_START = 0.78;
+const PAN_END = 1.0;
 
 /**
  * Scroll-driven live demo of the Nora cross-border hiring platform.
@@ -68,7 +69,7 @@ export default function KoraShowcase() {
     const tick = () => {
       const t = targetRef.current;
       const s = smoothRef.current;
-      const next = s + (t - s) * 0.12;
+      const next = s + (t - s) * (isMobile ? 0.2 : 0.12);
       if (Math.abs(next - s) > 0.0004 || Math.abs(t - next) < 0.0004) {
         smoothRef.current = Math.abs(t - next) < 0.0004 ? t : next;
         const q = Math.round(smoothRef.current * 1000) / 1000;
@@ -95,7 +96,7 @@ export default function KoraShowcase() {
       ref={trackRef}
       style={{
         position: 'relative',
-        height: isMobile ? '560vh' : '640vh',
+        height: isMobile ? '700vh' : '640vh',
       }}
     >
       <div
