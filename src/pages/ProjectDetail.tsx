@@ -302,6 +302,78 @@ export default function ProjectDetail({ project, onBack }: Props) {
           </div>
         </div>
       )}
+
+      {/* Design decisions — the why behind the demo */}
+      {project.decisions && project.decisions.length > 0 && (
+        <div style={{ padding: isMobile ? '0 6vw 12vh' : '0 5vw 14vh' }}>
+          <div
+            className="font-sans-body"
+            style={{
+              fontSize: 10,
+              letterSpacing: '0.3em',
+              color: 'rgba(255,255,255,0.6)',
+              textTransform: 'uppercase',
+              marginBottom: 20,
+              textShadow,
+            }}
+          >
+            {projectDetailConfig.decisionsLabel}
+          </div>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: isMobile ? '1fr' : 'repeat(2, 1fr)',
+              gap: 1,
+              maxWidth: 1120,
+              background: 'rgba(255,255,255,0.14)',
+              border: '1px solid rgba(255,255,255,0.14)',
+            }}
+          >
+            {project.decisions.map((d, i) => (
+              <div key={d.title} style={{ background: 'rgba(5,10,15,0.72)', padding: '26px 26px 24px' }}>
+                <div
+                  className="font-sans-body"
+                  style={{
+                    fontSize: 10,
+                    letterSpacing: '0.25em',
+                    color: 'rgba(255,255,255,0.4)',
+                    marginBottom: 12,
+                    textShadow,
+                  }}
+                >
+                  {String(i + 1).padStart(2, '0')}
+                </div>
+                <div
+                  className="font-serif-display"
+                  style={{
+                    fontSize: 19,
+                    fontWeight: 300,
+                    letterSpacing: '0.04em',
+                    color: '#ffffff',
+                    marginBottom: 10,
+                    textShadow,
+                  }}
+                >
+                  {d.title}
+                </div>
+                <p
+                  className="font-sans-body"
+                  style={{
+                    fontSize: 13,
+                    lineHeight: 1.9,
+                    fontWeight: 300,
+                    color: 'rgba(255,255,255,0.72)',
+                    margin: 0,
+                    textShadow,
+                  }}
+                >
+                  {d.rationale}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

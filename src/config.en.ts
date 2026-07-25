@@ -97,6 +97,13 @@ export const galleryConfig: GalleryConfig = {
         "The design proceeded in two moves. First, scenarios were screened through a three-dimensional framework — user value × business impact × data readiness — prioritizing among process tuning, scheduling, equipment diagnostics, and knowledge reuse. Then, with all four teams, he charted the end-to-end human–machine decision flow. One principle held throughout: every AI recommendation must be explainable, traceable, and overridable.",
         "Five priority PoC scenarios — new-model tuning, mass-production tuning, scheduling, fault diagnosis, and a production app hub — were translated into interactive prototypes and a narrative executives could act on. The pilot was approved, with validation projecting a 30% defect-rate reduction and 15% lower maintenance costs. Beyond the numbers, the project distilled one conviction: the key to enterprise AI design is not making AI smarter, but making the human–machine relationship clean, predictable, and never out of control.",
       ],
+      decisions: [
+        { title: "Conversation beside the floor", rationale: "The two-pane structure keeps the workbench and the agent side by side: as the dialogue deepens, machine data, charts, and task state update in step. A recommendation must stand on live evidence, not on a lone line in a chat log." },
+        { title: "Verdict first, evidence second", rationale: "Every alert card leads with the conclusion, followed by the KPI and the trend line — with card heights and information hierarchy deliberately aligned, so the front line knows which card to act on at a glance." },
+        { title: "Actions live in context", rationale: "Each suggested action sits directly inside the conversation flow instead of a menu. On a factory floor there is no patience for 'go find it' — the next move must be within reach." },
+        { title: "Progress is a promise", rationale: "Task state and progress indication stay visible at all times, so people know which step the AI is on and how many remain. The feeling of losing control is the front line's first reason to resist AI." },
+        { title: "Overridable, therefore adoptable", rationale: "Every recommendation defaults to human confirmation and costs nothing to overturn. Explainable, traceable, overridable — the preconditions for AI advice to be accepted on the floor." },
+      ],
     },
     {
       id: "briefing-agent",
@@ -118,6 +125,13 @@ export const galleryConfig: GalleryConfig = {
         "Once the brief is confirmed, generation begins: the AI organizes the narrative argument-first, expanding the consultants' existing insights into a page that is clearly structured, logically rigorous, and content-rich — layout automatically aligned to the corporate template library, fully editable throughout. It doesn't finish the work for people; it lets them refine from an 80-point draft. The three need lines are each met here: for Associates, the AI takes over the foundational polish of layout and language; for Consultants, it recommends suitable single-page templates and data-visualization forms while untangling cross-page logic; for PLs and Principals, it lays out a clear narrative skeleton for them to sharpen the angle and persuasiveness.",
         "Human judgment is explicitly positioned: the core argument is decided by the consultant, high-value pages are flagged for human confirmation, layout options are chosen by people rather than the AI, and the final output is checked by a designer. Linfeng led the product concept, service model, and PoC roadmap end to end; its value lies in repeatability — design throughput and delivery consistency no longer depend on any individual's form on the day.",
       ],
+      decisions: [
+        { title: "Ask who you are first", rationale: "Associate, Consultant, and PL / Principal are three distinct need lines. The role choice at entry is not a survey — it directly changes how deeply the AI intervenes: foundational polish, structured expression, or narrative skeleton." },
+        { title: "Rework starts as unclear communication", rationale: "The AI's first intervention is the briefing itself: it proactively clarifies who the page is for, what argument it must support, and where the data lives — clarity happens before the work, not after the delivery." },
+        { title: "Refine from an 80-point draft", rationale: "The AI produces an editable first draft, not a final deck: layout aligned to the corporate template, content editable throughout. The metric that matters is not replacement rate — it is the quality of the starting point." },
+        { title: "Layouts are chosen by people", rationale: "On the 'recommendation & trade-offs' page, the AI offers layout options A and B with reasoning — but the call is always human. Judgment stays with the profession; that is the boundary of professional dignity." },
+        { title: "Human positions, explicitly marked", rationale: "The core argument is the consultant's call, high-value pages are flagged for human confirmation, and final output passes a designer's check. Human in the loop is not a slogan — it is a set of explicit marks in the interface." },
+      ],
     },
     {
       id: "nora-hiring",
@@ -137,6 +151,14 @@ export const galleryConfig: GalleryConfig = {
         "The two sides carry entirely different anxieties. On the employer side are overseas hiring teams: screening is expensive, and candidates from China sit behind a natural layer of distance — they don't need more résumés, they need recommendations whose reasoning they can read. On the seeker side are Chinese tech professionals: applications vanish without a word, they don't know where they fall short, and the waiting has no echo — they don't need another channel, they need transparency and a sense of direction. The design must convince both sides at once.",
         "On the employer side, Linfeng designed around explainable matching: every candidate arrives with a match score and its reasoning. Employers can open a profile or reject with one tap — every rejection flows back to train the recommendation model. For the first time, the hiring funnel (invited / pending / not a fit) is visible in real time. On the seeker side, the goal was to make waiting transparent: a Skill Map radar shows people where they stand, Nora auto-applies and tracks every application's state, and the career agent turns spray-and-pray into a directed conversation.",
         "Human judgment stays at the center of the system: the match score is the AI's confidence, not the AI's decision — every acceptance and rejection from employers defines the model's next round of recommendations. The core two-sided experience went 0→1 on that foundation: employers dare to trust, seekers dare to wait.",
+      ],
+      decisions: [
+        { title: "Confidence, not a decision", rationale: "The score always travels with its reasoning and a 'Confidence, not a decision' cue. Every acceptance and rejection from employers defines the model's next round — human judgment stays at the center of the system." },
+        { title: "Rejection is training", rationale: "'Not a Fit' demands a reason; every rejection re-weights the board in real time, and a 'Nora learned' note states exactly what the model took away. A feedback loop only builds trust when it is visible." },
+        { title: "Deal-breakers, front-loaded", rationale: "Timezone overlap, visa status, and availability surface on the first layer of cards and profiles, with visa-free marked green. Cross-border matches die on these facts — every second they show up late costs both sides time." },
+        { title: "Never break the screening flow", rationale: "Inside the profile drawer, ← / → flips to the next candidate and Esc closes, with the order strictly following the live ranking. Screening is a high-frequency continuous act — every trip back to the list is a broken flow." },
+        { title: "Decisions are relative", rationale: "Compare mode puts two candidates side by side: tornado bars make each dimension's winner obvious, and the overall leader is explicitly marked. Hiring decisions are rarely absolute — they are a trade-off between two people." },
+        { title: "Density is a choice", rationale: "List and grid views: dense rows for scanning, full cards for reading closely. The tool should adapt to one's working rhythm, not the other way around." },
       ],
     },
     {
@@ -312,6 +334,7 @@ export const projectDetailConfig: ProjectDetailConfig = {
   demoLabel: "Interactive demo — click an alert or ask something",
   koraDemoLabel: "Interactive demo — open a candidate profile, or chat with Nora",
   briefingDemoLabel: "Interactive demo — pick a role, brief it well, then let the AI draft",
+  decisionsLabel: "Design decisions — every detail has a reason",
 }
 
 export const copilotShowcaseConfig: CopilotShowcaseConfig = {

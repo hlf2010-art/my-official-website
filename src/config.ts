@@ -38,6 +38,11 @@ export interface ProjectMeta {
   value: string
 }
 
+export interface DesignDecision {
+  title: string
+  rationale: string
+}
+
 export interface ProjectData {
   id: string
   title: string
@@ -47,6 +52,7 @@ export interface ProjectData {
   subtitle: string
   meta: ProjectMeta[]
   paragraphs: string[]
+  decisions?: DesignDecision[]
 }
 
 export interface GalleryConfig {
@@ -108,6 +114,7 @@ export interface ProjectDetailConfig {
   demoLabel: string
   koraDemoLabel: string
   briefingDemoLabel: string
+  decisionsLabel: string
 }
 
 export interface CopilotShowcaseConfig {
@@ -244,6 +251,13 @@ export const galleryConfig: GalleryConfig = {
         "设计上分两步走。先以「用户价值 × 业务影响 × 数据准备度」三维框架筛选场景，从工艺调优、生产排程、设备诊断与知识复用中排定优先级；再与四方团队共同绘制端到端的人机决策流程，原则只有一条：AI 的每项建议都必须可解释、可追溯，人随时可以推翻。",
         "最终，五个优先 PoC 场景——新模调参、量产调参、生产调度、故障诊断与生产应用中心——被转译为高管可直接决策的交互原型与叙事，试点顺利获批。验证显示：次品率预计降低 30%，设备维护成本预计降低 15%。数字之外，这个项目沉淀的是一条判断：企业 AI 设计的关键不是让 AI 更聪明，而是让人机协作的关系干净、可预期、不失控。",
       ],
+      decisions: [
+        { title: "对话与现场同屏", rationale: "左侧工作台、右侧 Agent 的双栏结构里，对话每深入一步，机台数据、图表与任务状态同步更新。建议必须有现场为证，而不是聊天记录里的孤文。" },
+        { title: "预警先给结论，再给依据", rationale: "每张预警卡片结论先行，KPI 与趋势图紧随其后，卡片的高度与信息层级经过严格对齐——一线扫一眼，就知道该先处理哪一张。" },
+        { title: "操作长在语境里", rationale: "每一步建议的操作按钮直接嵌在对话流中，而不是收进菜单。车间现场没有「再找一找」的耐心，下一步动作必须触手可及。" },
+        { title: "进度是可预期的承诺", rationale: "任务状态与进度指示始终在场，让人知道 AI 进行到哪一步、还剩几步。失控感，是车间抵触 AI 的第一来源。" },
+        { title: "能否决，才敢采纳", rationale: "所有建议默认待人工确认，推翻成本为零。可解释、可追溯、可推翻——这是 AI 的建议被一线接受的前提。" },
+      ],
     },
     {
       id: "briefing-agent",
@@ -265,6 +279,13 @@ export const galleryConfig: GalleryConfig = {
         "简报确认后进入生成层：AI 以核心论点先行组织叙事，把咨询团队的既有洞察展开为结构清晰、逻辑缜密、内容饱满的一页初稿，版式自动对齐企业模板库，且全程可继续编辑——不是替人写完，而是让人从一个 80 分的起点开始改。三条诉求线在这里各自被接住：对 Associate，AI 接管版式与语言的基础打磨；对 Consultant，AI 推荐合适的单页模板与数据可视化形式，并梳理多页之间的逻辑关系；对 PL 与 Principal，AI 呈现清晰的叙事骨架，供其打磨切入点与信服力。",
         "人的位置被显式标注：核心论点由顾问拍板，高价值页面标出「需人工确认」，版式方案由人选而非 AI 选，终稿由设计师质检把关。从产品概念、服务模型到 PoC 路线图均由我主导；它的价值在于可复制——设计产能与交付一致性，不再依赖个体状态。",
       ],
+      decisions: [
+        { title: "入口先问「你是谁」", rationale: "Associate、Consultant、PL / Principal 三类角色对应三条诉求线。入口的角色选择不是调研，而是直接改变 AI 的介入深度：基础打磨、结构化表达、叙事骨架。" },
+        { title: "返工的根源是沟通不清", rationale: "AI 的第一层介入在 briefing 本身：主动澄清「这页给谁看、支撑什么论点、数据在哪里」，把「说清楚」发生在动手之前，而不是交稿之后。" },
+        { title: "从 80 分的起点开始改", rationale: "AI 生成的是可继续编辑的初稿，而非终稿：版式自动对齐企业模板，内容全程可改。这个工具的度量不是替代率，而是起点的质量。" },
+        { title: "版式由人选，不由 AI 选", rationale: "以「推荐路径与代价」页为例，A / B 版式方案由 AI 给出选项与理由，但拍板的永远是人——判断留给专业，这是专业尊严的边界。" },
+        { title: "人的位置显式标注", rationale: "核心论点由顾问拍板，高价值页面标出「需人工确认」，终稿由设计师质检。Human in the loop 不是口号，是界面上的具体标注。" },
+      ],
     },
     {
       id: "nora-hiring",
@@ -284,6 +305,14 @@ export const galleryConfig: GalleryConfig = {
         "两端的人，焦虑完全不同。雇主侧是海外招聘团队：筛人成本高，面对来自中国的候选人天然隔着一层信任——他们需要的不是更多简历，而是看得懂判断依据的推荐；求职者侧是中国技术人才：简历投出后杳无音讯、不知道差距在哪、等待没有回音——他们需要的不是又一个投递渠道，而是透明与方向感。设计必须让两端同时被说服。",
         "雇主端，我围绕「可解释的匹配」设计：每位候选人都附带匹配分与依据，雇主可以查看档案，也可以一键否决——每一次否决都在回流训练推荐模型；招聘漏斗（已邀请 / 待回复 / 不合适）第一次变得实时可见。求职者端，核心是让等待变得透明：Skill Map 竞争力雷达让人看清自己的位置，Nora 自动代投并追踪每份申请的状态，职业 Agent 则把「海投」变成一场有方向的对话。",
         "人的判断始终是系统的中心：匹配分是 AI 的把握，而不是 AI 的决定——雇主的每一次采纳与否决，都在定义模型的下一轮推荐。双边核心体验由此从 0 到 1 落地：雇主敢信，求职者敢等。",
+      ],
+      decisions: [
+        { title: "匹配分是把握，不是决定", rationale: "分数旁永远跟着依据与「Confidence, not a decision」的提示。雇主每一次采纳与否决都在定义模型的下一轮推荐——人的判断，始终是系统的中心。" },
+        { title: "否决即训练", rationale: "「Not a Fit」必须给出理由，每一次否决实时回流权重、看板当场重排，并以「Nora learned」显式告知模型学到了什么。反馈环只有被看见，信任才会生长。" },
+        { title: "关键事实前置", rationale: "时区重叠、签证状态、到岗时间在卡片与档案的第一层就给出，免签证标绿。跨境招聘的否决往往发生在这些事实上，晚展示一秒都是双方的时间浪费。" },
+        { title: "不中断的筛选心流", rationale: "档案抽屉内 ← / → 直接翻下一位、Esc 关闭，顺序严格跟随当前榜单。筛选是高频连续动作，任何一次返回列表的跳转，都是心流的断裂。" },
+        { title: "决策是相对的", rationale: "对比模式把两位候选人并排：tornado 对比条让各维度高下立判，领先者显式标注。招聘决策很少是绝对判断，更多是两个人之间的取舍。" },
+        { title: "密度由人选择", rationale: "List / Grid 双视图：扫读时给高密度行式布局，细品时给完整卡片。工具应该适应人的工作节奏，而不是反过来。" },
       ],
     },
     {
@@ -459,6 +488,7 @@ export const projectDetailConfig: ProjectDetailConfig = {
   demoLabel: "交互式 Demo · 点击预警卡片或输入问题试试",
   koraDemoLabel: "交互式 Demo · 打开候选人档案，或和 Nora 聊聊",
   briefingDemoLabel: "交互式 Demo · 选一个角色，把需求说清楚，再让 AI 动笔",
+  decisionsLabel: "设计决策 · 每个细节都有理由",
 }
 
 export const copilotShowcaseConfig: CopilotShowcaseConfig = {
