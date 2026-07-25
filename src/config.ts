@@ -104,6 +104,7 @@ export interface FooterConfig {
 export interface ProjectDetailConfig {
   backLabel: string
   demoLabel: string
+  koraDemoLabel: string
 }
 
 export interface CopilotShowcaseConfig {
@@ -214,6 +215,25 @@ export const galleryConfig: GalleryConfig = {
         "项目始于对咨询与设计团队的内部访谈。我们发现，演示文稿生产中最耗时的并非内容构思，而是需求简报、版式调整、截图重建与质量检查等重复性工作。",
         "我由此设计了一条 AI 工作流：将零散素材自动整理为结构清晰、可继续编辑的初稿；高价值页面的决策权，始终留在人手中。",
         "从产品概念、服务模型到 PoC 路线图，均由我主导制定。它的价值在于可复制：设计产能与交付一致性，不再依赖个体状态。",
+      ],
+    },
+    {
+      id: "nora-hiring",
+      title: "跨境招聘云",
+      location: "上海",
+      year: "2024",
+      image: "images/cases/nora-hiring.jpg",
+      subtitle: "同一份简历，两端的命运。",
+      meta: [
+        { label: "角色", value: "产品体验设计" },
+        { label: "客户", value: "跨境招聘初创 · Nora" },
+        { label: "领域", value: "双边平台 · AI 匹配" },
+        { label: "成果", value: "双边核心体验从 0 到 1 落地" },
+      ],
+      paragraphs: [
+        "Nora 想解决的是跨境招聘里的匹配效率：雇主找不到合适的全球人才，求职者的简历石沉大海。双边平台的设计难点在于——两端的体验必须同时成立，任何一端失衡，另一端的供给就会枯竭。",
+        "雇主端，我围绕「可解释的匹配」设计：每位候选人都附带匹配分与依据，雇主可以查看档案，也可以一键否决——每一次否决都在回流训练推荐模型。招聘漏斗（已邀请 / 待回复 / 不合适）第一次变得实时可见。",
+        "求职者端，核心是让等待变得透明：Skill Map 竞争力雷达让人看清自己的位置，Kora 自动代投并追踪每份申请的状态，职业 Agent 则把「海投」变成一场有方向的对话。",
       ],
     },
     {
@@ -378,6 +398,7 @@ export const footerConfig: FooterConfig = {
 export const projectDetailConfig: ProjectDetailConfig = {
   backLabel: "← 返回",
   demoLabel: "交互式 Demo · 点击预警卡片或输入问题试试",
+  koraDemoLabel: "交互式 Demo · 打开候选人档案，或和 Kora 聊聊",
 }
 
 export const copilotShowcaseConfig: CopilotShowcaseConfig = {

@@ -7,7 +7,7 @@ import {
   K, FONT, SEARCH_TEXT, CANDIDATES, REPLACEMENT, PROFILE, TOAST,
   RADAR, FILES, BANNER, TRACKER, CHAT, EMPLOYER_NAV, SEEKER_NAV,
 } from './koraData';
-import type { Candidate } from './koraData';
+import type { Candidate, TrackRow } from './koraData';
 
 /* ---------- helpers ---------- */
 
@@ -210,7 +210,7 @@ function ProfileDrawer({ p }: { p: number }) {
 
 /* ---------- seeker: radar card ---------- */
 
-function RadarCard({ p }: { p: number }) {
+export function RadarCard({ p }: { p: number }) {
   const draw = ease(seg(p, 0.76, 0.85));
   const labelOp = seg(p, 0.82, 0.88);
   const score = Math.round(RADAR.score * ease(seg(p, 0.78, 0.88)));
@@ -290,7 +290,7 @@ function RadarCard({ p }: { p: number }) {
 
 /* ---------- seeker: upload card ---------- */
 
-function UploadCard({ p }: { p: number }) {
+export function UploadCard({ p }: { p: number }) {
   return (
     <div
       className="kora-upload-card"
@@ -343,10 +343,8 @@ const TONE: Record<string, { c: string; bg: string }> = {
   gray: { c: '#8A93A6', bg: 'rgba(138,147,166,0.14)' },
 };
 
-function TrackerRow({ index, p }: { index: number; p: number }) {
-  const r = TRACKER[index];
+export function TrackerRow({ r, enter }: { r: TrackRow; enter: number }) {
   const tone = TONE[r.tone];
-  const enter = ease(seg(p, 0.86 + index * 0.03, 0.9 + index * 0.03));
   return (
     <div
       style={{
@@ -716,8 +714,8 @@ export default function KoraBoard({ progress = 1 }: { progress?: number }) {
               )}
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                {TRACKER.map((_, i) => (
-                  <TrackerRow key={i} index={i} p={p} />
+                {TRACKER.map((r, i) => (
+                  <TrackerRow key={r.title} r={r} enter={ease(seg(p, 0.86 + i * 0.03, 0.9 + i * 0.03))} />
                 ))}
               </div>
 

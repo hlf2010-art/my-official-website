@@ -94,6 +94,25 @@ export const galleryConfig: GalleryConfig = {
       ],
     },
     {
+      id: "nora-hiring",
+      title: "Nora Hiring Cloud",
+      location: "Shanghai",
+      year: "2024",
+      image: "images/cases/nora-hiring.jpg",
+      subtitle: "One résumé, two destinies.",
+      meta: [
+        { label: "Role", value: "Product Experience Design" },
+        { label: "Client", value: "Cross-border hiring startup · Nora" },
+        { label: "Domain", value: "Two-sided Platform · AI Matching" },
+        { label: "Outcome", value: "Core two-sided experience, 0→1" },
+      ],
+      paragraphs: [
+        "Nora set out to fix matching efficiency in cross-border hiring: employers couldn't find the right global talent, and seekers' résumés vanished into silence. The hard part of a two-sided platform is that both experiences must hold at once — imbalance on one side starves the other of supply.",
+        "On the employer side, I designed around explainable matching: every candidate arrives with a match score and its reasoning. Employers can open a profile or reject with one tap — every rejection flows back to train the recommendation model. For the first time, the hiring funnel (invited / pending / not a fit) is visible in real time.",
+        "On the seeker side, the goal was to make waiting transparent: a Skill Map radar shows people where they stand, Kora auto-applies and tracks every application's state, and the career agent turns spray-and-pray into a directed conversation.",
+      ],
+    },
+    {
       id: "dg-portal",
       title: "DG Portal",
       location: "Shanghai",
@@ -255,6 +274,7 @@ export const footerConfig: FooterConfig = {
 export const projectDetailConfig: ProjectDetailConfig = {
   backLabel: "← Back",
   demoLabel: "Interactive demo — click an alert or ask something",
+  koraDemoLabel: "Interactive demo — open a candidate profile, or chat with Kora",
 }
 
 export const copilotShowcaseConfig: CopilotShowcaseConfig = {

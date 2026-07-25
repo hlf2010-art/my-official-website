@@ -1,0 +1,619 @@
+import { useEffect, useRef, useState } from 'react';
+import {
+  Search, Users, Briefcase, BarChart3, Radar as RadarIcon, FileUp, MessageSquare,
+  Sparkles, Check, ChevronRight, X, SendHorizonal, Mic,
+} from 'lucide-react';
+import { RadarCard, UploadCard, TrackerRow } from './KoraBoard';
+import {
+  K, FONT, CANDIDATES, REPLACEMENT, BANNER, TRACKER, CHAT,
+  EMPLOYER_NAV, SEEKER_NAV,
+} from './koraData';
+import type { Candidate } from './koraData';
+
+/**
+ * Interactive Nora board for the project detail page — real clicks:
+ * view profiles, reject candidates (the model learns), filter the
+ * application tracker, and chat with scripted Kora replies.
+ */
+
+interface ChatMsg {
+  role: 'user' | 'ai';
+  text: string;
+}
+
+/* ---------- employer candidate card (interactive) ---------- */
+
+function EmpCard({
+  c, onView, onReject,
+}: {
+  c: Candidate; onView: (c: Candidate) => void; onReject: (id: string) => void;
+}) {
+  const [hover, setHover] = useState(false);
+  return (
+    <div
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+      style={{
+        background: K.card,
+        border: `1px solid ${hover ? 'rgba(79,70,229,0.4)' : K.border}`,
+        borderRadius: 14,
+        padding: '12px 14px',
+        boxShadow: hover ? '0 14px 34px rgba(79,70,229,0.14)' : '0 8px 24px rgba(30,41,59,0.07)',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 7,
+        minWidth: 0,
+        transition: 'border-color 0.25s, box-shadow 0.25s',
+        animation: 'kora-pop-in 0.45s cubic-bezier(0.22,1,0.36,1) both',
+      }}
+    >
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <span
+          style={{
+            width: 34, height: 34, borderRadius: 17, flexShrink: 0,
+            background: `${c.tint}1E`, color: c.tint,
+            display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+            fontSize: 12, fontWeight: 700, fontFamily: FONT,
+          }}
+        >
+          {c.initials}
+        </span>
+        <div style={{ minWidth: 0 }}>
+          <div style={{ fontSize: 13, fontWeight: 600, color: K.textHi, fontFamily: FONT, whiteSpace: 'nowrap' }}>{c.name}</div>
+          <div style={{ fontSize: 10, color: K.textLow, fontFamily: FONT }}>{c.loc} · Exp {c.exp}</div>
+        </div>
+        <div style={{ marginLeft: 'auto', textAlign: 'right' }}>
+          <div style={{ fontSize: 21, fontWeight: 700, color: K.indigo, fontFamily: FONT, lineHeight: 1 }}>{c.score}%</div>
+          <div style={{ fontSize: 8, color: K.textLow, fontFamily: FONT, letterSpacing: '0.08em', marginTop: 2 }}>MATCH</div>
+        </div>
+      </div>
+      <div className="kora-summary" style={{ fontSize: 10.5, color: K.textMid, fontFamily: FONT, lineHeight: 1.5 }}>{c.summary}</div>
+      <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
+        {c.tags.map((t) => (
+          <span
+            key={t}
+            style={{
+              fontSize: 9, fontFamily: FONT, padding: '2px 8px', borderRadius: 9,
+              color: K.indigoDeep, background: K.indigoDim, border: '1px solid rgba(79,70,229,0.16)',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {t}
+          </span>
+        ))}
+      </div>
+      <div style={{ display: 'flex', gap: 8, marginTop: 'auto' }}>
+        <button
+          onClick={() => onView(c)}
+          style={{
+            fontSize: 10.5, fontFamily: FONT, fontWeight: 600,
+            color: '#FFFFFF', background: K.indigo, border: 'none',
+            borderRadius: 8, padding: '6px 12px', cursor: 'pointer',
+            display: 'inline-flex', alignItems: 'center', gap: 4,
+            transition: 'filter 0.18s',
+          }}
+          onMouseEnter={(e) => { e.currentTarget.style.filter = 'brightness(1.12)'; }}
+          onMouseLeave={(e) => { e.currentTarget.style.filter = 'none'; }}
+        >
+          View Profile <ChevronRight size={11} />
+        </button>
+        <button
+          onClick={() => onReject(c.id)}
+          style={{
+            fontSize: 10.5, fontFamily: FONT,
+            color: K.textMid, background: 'transparent',
+            border: `1px solid ${K.border}`, borderRadius: 8, padding: '6px 12px',
+            cursor: 'pointer', transition: 'color 0.18s, border-color 0.18s',
+          }}
+          onMouseEnter={(e) => { e.currentTarget.style.color = '#DC2626'; e.currentTarget.style.borderColor = '#DC262655'; }}
+          onMouseLeave={(e) => { e.currentTarget.style.color = K.textMid; e.currentTarget.style.borderColor = K.border; }}
+        >
+          Not a Fit
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- main interactive board ---------- */
+
+export default function KoraInteractive() {
+  const [view, setView] = useState<'employer' | 'seeker'>('employer');
+  const [query, setQuery] = useState('');
+  const [rejected, setRejected] = useState<Set<string>>(new Set());
+  const [toast, setToast] = useState(false);
+  const [drawer, setDrawer] = useState<Candidate | null>(null);
+  const [invited, setInvited] = useState(false);
+  const [filter, setFilter] = useState('All');
+  const [msgs, setMsgs] = useState<ChatMsg[]>([]);
+  const [input, setInput] = useState('');
+  const [typing, setTyping] = useState(false);
+  const timerRef = useRef<number | null>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const toastTimer = useRef<number | null>(null);
+
+  useEffect(() => () => {
+    if (timerRef.current) window.clearInterval(timerRef.current);
+    if (toastTimer.current) window.clearTimeout(toastTimer.current);
+  }, []);
+
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: 99999, behavior: 'smooth' });
+  }, [msgs, typing]);
+
+  const shownCandidates = CANDIDATES.filter(
+    (c) =>
+      !rejected.has(c.id) &&
+      (query.trim() === '' ||
+        `${c.name} ${c.summary} ${c.tags.join(' ')}`.toLowerCase().includes(query.trim().toLowerCase()))
+  );
+  if (rejected.size > 0) shownCandidates.push(REPLACEMENT);
+
+  const handleReject = (id: string) => {
+    setRejected((s) => new Set(s).add(id));
+    setToast(true);
+    if (toastTimer.current) window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(false), 2600);
+  };
+
+  const pushAi = (full: string) => {
+    if (timerRef.current) window.clearInterval(timerRef.current);
+    setTyping(true);
+    let i = 0;
+    setMsgs((m) => [...m, { role: 'ai', text: '' }]);
+    timerRef.current = window.setInterval(() => {
+      i += 2;
+      const done = i >= full.length;
+      setMsgs((m) => {
+        const copy = [...m];
+        copy[copy.length - 1] = { role: 'ai', text: full.slice(0, i) };
+        return copy;
+      });
+      if (done) {
+        if (timerRef.current) window.clearInterval(timerRef.current);
+        setTyping(false);
+      }
+    }, 22);
+  };
+
+  const reply = (text: string): string => {
+    if (/remote|visa|sponsor|role|match|fit/i.test(text)) return CHAT.answer;
+    if (/score|improve|skill|radar/i.test(text))
+      return 'Your Hard Skills are strong (90). The fastest lift is Global Readiness — add a timezone-overlap note and a 60-second English intro video to your profile. Kora can draft both for you.';
+    if (/interview|status|application|track/i.test(text))
+      return 'You have 1 confirmed interview (Frontend Engineer · AI Startup), 1 application awaiting response, and 12 new matches queued. Want me to start interview prep?';
+    return 'I can help with job matches, Skill Map improvements, interview prep, or application tracking — try one of the suggestions below.';
+  };
+
+  const send = (raw?: string) => {
+    const text = (raw ?? input).trim();
+    if (!text || typing) return;
+    setInput('');
+    setMsgs((m) => [...m, { role: 'user', text }]);
+    window.setTimeout(() => pushAi(reply(text)), 350);
+  };
+
+  const FILTERS = ['All', 'Confirmed interview', 'Awaiting Response', 'Application Failed'];
+  const shownRows = TRACKER.filter((r) => filter === 'All' || r.status === filter);
+  const drawerBars = drawer
+    ? [
+        { label: 'Hard Skills', v: Math.min(99, drawer.score + 2) },
+        { label: 'Soft Skills', v: Math.max(40, drawer.score - 4) },
+        { label: 'Global Readiness', v: Math.max(40, drawer.score - 2) },
+      ]
+    : [];
+
+  const navIcons = [Users, Briefcase, BarChart3];
+  const seekerIcons = [RadarIcon, FileUp, MessageSquare];
+
+  return (
+    <div
+      style={{
+        position: 'relative',
+        fontFamily: FONT,
+        background: `linear-gradient(165deg, ${K.bgTop}, ${K.bgBottom})`,
+        border: '1px solid rgba(255,255,255,0.65)',
+        borderRadius: 18,
+        overflow: 'hidden',
+        contain: 'layout style',
+        boxShadow: '0 30px 80px rgba(15,23,42,0.45)',
+      }}
+    >
+      {/* window bar + view toggle */}
+      <div
+        style={{
+          display: 'flex', alignItems: 'center', gap: 8,
+          padding: '12px 18px', borderBottom: `1px solid ${K.border}`,
+          background: 'rgba(255,255,255,0.72)',
+        }}
+      >
+        {['#E5484D', '#E8C35A', '#7BC47F'].map((c) => (
+          <span key={c} style={{ width: 10, height: 10, borderRadius: 5, background: c, opacity: 0.85 }} />
+        ))}
+        <span style={{ marginLeft: 10, fontSize: 11, color: K.textMid, letterSpacing: '0.08em' }}>
+          Nora · Cross-border Hiring
+        </span>
+        <div
+          style={{
+            marginLeft: 'auto', display: 'flex', gap: 2,
+            background: K.cardSoft, borderRadius: 10, padding: 2,
+            border: `1px solid ${K.border}`,
+          }}
+        >
+          {(['employer', 'seeker'] as const).map((v) => (
+            <button
+              key={v}
+              onClick={() => setView(v)}
+              style={{
+                fontSize: 10.5, fontFamily: FONT, fontWeight: view === v ? 600 : 400,
+                color: view === v ? '#fff' : K.textMid,
+                background: view === v ? K.indigo : 'transparent',
+                border: 'none', borderRadius: 8, padding: '5px 12px', cursor: 'pointer',
+                transition: 'all 0.2s', whiteSpace: 'nowrap',
+              }}
+            >
+              {v === 'employer' ? 'Employer' : 'Job Seeker'}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div style={{ display: 'flex' }}>
+        {/* sidebar */}
+        <div
+          className="kora-nav"
+          style={{
+            width: 168, flexShrink: 0, padding: '20px 14px',
+            background: `linear-gradient(180deg, ${K.nav}, ${K.navDeep})`,
+            display: 'flex', flexDirection: 'column',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 26 }}>
+            <Sparkles size={14} color="#A5B4FC" />
+            <span style={{ fontSize: 16, fontWeight: 700, color: '#FFFFFF', fontFamily: FONT }}>Nora</span>
+          </div>
+          {EMPLOYER_NAV.map((label, i) => {
+            const Icon = navIcons[i];
+            const active = view === 'employer' && i === 0;
+            return (
+              <div
+                key={label}
+                onClick={() => setView('employer')}
+                style={{
+                  display: 'flex', alignItems: 'center', gap: 9,
+                  padding: '8px 10px', borderRadius: 9, cursor: 'pointer', marginBottom: 4,
+                  background: active ? 'rgba(255,255,255,0.12)' : 'transparent',
+                  borderLeft: active ? '2px solid #A5B4FC' : '2px solid transparent',
+                }}
+              >
+                <Icon size={13} color={active ? '#FFFFFF' : K.navText} />
+                <span style={{ fontSize: 11, color: active ? '#FFFFFF' : K.navText, fontFamily: FONT, whiteSpace: 'nowrap' }}>{label}</span>
+              </div>
+            );
+          })}
+          <div style={{ height: 1, background: 'rgba(255,255,255,0.1)', margin: '12px 0' }} />
+          {SEEKER_NAV.map((label, i) => {
+            const Icon = seekerIcons[i];
+            const active = view === 'seeker' && i === 0;
+            return (
+              <div
+                key={label}
+                onClick={() => setView('seeker')}
+                style={{
+                  display: 'flex', alignItems: 'center', gap: 9,
+                  padding: '8px 10px', borderRadius: 9, cursor: 'pointer', marginBottom: 4,
+                  background: active ? 'rgba(255,255,255,0.12)' : 'transparent',
+                  borderLeft: active ? '2px solid #A5B4FC' : '2px solid transparent',
+                }}
+              >
+                <Icon size={13} color={active ? '#FFFFFF' : K.navText} />
+                <span style={{ fontSize: 11, color: active ? '#FFFFFF' : K.navText, fontFamily: FONT, whiteSpace: 'nowrap' }}>{label}</span>
+              </div>
+            );
+          })}
+          <div style={{ marginTop: 'auto', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 20 }}>
+            <span
+              style={{
+                width: 26, height: 26, borderRadius: 13,
+                background: 'rgba(255,255,255,0.14)', color: '#fff',
+                display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                fontSize: 10, fontWeight: 700, fontFamily: FONT,
+              }}
+            >
+              U
+            </span>
+            <span style={{ fontSize: 10, color: K.navText, fontFamily: FONT }}>User Name</span>
+          </div>
+        </div>
+
+        {/* main */}
+        <div style={{ flex: 1, padding: '16px 16px 14px', minWidth: 0, position: 'relative' }}>
+          {view === 'employer' ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div className="kora-topbar" style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                <div>
+                  <div style={{ fontSize: 15, fontWeight: 700, color: K.textHi, fontFamily: FONT }}>Welcome back, Hiring Team</div>
+                  <div style={{ fontSize: 10.5, color: K.textMid, fontFamily: FONT, marginTop: 3 }}>
+                    Here are the latest AI-ranked candidates based on your hiring needs
+                  </div>
+                </div>
+                <div
+                  style={{
+                    marginLeft: 'auto', flexShrink: 0,
+                    display: 'flex', alignItems: 'center', gap: 8,
+                    background: K.card, border: `1px solid ${K.border}`,
+                    borderRadius: 10, padding: '8px 12px', minWidth: 210,
+                    boxShadow: '0 4px 14px rgba(30,41,59,0.06)',
+                  }}
+                >
+                  <Search size={13} color={K.textLow} />
+                  <input
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Search skills or roles…"
+                    style={{
+                      flex: 1, background: 'transparent', border: 'none', outline: 'none',
+                      color: K.textHi, fontSize: 11, fontFamily: FONT, minWidth: 0,
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div className="kora-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 12 }}>
+                {shownCandidates.map((c) => (
+                  <EmpCard key={c.id} c={c} onView={(cc) => { setDrawer(cc); setInvited(false); }} onReject={handleReject} />
+                ))}
+              </div>
+              {shownCandidates.length === 0 && (
+                <div style={{ fontSize: 12, color: K.textMid, fontFamily: FONT, textAlign: 'center', padding: '40px 0' }}>
+                  No candidates match — try a different search.
+                </div>
+              )}
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div className="kora-seeker-row" style={{ display: 'flex', gap: 12 }}>
+                <RadarCard p={1} />
+                <UploadCard p={1} />
+              </div>
+
+              <div
+                style={{
+                  display: 'flex', alignItems: 'center', gap: 10,
+                  background: `linear-gradient(90deg, ${K.indigo}, ${K.purple})`,
+                  borderRadius: 12, padding: '10px 14px',
+                  boxShadow: '0 10px 26px rgba(79,70,229,0.3)',
+                }}
+              >
+                <Sparkles size={14} color="#fff" style={{ flexShrink: 0 }} />
+                <span style={{ fontSize: 11.5, fontWeight: 600, color: '#fff', fontFamily: FONT }}>{BANNER}</span>
+              </div>
+
+              {/* tracker filter tabs */}
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                {FILTERS.map((f) => (
+                  <button
+                    key={f}
+                    onClick={() => setFilter(f)}
+                    style={{
+                      fontSize: 10, fontFamily: FONT, fontWeight: filter === f ? 600 : 400,
+                      color: filter === f ? '#fff' : K.textMid,
+                      background: filter === f ? K.indigo : K.card,
+                      border: `1px solid ${filter === f ? K.indigo : K.border}`,
+                      borderRadius: 12, padding: '4px 11px', cursor: 'pointer',
+                      transition: 'all 0.2s',
+                    }}
+                  >
+                    {f}
+                  </button>
+                ))}
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                {shownRows.map((r) => (
+                  <TrackerRow key={r.title} r={r} enter={1} />
+                ))}
+                {shownRows.length === 0 && (
+                  <div style={{ fontSize: 11, color: K.textMid, fontFamily: FONT, textAlign: 'center', padding: '16px 0' }}>
+                    No applications in this state yet.
+                  </div>
+                )}
+              </div>
+
+              {/* Kora chat */}
+              <div
+                style={{
+                  background: K.card, border: `1px solid ${K.border}`, borderRadius: 14,
+                  display: 'flex', flexDirection: 'column', overflow: 'hidden',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: 9, padding: '11px 14px', borderBottom: `1px solid ${K.border}` }}>
+                  <span
+                    style={{
+                      width: 26, height: 26, borderRadius: 13,
+                      background: `linear-gradient(135deg, ${K.indigo}, ${K.purple})`,
+                      display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                    }}
+                  >
+                    <Sparkles size={12} color="#fff" />
+                  </span>
+                  <div>
+                    <div style={{ fontSize: 12, fontWeight: 600, color: K.textHi, fontFamily: FONT }}>
+                      Meet <span style={{ color: K.indigo }}>Kora</span> — Your AI Career Agent
+                    </div>
+                    <div style={{ fontSize: 9, color: K.textLow, fontFamily: FONT }}>The more you share, the better your matches</div>
+                  </div>
+                </div>
+                <div
+                  ref={scrollRef}
+                  style={{ maxHeight: 220, overflowY: 'auto', padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 8 }}
+                >
+                  {msgs.map((m, i) => (
+                    <div key={i} style={{ display: 'flex', justifyContent: m.role === 'user' ? 'flex-end' : 'flex-start' }}>
+                      <div
+                        style={{
+                          maxWidth: '82%',
+                          background: m.role === 'user' ? K.indigoDim : K.cardSoft,
+                          border: `1px solid ${m.role === 'user' ? 'rgba(79,70,229,0.25)' : K.border}`,
+                          borderRadius: m.role === 'user' ? '12px 12px 4px 12px' : '12px 12px 12px 4px',
+                          padding: '8px 12px',
+                          fontSize: 11.5, color: K.textHi, fontFamily: FONT, lineHeight: 1.6,
+                          animation: 'kora-pop-in 0.35s ease both',
+                        }}
+                      >
+                        {m.text}
+                      </div>
+                    </div>
+                  ))}
+                  {typing && <div style={{ fontSize: 10, color: K.textLow, fontFamily: FONT }}>Kora is typing…</div>}
+                  {msgs.length === 0 && (
+                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                      {['Find remote roles with visa sponsorship', 'How do I improve my score?', "What's my application status?"].map((s) => (
+                        <button
+                          key={s}
+                          onClick={() => send(s)}
+                          style={{
+                            fontSize: 10, fontFamily: FONT, color: K.indigoDeep,
+                            background: 'transparent', border: `1px solid rgba(79,70,229,0.35)`,
+                            borderRadius: 13, padding: '5px 11px', cursor: 'pointer',
+                          }}
+                        >
+                          {s}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <div style={{ padding: '8px 14px 10px', borderTop: `1px solid ${K.border}` }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: K.cardSoft, borderRadius: 10, padding: '7px 12px' }}>
+                    <input
+                      value={input}
+                      onChange={(e) => setInput(e.target.value)}
+                      onKeyDown={(e) => e.key === 'Enter' && send()}
+                      placeholder="Ask Kora anything…"
+                      style={{
+                        flex: 1, background: 'transparent', border: 'none', outline: 'none',
+                        color: K.textHi, fontSize: 11, fontFamily: FONT, minWidth: 0,
+                      }}
+                    />
+                    <Mic size={12} color={K.textLow} />
+                    <button
+                      onClick={() => send()}
+                      style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, display: 'inline-flex' }}
+                    >
+                      <SendHorizonal size={12} color={K.indigo} />
+                    </button>
+                  </div>
+                  <div style={{ fontSize: 8, color: K.textLow, fontFamily: FONT, textAlign: 'center', marginTop: 5 }}>{CHAT.disclaimer}</div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* toast */}
+          {toast && (
+            <div
+              style={{
+                position: 'absolute', top: 8, left: '50%', transform: 'translateX(-50%)',
+                background: K.textHi, color: '#fff',
+                borderRadius: 20, padding: '7px 14px',
+                display: 'inline-flex', alignItems: 'center', gap: 7,
+                fontSize: 10.5, fontFamily: FONT,
+                boxShadow: '0 10px 30px rgba(15,23,42,0.3)',
+                whiteSpace: 'nowrap', zIndex: 6,
+                animation: 'kora-pop-in 0.3s ease both',
+              }}
+            >
+              <Check size={11} color="#4ADE80" /> Preference recorded — recommendations will improve
+            </div>
+          )}
+
+          {/* profile drawer */}
+          {drawer && (
+            <div
+              className="kora-drawer"
+              style={{
+                position: 'absolute', top: 12, right: 12, bottom: 12, width: '37%',
+                background: K.card, border: `1px solid ${K.border}`, borderRadius: 16,
+                boxShadow: '0 24px 60px rgba(30,41,59,0.18)',
+                padding: '16px 16px 14px',
+                display: 'flex', flexDirection: 'column', gap: 10,
+                zIndex: 5,
+                animation: 'kora-pop-in 0.35s cubic-bezier(0.22,1,0.36,1) both',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <span
+                  style={{
+                    width: 38, height: 38, borderRadius: 19,
+                    background: `${drawer.tint}1E`, color: drawer.tint,
+                    display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                    fontSize: 13, fontWeight: 700, fontFamily: FONT,
+                  }}
+                >
+                  {drawer.initials}
+                </span>
+                <div>
+                  <div style={{ fontSize: 13.5, fontWeight: 600, color: K.textHi, fontFamily: FONT }}>{drawer.name}</div>
+                  <div style={{ fontSize: 10, color: K.textMid, fontFamily: FONT }}>{drawer.loc} · Exp {drawer.exp}</div>
+                </div>
+                <button
+                  onClick={() => setDrawer(null)}
+                  style={{ marginLeft: 'auto', background: 'none', border: 'none', cursor: 'pointer', padding: 2, display: 'inline-flex' }}
+                >
+                  <X size={13} color={K.textLow} />
+                </button>
+              </div>
+              {drawerBars.map((b) => (
+                <div key={b.label}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
+                    <span style={{ fontSize: 10, color: K.textMid, fontFamily: FONT }}>{b.label}</span>
+                    <span style={{ fontSize: 10, color: K.indigo, fontFamily: FONT, fontWeight: 600 }}>{b.v}%</span>
+                  </div>
+                  <div style={{ height: 6, borderRadius: 3, background: K.cardSoft }}>
+                    <div style={{ width: `${b.v}%`, height: 6, borderRadius: 3, background: `linear-gradient(90deg, ${K.indigo}, ${K.purple})` }} />
+                  </div>
+                </div>
+              ))}
+              <div style={{ fontSize: 10, color: K.textLow, fontFamily: FONT }}>{drawer.summary}</div>
+              <div style={{ fontSize: 10, color: K.textLow, fontFamily: FONT }}>GMT+8 · Available in 2 weeks</div>
+              <button
+                onClick={() => setInvited(true)}
+                style={{
+                  marginTop: 'auto',
+                  fontSize: 11, fontFamily: FONT, fontWeight: 600,
+                  color: invited ? K.green : '#FFFFFF',
+                  background: invited ? K.greenDim : K.indigo,
+                  border: invited ? `1px solid ${K.green}55` : 'none',
+                  borderRadius: 9, padding: '8px 0', cursor: 'pointer',
+                  display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 5,
+                  transition: 'all 0.25s',
+                }}
+              >
+                {invited ? (<><Check size={12} /> Invited</>) : 'Invite to Interview'}
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <style>{`
+        @keyframes kora-pop-in {
+          from { opacity: 0; transform: translateY(10px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        @media (max-width: 720px) {
+          .kora-nav { display: none; }
+          .kora-grid { grid-template-columns: 1fr !important; gap: 8px !important; }
+          .kora-summary { display: none; }
+          .kora-topbar { flex-direction: column; align-items: stretch !important; gap: 8px !important; }
+          .kora-topbar > div:last-child { margin-left: 0 !important; min-width: 0 !important; }
+          .kora-seeker-row { flex-direction: column; }
+          .kora-upload-card { display: none !important; }
+          .kora-drawer { width: 82% !important; }
+          .kora-track-time { display: none; }
+        }
+      `}</style>
+    </div>
+  );
+}
