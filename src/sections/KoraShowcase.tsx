@@ -24,7 +24,7 @@ const PAN_END = 1.0;
  * teach the model). Second half: the job seeker's side — Skill Map,
  * auto-applied jobs, and the Kora career agent.
  */
-export default function KoraShowcase({ onSelect }: { onSelect: (id: string) => void }) {
+export default function KoraShowcase({ onSelect, onSelectDemo }: { onSelect: (id: string) => void; onSelectDemo: (id: string) => void }) {
   const { koraShowcaseConfig } = useConfigs();
   const isMobile = useIsMobile();
   const trackRef = useRef<HTMLDivElement>(null);
@@ -206,6 +206,8 @@ export default function KoraShowcase({ onSelect }: { onSelect: (id: string) => v
             accent="#4F46E5"
             hoverText="#FFFFFF"
             onClick={() => onSelect('nora-hiring')}
+            demoLabel={koraShowcaseConfig.demoCtaLabel}
+            onDemoClick={() => onSelectDemo('nora-hiring')}
           />
         </div>
       </div>

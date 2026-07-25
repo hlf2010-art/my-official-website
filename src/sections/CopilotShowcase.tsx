@@ -25,7 +25,7 @@ const PAN_END = 0.74;
  * Apple-product-page style: the story plays as you scroll, reverses as
  * you scroll back.
  */
-export default function CopilotShowcase({ onSelect }: { onSelect: (id: string) => void }) {
+export default function CopilotShowcase({ onSelect, onSelectDemo }: { onSelect: (id: string) => void; onSelectDemo: (id: string) => void }) {
   const { copilotShowcaseConfig } = useConfigs();
   const isMobile = useIsMobile();
   const trackRef = useRef<HTMLDivElement>(null);
@@ -223,6 +223,8 @@ export default function CopilotShowcase({ onSelect }: { onSelect: (id: string) =
             start={0.95}
             accent="#2FD4A7"
             onClick={() => onSelect('manufacturing-copilot')}
+            demoLabel={copilotShowcaseConfig.demoCtaLabel}
+            onDemoClick={() => onSelectDemo('manufacturing-copilot')}
           />
         </div>
       </div>

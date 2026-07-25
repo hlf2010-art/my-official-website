@@ -20,7 +20,7 @@ const PAN_END = 0.86;
  * Scroll-driven three-act play of the Briefing Agent:
  * fragments → sorted → outline → human decision → export.
  */
-export default function BriefingShowcase({ onSelect }: { onSelect: (id: string) => void }) {
+export default function BriefingShowcase({ onSelect, onSelectDemo }: { onSelect: (id: string) => void; onSelectDemo: (id: string) => void }) {
   const { briefingShowcaseConfig } = useConfigs();
   const isMobile = useIsMobile();
   const trackRef = useRef<HTMLDivElement>(null);
@@ -201,6 +201,8 @@ export default function BriefingShowcase({ onSelect }: { onSelect: (id: string) 
             start={0.94}
             accent="#4BD583"
             onClick={() => onSelect('briefing-agent')}
+            demoLabel={briefingShowcaseConfig.demoCtaLabel}
+            onDemoClick={() => onSelectDemo('briefing-agent')}
           />
         </div>
       </div>

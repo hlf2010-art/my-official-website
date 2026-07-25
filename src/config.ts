@@ -116,6 +116,7 @@ export interface CopilotShowcaseConfig {
   caption: string
   scenes: string[]
   ctaLabel: string
+  demoCtaLabel: string
 }
 
 export interface InterludeConfig {
@@ -473,6 +474,7 @@ export const copilotShowcaseConfig: CopilotShowcaseConfig = {
     "采纳与否，永远由人决定。",
   ],
   ctaLabel: "查看完整案例",
+  demoCtaLabel: "上手试玩 · 交互 Demo",
 }
 
 export const briefingShowcaseConfig: CopilotShowcaseConfig = {
@@ -488,6 +490,7 @@ export const briefingShowcaseConfig: CopilotShowcaseConfig = {
     "确认之后，导出可继续编辑的初稿。",
   ],
   ctaLabel: "查看完整案例",
+  demoCtaLabel: "上手试玩 · 交互 Demo",
 }
 
 export const koraShowcaseConfig: CopilotShowcaseConfig = {
@@ -503,6 +506,7 @@ export const koraShowcaseConfig: CopilotShowcaseConfig = {
     "对话还在继续，offer 在路上。",
   ],
   ctaLabel: "查看完整案例",
+  demoCtaLabel: "上手试玩 · 交互 Demo",
 }
 
 export const interludeConfig: InterludeConfig = {

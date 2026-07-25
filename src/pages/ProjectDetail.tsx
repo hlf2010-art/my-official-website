@@ -228,7 +228,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
 
       {/* Interactive demo — Manufacturing Copilot only */}
       {project.id === 'manufacturing-copilot' && (
-        <div style={{ padding: isMobile ? '0 6vw 12vh' : '0 5vw 14vh' }}>
+        <div id="project-demo" style={{ padding: isMobile ? '0 6vw 12vh' : '0 5vw 14vh' }}>
           <div
             className="font-sans-body"
             style={{
@@ -250,7 +250,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
 
       {/* Interactive demo — Nora cross-border hiring */}
       {project.id === 'nora-hiring' && (
-        <div style={{ padding: isMobile ? '0 6vw 12vh' : '0 5vw 14vh' }}>
+        <div id="project-demo" style={{ padding: isMobile ? '0 6vw 12vh' : '0 5vw 14vh' }}>
           <div
             className="font-sans-body"
             style={{
@@ -272,7 +272,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
 
       {/* Interactive demo — Briefing Agent */}
       {project.id === 'briefing-agent' && (
-        <div style={{ padding: isMobile ? '0 6vw 12vh' : '0 5vw 14vh' }}>
+        <div id="project-demo" style={{ padding: isMobile ? '0 6vw 12vh' : '0 5vw 14vh' }}>
           <div
             className="font-sans-body"
             style={{

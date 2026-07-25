@@ -327,6 +327,7 @@ export const copilotShowcaseConfig: CopilotShowcaseConfig = {
     "The final call always stays with the operator.",
   ],
   ctaLabel: "View Full Case Study",
+  demoCtaLabel: "Try the Interactive Demo",
 }
 
 export const briefingShowcaseConfig: CopilotShowcaseConfig = {
@@ -342,6 +343,7 @@ export const briefingShowcaseConfig: CopilotShowcaseConfig = {
     "Confirmed. Export a first draft that stays fully editable.",
   ],
   ctaLabel: "View Full Case Study",
+  demoCtaLabel: "Try the Interactive Demo",
 }
 
 export const koraShowcaseConfig: CopilotShowcaseConfig = {
@@ -357,6 +359,7 @@ export const koraShowcaseConfig: CopilotShowcaseConfig = {
     "The conversation continues — offers are on the way.",
   ],
   ctaLabel: "View Full Case Study",
+  demoCtaLabel: "Try the Interactive Demo",
 }
 
 export const interludeConfig: InterludeConfig = {
