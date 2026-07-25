@@ -406,6 +406,7 @@ export default function BriefingBoard({ progress = 1 }: { progress?: number }) {
         border: `1px solid ${B.borderSoft}`,
         borderRadius: 18,
         overflow: 'hidden',
+        contain: 'layout style',
         opacity: frameP,
         transform: `translateY(${(1 - frameP) * 40}px) scale(${0.96 + frameP * 0.04})`,
         boxShadow: '0 30px 80px rgba(0,0,0,0.5)',

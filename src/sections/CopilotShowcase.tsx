@@ -48,7 +48,28 @@ export default function CopilotShowcase() {
     return () => st.kill();
   }, []);
 
-  /* critically-damped-ish smoothing — turns wheel steps into fluid motion */
+  /* cache board geometry via ResizeObserver — reading offsetHeight inside the
+     ticker after React commits would force a synchronous layout every frame */
+  const sizeRef = useRef({ top: 0, height: 0 });
+  useEffect(() => {
+    const el = dashRef.current;
+    if (!el) return;
+    const measure = () => {
+      sizeRef.current = { top: el.offsetTop, height: el.offsetHeight };
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    window.addEventListener('resize', measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, []);
+
+  /* critically-damped-ish smoothing — turns wheel steps into fluid motion.
+     Progress updates are quantized so frames with sub-perceptible deltas
+     skip React reconciliation entirely. */
   useEffect(() => {
     const tick = () => {
       const t = targetRef.current;
@@ -56,16 +77,15 @@ export default function CopilotShowcase() {
       const next = s + (t - s) * 0.12;
       if (Math.abs(next - s) > 0.0004 || Math.abs(t - next) < 0.0004) {
         smoothRef.current = Math.abs(t - next) < 0.0004 ? t : next;
-        setProgress(smoothRef.current);
+        const q = Math.round(smoothRef.current * 1000) / 1000;
+        setProgress((prev) => (prev === q ? prev : q));
       }
-      /* camera pan follows the conversation — measured, not guessed */
+      /* camera pan follows the conversation — reads cached geometry only */
       const p = smoothRef.current;
-      const el = dashRef.current;
-      if (el) {
-        const need = Math.max(0, el.offsetTop + el.offsetHeight + 28 - window.innerHeight);
-        const nextShift = ease(clamp01((p - PAN_START) / (PAN_END - PAN_START))) * need;
-        setShift((prev) => (Math.abs(prev - nextShift) > 0.5 ? nextShift : prev));
-      }
+      const { top, height } = sizeRef.current;
+      const need = Math.max(0, top + height + 28 - window.innerHeight);
+      const nextShift = ease(clamp01((p - PAN_START) / (PAN_END - PAN_START))) * need;
+      setShift((prev) => (Math.abs(prev - nextShift) > 0.5 ? nextShift : prev));
     };
     gsap.ticker.add(tick);
     return () => {
