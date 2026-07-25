@@ -71,17 +71,20 @@ function App() {
     const heroEl = document.getElementById('hero-section');
     const philEl = document.getElementById('philosophy');
     const galleryEl = document.getElementById('gallery');
+    const demosEl = document.getElementById('live-demos');
     if (!heroEl || !philEl || !galleryEl) return;
 
-    const visibility = { hero: true, phil: false, gallery: false };
+    const visibility = { hero: true, phil: false, gallery: false, demos: false };
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.target === heroEl) visibility.hero = entry.isIntersecting;
           if (entry.target === philEl) visibility.phil = entry.isIntersecting;
           if (entry.target === galleryEl) visibility.gallery = entry.isIntersecting;
+          if (entry.target === demosEl) visibility.demos = entry.isIntersecting;
         });
-        setFluidActive(visibility.hero || visibility.phil || visibility.gallery);
+        /* fluid WebGL pauses while the live demos play — frees the main thread */
+        setFluidActive(visibility.hero || visibility.phil || (visibility.gallery && !visibility.demos));
       },
       { threshold: 0.05 }
     );
@@ -89,6 +92,7 @@ function App() {
     observer.observe(heroEl);
     observer.observe(philEl);
     observer.observe(galleryEl);
+    if (demosEl) observer.observe(demosEl);
     return () => observer.disconnect();
   }, [selectedProject]);
 
