@@ -104,7 +104,7 @@ export default function Navigation() {
           left: 0,
           width: '100%',
           zIndex: 100,
-          padding: isMobile ? '16px 5vw' : '24px 4vw',
+          padding: isMobile ? '10px 5vw' : '12px 4vw',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
