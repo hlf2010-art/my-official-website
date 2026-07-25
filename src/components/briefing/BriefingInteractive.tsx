@@ -742,6 +742,7 @@ export default function BriefingInteractive() {
           transform: scale(0.96);
           transition-duration: 0.07s;
         }
+        .brix-wb, .brix-agent-scroll { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
         @media (max-width: 860px) {
           .brix-split { flex-direction: column; height: auto !important; }
           .brix-agent {
@@ -749,8 +750,8 @@ export default function BriefingInteractive() {
             border-left: none !important;
             border-bottom: 1px solid rgba(255,255,255,0.07) !important;
           }
-          .brix-agent-scroll { max-height: 380px; }
-          .brix-wb { order: 2; max-height: none !important; }
+          .brix-agent-scroll { max-height: 46vh; }
+          .brix-wb { order: 2; max-height: 58vh !important; }
           .brix-persona-cap { display: none; }
           .brix-note { display: none; }
         }

@@ -1295,6 +1295,7 @@ function InteractiveCopilot({
           0%, 100% { opacity: 1; transform: scale(1); }
           50% { opacity: 0.35; transform: scale(0.72); }
         }
+        .copilot-wb, .copilot-agent-scroll { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
         @media (max-width: 860px) {
           .copilot-split { flex-direction: column; height: auto !important; }
           .copilot-agent {
@@ -1302,8 +1303,8 @@ function InteractiveCopilot({
             border-left: none !important;
             border-bottom: 1px solid rgba(255,255,255,0.07) !important;
           }
-          .copilot-agent-scroll { max-height: 340px; }
-          .copilot-wb { order: 2; max-height: none !important; }
+          .copilot-agent-scroll { max-height: 46vh; }
+          .copilot-wb { order: 2; max-height: 58vh !important; }
           .copilot-systime { display: none; }
         }
       `}</style>

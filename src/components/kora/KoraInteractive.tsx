@@ -1039,6 +1039,7 @@ export default function KoraInteractive() {
           transform: scale(0.96);
           transition-duration: 0.07s;
         }
+        .kora-wb-scroll, .kora-agent-scroll { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
         @media (max-width: 960px) {
           .kora-split { flex-direction: column; height: auto !important; }
           .kora-agent {
@@ -1046,8 +1047,8 @@ export default function KoraInteractive() {
             border-left: none !important;
             border-bottom: 1px solid ${K.border} !important;
           }
-          .kora-agent-scroll { max-height: 360px; }
-          .kora-wb { order: 2; max-height: none !important; }
+          .kora-agent-scroll { max-height: 46vh; }
+          .kora-wb { order: 2; max-height: 58vh !important; }
         }
         @media (max-width: 720px) {
           .kora-grid { grid-template-columns: 1fr !important; gap: 8px !important; }
