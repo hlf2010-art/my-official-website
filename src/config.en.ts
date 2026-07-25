@@ -354,6 +354,8 @@ export const chatConfig: ChatConfig = {
   leadTitle: "Want to reach Linfeng directly?",
   leadBody: "Hiring, collaboration, or just a conversation about design — he usually replies within a day or two.",
   errorText: "Connection hiccup — please try again.",
+  retryLabel: "Retry",
+  thinkingText: "Thinking…",
   disclaimer: "AI-generated from Linfeng's real materials, for reference only.",
 }
 

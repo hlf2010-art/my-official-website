@@ -138,6 +138,8 @@ export interface ChatConfig {
   leadTitle: string
   leadBody: string
   errorText: string
+  retryLabel: string
+  thinkingText: string
   disclaimer: string
 }
 
@@ -481,6 +483,8 @@ export const chatConfig: ChatConfig = {
   leadTitle: "想直接联系他本人？",
   leadBody: "招聘、合作或只是聊聊设计——临风通常会在一两天内回复。",
   errorText: "网络有些不稳定，请再试一次。",
+  retryLabel: "重试",
+  thinkingText: "正在思考…",
   disclaimer: "AI 基于临风的真实资料生成，仅供参考。",
 }
 

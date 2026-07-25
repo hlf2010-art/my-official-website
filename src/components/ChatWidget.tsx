@@ -48,7 +48,9 @@ export default function ChatWidget() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [copiedKey, setCopiedKey] = useState('');
+  const [hoveredMsg, setHoveredMsg] = useState<number | null>(null);
   const [navMenuOpen, setNavMenuOpen] = useState(false);
+  const lastQuestionRef = useRef('');
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -110,13 +112,14 @@ export default function ChatWidget() {
     setTimeout(() => setCopiedKey(''), 1600);
   };
 
-  const send = async (raw: string) => {
+  const send = async (raw: string, isRetry = false) => {
     const text = raw.trim();
     if (!text || busy) return;
     setError('');
-    const next: Msg[] = [...messages, { role: 'user', content: text }];
+    if (!isRetry) lastQuestionRef.current = text;
+    const next: Msg[] = isRetry ? messages : [...messages, { role: 'user', content: text }];
     setMessages([...next, { role: 'assistant', content: '' }]);
-    setInput('');
+    if (!isRetry) setInput('');
     setBusy(true);
 
     try {
@@ -236,7 +239,7 @@ export default function ChatWidget() {
               top: isMobile ? 0 : 'auto',
               left: isMobile ? 0 : 'auto',
               width: isMobile ? '100%' : '400px',
-              height: isMobile ? '100%' : 'min(640px, 84vh)',
+              height: isMobile ? '100dvh' : 'min(640px, 84vh)',
               background: 'rgba(5,10,15,0.9)',
               backdropFilter: 'blur(24px)',
               WebkitBackdropFilter: 'blur(24px)',
@@ -392,36 +395,108 @@ export default function ChatWidget() {
                     </div>
                   </div>
                 ) : (
-                  <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+                  <div
+                    key={i}
+                    style={{ display: 'flex', alignItems: 'flex-start', gap: 10, position: 'relative' }}
+                    onMouseEnter={() => setHoveredMsg(i)}
+                    onMouseLeave={() => setHoveredMsg(null)}
+                  >
                     <AiAvatar size={26} path={philosophyConfig.avatarPath} />
-                    <div
-                      className="font-sans-body"
-                      style={{
-                        fontSize: '14px',
-                        lineHeight: 1.9,
-                        fontWeight: 300,
-                        color: 'rgba(237,232,228,0.85)',
-                        whiteSpace: 'pre-wrap',
-                      }}
-                    >
-                      {m.content}
-                      {busy && i === messages.length - 1 && (
-                        <span className="chat-caret" style={{ color: '#30B0D0' }}>
-                          ▍
+                    {busy && i === messages.length - 1 && !m.content ? (
+                      /* Thinking state — model is reasoning before the first token */
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10, paddingTop: 4 }}>
+                        <span style={{ display: 'inline-flex', gap: 5 }}>
+                          {[0, 1, 2].map((d) => (
+                            <span key={d} className="chat-dot" style={{ animationDelay: `${d * 0.18}s` }} />
+                          ))}
                         </span>
-                      )}
-                    </div>
+                        <span
+                          className="font-sans-body"
+                          style={{ fontSize: '12px', fontWeight: 300, color: 'rgba(237,232,228,0.45)', letterSpacing: '0.05em' }}
+                        >
+                          {chatConfig.thinkingText}
+                        </span>
+                      </div>
+                    ) : (
+                      <div
+                        className="font-sans-body"
+                        style={{
+                          fontSize: '14px',
+                          lineHeight: 1.9,
+                          fontWeight: 300,
+                          color: 'rgba(237,232,228,0.85)',
+                          whiteSpace: 'pre-wrap',
+                        }}
+                      >
+                        {m.content}
+                        {busy && i === messages.length - 1 && (
+                          <span className="chat-caret" style={{ color: '#30B0D0' }}>
+                            ▍
+                          </span>
+                        )}
+                      </div>
+                    )}
+                    {/* Copy this reply — appears on hover once streaming finished */}
+                    {m.content && !(busy && i === messages.length - 1) && (
+                      <button
+                        onClick={() => copyText(`msg-${i}`, m.content)}
+                        aria-label="Copy reply"
+                        style={{
+                          position: 'absolute',
+                          top: 2,
+                          right: 0,
+                          background: 'none',
+                          border: 'none',
+                          padding: 4,
+                          cursor: 'pointer',
+                          opacity: hoveredMsg === i || copiedKey === `msg-${i}` ? 1 : 0,
+                          transition: 'opacity 0.3s cubic-bezier(0.22,1,0.36,1)',
+                        }}
+                      >
+                        {copiedKey === `msg-${i}` ? (
+                          <Check size={13} strokeWidth={2} color="#30B0D0" />
+                        ) : (
+                          <Copy size={13} strokeWidth={1.5} color="rgba(237,232,228,0.45)" />
+                        )}
+                      </button>
+                    )}
                   </div>
                 )
               )}
 
               {error && (
-                <p
-                  className="font-sans-body"
-                  style={{ margin: 0, fontSize: '12px', color: 'rgba(255,150,140,0.8)' }}
-                >
-                  {error}
-                </p>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <p
+                    className="font-sans-body"
+                    style={{ margin: 0, fontSize: '12px', color: 'rgba(255,150,140,0.8)' }}
+                  >
+                    {error}
+                  </p>
+                  <button
+                    onClick={() => send(lastQuestionRef.current, true)}
+                    className="font-sans-body"
+                    style={{
+                      background: 'none',
+                      border: '1px solid rgba(48,176,208,0.4)',
+                      borderRadius: '999px',
+                      padding: '4px 12px',
+                      fontSize: '11px',
+                      fontWeight: 300,
+                      color: '#30B0D0',
+                      cursor: 'pointer',
+                      letterSpacing: '0.06em',
+                      transition: 'background-color 0.3s cubic-bezier(0.22,1,0.36,1)',
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.background = 'rgba(48,176,208,0.1)';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.background = 'none';
+                    }}
+                  >
+                    {chatConfig.retryLabel}
+                  </button>
+                </div>
               )}
 
               {/* Lead capture card */}
@@ -505,6 +580,7 @@ export default function ChatWidget() {
             <div
               style={{
                 padding: '14px 16px',
+                paddingBottom: 'calc(14px + env(safe-area-inset-bottom, 0px))',
                 borderTop: '1px solid rgba(255,255,255,0.08)',
               }}
             >
