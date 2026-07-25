@@ -3,6 +3,7 @@ import {
   Search, Sparkles, Check, ChevronRight, X, SendHorizonal, Mic, Clock, Globe, Paperclip,
 } from 'lucide-react';
 import { RadarCard, UploadCard, TrackerRow, Avatar, MatchCard } from './KoraBoard';
+import { KoraMarkdown } from './KoraMarkdown';
 import {
   K, FONT, CANDIDATES, REPLACEMENT, BANNER, TRACKER, CHAT, MATCHES,
   REJECT_REASONS, LEARNINGS, TOAST, SEARCH_TEXT,
@@ -224,7 +225,7 @@ export default function KoraInteractive() {
   const [empMsgs, setEmpMsgs] = useState<EmpMsg[]>([
     {
       role: 'ai',
-      text: `I ranked ${CANDIDATES.length} candidates for "${SEARCH_TEXT}" — Wei Chen leads at 90%. Open a profile, or reject anyone who misses the bar and tell me why: I re-weight the board in real time.`,
+      text: `I ranked **${CANDIDATES.length} candidates** for "${SEARCH_TEXT}" — **Wei Chen** leads at **90%**.\n\nOpen a profile, or reject anyone who misses the bar and tell me why — I re-weight the board in real time.`,
       done: true,
     },
   ]);
@@ -301,14 +302,14 @@ export default function KoraInteractive() {
 
   const empReply = (text: string): string => {
     if (/visa|sponsor|h-?1b/i.test(text))
-      return 'Corey Wang and Jiale Li need no sponsorship. Wei Chen, Amanda Bai and Lily Tang would each need H-1B — I flag that early so the offer stage never surprises you.';
+      return '**No sponsorship needed:**\n- Corey Wang\n- Jiale Li\n\n**Needs H-1B sponsorship:**\n- Wei Chen\n- Amanda Bai\n- Lily Tang\n\nI flag this early so the offer stage never surprises you.';
     if (/timezone|overlap|gmt|hour/i.test(text))
-      return 'Lily Tang offers the widest window (6h with Berlin). Wei Chen, Corey Wang and Jiale Li all give a workable 4h with SF. Amanda Bai overlaps 5h with London.';
+      return '**Lily Tang** offers the widest window — **6h with Berlin**.\n\n- Wei Chen, Corey Wang, Jiale Li — **4h with SF**\n- Amanda Bai — **5h with London**';
     if (/best|top|who|fit|react|recommend|rank/i.test(text))
-      return `Wei Chen leads at ${scores.c1}% — 94 hard skills, 4h overlap with SF. Corey Wang follows at ${scores.c3}% with the deepest experience; Amanda Bai has the strongest English (94). Open any profile for the full breakdown.`;
+      return `**Wei Chen** leads at **${scores.c1}%** — 94 hard skills, 4h overlap with SF.\n\n- **Corey Wang** — ${scores.c3}%, deepest experience\n- **Amanda Bai** — strongest English (94)\n\nOpen any profile for the full breakdown.`;
     if (/reject|reason|learn|teach/i.test(text))
-      return 'Hit "Not a Fit" on any card and pick a reason — I log the lesson, re-weight the remaining matches in real time, and deprioritize similar profiles from now on.';
-    return 'I can rank candidates, explain match scores, compare visa or timezone fit — or reject a card on the left and watch me learn.';
+      return 'Hit **"Not a Fit"** on any card and pick a reason:\n\n1. I log the lesson\n2. Remaining matches re-weight in real time\n3. Similar profiles get deprioritized from now on';
+    return 'I can rank candidates, explain match scores, compare **visa or timezone fit** — or reject a card on the left and watch me learn.';
   };
 
   const empSend = (raw?: string) => {
@@ -334,13 +335,13 @@ export default function KoraInteractive() {
     setLearning(`"${reason}" — ${L.text}`);
     if (learnTimer.current) window.clearTimeout(learnTimer.current);
     learnTimer.current = window.setTimeout(() => setLearning(null), 4600);
-    later(() => pushEmpAi(`Got it — ${L.text}. Re-weighting the remaining matches…`), 420);
+    later(() => pushEmpAi(`Got it — **"${reason}"** — ${L.text}. Re-weighting the remaining matches…`), 420);
     /* project the post-adjustment leader so Nora can call it in chat */
     const proj: Record<string, number> = { ...scores };
     Object.entries(L.deltas).forEach(([cid, d]) => { if (proj[cid] !== undefined) proj[cid] += d; });
     const pool = [...CANDIDATES.filter((c) => c.id !== id && !rejected.has(c.id)), REPLACEMENT];
     const leader = pool.reduce((a, b) => ((proj[b.id] ?? b.score) > (proj[a.id] ?? a.score) ? b : a));
-    later(() => pushEmpAi(`Done — ${leader.name} now leads at ${proj[leader.id] ?? leader.score}%. A replacement profile (${REPLACEMENT.name}) was added to the board.`), 1650);
+    later(() => pushEmpAi(`Done — **${leader.name}** now leads at **${proj[leader.id] ?? leader.score}%**. A replacement profile (**${REPLACEMENT.name}**) was added to the board.`), 1650);
     if (rejectTimer.current) window.clearTimeout(rejectTimer.current);
     rejectTimer.current = window.setTimeout(() => {
       const targets = Object.entries(L.deltas).filter(([cid, d]) => d !== 0 && cid !== id && !rejected.has(cid));
@@ -367,7 +368,7 @@ export default function KoraInteractive() {
   const handleInvite = (c: Candidate) => {
     setInvited(true);
     setEmpMsgs((m) => [...m, { role: 'event', text: `You invited ${c.name} to interview` }]);
-    later(() => pushEmpAi(`Invite sent to ${c.name}. I'll draft the intro email and propose slots inside your ${c.overlap} overlap window.`), 420);
+    later(() => pushEmpAi(`Invite sent to **${c.name}**. I'll draft the intro email and propose slots inside your **${c.overlap}** overlap window.`), 420);
   };
 
   const TRACKER_ACTION_RESULT: Record<string, string> = {
@@ -399,10 +400,10 @@ export default function KoraInteractive() {
   const reply = (text: string): string => {
     if (/remote|visa|sponsor|role|match|fit/i.test(text)) return CHAT.answer;
     if (/score|improve|skill|radar/i.test(text))
-      return 'Your Hard Skills are strong (90). The fastest lift is Global Readiness — add a timezone-overlap note and a 60-second English intro video to your profile. Nora can draft both for you.';
+      return 'Your **Hard Skills** are strong (**90**). The fastest lift is **Global Readiness**:\n\n- Add a timezone-overlap note\n- Add a 60-second English intro video\n\nI can draft both for you.';
     if (/interview|status|application|track/i.test(text))
-      return 'You have 1 confirmed interview (Frontend Engineer · AI Startup), 1 application awaiting response, and 12 new matches queued. Want me to start interview prep?';
-    return 'I can help with job matches, Skill Map improvements, interview prep, or application tracking — try one of the suggestions below.';
+      return "Here's your pipeline:\n\n- **1 confirmed interview** — Frontend Engineer · AI Startup\n- **1 application** awaiting response\n- **12 new matches** queued\n\nWant me to start interview prep?";
+    return 'I can help with **job matches**, **Skill Map** improvements, **interview prep**, or **application tracking** — try one of the suggestions below.';
   };
 
   const send = (raw?: string) => {
@@ -656,7 +657,7 @@ export default function KoraInteractive() {
               className="kora-drawer"
               data-lenis-prevent
               style={{
-                position: 'absolute', top: 12, right: 12, bottom: 12, width: '44%',
+                position: 'absolute', top: 12, right: 12, bottom: 12, width: 400, maxWidth: '80%',
                 ...glassLight,
                 borderRadius: 16,
                 padding: '16px 16px 14px',
@@ -862,7 +863,7 @@ export default function KoraInteractive() {
                         {m.role === 'ai' && (
                           <div style={{ fontSize: 8.5, fontWeight: 700, color: K.indigo, fontFamily: FONT, letterSpacing: '0.1em', marginBottom: 2 }}>NORA</div>
                         )}
-                        {m.text}
+                        {m.role === 'ai' ? <KoraMarkdown text={m.text} /> : m.text}
                       </div>
                     </div>
                   )
@@ -919,7 +920,7 @@ export default function KoraInteractive() {
                         {m.role === 'ai' && (
                           <div style={{ fontSize: 8.5, fontWeight: 700, color: K.indigo, fontFamily: FONT, letterSpacing: '0.1em', marginBottom: 2 }}>NORA</div>
                         )}
-                        {m.text}
+                        {m.role === 'ai' ? <KoraMarkdown text={m.text} /> : m.text}
                       </div>
                     </div>
                     {m.role === 'ai' && m.matches && m.done && (
