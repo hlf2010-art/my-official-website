@@ -5,6 +5,7 @@ import { useIsMobile } from '../hooks/useIsMobile';
 import CopilotShowcase from './CopilotShowcase';
 import ShowcaseInterlude from './ShowcaseInterlude';
 import BriefingShowcase from './BriefingShowcase';
+import KoraShowcase from './KoraShowcase';
 
 interface Props {
   onSelect: (id: string) => void;
@@ -72,6 +73,7 @@ export default function ImmersiveGallery({ onSelect }: Props) {
         <CopilotShowcase />
         <ShowcaseInterlude />
         <BriefingShowcase />
+        <KoraShowcase />
       </div>
 
       {/* Projects — asymmetric alternating layout on desktop, stacked on mobile */}
