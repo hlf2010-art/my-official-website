@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import CopilotDashboard from '../components/copilot/CopilotDashboard';
+import ShowcaseCTA from './ShowcaseCTA';
 import { useConfigs } from '../i18n';
 import { useIsMobile } from '../hooks/useIsMobile';
 
@@ -24,7 +25,7 @@ const PAN_END = 0.74;
  * Apple-product-page style: the story plays as you scroll, reverses as
  * you scroll back.
  */
-export default function CopilotShowcase() {
+export default function CopilotShowcase({ onSelect }: { onSelect: (id: string) => void }) {
   const { copilotShowcaseConfig } = useConfigs();
   const isMobile = useIsMobile();
   const trackRef = useRef<HTMLDivElement>(null);
@@ -204,7 +205,7 @@ export default function CopilotShowcase() {
           </div>
         </div>
 
-        {/* dashboard — pans up as the conversation plays */}
+        {/* dashboard — pans up as the conversation plays; CTA reveals with the finale */}
         <div
           ref={dashRef}
           style={{
@@ -216,6 +217,13 @@ export default function CopilotShowcase() {
           }}
         >
           <CopilotDashboard mode="showcase" progress={p} />
+          <ShowcaseCTA
+            label={copilotShowcaseConfig.ctaLabel}
+            progress={p}
+            start={0.95}
+            accent="#2FD4A7"
+            onClick={() => onSelect('manufacturing-copilot')}
+          />
         </div>
       </div>
     </div>

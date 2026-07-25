@@ -112,6 +112,7 @@ export interface CopilotShowcaseConfig {
   title: string
   caption: string
   scenes: string[]
+  ctaLabel: string
 }
 
 export interface InterludeConfig {
@@ -413,6 +414,7 @@ export const copilotShowcaseConfig: CopilotShowcaseConfig = {
     "一线可以追问，AI 必须给出可验证的回答。",
     "采纳与否，永远由人决定。",
   ],
+  ctaLabel: "查看完整案例",
 }
 
 export const briefingShowcaseConfig: CopilotShowcaseConfig = {
@@ -427,6 +429,7 @@ export const briefingShowcaseConfig: CopilotShowcaseConfig = {
     "版式 A 或 B，由人选，不由 AI 选。",
     "确认之后，导出可继续编辑的初稿。",
   ],
+  ctaLabel: "查看完整案例",
 }
 
 export const koraShowcaseConfig: CopilotShowcaseConfig = {
@@ -441,6 +444,7 @@ export const koraShowcaseConfig: CopilotShowcaseConfig = {
     "Nora 已经替他投出了 10+ 份申请。",
     "对话还在继续，offer 在路上。",
   ],
+  ctaLabel: "查看完整案例",
 }
 
 export const interludeConfig: InterludeConfig = {

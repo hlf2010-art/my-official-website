@@ -70,10 +70,10 @@ export default function ImmersiveGallery({ onSelect }: Props) {
 
       {/* Lead exhibits — scroll-driven live demos with a breathing interlude */}
       <div id="live-demos">
-        <CopilotShowcase />
+        <CopilotShowcase onSelect={onSelect} />
         <ShowcaseInterlude />
-        <BriefingShowcase />
-        <KoraShowcase />
+        <BriefingShowcase onSelect={onSelect} />
+        <KoraShowcase onSelect={onSelect} />
       </div>
 
       {/* Projects — asymmetric alternating layout on desktop, stacked on mobile */}

@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import KoraBoard from '../components/kora/KoraBoard';
+import ShowcaseCTA from './ShowcaseCTA';
 import { useConfigs } from '../i18n';
 import { useIsMobile } from '../hooks/useIsMobile';
 
@@ -23,7 +24,7 @@ const PAN_END = 1.0;
  * teach the model). Second half: the job seeker's side — Skill Map,
  * auto-applied jobs, and the Kora career agent.
  */
-export default function KoraShowcase() {
+export default function KoraShowcase({ onSelect }: { onSelect: (id: string) => void }) {
   const { koraShowcaseConfig } = useConfigs();
   const isMobile = useIsMobile();
   const trackRef = useRef<HTMLDivElement>(null);
@@ -186,7 +187,7 @@ export default function KoraShowcase() {
           </div>
         </div>
 
-        {/* board — pans up slightly as the Kora chat sheet rises */}
+        {/* board — pans up as the chat sheet rises; CTA reveals with the finale */}
         <div
           ref={boardRef}
           style={{
@@ -198,6 +199,14 @@ export default function KoraShowcase() {
           }}
         >
           <KoraBoard progress={p} />
+          <ShowcaseCTA
+            label={koraShowcaseConfig.ctaLabel}
+            progress={p}
+            start={0.97}
+            accent="#4F46E5"
+            hoverText="#FFFFFF"
+            onClick={() => onSelect('nora-hiring')}
+          />
         </div>
       </div>
     </div>

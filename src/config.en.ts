@@ -289,6 +289,7 @@ export const copilotShowcaseConfig: CopilotShowcaseConfig = {
     "Operators can push back — and get a verifiable answer.",
     "The final call always stays with the operator.",
   ],
+  ctaLabel: "View Full Case Study",
 }
 
 export const briefingShowcaseConfig: CopilotShowcaseConfig = {
@@ -303,6 +304,7 @@ export const briefingShowcaseConfig: CopilotShowcaseConfig = {
     "Layout A or B — a person chooses, not the AI.",
     "Confirmed. Export a first draft that stays fully editable.",
   ],
+  ctaLabel: "View Full Case Study",
 }
 
 export const koraShowcaseConfig: CopilotShowcaseConfig = {
@@ -317,6 +319,7 @@ export const koraShowcaseConfig: CopilotShowcaseConfig = {
     "Nora has already sent 10+ applications on their behalf.",
     "The conversation continues — offers are on the way.",
   ],
+  ctaLabel: "View Full Case Study",
 }
 
 export const interludeConfig: InterludeConfig = {

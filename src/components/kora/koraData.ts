@@ -34,6 +34,11 @@ export const FONT = `'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-seri
 
 export const SEARCH_TEXT = 'Senior Frontend Engineer';
 
+export interface MatchDim {
+  label: string;
+  v: number;
+}
+
 export interface Candidate {
   id: string;
   initials: string;
@@ -45,6 +50,9 @@ export interface Candidate {
   summary: string;
   tags: string[];
   score: number;
+  overlap: string; // timezone overlap, e.g. '4h w/ SF'
+  visa: string; // sponsorship need
+  breakdown: MatchDim[]; // explainable match score
 }
 
 export const CANDIDATES: Candidate[] = [
@@ -52,21 +60,53 @@ export const CANDIDATES: Candidate[] = [
     id: 'c1', initials: 'WC', tint: '#4F46E5', photo: 'images/avatars/c1.jpg', name: 'Wei Chen', loc: 'Shanghai, CN', exp: '6 yrs',
     summary: 'Full-stack engineer, 4 yrs React — led a cross-border e-commerce rebuild.',
     tags: ['React', 'TypeScript', 'Node'], score: 90,
+    overlap: '4h w/ SF', visa: 'H-1B sponsorship',
+    breakdown: [
+      { label: 'Hard Skills', v: 94 },
+      { label: 'Soft Skills', v: 86 },
+      { label: 'Experience', v: 90 },
+      { label: 'Timezone Overlap', v: 84 },
+      { label: 'English', v: 88 },
+    ],
   },
   {
     id: 'c2', initials: 'AB', tint: '#0EA5E9', photo: 'images/avatars/c2.jpg', name: 'Amanda Bai', loc: 'Beijing, CN', exp: '5 yrs',
     summary: 'Frontend lead shipping fintech dashboards for EU markets, fluent English.',
     tags: ['React', 'GraphQL', 'Design Sys'], score: 86,
+    overlap: '5h w/ London', visa: 'H-1B sponsorship',
+    breakdown: [
+      { label: 'Hard Skills', v: 88 },
+      { label: 'Soft Skills', v: 90 },
+      { label: 'Experience', v: 82 },
+      { label: 'Timezone Overlap', v: 78 },
+      { label: 'English', v: 94 },
+    ],
   },
   {
     id: 'c3', initials: 'CW', tint: '#16A34A', photo: 'images/avatars/c3.jpg', name: 'Corey Wang', loc: 'Hangzhou, CN', exp: '7 yrs',
     summary: 'Ex-Alibaba — deep WebPerf track record, 3 yrs on US-remote teams.',
     tags: ['React', 'Next.js', 'WebPerf'], score: 85,
+    overlap: '4h w/ SF', visa: 'No sponsorship needed',
+    breakdown: [
+      { label: 'Hard Skills', v: 90 },
+      { label: 'Soft Skills', v: 80 },
+      { label: 'Experience', v: 92 },
+      { label: 'Timezone Overlap', v: 82 },
+      { label: 'English', v: 78 },
+    ],
   },
   {
     id: 'c4', initials: 'LT', tint: '#8B5CF6', photo: 'images/avatars/c4.jpg', name: 'Lily Tang', loc: 'Chengdu, CN', exp: '4 yrs',
     summary: 'Strong UI craft; limited large-scale app experience so far.',
     tags: ['React', 'CSS', 'Figma'], score: 74,
+    overlap: '6h w/ Berlin', visa: 'H-1B sponsorship',
+    breakdown: [
+      { label: 'Hard Skills', v: 72 },
+      { label: 'Soft Skills', v: 84 },
+      { label: 'Experience', v: 66 },
+      { label: 'Timezone Overlap', v: 88 },
+      { label: 'English', v: 70 },
+    ],
   },
 ];
 
@@ -74,7 +114,18 @@ export const REPLACEMENT: Candidate = {
   id: 'c5', initials: 'JL', tint: '#E11D74', photo: 'images/avatars/c5.jpg', name: 'Jiale Li', loc: 'Shenzhen, CN', exp: '5 yrs',
   summary: 'Scaled design-engineering at a US SaaS, remote-first teams.',
   tags: ['React', 'TypeScript', 'Node'], score: 84,
+  overlap: '4h w/ SF', visa: 'No sponsorship needed',
+  breakdown: [
+    { label: 'Hard Skills', v: 86 },
+    { label: 'Soft Skills', v: 88 },
+    { label: 'Experience', v: 80 },
+    { label: 'Timezone Overlap', v: 80 },
+    { label: 'English', v: 90 },
+  ],
 };
+
+/* rejection reasons — every "Not a Fit" flows back as training signal */
+export const REJECT_REASONS = ['Rate too high', 'Not senior enough', 'Timezone mismatch'];
 
 export const PROFILE = {
   name: 'Wei Chen',
@@ -89,7 +140,7 @@ export const PROFILE = {
   cta: 'Invite to Interview',
 };
 
-export const TOAST = 'Preference recorded — recommendations will improve';
+export const TOAST = 'Preference recorded — Nora will deprioritize similar profiles';
 
 /* ---------- seeker side ---------- */
 
@@ -113,12 +164,13 @@ export interface TrackRow {
   status: string;
   tone: 'green' | 'purple' | 'gray';
   time: string;
+  action?: string; // next-step CTA for the interactive demo
 }
 
 export const TRACKER: TrackRow[] = [
-  { title: 'Frontend Engineer', company: 'AI Startup · SF', rate: '$300/h', status: 'Confirmed interview', tone: 'green', time: 'Applied 2d ago' },
-  { title: 'Backend Engineer', company: 'Fintech · London', rate: '$240/h', status: 'Awaiting Response', tone: 'purple', time: 'Applied 5d ago' },
-  { title: 'ML Engineer', company: 'SaaS · Berlin', rate: '—', status: 'Application Failed', tone: 'gray', time: 'Applied 1w ago' },
+  { title: 'Frontend Engineer', company: 'AI Startup · SF', rate: '$300/h', status: 'Confirmed interview', tone: 'green', time: 'Applied 2d ago', action: 'Pick a time slot' },
+  { title: 'Backend Engineer', company: 'Fintech · London', rate: '$240/h', status: 'Awaiting Response', tone: 'purple', time: 'Applied 5d ago', action: 'Nudge recruiter' },
+  { title: 'ML Engineer', company: 'SaaS · Berlin', rate: '—', status: 'Application Failed', tone: 'gray', time: 'Applied 1w ago', action: 'View feedback' },
 ];
 
 export const CHAT = {

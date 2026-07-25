@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import BriefingBoard from '../components/briefing/BriefingBoard';
+import ShowcaseCTA from './ShowcaseCTA';
 import { useConfigs } from '../i18n';
 import { useIsMobile } from '../hooks/useIsMobile';
 
@@ -19,7 +20,7 @@ const PAN_END = 0.86;
  * Scroll-driven three-act play of the Briefing Agent:
  * fragments → sorted → outline → human decision → export.
  */
-export default function BriefingShowcase() {
+export default function BriefingShowcase({ onSelect }: { onSelect: (id: string) => void }) {
   const { briefingShowcaseConfig } = useConfigs();
   const isMobile = useIsMobile();
   const trackRef = useRef<HTMLDivElement>(null);
@@ -182,7 +183,7 @@ export default function BriefingShowcase() {
           </div>
         </div>
 
-        {/* board — pans up for the decision/export acts */}
+        {/* board — pans up for the decision/export acts; CTA reveals with the finale */}
         <div
           ref={boardRef}
           style={{
@@ -194,6 +195,13 @@ export default function BriefingShowcase() {
           }}
         >
           <BriefingBoard progress={p} />
+          <ShowcaseCTA
+            label={briefingShowcaseConfig.ctaLabel}
+            progress={p}
+            start={0.94}
+            accent="#4BD583"
+            onClick={() => onSelect('briefing-agent')}
+          />
         </div>
       </div>
     </div>

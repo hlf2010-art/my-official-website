@@ -2,12 +2,14 @@ import {
   Search, Users, Briefcase, BarChart3, Radar as RadarIcon, FileUp, MessageSquare,
   Sparkles, Check, MousePointer2, ChevronRight, FileText, X, SendHorizonal, Mic,
 } from 'lucide-react';
+import { useRef } from 'react';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import {
   K, FONT, SEARCH_TEXT, CANDIDATES, REPLACEMENT, PROFILE, TOAST,
   RADAR, FILES, BANNER, TRACKER, CHAT, MATCHES, EMPLOYER_NAV, SEEKER_NAV,
 } from './koraData';
 import type { Candidate, TrackRow, MatchJob } from './koraData';
+import { glassLight, glassDark } from './glass';
 
 /* ---------- helpers ---------- */
 
@@ -15,6 +17,12 @@ const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const seg = (p: number, a: number, b: number) => clamp01((p - a) / (b - a));
 const ease = (t: number) => 1 - Math.pow(1 - t, 3);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+/* spring-ish entrance for the scroll choreography — slight overshoot, settles clean */
+const easeBack = (t: number) => {
+  const c1 = 1.4;
+  const c3 = c1 + 1;
+  return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+};
 
 /* simulated cursor — glides to 「View Profile」 on card 1, clicks; then to
    「Not a Fit」 on card 4, clicks; fades out before the seeker half */
@@ -90,7 +98,7 @@ export function MatchCard({ j, enter = 1 }: { j: MatchJob; enter?: number }) {
         borderRadius: 11,
         padding: '8px 11px',
         display: 'flex', alignItems: 'center', gap: 10,
-        opacity: enter,
+        opacity: clamp01(enter),
         transform: `translateY(${(1 - enter) * 14}px)`,
         boxShadow: '0 4px 12px rgba(30,41,59,0.05)',
       }}
@@ -133,22 +141,22 @@ function CandidateCard({
   c: Candidate; index: number; p: number; pressed?: 'view' | 'reject'; swap?: boolean;
 }) {
   /* swap cards enter on the replacement timeline instead of the opening stagger */
-  const enter = swap ? ease(seg(p, 0.63, 0.7)) : ease(seg(p, 0.16 + index * 0.035, 0.25 + index * 0.035));
+  const enterRaw = swap ? seg(p, 0.63, 0.7) : seg(p, 0.16 + index * 0.035, 0.25 + index * 0.035);
+  const enter = ease(enterRaw);
+  const enterB = easeBack(enterRaw);
   const scoreP = swap ? ease(seg(p, 0.66, 0.74)) : ease(seg(p, 0.26 + index * 0.03, 0.36 + index * 0.03));
   const rejected = c.id === 'c4' ? seg(p, 0.59, 0.66) : 0;
-  const opacity = enter * (1 - rejected);
+  const opacity = clamp01(enter * (1 - rejected));
   if (opacity <= 0.001) return null;
   const score = Math.round(c.score * scoreP);
   return (
     <div
       style={{
-        background: K.card,
-        border: `1px solid ${K.border}`,
+        ...glassLight,
         borderRadius: 14,
         padding: '12px 14px',
         opacity,
-        transform: `translateY(${(1 - enter) * 26}px) scale(${1 - rejected * 0.06})`,
-        boxShadow: '0 8px 24px rgba(30,41,59,0.07)',
+        transform: `translateY(${(1 - enterB) * 26}px) scale(${1 - rejected * 0.06})`,
         display: 'flex',
         flexDirection: 'column',
         gap: 7,
@@ -216,21 +224,22 @@ function CandidateCard({
 /* ---------- profile drawer (slides in after View Profile click) ---------- */
 
 function ProfileDrawer({ p }: { p: number }) {
-  const enter = ease(seg(p, 0.465, 0.54));
+  const enterRaw = seg(p, 0.465, 0.54);
+  const enter = ease(enterRaw);
+  const enterB = easeBack(enterRaw);
   const exit = seg(p, 0.555, 0.61);
   const t = enter * (1 - exit);
+  const tB = enterB * (1 - exit);
   if (t <= 0.001) return null;
   return (
     <div
       className="kora-drawer"
       style={{
         position: 'absolute', top: 12, right: 12, bottom: 12, width: '37%',
-        background: K.card,
-        border: `1px solid ${K.border}`,
+        ...glassLight,
         borderRadius: 16,
-        boxShadow: '0 24px 60px rgba(30,41,59,0.18)',
-        opacity: t,
-        transform: `translateX(${(1 - t) * 60}px)`,
+        opacity: clamp01(t),
+        transform: `translateX(${(1 - tB) * 60}px)`,
         padding: '16px 16px 14px',
         display: 'flex', flexDirection: 'column', gap: 10,
         zIndex: 4,
@@ -408,7 +417,7 @@ const TONE: Record<string, { c: string; bg: string }> = {
   gray: { c: '#8A93A6', bg: 'rgba(138,147,166,0.14)' },
 };
 
-export function TrackerRow({ r, enter }: { r: TrackRow; enter: number }) {
+export function TrackerRow({ r, enter, onAction }: { r: TrackRow; enter: number; onAction?: (r: TrackRow) => void }) {
   const tone = TONE[r.tone];
   return (
     <div
@@ -446,6 +455,21 @@ export function TrackerRow({ r, enter }: { r: TrackRow; enter: number }) {
       >
         {r.status}
       </span>
+      {r.action && onAction && (
+        <button
+          className="kora-press"
+          onClick={() => onAction(r)}
+          style={{
+            flexShrink: 0,
+            fontSize: 9, fontFamily: FONT, fontWeight: 600,
+            color: K.indigo, background: K.indigoDim,
+            border: '1px solid rgba(79,70,229,0.25)', borderRadius: 9,
+            padding: '4px 9px', cursor: 'pointer', whiteSpace: 'nowrap',
+          }}
+        >
+          {r.action}
+        </button>
+      )}
       <span className="kora-track-time" style={{ fontSize: 9, color: K.textLow, fontFamily: FONT, flexShrink: 0, width: 74, textAlign: 'right' }}>
         {r.time}
       </span>
@@ -466,10 +490,8 @@ function ChatSheet({ p }: { p: number }) {
     <div
       style={{
         position: 'absolute', left: 10, right: 10, bottom: 10, top: '16%',
-        background: K.card,
-        border: `1px solid ${K.border}`,
+        ...glassLight,
         borderRadius: 16,
-        boxShadow: '0 -12px 50px rgba(30,41,59,0.2)',
         transform: `translateY(${(1 - up) * 105}%)`,
         display: 'flex', flexDirection: 'column',
         overflow: 'hidden',
@@ -525,7 +547,7 @@ function ChatSheet({ p }: { p: number }) {
           </div>
         )}
         {MATCHES.map((j, i) => (
-          <MatchCard key={j.title} j={j} enter={ease(seg(p, 0.982 + i * 0.005, 0.989 + i * 0.005))} />
+          <MatchCard key={j.title} j={j} enter={easeBack(seg(p, 0.982 + i * 0.005, 0.989 + i * 0.005))} />
         ))}
         {seg(p, 0.997, 1) > 0 && (
           <div
@@ -562,7 +584,20 @@ export default function KoraBoard({ progress = 1 }: { progress?: number }) {
   const screenB = seg(p, 0.72, 0.78);
   const toastP = seg(p, 0.63, 0.68) * (1 - seg(p, 0.86, 0.92));
   const bannerP = ease(seg(p, 0.835, 0.875));
-  const cur = cursorAt(p);
+  /* cursor with inertia — trails its target and leans into the direction
+     of travel, like a real hand moving a mouse */
+  const curTarget = cursorAt(p);
+  const curRef = useRef(curTarget);
+  {
+    const c = curRef.current;
+    curRef.current = {
+      x: c.x + (curTarget.x - c.x) * 0.3,
+      y: c.y + (curTarget.y - c.y) * 0.3,
+      o: curTarget.o,
+    };
+  }
+  const cur = curRef.current;
+  const curTilt = Math.max(-12, Math.min(12, (curTarget.x - cur.x) * 1.4));
   const click1 = p >= 0.435 && p < 0.465;
   const click2 = p >= 0.565 && p < 0.59;
   const stageH = isMobile ? 590 : 470;
@@ -747,11 +782,11 @@ export default function KoraBoard({ progress = 1 }: { progress?: number }) {
                     position: 'absolute', top: 8, left: '50%',
                     transform: `translateX(-50%) translateY(${(1 - ease(toastP)) * -14}px)`,
                     opacity: toastP,
-                    background: K.textHi, color: '#fff',
+                    ...glassDark,
+                    color: '#fff',
                     borderRadius: 20, padding: '7px 14px',
                     display: 'inline-flex', alignItems: 'center', gap: 7,
                     fontSize: 10.5, fontFamily: FONT,
-                    boxShadow: '0 10px 30px rgba(15,23,42,0.3)',
                     whiteSpace: 'nowrap', zIndex: 6,
                   }}
                 >
@@ -833,7 +868,7 @@ export default function KoraBoard({ progress = 1 }: { progress?: number }) {
           style={{
             position: 'absolute', left: `${cur.x}%`, top: `${cur.y}%`,
             opacity: cur.o,
-            transform: `scale(${click1 || click2 ? 0.74 : 1})`,
+            transform: `scale(${click1 || click2 ? 0.74 : 1}) rotate(${curTilt.toFixed(1)}deg)`,
             transformOrigin: 'top left',
             transition: 'transform 0.12s',
             pointerEvents: 'none', zIndex: 8,

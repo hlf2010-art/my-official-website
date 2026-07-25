@@ -1,20 +1,27 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   Search, Users, Briefcase, BarChart3, Radar as RadarIcon, FileUp, MessageSquare,
-  Sparkles, Check, ChevronRight, X, SendHorizonal, Mic,
+  Sparkles, Check, ChevronRight, X, SendHorizonal, Mic, Clock, Globe,
 } from 'lucide-react';
 import { RadarCard, UploadCard, TrackerRow, Avatar, MatchCard } from './KoraBoard';
 import {
   K, FONT, CANDIDATES, REPLACEMENT, BANNER, TRACKER, CHAT, MATCHES,
-  EMPLOYER_NAV, SEEKER_NAV,
+  EMPLOYER_NAV, SEEKER_NAV, REJECT_REASONS, TOAST,
 } from './koraData';
 import type { Candidate } from './koraData';
+import { glassLight, glassDark, SPRING } from './glass';
 
 /**
  * Interactive Nora board for the project detail page — real clicks:
- * view profiles, reject candidates (the model learns), filter the
- * application tracker, and chat with scripted Kora replies.
+ * view profiles, reject candidates with reasons (the model learns),
+ * filter the application tracker, and chat with scripted Nora replies.
+ * Material: liquid glass + spring physics (see glass.ts).
  */
+
+/* magnetic tilt only where a precise pointer exists (desktop) */
+const FINE_POINTER =
+  typeof window !== 'undefined' &&
+  window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
 
 interface ChatMsg {
   role: 'user' | 'ai';
@@ -26,83 +33,149 @@ interface ChatMsg {
 /* ---------- employer candidate card (interactive) ---------- */
 
 function EmpCard({
-  c, onView, onReject,
+  c, rejecting, onView, onAskReject, onCancelReject, onReject,
 }: {
-  c: Candidate; onView: (c: Candidate) => void; onReject: (id: string) => void;
+  c: Candidate;
+  rejecting: boolean;
+  onView: (c: Candidate) => void;
+  onAskReject: () => void;
+  onCancelReject: () => void;
+  onReject: () => void;
 }) {
   const [hover, setHover] = useState(false);
+  const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const ref = useRef<HTMLDivElement>(null);
+
+  /* magnetic tilt — follows the pointer like an Apple TV poster card */
+  const handleMove = (e: React.MouseEvent) => {
+    if (!FINE_POINTER || !ref.current) return;
+    const r = ref.current.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width - 0.5;
+    const py = (e.clientY - r.top) / r.height - 0.5;
+    setTilt({ x: -py * 6, y: px * 8 });
+  };
+  const resting = tilt.x === 0 && tilt.y === 0;
+
   return (
-    <div
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
-      style={{
-        background: K.card,
-        border: `1px solid ${hover ? 'rgba(79,70,229,0.4)' : K.border}`,
-        borderRadius: 14,
-        padding: '12px 14px',
-        boxShadow: hover ? '0 14px 34px rgba(79,70,229,0.14)' : '0 8px 24px rgba(30,41,59,0.07)',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 7,
-        minWidth: 0,
-        transition: 'border-color 0.25s, box-shadow 0.25s',
-        animation: 'kora-pop-in 0.45s cubic-bezier(0.22,1,0.36,1) both',
-      }}
-    >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        <Avatar photo={c.photo} initials={c.initials} tint={c.tint} size={34} />
-        <div style={{ minWidth: 0 }}>
-          <div style={{ fontSize: 13, fontWeight: 600, color: K.textHi, fontFamily: FONT, whiteSpace: 'nowrap' }}>{c.name}</div>
-          <div style={{ fontSize: 10, color: K.textLow, fontFamily: FONT }}>{c.loc} · Exp {c.exp}</div>
+    <div style={{ perspective: 900 }}>
+      <div
+        ref={ref}
+        onMouseMove={handleMove}
+        onMouseEnter={() => setHover(true)}
+        onMouseLeave={() => { setHover(false); setTilt({ x: 0, y: 0 }); }}
+        style={{
+          ...glassLight,
+          borderRadius: 14,
+          padding: '12px 14px',
+          display: 'flex', flexDirection: 'column', gap: 7, minWidth: 0,
+          transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)${hover && FINE_POINTER ? ' translateY(-2px)' : ''}`,
+          transition: resting
+            ? `transform 0.7s ${SPRING}, box-shadow 0.25s`
+            : 'transform 0.08s, box-shadow 0.25s',
+          boxShadow: hover
+            ? 'inset 0 1px 0 rgba(255,255,255,0.85), inset 0 -1px 0 rgba(30,41,59,0.05), 0 26px 54px rgba(79,70,229,0.2)'
+            : glassLight.boxShadow,
+          animation: `kora-pop-in 0.55s ${SPRING} both`,
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <Avatar photo={c.photo} initials={c.initials} tint={c.tint} size={34} />
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontSize: 13, fontWeight: 600, color: K.textHi, fontFamily: FONT, whiteSpace: 'nowrap' }}>{c.name}</div>
+            <div style={{ fontSize: 10, color: K.textLow, fontFamily: FONT }}>{c.loc} · Exp {c.exp}</div>
+          </div>
+          <div style={{ marginLeft: 'auto', textAlign: 'right' }}>
+            <div style={{ fontSize: 21, fontWeight: 700, color: K.indigo, fontFamily: FONT, lineHeight: 1 }}>{c.score}%</div>
+            <div style={{ fontSize: 8, color: K.textLow, fontFamily: FONT, letterSpacing: '0.08em', marginTop: 2 }}>MATCH</div>
+          </div>
         </div>
-        <div style={{ marginLeft: 'auto', textAlign: 'right' }}>
-          <div style={{ fontSize: 21, fontWeight: 700, color: K.indigo, fontFamily: FONT, lineHeight: 1 }}>{c.score}%</div>
-          <div style={{ fontSize: 8, color: K.textLow, fontFamily: FONT, letterSpacing: '0.08em', marginTop: 2 }}>MATCH</div>
+        <div className="kora-summary" style={{ fontSize: 10.5, color: K.textMid, fontFamily: FONT, lineHeight: 1.5 }}>{c.summary}</div>
+        {/* cross-border facts — what makes this product "cross-border" */}
+        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 9.5, color: K.textMid, fontFamily: FONT, whiteSpace: 'nowrap' }}>
+            <Clock size={10} color={K.textLow} /> GMT+8 · {c.overlap} overlap
+          </span>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 9.5, fontFamily: FONT, whiteSpace: 'nowrap', color: c.visa.startsWith('No') ? K.green : K.textMid }}>
+            <Globe size={10} color={c.visa.startsWith('No') ? K.green : K.textLow} /> {c.visa}
+          </span>
         </div>
-      </div>
-      <div className="kora-summary" style={{ fontSize: 10.5, color: K.textMid, fontFamily: FONT, lineHeight: 1.5 }}>{c.summary}</div>
-      <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
-        {c.tags.map((t) => (
-          <span
-            key={t}
+        <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
+          {c.tags.map((t) => (
+            <span
+              key={t}
+              style={{
+                fontSize: 9, fontFamily: FONT, padding: '2px 8px', borderRadius: 9,
+                color: K.indigoDeep, background: K.indigoDim, border: '1px solid rgba(79,70,229,0.16)',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {t}
+            </span>
+          ))}
+        </div>
+        {rejecting ? (
+          <div
             style={{
-              fontSize: 9, fontFamily: FONT, padding: '2px 8px', borderRadius: 9,
-              color: K.indigoDeep, background: K.indigoDim, border: '1px solid rgba(79,70,229,0.16)',
-              whiteSpace: 'nowrap',
+              display: 'flex', gap: 5, flexWrap: 'wrap', alignItems: 'center', marginTop: 'auto',
+              animation: `kora-pop-in 0.4s ${SPRING} both`,
             }}
           >
-            {t}
-          </span>
-        ))}
-      </div>
-      <div style={{ display: 'flex', gap: 8, marginTop: 'auto' }}>
-        <button
-          onClick={() => onView(c)}
-          style={{
-            fontSize: 10.5, fontFamily: FONT, fontWeight: 600,
-            color: '#FFFFFF', background: K.indigo, border: 'none',
-            borderRadius: 8, padding: '6px 12px', cursor: 'pointer',
-            display: 'inline-flex', alignItems: 'center', gap: 4,
-            transition: 'filter 0.18s',
-          }}
-          onMouseEnter={(e) => { e.currentTarget.style.filter = 'brightness(1.12)'; }}
-          onMouseLeave={(e) => { e.currentTarget.style.filter = 'none'; }}
-        >
-          View Profile <ChevronRight size={11} />
-        </button>
-        <button
-          onClick={() => onReject(c.id)}
-          style={{
-            fontSize: 10.5, fontFamily: FONT,
-            color: K.textMid, background: 'transparent',
-            border: `1px solid ${K.border}`, borderRadius: 8, padding: '6px 12px',
-            cursor: 'pointer', transition: 'color 0.18s, border-color 0.18s',
-          }}
-          onMouseEnter={(e) => { e.currentTarget.style.color = '#DC2626'; e.currentTarget.style.borderColor = '#DC262655'; }}
-          onMouseLeave={(e) => { e.currentTarget.style.color = K.textMid; e.currentTarget.style.borderColor = K.border; }}
-        >
-          Not a Fit
-        </button>
+            <span style={{ fontSize: 9.5, color: K.textLow, fontFamily: FONT }}>Tell Nora why:</span>
+            {REJECT_REASONS.map((r) => (
+              <button
+                key={r}
+                className="kora-press"
+                onClick={onReject}
+                style={{
+                  fontSize: 9, fontFamily: FONT, fontWeight: 500,
+                  color: '#B91C1C', background: 'rgba(220,38,38,0.06)',
+                  border: '1px solid rgba(220,38,38,0.22)', borderRadius: 10,
+                  padding: '4px 9px', cursor: 'pointer', whiteSpace: 'nowrap',
+                }}
+              >
+                {r}
+              </button>
+            ))}
+            <button
+              onClick={onCancelReject}
+              style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 2, display: 'inline-flex' }}
+            >
+              <X size={10} color={K.textLow} />
+            </button>
+          </div>
+        ) : (
+          <div style={{ display: 'flex', gap: 8, marginTop: 'auto' }}>
+            <button
+              className="kora-press"
+              onClick={() => onView(c)}
+              style={{
+                fontSize: 10.5, fontFamily: FONT, fontWeight: 600,
+                color: '#FFFFFF', background: K.indigo, border: 'none',
+                borderRadius: 8, padding: '6px 12px', cursor: 'pointer',
+                display: 'inline-flex', alignItems: 'center', gap: 4,
+                transition: 'filter 0.18s',
+              }}
+              onMouseEnter={(e) => { e.currentTarget.style.filter = 'brightness(1.12)'; }}
+              onMouseLeave={(e) => { e.currentTarget.style.filter = 'none'; }}
+            >
+              View Profile <ChevronRight size={11} />
+            </button>
+            <button
+              className="kora-press"
+              onClick={onAskReject}
+              style={{
+                fontSize: 10.5, fontFamily: FONT,
+                color: K.textMid, background: 'transparent',
+                border: `1px solid ${K.border}`, borderRadius: 8, padding: '6px 12px',
+                cursor: 'pointer', transition: 'color 0.18s, border-color 0.18s',
+              }}
+              onMouseEnter={(e) => { e.currentTarget.style.color = '#DC2626'; e.currentTarget.style.borderColor = '#DC262655'; }}
+              onMouseLeave={(e) => { e.currentTarget.style.color = K.textMid; e.currentTarget.style.borderColor = K.border; }}
+            >
+              Not a Fit
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -114,7 +187,9 @@ export default function KoraInteractive() {
   const [view, setView] = useState<'employer' | 'seeker'>('employer');
   const [query, setQuery] = useState('');
   const [rejected, setRejected] = useState<Set<string>>(new Set());
+  const [rejectingId, setRejectingId] = useState<string | null>(null);
   const [toast, setToast] = useState(false);
+  const [toastText, setToastText] = useState(TOAST);
   const [drawer, setDrawer] = useState<Candidate | null>(null);
   const [invited, setInvited] = useState(false);
   const [filter, setFilter] = useState('All');
@@ -142,11 +217,23 @@ export default function KoraInteractive() {
   );
   if (rejected.size > 0) shownCandidates.push(REPLACEMENT);
 
-  const handleReject = (id: string) => {
-    setRejected((s) => new Set(s).add(id));
+  const showToast = (text: string) => {
+    setToastText(text);
     setToast(true);
     if (toastTimer.current) window.clearTimeout(toastTimer.current);
     toastTimer.current = window.setTimeout(() => setToast(false), 2600);
+  };
+
+  const handleReject = (id: string) => {
+    setRejected((s) => new Set(s).add(id));
+    setRejectingId(null);
+    showToast(TOAST);
+  };
+
+  const TRACKER_ACTION_RESULT: Record<string, string> = {
+    'Pick a time slot': 'Calendar opened — 3 slots proposed to the recruiter',
+    'Nudge recruiter': "Nudge sent — you'll be notified on reply",
+    'View feedback': 'Feedback: looking for 5+ yrs ML production experience',
   };
 
   const pushAi = (full: string, withMatches = false) => {
@@ -189,13 +276,6 @@ export default function KoraInteractive() {
 
   const FILTERS = ['All', 'Confirmed interview', 'Awaiting Response', 'Application Failed'];
   const shownRows = TRACKER.filter((r) => filter === 'All' || r.status === filter);
-  const drawerBars = drawer
-    ? [
-        { label: 'Hard Skills', v: Math.min(99, drawer.score + 2) },
-        { label: 'Soft Skills', v: Math.max(40, drawer.score - 4) },
-        { label: 'Global Readiness', v: Math.max(40, drawer.score - 2) },
-      ]
-    : [];
 
   const navIcons = [Users, Briefcase, BarChart3];
   const seekerIcons = [RadarIcon, FileUp, MessageSquare];
@@ -355,7 +435,15 @@ export default function KoraInteractive() {
 
               <div className="kora-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 12 }}>
                 {shownCandidates.map((c) => (
-                  <EmpCard key={c.id} c={c} onView={(cc) => { setDrawer(cc); setInvited(false); }} onReject={handleReject} />
+                  <EmpCard
+                    key={c.id}
+                    c={c}
+                    rejecting={rejectingId === c.id}
+                    onView={(cc) => { setDrawer(cc); setInvited(false); }}
+                    onAskReject={() => setRejectingId(c.id)}
+                    onCancelReject={() => setRejectingId(null)}
+                    onReject={() => handleReject(c.id)}
+                  />
                 ))}
               </div>
               {shownCandidates.length === 0 && (
@@ -388,6 +476,7 @@ export default function KoraInteractive() {
                 {FILTERS.map((f) => (
                   <button
                     key={f}
+                    className="kora-press"
                     onClick={() => setFilter(f)}
                     style={{
                       fontSize: 10, fontFamily: FONT, fontWeight: filter === f ? 600 : 400,
@@ -405,7 +494,7 @@ export default function KoraInteractive() {
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 {shownRows.map((r) => (
-                  <TrackerRow key={r.title} r={r} enter={1} />
+                  <TrackerRow key={r.title} r={r} enter={1} onAction={(row) => row.action && showToast(TRACKER_ACTION_RESULT[row.action] ?? TOAST)} />
                 ))}
                 {shownRows.length === 0 && (
                   <div style={{ fontSize: 11, color: K.textMid, fontFamily: FONT, textAlign: 'center', padding: '16px 0' }}>
@@ -414,10 +503,11 @@ export default function KoraInteractive() {
                 )}
               </div>
 
-              {/* Kora chat */}
+              {/* Nora chat */}
               <div
                 style={{
-                  background: K.card, border: `1px solid ${K.border}`, borderRadius: 14,
+                  ...glassLight,
+                  borderRadius: 14,
                   display: 'flex', flexDirection: 'column', overflow: 'hidden',
                 }}
               >
@@ -453,7 +543,7 @@ export default function KoraInteractive() {
                             borderRadius: m.role === 'user' ? '12px 12px 4px 12px' : '12px 12px 12px 4px',
                             padding: '8px 12px',
                             fontSize: 11.5, color: K.textHi, fontFamily: FONT, lineHeight: 1.6,
-                            animation: 'kora-pop-in 0.35s ease both',
+                            animation: `kora-pop-in 0.4s ${SPRING} both`,
                           }}
                         >
                           {m.text}
@@ -462,7 +552,7 @@ export default function KoraInteractive() {
                       {m.role === 'ai' && m.matches && m.done && (
                         <>
                           {MATCHES.map((j, k) => (
-                            <div key={j.title} style={{ animation: `kora-pop-in 0.4s ${0.12 * k}s cubic-bezier(0.22,1,0.36,1) both` }}>
+                            <div key={j.title} style={{ animation: `kora-pop-in 0.5s ${0.12 * k}s ${SPRING} both` }}>
                               <MatchCard j={j} enter={1} />
                             </div>
                           ))}
@@ -470,7 +560,7 @@ export default function KoraInteractive() {
                             style={{
                               fontSize: 10, fontFamily: FONT, fontWeight: 600, color: K.indigo,
                               display: 'inline-flex', alignItems: 'center', gap: 3, paddingLeft: 2, cursor: 'pointer',
-                              animation: 'kora-pop-in 0.4s 0.4s ease both',
+                              animation: `kora-pop-in 0.45s 0.4s ${SPRING} both`,
                             }}
                           >
                             View all 12 matches <ChevronRight size={11} />
@@ -485,6 +575,7 @@ export default function KoraInteractive() {
                       {['Find remote roles with visa sponsorship', 'How do I improve my score?', "What's my application status?"].map((s) => (
                         <button
                           key={s}
+                          className="kora-press"
                           onClick={() => send(s)}
                           style={{
                             fontSize: 10, fontFamily: FONT, color: K.indigoDeep,
@@ -499,7 +590,7 @@ export default function KoraInteractive() {
                   )}
                 </div>
                 <div style={{ padding: '8px 14px 10px', borderTop: `1px solid ${K.border}` }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: K.cardSoft, borderRadius: 10, padding: '7px 12px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, ...glassLight, borderRadius: 10, padding: '7px 12px', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.85), 0 4px 14px rgba(30,41,59,0.08)' }}>
                     <input
                       value={input}
                       onChange={(e) => setInput(e.target.value)}
@@ -512,6 +603,7 @@ export default function KoraInteractive() {
                     />
                     <Mic size={12} color={K.textLow} />
                     <button
+                      className="kora-press"
                       onClick={() => send()}
                       style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, display: 'inline-flex' }}
                     >
@@ -529,16 +621,16 @@ export default function KoraInteractive() {
             <div
               style={{
                 position: 'absolute', top: 8, left: '50%', transform: 'translateX(-50%)',
-                background: K.textHi, color: '#fff',
+                ...glassDark,
+                color: '#fff',
                 borderRadius: 20, padding: '7px 14px',
                 display: 'inline-flex', alignItems: 'center', gap: 7,
                 fontSize: 10.5, fontFamily: FONT,
-                boxShadow: '0 10px 30px rgba(15,23,42,0.3)',
                 whiteSpace: 'nowrap', zIndex: 6,
-                animation: 'kora-pop-in 0.3s ease both',
+                animation: `kora-pop-in 0.45s ${SPRING} both`,
               }}
             >
-              <Check size={11} color="#4ADE80" /> Preference recorded — recommendations will improve
+              <Check size={11} color="#4ADE80" /> {toastText}
             </div>
           )}
 
@@ -548,12 +640,12 @@ export default function KoraInteractive() {
               className="kora-drawer"
               style={{
                 position: 'absolute', top: 12, right: 12, bottom: 12, width: '37%',
-                background: K.card, border: `1px solid ${K.border}`, borderRadius: 16,
-                boxShadow: '0 24px 60px rgba(30,41,59,0.18)',
+                ...glassLight,
+                borderRadius: 16,
                 padding: '16px 16px 14px',
-                display: 'flex', flexDirection: 'column', gap: 10,
+                display: 'flex', flexDirection: 'column', gap: 9,
                 zIndex: 5,
-                animation: 'kora-pop-in 0.35s cubic-bezier(0.22,1,0.36,1) both',
+                animation: `kora-pop-in 0.55s ${SPRING} both`,
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -563,26 +655,47 @@ export default function KoraInteractive() {
                   <div style={{ fontSize: 10, color: K.textMid, fontFamily: FONT }}>{drawer.loc} · Exp {drawer.exp}</div>
                 </div>
                 <button
+                  className="kora-press"
                   onClick={() => setDrawer(null)}
                   style={{ marginLeft: 'auto', background: 'none', border: 'none', cursor: 'pointer', padding: 2, display: 'inline-flex' }}
                 >
                   <X size={13} color={K.textLow} />
                 </button>
               </div>
-              {drawerBars.map((b) => (
+              {/* cross-border facts */}
+              <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 9.5, color: K.textMid, fontFamily: FONT, whiteSpace: 'nowrap' }}>
+                  <Clock size={10} color={K.textLow} /> GMT+8 · {drawer.overlap} overlap
+                </span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 9.5, fontFamily: FONT, whiteSpace: 'nowrap', color: drawer.visa.startsWith('No') ? K.green : K.textMid }}>
+                  <Globe size={10} color={drawer.visa.startsWith('No') ? K.green : K.textLow} /> {drawer.visa}
+                </span>
+              </div>
+              {/* explainable match breakdown */}
+              <div style={{ fontSize: 9, color: K.textLow, fontFamily: FONT, letterSpacing: '0.1em', textTransform: 'uppercase', marginTop: 2 }}>
+                Match Breakdown
+              </div>
+              {drawer.breakdown.map((b, i) => (
                 <div key={b.label}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
                     <span style={{ fontSize: 10, color: K.textMid, fontFamily: FONT }}>{b.label}</span>
                     <span style={{ fontSize: 10, color: K.indigo, fontFamily: FONT, fontWeight: 600 }}>{b.v}%</span>
                   </div>
-                  <div style={{ height: 6, borderRadius: 3, background: K.cardSoft }}>
-                    <div style={{ width: `${b.v}%`, height: 6, borderRadius: 3, background: `linear-gradient(90deg, ${K.indigo}, ${K.purple})` }} />
+                  <div style={{ height: 6, borderRadius: 3, background: 'rgba(30,41,59,0.07)' }}>
+                    <div
+                      style={{
+                        width: `${b.v}%`, height: 6, borderRadius: 3,
+                        background: `linear-gradient(90deg, ${K.indigo}, ${K.purple})`,
+                        animation: `kora-bar-grow 0.7s ${0.06 * i}s ${SPRING} both`,
+                      }}
+                    />
                   </div>
                 </div>
               ))}
               <div style={{ fontSize: 10, color: K.textLow, fontFamily: FONT }}>{drawer.summary}</div>
               <div style={{ fontSize: 10, color: K.textLow, fontFamily: FONT }}>GMT+8 · Available in 2 weeks</div>
               <button
+                className="kora-press"
                 onClick={() => setInvited(true)}
                 style={{
                   marginTop: 'auto',
@@ -604,8 +717,18 @@ export default function KoraInteractive() {
 
       <style>{`
         @keyframes kora-pop-in {
-          from { opacity: 0; transform: translateY(10px); }
-          to { opacity: 1; transform: translateY(0); }
+          from { opacity: 0; transform: translateY(12px) scale(0.98); }
+          to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes kora-bar-grow {
+          from { width: 0; }
+        }
+        .kora-press {
+          transition: transform 0.55s ${SPRING};
+        }
+        .kora-press:active {
+          transform: scale(0.93);
+          transition-duration: 0.07s;
         }
         @media (max-width: 720px) {
           .kora-nav { display: none; }
