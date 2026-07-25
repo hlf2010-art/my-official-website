@@ -207,9 +207,9 @@ function RiskCard({
 /* ---------- chat message ---------- */
 
 function MsgBubble({
-  msg, onAction, pressed = false, stepsShown, caret = false,
+  msg, onAction, pressed = false, stepsShown, caret = false, logNo,
 }: {
-  msg: ChatMsg; onAction?: (a: string) => void; pressed?: boolean; stepsShown?: number; caret?: boolean;
+  msg: ChatMsg; onAction?: (a: string) => void; pressed?: boolean; stepsShown?: number; caret?: boolean; logNo?: number;
 }) {
   const isUser = msg.role === 'user';
   return (
@@ -218,9 +218,17 @@ function MsgBubble({
         maxWidth: '82%',
         background: isUser ? C.tealDim : C.bgCard,
         border: `1px solid ${isUser ? C.teal + '44' : C.borderSoft}`,
-        borderRadius: isUser ? '12px 12px 4px 12px' : '12px 12px 12px 4px',
-        padding: '10px 14px',
+        borderLeft: isUser ? undefined : `2px solid ${C.teal}55`,
+        borderRadius: isUser ? '9px 9px 3px 9px' : '9px 9px 9px 3px',
+        padding: '9px 14px 10px',
       }}>
+        <div style={{
+          fontFamily: "'SFMono-Regular', Menlo, Consolas, monospace",
+          fontSize: 8.5, letterSpacing: '0.14em', marginBottom: 6,
+          color: isUser ? C.textLow : C.teal,
+        }}>
+          {isUser ? 'OPERATOR · 班長' : `COPILOT · LOG ${String(logNo ?? 0).padStart(2, '0')}`}
+        </div>
         <div style={{ fontSize: 12.5, color: C.textHi, fontFamily: FONT, lineHeight: 1.7 }}>
           {msg.text}
           {caret && <span className="copilot-caret" style={{ color: C.teal, marginLeft: 1 }}>▍</span>}
@@ -657,6 +665,7 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
                 <MsgBubble
                   key={i}
                   msg={m}
+                  logNo={i + 1}
                   onAction={interactive ? handleAction : undefined}
                   pressed={!interactive && i === 4 && pressP > 0.5 && doneP <= 0.25}
                   stepsShown={!interactive && i === 1 ? stepsShown : undefined}
@@ -1222,7 +1231,7 @@ function InteractiveCopilot({
               </div>
             ) : (
               msgs.map((m, i) => (
-                <MsgBubble key={i} msg={m} onAction={onAction} />
+                <MsgBubble key={i} msg={m} logNo={i + 1} onAction={onAction} />
               ))
             )}
             {typing && (

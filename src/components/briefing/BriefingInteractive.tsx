@@ -32,12 +32,20 @@ function Bubble({ role, children }: { role: 'user' | 'ai'; children: React.React
           maxWidth: '92%',
           background: isUser ? B.accentDim : B.bgCard,
           border: `1px solid ${isUser ? B.accent + '44' : B.borderSoft}`,
-          borderRadius: isUser ? '12px 12px 4px 12px' : '12px 12px 12px 4px',
-          padding: '10px 14px',
+          borderLeft: isUser ? undefined : `2px solid ${B.accent}66`,
+          borderRadius: isUser ? '8px 8px 3px 8px' : '8px 8px 8px 3px',
+          padding: '9px 14px 10px',
           fontSize: 12.5, color: B.textHi, fontFamily: FONT, lineHeight: 1.7,
           boxShadow: SH_CARD,
         }}
       >
+        <div style={{
+          fontFamily: `'Cormorant Garamond', serif`,
+          fontSize: 11, fontWeight: 600, letterSpacing: '0.04em', marginBottom: 4,
+          color: isUser ? B.textLow : B.accent,
+        }}>
+          {isUser ? '我的输入' : '顾问批注'}
+        </div>
         {children}
       </div>
     </div>

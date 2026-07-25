@@ -832,19 +832,33 @@ export default function KoraInteractive() {
                       </span>
                     </div>
                   ) : (
-                    <div key={i} style={{ display: 'flex', justifyContent: m.role === 'user' ? 'flex-end' : 'flex-start' }}>
+                    <div key={i} style={{ display: 'flex', justifyContent: m.role === 'user' ? 'flex-end' : 'flex-start', gap: 7, alignItems: 'flex-end' }}>
+                      {m.role === 'ai' && (
+                        <span
+                          style={{
+                            width: 18, height: 18, borderRadius: 9, flexShrink: 0,
+                            background: `linear-gradient(135deg, ${K.indigo}, ${K.purple})`,
+                            display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                          }}
+                        >
+                          <Sparkles size={9} color="#fff" />
+                        </span>
+                      )}
                       <div
                         style={{
                           maxWidth: '88%',
                           background: m.role === 'user' ? K.indigoDim : K.card,
                           border: `1px solid ${m.role === 'user' ? 'rgba(79,70,229,0.25)' : K.border}`,
                           borderRadius: m.role === 'user' ? '12px 12px 4px 12px' : '12px 12px 12px 4px',
-                          padding: '8px 12px',
+                          padding: '7px 12px 8px',
                           fontSize: 11.5, color: K.textHi, fontFamily: FONT, lineHeight: 1.6,
                           boxShadow: SH.one,
                           animation: `kora-pop-in 0.4s ${SPRING} both`,
                         }}
                       >
+                        {m.role === 'ai' && (
+                          <div style={{ fontSize: 8.5, fontWeight: 700, color: K.indigo, fontFamily: FONT, letterSpacing: '0.1em', marginBottom: 3 }}>NORA</div>
+                        )}
                         {m.text}
                       </div>
                     </div>
@@ -875,19 +889,33 @@ export default function KoraInteractive() {
               <>
                 {msgs.map((m, i) => (
                   <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                    <div style={{ display: 'flex', justifyContent: m.role === 'user' ? 'flex-end' : 'flex-start' }}>
+                    <div style={{ display: 'flex', justifyContent: m.role === 'user' ? 'flex-end' : 'flex-start', gap: 7, alignItems: 'flex-end' }}>
+                      {m.role === 'ai' && (
+                        <span
+                          style={{
+                            width: 18, height: 18, borderRadius: 9, flexShrink: 0,
+                            background: `linear-gradient(135deg, ${K.indigo}, ${K.purple})`,
+                            display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                          }}
+                        >
+                          <Sparkles size={9} color="#fff" />
+                        </span>
+                      )}
                       <div
                         style={{
                           maxWidth: '88%',
                           background: m.role === 'user' ? K.indigoDim : K.card,
                           border: `1px solid ${m.role === 'user' ? 'rgba(79,70,229,0.25)' : K.border}`,
                           borderRadius: m.role === 'user' ? '12px 12px 4px 12px' : '12px 12px 12px 4px',
-                          padding: '8px 12px',
+                          padding: '7px 12px 8px',
                           fontSize: 11.5, color: K.textHi, fontFamily: FONT, lineHeight: 1.6,
                           boxShadow: SH.one,
                           animation: `kora-pop-in 0.4s ${SPRING} both`,
                         }}
                       >
+                        {m.role === 'ai' && (
+                          <div style={{ fontSize: 8.5, fontWeight: 700, color: K.indigo, fontFamily: FONT, letterSpacing: '0.1em', marginBottom: 3 }}>NORA</div>
+                        )}
                         {m.text}
                       </div>
                     </div>
