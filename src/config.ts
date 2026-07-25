@@ -362,6 +362,15 @@ export const experienceConfig: ExperienceConfig = {
         "以用户研究、旅程地图与服务蓝图驱动 B2B 创新，主持跨职能共创工作坊，完成从概念到原型验证的闭环。",
       logoPath: "images/logos/cbi.png",
     },
+    {
+      period: "2018 夏",
+      company: "frog Design",
+      role: "设计实习生",
+      location: "美国",
+      summary:
+        "大三暑假，于传奇设计工作室 frog 实习，参与产品与体验设计项目，接受一线的设计职业化训练。",
+      logoPath: "images/logos/frog.svg",
+    },
   ],
   resumeLabel: "下载完整简历",
   resumePath: "resume-linfeng-hua.pdf",

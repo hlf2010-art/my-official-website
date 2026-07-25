@@ -235,6 +235,15 @@ export const experienceConfig: ExperienceConfig = {
         "Drove B2B innovation through user research, journey mapping, and service blueprints; facilitated cross-functional co-creation workshops from concept to validated prototype.",
       logoPath: "images/logos/cbi.png",
     },
+    {
+      period: "Summer 2018",
+      company: "frog Design",
+      role: "Design Intern",
+      location: "United States",
+      summary:
+        "Junior-year summer at the legendary design consultancy frog — hands-on product and experience design, and a first taste of professional design practice.",
+      logoPath: "images/logos/frog.svg",
+    },
   ],
   resumeLabel: "Download Full Résumé",
   resumePath: "resume-linfeng-hua.pdf",
