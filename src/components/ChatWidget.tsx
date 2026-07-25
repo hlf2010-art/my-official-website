@@ -402,64 +402,76 @@ export default function ChatWidget() {
                     onMouseLeave={() => setHoveredMsg(null)}
                   >
                     <AiAvatar size={26} path={philosophyConfig.avatarPath} />
-                    {busy && i === messages.length - 1 && !m.content ? (
-                      /* Thinking state — model is reasoning before the first token */
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 10, paddingTop: 4 }}>
-                        <span style={{ display: 'inline-flex', gap: 5 }}>
-                          {[0, 1, 2].map((d) => (
-                            <span key={d} className="chat-dot" style={{ animationDelay: `${d * 0.18}s` }} />
-                          ))}
-                        </span>
-                        <span
-                          className="font-sans-body"
-                          style={{ fontSize: '12px', fontWeight: 300, color: 'rgba(237,232,228,0.45)', letterSpacing: '0.05em' }}
-                        >
-                          {chatConfig.thinkingText}
-                        </span>
-                      </div>
-                    ) : (
-                      <div
-                        className="font-sans-body"
-                        style={{
-                          fontSize: '14px',
-                          lineHeight: 1.9,
-                          fontWeight: 300,
-                          color: 'rgba(237,232,228,0.85)',
-                          whiteSpace: 'pre-wrap',
-                        }}
-                      >
-                        {m.content}
-                        {busy && i === messages.length - 1 && (
-                          <span className="chat-caret" style={{ color: '#30B0D0' }}>
-                            ▍
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      {busy && i === messages.length - 1 && !m.content ? (
+                        /* Thinking state — model is reasoning before the first token */
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10, paddingTop: 4 }}>
+                          <span style={{ display: 'inline-flex', gap: 5 }}>
+                            {[0, 1, 2].map((d) => (
+                              <span key={d} className="chat-dot" style={{ animationDelay: `${d * 0.18}s` }} />
+                            ))}
                           </span>
-                        )}
-                      </div>
-                    )}
-                    {/* Copy this reply — appears on hover once streaming finished */}
-                    {m.content && !(busy && i === messages.length - 1) && (
-                      <button
-                        onClick={() => copyText(`msg-${i}`, m.content)}
-                        aria-label="Copy reply"
-                        style={{
-                          position: 'absolute',
-                          top: 2,
-                          right: 0,
-                          background: 'none',
-                          border: 'none',
-                          padding: 4,
-                          cursor: 'pointer',
-                          opacity: hoveredMsg === i || copiedKey === `msg-${i}` ? 1 : 0,
-                          transition: 'opacity 0.3s cubic-bezier(0.22,1,0.36,1)',
-                        }}
-                      >
-                        {copiedKey === `msg-${i}` ? (
-                          <Check size={13} strokeWidth={2} color="#30B0D0" />
-                        ) : (
-                          <Copy size={13} strokeWidth={1.5} color="rgba(237,232,228,0.45)" />
-                        )}
-                      </button>
-                    )}
+                          <span
+                            className="font-sans-body"
+                            style={{ fontSize: '12px', fontWeight: 300, color: 'rgba(237,232,228,0.45)', letterSpacing: '0.05em' }}
+                          >
+                            {chatConfig.thinkingText}
+                          </span>
+                        </div>
+                      ) : (
+                        <div
+                          className="font-sans-body"
+                          style={{
+                            fontSize: '14px',
+                            lineHeight: 1.9,
+                            fontWeight: 300,
+                            color: 'rgba(237,232,228,0.85)',
+                            whiteSpace: 'pre-wrap',
+                          }}
+                        >
+                          {m.content}
+                          {busy && i === messages.length - 1 && (
+                            <span className="chat-caret" style={{ color: '#30B0D0' }}>
+                              ▍
+                            </span>
+                          )}
+                        </div>
+                      )}
+                      {/* Action row under the reply — appears on hover once streaming finished */}
+                      {m.content && !(busy && i === messages.length - 1) && (
+                        <div
+                          style={{
+                            marginTop: 2,
+                            height: 22,
+                            display: 'flex',
+                            alignItems: 'center',
+                            opacity: isMobile || hoveredMsg === i || copiedKey === `msg-${i}` ? 1 : 0,
+                            transition: 'opacity 0.3s cubic-bezier(0.22,1,0.36,1)',
+                          }}
+                        >
+                          <button
+                            onClick={() => copyText(`msg-${i}`, m.content)}
+                            aria-label="Copy reply"
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: 5,
+                              background: 'none',
+                              border: 'none',
+                              padding: '2px 4px',
+                              marginLeft: -4,
+                              cursor: 'pointer',
+                            }}
+                          >
+                            {copiedKey === `msg-${i}` ? (
+                              <Check size={13} strokeWidth={2} color="#30B0D0" />
+                            ) : (
+                              <Copy size={13} strokeWidth={1.5} color="rgba(237,232,228,0.45)" />
+                            )}
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 )
               )}
