@@ -1,20 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  Search, Users, Briefcase, BarChart3, Radar as RadarIcon, FileUp, MessageSquare,
-  Sparkles, Check, ChevronRight, X, SendHorizonal, Mic, Clock, Globe,
+  Search, Sparkles, Check, ChevronRight, X, SendHorizonal, Mic, Clock, Globe,
 } from 'lucide-react';
 import { RadarCard, UploadCard, TrackerRow, Avatar, MatchCard } from './KoraBoard';
 import {
   K, FONT, CANDIDATES, REPLACEMENT, BANNER, TRACKER, CHAT, MATCHES,
-  EMPLOYER_NAV, SEEKER_NAV, REJECT_REASONS, LEARNINGS, TOAST,
+  REJECT_REASONS, LEARNINGS, TOAST, SEARCH_TEXT,
 } from './koraData';
 import type { Candidate } from './koraData';
 import { glassLight, glassDark, SPRING, SH, EASE_EXPO } from './glass';
 
 /**
- * Interactive Nora board for the project detail page — real clicks:
- * view profiles, reject candidates with reasons (the model learns),
- * filter the application tracker, and chat with scripted Nora replies.
+ * Interactive Nora board — Claude-artifacts style split pane:
+ *   LEFT  · live workbench — employer: the candidate board (search, profiles,
+ *           reject-with-reason, live score re-weighting). seeker: skill map,
+ *           uploads and the application tracker.
+ *   RIGHT · agent pane — task status + Nora's conversation. Board events
+ *           (rejects, invites, tracker actions) stream INTO the chat; chat
+ *           answers reference the board. Both sides stay in sync.
  * Material: liquid glass + spring physics (see glass.ts).
  */
 
@@ -29,6 +32,14 @@ interface ChatMsg {
   matches?: boolean;
   done?: boolean;
 }
+
+interface EmpMsg {
+  role: 'user' | 'ai' | 'event';
+  text: string;
+  done?: boolean;
+}
+
+const EMP_STEPS = ['Match', 'Review', 'Decide', 'Learn'];
 
 /* ---------- employer candidate card (interactive) ---------- */
 
@@ -207,10 +218,22 @@ export default function KoraInteractive() {
   const [drawer, setDrawer] = useState<Candidate | null>(null);
   const [invited, setInvited] = useState(false);
   const [filter, setFilter] = useState('All');
+  /* seeker-side Nora chat */
   const [msgs, setMsgs] = useState<ChatMsg[]>([]);
   const [input, setInput] = useState('');
   const [typing, setTyping] = useState(false);
+  /* employer-side Nora chat — seeded with the ranking brief */
+  const [empMsgs, setEmpMsgs] = useState<EmpMsg[]>([
+    {
+      role: 'ai',
+      text: `I ranked ${CANDIDATES.length} candidates for "${SEARCH_TEXT}" — Wei Chen leads at 90%. Open a profile, or reject anyone who misses the bar and tell me why: I re-weight the board in real time.`,
+      done: true,
+    },
+  ]);
+  const [empInput, setEmpInput] = useState('');
+  const [empTyping, setEmpTyping] = useState(false);
   const timerRef = useRef<number | null>(null);
+  const empTimerRef = useRef<number | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const toastTimer = useRef<number | null>(null);
   /* visible training loop — live scores, in-flight re-weights, learning note */
@@ -224,18 +247,21 @@ export default function KoraInteractive() {
   const learnTimer = useRef<number | null>(null);
   const scoreRaf = useRef<number | null>(null);
   const rejectTimer = useRef<number | null>(null);
+  const chatEventTimer = useRef<number[]>([]);
 
   useEffect(() => () => {
     if (timerRef.current) window.clearInterval(timerRef.current);
+    if (empTimerRef.current) window.clearInterval(empTimerRef.current);
     if (toastTimer.current) window.clearTimeout(toastTimer.current);
     if (learnTimer.current) window.clearTimeout(learnTimer.current);
     if (rejectTimer.current) window.clearTimeout(rejectTimer.current);
     if (scoreRaf.current) cancelAnimationFrame(scoreRaf.current);
+    chatEventTimer.current.forEach((t) => window.clearTimeout(t));
   }, []);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: 99999, behavior: 'smooth' });
-  }, [msgs, typing]);
+  }, [msgs, typing, empMsgs, empTyping, view]);
 
   const shownCandidates = CANDIDATES.filter(
     (c) =>
@@ -252,18 +278,71 @@ export default function KoraInteractive() {
     toastTimer.current = window.setTimeout(() => setToast(false), 2600);
   };
 
-  /* reject with a reason → Nora says what she learned → remaining match
-     scores visibly re-weight. The judgment is the recruiter's; the
-     lesson is the model's. */
+  const later = (fn: () => void, ms: number) => { chatEventTimer.current.push(window.setTimeout(fn, ms)); };
+
+  /* employer chat plumbing */
+  const pushEmpAi = (full: string) => {
+    if (empTimerRef.current) window.clearInterval(empTimerRef.current);
+    setEmpTyping(true);
+    let i = 0;
+    setEmpMsgs((m) => [...m, { role: 'ai', text: '' }]);
+    empTimerRef.current = window.setInterval(() => {
+      i += 2;
+      const done = i >= full.length;
+      setEmpMsgs((m) => {
+        const copy = [...m];
+        copy[copy.length - 1] = { role: 'ai', text: full.slice(0, i), done };
+        return copy;
+      });
+      if (done) {
+        if (empTimerRef.current) window.clearInterval(empTimerRef.current);
+        setEmpTyping(false);
+      }
+    }, 22);
+  };
+
+  const empReply = (text: string): string => {
+    if (/visa|sponsor|h-?1b/i.test(text))
+      return 'Corey Wang and Jiale Li need no sponsorship. Wei Chen, Amanda Bai and Lily Tang would each need H-1B — I flag that early so the offer stage never surprises you.';
+    if (/timezone|overlap|gmt|hour/i.test(text))
+      return 'Lily Tang offers the widest window (6h with Berlin). Wei Chen, Corey Wang and Jiale Li all give a workable 4h with SF. Amanda Bai overlaps 5h with London.';
+    if (/best|top|who|fit|react|recommend|rank/i.test(text))
+      return `Wei Chen leads at ${scores.c1}% — 94 hard skills, 4h overlap with SF. Corey Wang follows at ${scores.c3}% with the deepest experience; Amanda Bai has the strongest English (94). Open any profile for the full breakdown.`;
+    if (/reject|reason|learn|teach/i.test(text))
+      return 'Hit "Not a Fit" on any card and pick a reason — I log the lesson, re-weight the remaining matches in real time, and deprioritize similar profiles from now on.';
+    return 'I can rank candidates, explain match scores, compare visa or timezone fit — or reject a card on the left and watch me learn.';
+  };
+
+  const empSend = (raw?: string) => {
+    const text = (raw ?? empInput).trim();
+    if (!text || empTyping) return;
+    setEmpInput('');
+    setEmpMsgs((m) => [...m, { role: 'user', text }]);
+    window.setTimeout(() => pushEmpAi(empReply(text)), 350);
+  };
+
+  /* reject with a reason → board event streams into the chat → Nora says what
+     she learned → remaining match scores visibly re-weight. The judgment is
+     the recruiter's; the lesson is the model's. */
   const handleReject = (id: string, reason: string) => {
+    const name = [...CANDIDATES, REPLACEMENT].find((c) => c.id === id)?.name ?? 'candidate';
     setRejected((s) => new Set(s).add(id));
     setRejectingId(null);
     showToast(TOAST);
     const L = LEARNINGS[reason];
+    /* chat mirrors the board: event chip → learning reply → re-weight result */
+    setEmpMsgs((m) => [...m, { role: 'event', text: `You rejected ${name} — "${reason}"` }]);
     if (!L) return;
     setLearning(`"${reason}" — ${L.text}`);
     if (learnTimer.current) window.clearTimeout(learnTimer.current);
     learnTimer.current = window.setTimeout(() => setLearning(null), 4600);
+    later(() => pushEmpAi(`Got it — ${L.text}. Re-weighting the remaining matches…`), 420);
+    /* project the post-adjustment leader so Nora can call it in chat */
+    const proj: Record<string, number> = { ...scores };
+    Object.entries(L.deltas).forEach(([cid, d]) => { if (proj[cid] !== undefined) proj[cid] += d; });
+    const pool = [...CANDIDATES.filter((c) => c.id !== id && !rejected.has(c.id)), REPLACEMENT];
+    const leader = pool.reduce((a, b) => ((proj[b.id] ?? b.score) > (proj[a.id] ?? a.score) ? b : a));
+    later(() => pushEmpAi(`Done — ${leader.name} now leads at ${proj[leader.id] ?? leader.score}%. A replacement profile (${REPLACEMENT.name}) was added to the board.`), 1650);
     if (rejectTimer.current) window.clearTimeout(rejectTimer.current);
     rejectTimer.current = window.setTimeout(() => {
       const targets = Object.entries(L.deltas).filter(([cid, d]) => d !== 0 && cid !== id && !rejected.has(cid));
@@ -285,6 +364,12 @@ export default function KoraInteractive() {
       };
       scoreRaf.current = requestAnimationFrame(step);
     }, 720);
+  };
+
+  const handleInvite = (c: Candidate) => {
+    setInvited(true);
+    setEmpMsgs((m) => [...m, { role: 'event', text: `You invited ${c.name} to interview` }]);
+    later(() => pushEmpAi(`Invite sent to ${c.name}. I'll draft the intro email and propose slots inside your ${c.overlap} overlap window.`), 420);
   };
 
   const TRACKER_ACTION_RESULT: Record<string, string> = {
@@ -334,8 +419,18 @@ export default function KoraInteractive() {
   const FILTERS = ['All', 'Confirmed interview', 'Awaiting Response', 'Application Failed'];
   const shownRows = TRACKER.filter((r) => filter === 'All' || r.status === filter);
 
-  const navIcons = [Users, Briefcase, BarChart3];
-  const seekerIcons = [RadarIcon, FileUp, MessageSquare];
+  /* employer task status */
+  const reWeighting = learning !== null || Object.keys(adjusting).length > 0;
+  const empStepIdx = drawer ? 1 : reWeighting ? 3 : invited || rejected.size > 0 ? 2 : 0;
+  const empTaskText = drawer
+    ? `Reviewing ${drawer.name} · match breakdown open`
+    : reWeighting
+      ? 'Re-weighting matches from your feedback'
+      : invited
+        ? 'Invite sent · awaiting candidate reply'
+        : rejected.size > 0
+          ? 'Decision logged · Nora is learning'
+          : `${shownCandidates.length} candidates ranked · awaiting your review`;
 
   return (
     <div
@@ -389,80 +484,18 @@ export default function KoraInteractive() {
         </div>
       </div>
 
-      <div style={{ display: 'flex' }}>
-        {/* sidebar */}
+      <div className="kora-split" style={{ display: 'flex', minHeight: 580 }}>
+        {/* ===== left: live workbench ===== */}
         <div
-          className="kora-nav"
+          className="kora-wb"
           style={{
-            width: 168, flexShrink: 0, padding: '20px 14px',
-            background: `linear-gradient(180deg, ${K.nav}, ${K.navDeep})`,
-            display: 'flex', flexDirection: 'column',
+            flex: '1 1 55%', minWidth: 0, padding: '16px 16px 14px',
+            position: 'relative', overflowY: 'auto', maxHeight: 700,
+            display: 'flex', flexDirection: 'column', gap: 12,
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 26 }}>
-            <Sparkles size={14} color="#A5B4FC" />
-            <span style={{ fontSize: 16, fontWeight: 700, color: '#FFFFFF', fontFamily: FONT }}>Nora</span>
-          </div>
-          {EMPLOYER_NAV.map((label, i) => {
-            const Icon = navIcons[i];
-            const active = view === 'employer' && i === 0;
-            return (
-              <div
-                key={label}
-                onClick={() => setView('employer')}
-                style={{
-                  display: 'flex', alignItems: 'center', gap: 9,
-                  padding: '8px 10px', borderRadius: 10, cursor: 'pointer', marginBottom: 4,
-                  transition: `background-color 0.25s ${EASE_EXPO}, border-color 0.25s ${EASE_EXPO}`,
-                  background: active ? 'rgba(255,255,255,0.12)' : 'transparent',
-                  borderLeft: active ? '2px solid #A5B4FC' : '2px solid transparent',
-                }}
-              >
-                <Icon size={13} color={active ? '#FFFFFF' : K.navText} />
-                <span style={{ fontSize: 11, color: active ? '#FFFFFF' : K.navText, fontFamily: FONT, whiteSpace: 'nowrap' }}>{label}</span>
-              </div>
-            );
-          })}
-          <div style={{ height: 1, background: 'rgba(255,255,255,0.1)', margin: '12px 0' }} />
-          {SEEKER_NAV.map((label, i) => {
-            const Icon = seekerIcons[i];
-            const active = view === 'seeker' && i === 0;
-            return (
-              <div
-                key={label}
-                onClick={() => setView('seeker')}
-                style={{
-                  display: 'flex', alignItems: 'center', gap: 9,
-                  padding: '8px 10px', borderRadius: 10, cursor: 'pointer', marginBottom: 4,
-                  transition: `background-color 0.25s ${EASE_EXPO}, border-color 0.25s ${EASE_EXPO}`,
-                  background: active ? 'rgba(255,255,255,0.12)' : 'transparent',
-                  borderLeft: active ? '2px solid #A5B4FC' : '2px solid transparent',
-                }}
-              >
-                <Icon size={13} color={active ? '#FFFFFF' : K.navText} />
-                <span style={{ fontSize: 11, color: active ? '#FFFFFF' : K.navText, fontFamily: FONT, whiteSpace: 'nowrap' }}>{label}</span>
-              </div>
-            );
-          })}
-          <div style={{ marginTop: 'auto', display: 'flex', alignItems: 'center', gap: 8, paddingTop: 20 }}>
-            <span
-              style={{
-                width: 26, height: 26, borderRadius: 13,
-                background: 'rgba(255,255,255,0.14)', color: '#fff',
-                display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                fontSize: 10, fontWeight: 700, fontFamily: FONT,
-              }}
-            >
-              U
-            </span>
-            <span style={{ fontSize: 10, color: K.navText, fontFamily: FONT }}>User Name</span>
-          </div>
-        </div>
-
-        {/* main */}
-        <div style={{ flex: 1, padding: '16px 16px 14px', minWidth: 0, position: 'relative' }}>
           {view === 'employer' ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <>
               <div className="kora-topbar" style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
                 <div>
                   <div style={{ fontSize: 15, fontWeight: 700, color: K.textHi, fontFamily: FONT }}>Welcome back, Hiring Team</div>
@@ -475,7 +508,7 @@ export default function KoraInteractive() {
                     marginLeft: 'auto', flexShrink: 0,
                     display: 'flex', alignItems: 'center', gap: 8,
                     background: K.card, border: `1px solid ${K.border}`,
-                    borderRadius: 10, padding: '8px 12px', minWidth: 210,
+                    borderRadius: 10, padding: '8px 12px', minWidth: 190,
                     boxShadow: SH.one,
                   }}
                 >
@@ -532,9 +565,9 @@ export default function KoraInteractive() {
                   No candidates match — try a different search.
                 </div>
               )}
-            </div>
+            </>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <>
               <div className="kora-seeker-row" style={{ display: 'flex', gap: 12 }}>
                 <RadarCard p={1} />
                 <UploadCard p={1} />
@@ -575,7 +608,17 @@ export default function KoraInteractive() {
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 {shownRows.map((r) => (
-                  <TrackerRow key={r.title} r={r} enter={1} onAction={(row) => row.action && showToast(TRACKER_ACTION_RESULT[row.action] ?? TOAST)} />
+                  <TrackerRow
+                    key={r.title}
+                    r={r}
+                    enter={1}
+                    onAction={(row) => {
+                      if (!row.action) return;
+                      const result = TRACKER_ACTION_RESULT[row.action] ?? TOAST;
+                      showToast(result);
+                      setMsgs((m) => [...m, { role: 'ai', text: result, done: true }]);
+                    }}
+                  />
                 ))}
                 {shownRows.length === 0 && (
                   <div style={{ fontSize: 11, color: K.textMid, fontFamily: FONT, textAlign: 'center', padding: '16px 0' }}>
@@ -583,118 +626,7 @@ export default function KoraInteractive() {
                   </div>
                 )}
               </div>
-
-              {/* Nora chat */}
-              <div
-                style={{
-                  ...glassLight,
-                  borderRadius: 14,
-                  display: 'flex', flexDirection: 'column', overflow: 'hidden',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 9, padding: '11px 14px', borderBottom: `1px solid ${K.border}` }}>
-                  <span
-                    style={{
-                      width: 26, height: 26, borderRadius: 13,
-                      background: `linear-gradient(135deg, ${K.indigo}, ${K.purple})`,
-                      display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                    }}
-                  >
-                    <Sparkles size={12} color="#fff" />
-                  </span>
-                  <div>
-                    <div style={{ fontSize: 12, fontWeight: 600, color: K.textHi, fontFamily: FONT }}>
-                      Meet <span style={{ color: K.indigo }}>Nora</span> — Your AI Career Agent
-                    </div>
-                    <div style={{ fontSize: 9, color: K.textLow, fontFamily: FONT }}>The more you share, the better your matches</div>
-                  </div>
-                </div>
-                <div
-                  ref={scrollRef}
-                  style={{ maxHeight: 'min(60vh, 640px)', overflowY: 'auto', padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 8 }}
-                >
-                  {msgs.map((m, i) => (
-                    <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                      <div style={{ display: 'flex', justifyContent: m.role === 'user' ? 'flex-end' : 'flex-start' }}>
-                        <div
-                          style={{
-                            maxWidth: '82%',
-                            background: m.role === 'user' ? K.indigoDim : K.cardSoft,
-                            border: `1px solid ${m.role === 'user' ? 'rgba(79,70,229,0.25)' : K.border}`,
-                            borderRadius: m.role === 'user' ? '12px 12px 4px 12px' : '12px 12px 12px 4px',
-                            padding: '8px 12px',
-                            fontSize: 11.5, color: K.textHi, fontFamily: FONT, lineHeight: 1.6,
-                            animation: `kora-pop-in 0.4s ${SPRING} both`,
-                          }}
-                        >
-                          {m.text}
-                        </div>
-                      </div>
-                      {m.role === 'ai' && m.matches && m.done && (
-                        <>
-                          {MATCHES.map((j, k) => (
-                            <div key={j.title} style={{ animation: `kora-pop-in 0.5s ${0.12 * k}s ${SPRING} both` }}>
-                              <MatchCard j={j} enter={1} />
-                            </div>
-                          ))}
-                          <div
-                            style={{
-                              fontSize: 10, fontFamily: FONT, fontWeight: 600, color: K.indigo,
-                              display: 'inline-flex', alignItems: 'center', gap: 3, paddingLeft: 2, cursor: 'pointer',
-                              animation: `kora-pop-in 0.45s 0.4s ${SPRING} both`,
-                            }}
-                          >
-                            View all 12 matches <ChevronRight size={11} />
-                          </div>
-                        </>
-                      )}
-                    </div>
-                  ))}
-                  {typing && <div style={{ fontSize: 10, color: K.textLow, fontFamily: FONT }}>Nora is typing…</div>}
-                  {msgs.length === 0 && (
-                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                      {['Find remote roles with visa sponsorship', 'How do I improve my score?', "What's my application status?"].map((s) => (
-                        <button
-                          key={s}
-                          className="kora-press"
-                          onClick={() => send(s)}
-                          style={{
-                            fontSize: 10, fontFamily: FONT, color: K.indigoDeep,
-                            background: 'transparent', border: `1px solid rgba(79,70,229,0.35)`,
-                            borderRadius: 13, padding: '5px 11px', cursor: 'pointer',
-                          }}
-                        >
-                          {s}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-                <div style={{ padding: '8px 14px 10px', borderTop: `1px solid ${K.border}` }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, ...glassLight, borderRadius: 10, padding: '7px 12px', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.9), 0 1px 2px rgba(30,41,59,0.04), 0 6px 16px rgba(30,41,59,0.06)' }}>
-                    <input
-                      value={input}
-                      onChange={(e) => setInput(e.target.value)}
-                      onKeyDown={(e) => e.key === 'Enter' && send()}
-                      placeholder="Ask Nora anything…"
-                      style={{
-                        flex: 1, background: 'transparent', border: 'none', outline: 'none',
-                        color: K.textHi, fontSize: 11, fontFamily: FONT, minWidth: 0,
-                      }}
-                    />
-                    <Mic size={12} color={K.textLow} />
-                    <button
-                      className="kora-press"
-                      onClick={() => send()}
-                      style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, display: 'inline-flex' }}
-                    >
-                      <SendHorizonal size={12} color={K.indigo} />
-                    </button>
-                  </div>
-                  <div style={{ fontSize: 8, color: K.textLow, fontFamily: FONT, textAlign: 'center', marginTop: 5 }}>{CHAT.disclaimer}</div>
-                </div>
-              </div>
-            </div>
+            </>
           )}
 
           {/* toast */}
@@ -720,12 +652,12 @@ export default function KoraInteractive() {
             <div
               className="kora-drawer"
               style={{
-                position: 'absolute', top: 12, right: 12, bottom: 12, width: '37%',
+                position: 'absolute', top: 12, right: 12, bottom: 12, width: '44%',
                 ...glassLight,
                 borderRadius: 16,
                 padding: '16px 16px 14px',
                 display: 'flex', flexDirection: 'column', gap: 9,
-                zIndex: 5,
+                zIndex: 5, overflowY: 'auto',
                 animation: `kora-pop-in 0.55s ${SPRING} both`,
               }}
             >
@@ -777,7 +709,7 @@ export default function KoraInteractive() {
               <div style={{ fontSize: 10, color: K.textLow, fontFamily: FONT }}>GMT+8 · Available in 2 weeks</div>
               <button
                 className="kora-press"
-                onClick={() => setInvited(true)}
+                onClick={() => !invited && handleInvite(drawer)}
                 style={{
                   marginTop: 'auto',
                   fontSize: 11, fontFamily: FONT, fontWeight: 600,
@@ -793,6 +725,256 @@ export default function KoraInteractive() {
               </button>
             </div>
           )}
+        </div>
+
+        {/* ===== right: agent pane — task status + Nora conversation ===== */}
+        <div
+          className="kora-agent"
+          style={{
+            flex: '0 0 380px', minWidth: 0,
+            borderLeft: `1px solid ${K.border}`,
+            background: 'rgba(255,255,255,0.45)',
+            display: 'flex', flexDirection: 'column',
+          }}
+        >
+          {/* task status */}
+          <div style={{ padding: '13px 16px 11px', borderBottom: `1px solid ${K.border}`, background: 'rgba(255,255,255,0.5)' }}>
+            {view === 'employer' ? (
+              <>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 7 }}>
+                  <span style={{ fontSize: 9, color: K.textLow, letterSpacing: '0.14em', fontFamily: FONT }}>TASK STATUS</span>
+                  <span style={{ marginLeft: 'auto', fontSize: 9, color: K.textLow, fontFamily: FONT, whiteSpace: 'nowrap' }}>
+                    {shownCandidates.length} ranked · {rejected.size} rejected{invited ? ' · 1 invited' : ''}
+                  </span>
+                </div>
+                <div style={{ fontSize: 12, color: K.textHi, fontFamily: FONT, lineHeight: 1.5, minHeight: 18 }}>{empTaskText}</div>
+                <div style={{ display: 'flex', alignItems: 'flex-start', marginTop: 11 }}>
+                  {EMP_STEPS.map((s, i) => {
+                    const lit = i <= empStepIdx;
+                    return (
+                      <div key={s} style={{ flex: 1, position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5 }}>
+                        {i > 0 && (
+                          <span
+                            style={{
+                              position: 'absolute', top: 4, left: 'calc(-50% + 6px)', right: 'calc(50% + 6px)', height: 1,
+                              background: lit ? 'rgba(79,70,229,0.4)' : K.border,
+                              transition: `background 0.45s ${EASE_EXPO}`,
+                            }}
+                          />
+                        )}
+                        <span
+                          style={{
+                            width: 8, height: 8, borderRadius: 4, zIndex: 1,
+                            background: lit ? K.indigo : 'transparent',
+                            border: `1.5px solid ${lit ? K.indigo : K.textLow}`,
+                            boxShadow: i === empStepIdx ? '0 0 9px rgba(79,70,229,0.5)' : 'none',
+                            transition: `all 0.45s ${EASE_EXPO}`,
+                          }}
+                        />
+                        <span style={{ fontSize: 9, letterSpacing: '0.04em', color: lit ? K.textHi : K.textLow, fontFamily: FONT, transition: `color 0.45s ${EASE_EXPO}` }}>
+                          {s}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
+            ) : (
+              <>
+                <div style={{ fontSize: 9, color: K.textLow, letterSpacing: '0.14em', fontFamily: FONT, marginBottom: 7 }}>YOUR PIPELINE</div>
+                <div style={{ fontSize: 12, color: K.textHi, fontFamily: FONT, lineHeight: 1.5 }}>
+                  Nora is working your pipeline — ask her anything.
+                </div>
+                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 9 }}>
+                  {[
+                    { t: '12 new matches', c: K.indigo, bg: K.indigoDim },
+                    { t: '10+ auto-applied', c: K.purple, bg: K.purpleDim },
+                    { t: '1 interview confirmed', c: K.green, bg: K.greenDim },
+                  ].map((kpi) => (
+                    <span
+                      key={kpi.t}
+                      style={{
+                        fontSize: 9.5, fontFamily: FONT, fontWeight: 600, color: kpi.c,
+                        background: kpi.bg, borderRadius: 8, padding: '3px 9px', whiteSpace: 'nowrap',
+                      }}
+                    >
+                      {kpi.t}
+                    </span>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+
+          {/* conversation */}
+          <div
+            ref={scrollRef}
+            className="kora-agent-scroll"
+            style={{
+              flex: 1, minHeight: 0, overflowY: 'auto',
+              display: 'flex', flexDirection: 'column', gap: 8,
+              padding: '12px 14px',
+            }}
+          >
+            {view === 'employer' ? (
+              <>
+                {empMsgs.map((m, i) =>
+                  m.role === 'event' ? (
+                    <div key={i} style={{ textAlign: 'center', animation: `kora-pop-in 0.4s ${SPRING} both` }}>
+                      <span
+                        style={{
+                          fontSize: 9.5, fontFamily: FONT, color: K.textMid,
+                          background: K.cardSoft, border: `1px solid ${K.border}`,
+                          borderRadius: 10, padding: '3px 11px', display: 'inline-block',
+                        }}
+                      >
+                        {m.text}
+                      </span>
+                    </div>
+                  ) : (
+                    <div key={i} style={{ display: 'flex', justifyContent: m.role === 'user' ? 'flex-end' : 'flex-start' }}>
+                      <div
+                        style={{
+                          maxWidth: '88%',
+                          background: m.role === 'user' ? K.indigoDim : K.card,
+                          border: `1px solid ${m.role === 'user' ? 'rgba(79,70,229,0.25)' : K.border}`,
+                          borderRadius: m.role === 'user' ? '12px 12px 4px 12px' : '12px 12px 12px 4px',
+                          padding: '8px 12px',
+                          fontSize: 11.5, color: K.textHi, fontFamily: FONT, lineHeight: 1.6,
+                          boxShadow: SH.one,
+                          animation: `kora-pop-in 0.4s ${SPRING} both`,
+                        }}
+                      >
+                        {m.text}
+                      </div>
+                    </div>
+                  )
+                )}
+                {empTyping && <div style={{ fontSize: 10, color: K.textLow, fontFamily: FONT }}>Nora is typing…</div>}
+                {empMsgs.length <= 1 && (
+                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 2 }}>
+                    {['Who fits the React role best?', 'Who needs visa sponsorship?', 'Compare timezone overlap'].map((s) => (
+                      <button
+                        key={s}
+                        className="kora-press"
+                        onClick={() => empSend(s)}
+                        style={{
+                          fontSize: 10, fontFamily: FONT, color: K.indigoDeep,
+                          background: 'transparent', border: '1px solid rgba(79,70,229,0.35)',
+                          borderRadius: 13, padding: '5px 11px', cursor: 'pointer',
+                        }}
+                      >
+                        {s}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </>
+            ) : (
+              <>
+                {msgs.map((m, i) => (
+                  <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    <div style={{ display: 'flex', justifyContent: m.role === 'user' ? 'flex-end' : 'flex-start' }}>
+                      <div
+                        style={{
+                          maxWidth: '88%',
+                          background: m.role === 'user' ? K.indigoDim : K.card,
+                          border: `1px solid ${m.role === 'user' ? 'rgba(79,70,229,0.25)' : K.border}`,
+                          borderRadius: m.role === 'user' ? '12px 12px 4px 12px' : '12px 12px 12px 4px',
+                          padding: '8px 12px',
+                          fontSize: 11.5, color: K.textHi, fontFamily: FONT, lineHeight: 1.6,
+                          boxShadow: SH.one,
+                          animation: `kora-pop-in 0.4s ${SPRING} both`,
+                        }}
+                      >
+                        {m.text}
+                      </div>
+                    </div>
+                    {m.role === 'ai' && m.matches && m.done && (
+                      <>
+                        {MATCHES.map((j, k) => (
+                          <div key={j.title} style={{ animation: `kora-pop-in 0.5s ${0.12 * k}s ${SPRING} both` }}>
+                            <MatchCard j={j} enter={1} />
+                          </div>
+                        ))}
+                        <div
+                          style={{
+                            fontSize: 10, fontFamily: FONT, fontWeight: 600, color: K.indigo,
+                            display: 'inline-flex', alignItems: 'center', gap: 3, paddingLeft: 2, cursor: 'pointer',
+                            animation: `kora-pop-in 0.45s 0.4s ${SPRING} both`,
+                          }}
+                        >
+                          View all 12 matches <ChevronRight size={11} />
+                        </div>
+                      </>
+                    )}
+                  </div>
+                ))}
+                {typing && <div style={{ fontSize: 10, color: K.textLow, fontFamily: FONT }}>Nora is typing…</div>}
+                {msgs.length === 0 && (
+                  <>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 9, padding: '2px 2px 4px' }}>
+                      <span
+                        style={{
+                          width: 26, height: 26, borderRadius: 13, flexShrink: 0,
+                          background: `linear-gradient(135deg, ${K.indigo}, ${K.purple})`,
+                          display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                        }}
+                      >
+                        <Sparkles size={12} color="#fff" />
+                      </span>
+                      <div style={{ fontSize: 11, color: K.textMid, fontFamily: FONT, lineHeight: 1.5 }}>
+                        Meet <strong style={{ color: K.indigo }}>Nora</strong> — your AI career agent. The more you share, the better your matches.
+                      </div>
+                    </div>
+                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                      {['Find remote roles with visa sponsorship', 'How do I improve my score?', "What's my application status?"].map((s) => (
+                        <button
+                          key={s}
+                          className="kora-press"
+                          onClick={() => send(s)}
+                          style={{
+                            fontSize: 10, fontFamily: FONT, color: K.indigoDeep,
+                            background: 'transparent', border: `1px solid rgba(79,70,229,0.35)`,
+                            borderRadius: 13, padding: '5px 11px', cursor: 'pointer',
+                          }}
+                        >
+                          {s}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </>
+            )}
+          </div>
+
+          {/* input */}
+          <div style={{ padding: '8px 14px 10px', borderTop: `1px solid ${K.border}`, background: 'rgba(255,255,255,0.5)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, ...glassLight, borderRadius: 10, padding: '7px 12px', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.9), 0 1px 2px rgba(30,41,59,0.04), 0 6px 16px rgba(30,41,59,0.06)' }}>
+              <input
+                value={view === 'employer' ? empInput : input}
+                onChange={(e) => (view === 'employer' ? setEmpInput(e.target.value) : setInput(e.target.value))}
+                onKeyDown={(e) => e.key === 'Enter' && (view === 'employer' ? empSend() : send())}
+                placeholder={view === 'employer' ? 'Ask Nora about the candidates…' : 'Ask Nora anything…'}
+                style={{
+                  flex: 1, background: 'transparent', border: 'none', outline: 'none',
+                  color: K.textHi, fontSize: 11, fontFamily: FONT, minWidth: 0,
+                }}
+              />
+              <Mic size={12} color={K.textLow} />
+              <button
+                className="kora-press"
+                onClick={() => (view === 'employer' ? empSend() : send())}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, display: 'inline-flex' }}
+              >
+                <SendHorizonal size={12} color={K.indigo} />
+              </button>
+            </div>
+            {view === 'seeker' && (
+              <div style={{ fontSize: 8, color: K.textLow, fontFamily: FONT, textAlign: 'center', marginTop: 5 }}>{CHAT.disclaimer}</div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -811,8 +993,17 @@ export default function KoraInteractive() {
           transform: scale(0.96);
           transition-duration: 0.07s;
         }
+        @media (max-width: 960px) {
+          .kora-split { flex-direction: column; }
+          .kora-agent {
+            order: 1; flex: none !important;
+            border-left: none !important;
+            border-bottom: 1px solid ${K.border} !important;
+          }
+          .kora-agent-scroll { max-height: 360px; }
+          .kora-wb { order: 2; max-height: none !important; }
+        }
         @media (max-width: 720px) {
-          .kora-nav { display: none; }
           .kora-grid { grid-template-columns: 1fr !important; gap: 8px !important; }
           .kora-summary { display: none; }
           .kora-topbar { flex-direction: column; align-items: stretch !important; gap: 8px !important; }
