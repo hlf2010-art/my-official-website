@@ -182,7 +182,7 @@ export const galleryConfig: GalleryConfig = {
   projects: [
     {
       id: "manufacturing-copilot",
-      title: "智造副驾",
+      title: "智造 Copilot",
       location: "上海",
       year: "2024",
       image: "images/cases/factory-ai-copilot.jpg",
@@ -404,7 +404,7 @@ export const projectDetailConfig: ProjectDetailConfig = {
 
 export const copilotShowcaseConfig: CopilotShowcaseConfig = {
   sectionLabel: "LIVE DEMO / 动态演示",
-  title: "智造副驾，正在运转",
+  title: "智造 Copilot，正在运转",
   caption: "向下滚动，看 AI 如何排查预警、给出可解释的调参建议。",
   scenes: [
     "预警实时汇聚，按风险自动分级。",
@@ -462,7 +462,7 @@ export const chatConfig: ChatConfig = {
   placeholder: "问问他的经历、项目或理念…",
   suggestions: [
     { label: "他最擅长什么样的项目？", prompt: "他最擅长什么样的项目？" },
-    { label: "「智造副驾」是怎么落地的？", prompt: "详细讲讲智造副驾这个项目是怎么落地的？" },
+    { label: "「智造 Copilot」是怎么落地的？", prompt: "详细讲讲智造 Copilot这个项目是怎么落地的？" },
     { label: "他的设计理念是什么？", prompt: "临风的设计理念是什么？它如何体现在作品里？" },
   ],
   leadTitle: "想直接联系他本人？",
