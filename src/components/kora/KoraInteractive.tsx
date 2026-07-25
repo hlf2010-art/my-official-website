@@ -3,9 +3,9 @@ import {
   Search, Users, Briefcase, BarChart3, Radar as RadarIcon, FileUp, MessageSquare,
   Sparkles, Check, ChevronRight, X, SendHorizonal, Mic,
 } from 'lucide-react';
-import { RadarCard, UploadCard, TrackerRow, Avatar } from './KoraBoard';
+import { RadarCard, UploadCard, TrackerRow, Avatar, MatchCard } from './KoraBoard';
 import {
-  K, FONT, CANDIDATES, REPLACEMENT, BANNER, TRACKER, CHAT,
+  K, FONT, CANDIDATES, REPLACEMENT, BANNER, TRACKER, CHAT, MATCHES,
   EMPLOYER_NAV, SEEKER_NAV,
 } from './koraData';
 import type { Candidate } from './koraData';
@@ -19,6 +19,8 @@ import type { Candidate } from './koraData';
 interface ChatMsg {
   role: 'user' | 'ai';
   text: string;
+  matches?: boolean;
+  done?: boolean;
 }
 
 /* ---------- employer candidate card (interactive) ---------- */
@@ -147,17 +149,17 @@ export default function KoraInteractive() {
     toastTimer.current = window.setTimeout(() => setToast(false), 2600);
   };
 
-  const pushAi = (full: string) => {
+  const pushAi = (full: string, withMatches = false) => {
     if (timerRef.current) window.clearInterval(timerRef.current);
     setTyping(true);
     let i = 0;
-    setMsgs((m) => [...m, { role: 'ai', text: '' }]);
+    setMsgs((m) => [...m, { role: 'ai', text: '', matches: withMatches }]);
     timerRef.current = window.setInterval(() => {
       i += 2;
       const done = i >= full.length;
       setMsgs((m) => {
         const copy = [...m];
-        copy[copy.length - 1] = { role: 'ai', text: full.slice(0, i) };
+        copy[copy.length - 1] = { role: 'ai', text: full.slice(0, i), matches: withMatches, done };
         return copy;
       });
       if (done) {
@@ -181,7 +183,8 @@ export default function KoraInteractive() {
     if (!text || typing) return;
     setInput('');
     setMsgs((m) => [...m, { role: 'user', text }]);
-    window.setTimeout(() => pushAi(reply(text)), 350);
+    const r = reply(text);
+    window.setTimeout(() => pushAi(r, r === CHAT.answer), 350);
   };
 
   const FILTERS = ['All', 'Confirmed interview', 'Awaiting Response', 'Application Failed'];
@@ -440,20 +443,40 @@ export default function KoraInteractive() {
                   style={{ maxHeight: 220, overflowY: 'auto', padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 8 }}
                 >
                   {msgs.map((m, i) => (
-                    <div key={i} style={{ display: 'flex', justifyContent: m.role === 'user' ? 'flex-end' : 'flex-start' }}>
-                      <div
-                        style={{
-                          maxWidth: '82%',
-                          background: m.role === 'user' ? K.indigoDim : K.cardSoft,
-                          border: `1px solid ${m.role === 'user' ? 'rgba(79,70,229,0.25)' : K.border}`,
-                          borderRadius: m.role === 'user' ? '12px 12px 4px 12px' : '12px 12px 12px 4px',
-                          padding: '8px 12px',
-                          fontSize: 11.5, color: K.textHi, fontFamily: FONT, lineHeight: 1.6,
-                          animation: 'kora-pop-in 0.35s ease both',
-                        }}
-                      >
-                        {m.text}
+                    <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                      <div style={{ display: 'flex', justifyContent: m.role === 'user' ? 'flex-end' : 'flex-start' }}>
+                        <div
+                          style={{
+                            maxWidth: '82%',
+                            background: m.role === 'user' ? K.indigoDim : K.cardSoft,
+                            border: `1px solid ${m.role === 'user' ? 'rgba(79,70,229,0.25)' : K.border}`,
+                            borderRadius: m.role === 'user' ? '12px 12px 4px 12px' : '12px 12px 12px 4px',
+                            padding: '8px 12px',
+                            fontSize: 11.5, color: K.textHi, fontFamily: FONT, lineHeight: 1.6,
+                            animation: 'kora-pop-in 0.35s ease both',
+                          }}
+                        >
+                          {m.text}
+                        </div>
                       </div>
+                      {m.role === 'ai' && m.matches && m.done && (
+                        <>
+                          {MATCHES.map((j, k) => (
+                            <div key={j.title} style={{ animation: `kora-pop-in 0.4s ${0.12 * k}s cubic-bezier(0.22,1,0.36,1) both` }}>
+                              <MatchCard j={j} enter={1} />
+                            </div>
+                          ))}
+                          <div
+                            style={{
+                              fontSize: 10, fontFamily: FONT, fontWeight: 600, color: K.indigo,
+                              display: 'inline-flex', alignItems: 'center', gap: 3, paddingLeft: 2, cursor: 'pointer',
+                              animation: 'kora-pop-in 0.4s 0.4s ease both',
+                            }}
+                          >
+                            View all 12 matches <ChevronRight size={11} />
+                          </div>
+                        </>
+                      )}
                     </div>
                   ))}
                   {typing && <div style={{ fontSize: 10, color: K.textLow, fontFamily: FONT }}>Nora is typing…</div>}

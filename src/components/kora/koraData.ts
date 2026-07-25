@@ -128,6 +128,22 @@ export const CHAT = {
   disclaimer: 'Nora can make mistakes. Check important info.',
 };
 
+/* ---------- AI-queued job matches (chat cards) ---------- */
+
+export interface MatchJob {
+  title: string;
+  company: string;
+  rate: string;
+  badges: string[];
+  score: number;
+}
+
+export const MATCHES: MatchJob[] = [
+  { title: 'Senior Frontend Engineer', company: 'AI Startup · SF', rate: '$300/h', badges: ['Full Remote', 'Visa Sponsor'], score: 94 },
+  { title: 'Frontend Engineer, Design Systems', company: 'Fintech · London', rate: '$240/h', badges: ['Full Remote', 'Visa Sponsor'], score: 91 },
+  { title: 'Staff Frontend Engineer', company: 'SaaS · Berlin', rate: '$260/h', badges: ['Full Remote', 'Visa Sponsor'], score: 88 },
+];
+
 /* sidebar nav — crossfades between the two halves */
 export const EMPLOYER_NAV = ['AI Recommended', 'Your Jobs', 'Hiring Status'];
 export const SEEKER_NAV = ['Skill Map', 'Applications', 'Nora Chat'];

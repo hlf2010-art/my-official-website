@@ -5,9 +5,9 @@ import {
 import { useIsMobile } from '../../hooks/useIsMobile';
 import {
   K, FONT, SEARCH_TEXT, CANDIDATES, REPLACEMENT, PROFILE, TOAST,
-  RADAR, FILES, BANNER, TRACKER, CHAT, EMPLOYER_NAV, SEEKER_NAV,
+  RADAR, FILES, BANNER, TRACKER, CHAT, MATCHES, EMPLOYER_NAV, SEEKER_NAV,
 } from './koraData';
-import type { Candidate, TrackRow } from './koraData';
+import type { Candidate, TrackRow, MatchJob } from './koraData';
 
 /* ---------- helpers ---------- */
 
@@ -75,6 +75,53 @@ export function Avatar({
     >
       {initials}
     </span>
+  );
+}
+
+/* ---------- job match card (chat) ---------- */
+
+export function MatchCard({ j, enter = 1 }: { j: MatchJob; enter?: number }) {
+  if (enter <= 0.001) return null;
+  return (
+    <div
+      style={{
+        background: K.card,
+        border: `1px solid ${K.border}`,
+        borderRadius: 11,
+        padding: '8px 11px',
+        display: 'flex', alignItems: 'center', gap: 10,
+        opacity: enter,
+        transform: `translateY(${(1 - enter) * 14}px)`,
+        boxShadow: '0 4px 12px rgba(30,41,59,0.05)',
+      }}
+    >
+      <div style={{ minWidth: 0, flex: 1 }}>
+        <div style={{ fontSize: 11.5, fontWeight: 600, color: K.textHi, fontFamily: FONT }}>{j.title}</div>
+        <div style={{ fontSize: 9.5, color: K.textLow, fontFamily: FONT, marginTop: 2 }}>{j.company} · {j.rate}</div>
+        <div style={{ display: 'flex', gap: 4, marginTop: 5, flexWrap: 'wrap' }}>
+          {j.badges.map((b) => (
+            <span
+              key={b}
+              style={{
+                fontSize: 8.5, fontFamily: FONT, fontWeight: 600,
+                padding: '2px 7px', borderRadius: 8, whiteSpace: 'nowrap',
+                color: b === 'Visa Sponsor' ? K.green : K.indigoDeep,
+                background: b === 'Visa Sponsor' ? K.greenDim : K.indigoDim,
+                border: `1px solid ${b === 'Visa Sponsor' ? 'rgba(22,163,74,0.22)' : 'rgba(79,70,229,0.16)'}`,
+              }}
+            >
+              {b}
+            </span>
+          ))}
+        </div>
+      </div>
+      <div style={{ textAlign: 'right', flexShrink: 0 }}>
+        <div style={{ fontSize: 15, fontWeight: 700, color: K.indigo, fontFamily: FONT, lineHeight: 1 }}>
+          {Math.round(j.score * enter)}%
+        </div>
+        <div style={{ fontSize: 7.5, color: K.textLow, fontFamily: FONT, letterSpacing: '0.08em', marginTop: 2 }}>MATCH</div>
+      </div>
+    </div>
   );
 }
 
@@ -411,8 +458,8 @@ export function TrackerRow({ r, enter }: { r: TrackRow; enter: number }) {
 function ChatSheet({ p }: { p: number }) {
   const up = ease(seg(p, 0.9, 0.95));
   if (up <= 0.001) return null;
-  const qP = seg(p, 0.94, 0.963);
-  const aP = ease(seg(p, 0.966, 0.998));
+  const qP = seg(p, 0.938, 0.956);
+  const aP = ease(seg(p, 0.959, 0.98));
   const qText = CHAT.question.slice(0, Math.round(CHAT.question.length * qP));
   const aText = CHAT.answer.slice(0, Math.round(CHAT.answer.length * aP));
   return (
@@ -475,6 +522,20 @@ function ChatSheet({ p }: { p: number }) {
               {aText}
               {aP > 0.01 && aP < 1 && <span className="kora-caret" style={{ color: K.indigo }}>▍</span>}
             </div>
+          </div>
+        )}
+        {MATCHES.map((j, i) => (
+          <MatchCard key={j.title} j={j} enter={ease(seg(p, 0.982 + i * 0.005, 0.989 + i * 0.005))} />
+        ))}
+        {seg(p, 0.997, 1) > 0 && (
+          <div
+            style={{
+              fontSize: 10, fontFamily: FONT, fontWeight: 600, color: K.indigo,
+              display: 'inline-flex', alignItems: 'center', gap: 3,
+              opacity: seg(p, 0.997, 1), paddingLeft: 2,
+            }}
+          >
+            View all 12 matches <ChevronRight size={11} />
           </div>
         )}
       </div>
