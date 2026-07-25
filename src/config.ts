@@ -350,7 +350,7 @@ export const experienceConfig: ExperienceConfig = {
       role: "高级数字产品经理 II",
       location: "上海",
       summary:
-        "主导四个多市场企业数字产品的发现与交付，横跨地产、汽车、零售与医药行业。入职 18 个月晋升。",
+        "主导四个多市场企业数字产品的发现与交付，横跨地产、汽车、零售与医药行业。入职 18 个月晋升，并主持过一届公司年会。",
       logoPath: "images/logos/capgemini.svg",
     },
     {

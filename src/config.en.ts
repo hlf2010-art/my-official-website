@@ -223,7 +223,7 @@ export const experienceConfig: ExperienceConfig = {
       role: "Senior Digital Product Manager II",
       location: "Shanghai",
       summary:
-        "Led discovery and delivery of four multi-market enterprise digital products spanning real estate, automotive, retail, and pharma. Promoted within 18 months.",
+        "Led discovery and delivery of four multi-market enterprise digital products spanning real estate, automotive, retail, and pharma. Promoted within 18 months — and once took the stage as host of the company annual conference.",
       logoPath: "images/logos/capgemini.svg",
     },
     {
