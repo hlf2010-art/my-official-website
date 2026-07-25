@@ -310,7 +310,7 @@ export const briefingShowcaseConfig: CopilotShowcaseConfig = {
 }
 
 export const koraShowcaseConfig: CopilotShowcaseConfig = {
-  sectionLabel: "Two-sided Platform · AI Matching / Cross-border hiring startup Nora",
+  sectionLabel: "Cross-border Hiring Platform · AI Matching / Hillhouse-backed startup",
   title: "Nora, matching across borders",
   caption: "One last scroll — the employer's pick first, then the seeker's side of the same match.",
   scenes: [

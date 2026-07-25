@@ -437,7 +437,7 @@ export const briefingShowcaseConfig: CopilotShowcaseConfig = {
 }
 
 export const koraShowcaseConfig: CopilotShowcaseConfig = {
-  sectionLabel: "双边平台 · AI 匹配 / 跨境技术招聘初创 Nora",
+  sectionLabel: "跨境招聘平台 · AI 匹配 / 高瓴资本领投初创企业",
   title: "跨境招聘云，正在匹配",
   caption: "最后一次滚动——前半场看雇主如何挑人，后半场看求职者如何被看见。",
   scenes: [
