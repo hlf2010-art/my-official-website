@@ -465,7 +465,7 @@ function ChatSheet({ p }: { p: number }) {
   return (
     <div
       style={{
-        position: 'absolute', left: 10, right: 10, bottom: 10, top: '30%',
+        position: 'absolute', left: 10, right: 10, bottom: 10, top: '16%',
         background: K.card,
         border: `1px solid ${K.border}`,
         borderRadius: 16,

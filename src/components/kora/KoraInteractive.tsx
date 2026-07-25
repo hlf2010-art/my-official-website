@@ -440,7 +440,7 @@ export default function KoraInteractive() {
                 </div>
                 <div
                   ref={scrollRef}
-                  style={{ maxHeight: 220, overflowY: 'auto', padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 8 }}
+                  style={{ maxHeight: 380, overflowY: 'auto', padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 8 }}
                 >
                   {msgs.map((m, i) => (
                     <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
