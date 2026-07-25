@@ -220,47 +220,47 @@ function MsgBubble({
         border: `1px solid ${isUser ? C.teal + '44' : C.borderSoft}`,
         borderLeft: isUser ? undefined : `2px solid ${C.teal}55`,
         borderRadius: isUser ? '9px 9px 3px 9px' : '9px 9px 9px 3px',
-        padding: '9px 14px 10px',
+        padding: '7px 12px 7px',
       }}>
         <div style={{
           fontFamily: "'SFMono-Regular', Menlo, Consolas, monospace",
-          fontSize: 8.5, letterSpacing: '0.14em', marginBottom: 6,
+          fontSize: 8.5, letterSpacing: '0.14em', marginBottom: 3,
           color: isUser ? C.textLow : C.teal,
         }}>
           {isUser ? 'OPERATOR · 班長' : `COPILOT · LOG ${String(logNo ?? 0).padStart(2, '0')}`}
         </div>
-        <div style={{ fontSize: 12.5, color: C.textHi, fontFamily: FONT, lineHeight: 1.7 }}>
+        <div style={{ fontSize: 12.5, color: C.textHi, fontFamily: FONT, lineHeight: 1.5 }}>
           {msg.text}
           {caret && <span className="copilot-caret" style={{ color: C.teal, marginLeft: 1 }}>▍</span>}
         </div>
         {msg.steps && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 8 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 6 }}>
             {msg.steps.slice(0, stepsShown ?? msg.steps.length).map((s) => (
               <div
                 key={s}
                 style={{
-                  display: 'flex', alignItems: 'center', gap: 8,
+                  display: 'flex', alignItems: 'center', gap: 7,
                   animation: 'copilot-msg-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both',
                 }}
               >
                 <span style={{
-                  width: 15, height: 15, borderRadius: 8, flexShrink: 0,
+                  width: 13, height: 13, borderRadius: 7, flexShrink: 0,
                   background: C.tealDim, border: `1px solid ${C.teal}66`,
                   display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                 }}>
-                  <Check size={9} color={C.teal} />
+                  <Check size={8} color={C.teal} />
                 </span>
-                <span style={{ fontSize: 11.5, color: C.textMid, fontFamily: FONT }}>{s}</span>
+                <span style={{ fontSize: 11, color: C.textMid, fontFamily: FONT }}>{s}</span>
               </div>
             ))}
           </div>
         )}
         {msg.params && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 10 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 6 }}>
             {msg.params.map((p) => (
               <div key={p.label} style={{
                 display: 'flex', alignItems: 'center', gap: 10,
-                background: 'rgba(0,0,0,0.25)', borderRadius: 8, padding: '7px 10px',
+                background: 'rgba(0,0,0,0.25)', borderRadius: 7, padding: '4px 9px',
               }}>
                 <span style={{ fontSize: 11, color: C.textMid, fontFamily: FONT, minWidth: 64 }}>{p.label}</span>
                 <span style={{ fontSize: 12, color: C.textLow, fontFamily: FONT, textDecoration: 'line-through' }}>{p.from}</span>
@@ -271,16 +271,16 @@ function MsgBubble({
           </div>
         )}
         {msg.note && (
-          <div style={{ fontSize: 11, color: C.textMid, fontFamily: FONT, lineHeight: 1.7, marginTop: 8, borderLeft: `2px solid ${C.warn}66`, paddingLeft: 10 }}>
+          <div style={{ fontSize: 11, color: C.textMid, fontFamily: FONT, lineHeight: 1.5, marginTop: 6, borderLeft: `2px solid ${C.warn}66`, paddingLeft: 10 }}>
             {msg.note}
           </div>
         )}
         {msg.impact && (
           <div style={{
-            display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 8,
+            display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 6,
             fontSize: 10.5, fontFamily: FONT, color: C.warn,
             background: C.warnDim, border: `1px solid ${C.warn}44`,
-            borderRadius: 8, padding: '4px 10px',
+            borderRadius: 7, padding: '3px 9px',
           }}>
             <Package size={11} />
             影響批次&nbsp;{msg.impact.batch}&nbsp;·&nbsp;{msg.impact.scope}
@@ -288,13 +288,13 @@ function MsgBubble({
         )}
         {msg.record && (
           <div style={{
-            marginTop: 10, background: 'rgba(0,0,0,0.28)',
-            border: `1px solid ${C.teal}33`, borderRadius: 10, padding: '9px 12px',
+            marginTop: 6, background: 'rgba(0,0,0,0.28)',
+            border: `1px solid ${C.teal}33`, borderRadius: 8, padding: '6px 10px',
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 10, color: C.teal, fontFamily: FONT, letterSpacing: '0.08em' }}>
               <History size={11} /> 決策留痕&nbsp;·&nbsp;{msg.record.id}
             </div>
-            <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginTop: 6, fontSize: 10.5, color: C.textMid, fontFamily: FONT }}>
+            <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginTop: 4, fontSize: 10.5, color: C.textMid, fontFamily: FONT }}>
               <span>決策人&nbsp;{msg.record.operator}</span>
               <span>時間&nbsp;{msg.record.time}</span>
               <span>影響批次&nbsp;{msg.record.batch}</span>
@@ -302,14 +302,14 @@ function MsgBubble({
           </div>
         )}
         {msg.actions && (onAction || pressed !== undefined) && (
-          <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
             {msg.actions.map((a, i) => (
               <button
                 key={a}
                 onClick={() => onAction?.(a)}
                 style={{
                   fontSize: 11, fontFamily: FONT, cursor: onAction ? 'pointer' : 'default',
-                  padding: '6px 14px', borderRadius: 16,
+                  padding: '5px 13px', borderRadius: 14,
                   color: i === 0 ? '#0B1210' : C.teal,
                   background: i === 0 ? C.teal : 'transparent',
                   border: `1px solid ${C.teal}${i === 0 ? '' : '66'}`,
@@ -657,7 +657,7 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
               className="copilot-chat-scroll"
               data-lenis-prevent
               style={{
-                display: 'flex', flexDirection: 'column', gap: 10,
+                display: 'flex', flexDirection: 'column', gap: 8,
                 maxHeight: 300, overflowY: 'auto',
                 padding: '4px 2px',
               }}
@@ -1190,7 +1190,7 @@ function InteractiveCopilot({
             data-lenis-prevent
             style={{
               flex: 1, minHeight: 0, overflowY: 'auto',
-              display: 'flex', flexDirection: 'column', gap: 10,
+              display: 'flex', flexDirection: 'column', gap: 8,
               padding: '14px 14px 8px',
             }}
           >
