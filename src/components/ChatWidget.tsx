@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { X, Send, Sparkles, Copy, Check, Mail, MessageCircle, Phone } from 'lucide-react';
 import { useConfigs, useLang } from '../i18n';
 import { useIsMobile } from '../hooks/useIsMobile';
+import { lenisStore } from '../lib/lenis';
 
 interface Msg {
   role: 'user' | 'assistant';
@@ -52,6 +53,19 @@ export default function ChatWidget() {
       listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
       setTimeout(() => inputRef.current?.focus(), 250);
     }
+  }, [open]);
+
+  /* While the chat is open, freeze the page behind it so wheel/touch
+   * scrolls the conversation, not the site. */
+  useEffect(() => {
+    if (!open) return;
+    lenisStore.current?.stop();
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      lenisStore.current?.start();
+      document.body.style.overflow = prevOverflow;
+    };
   }, [open]);
 
   useEffect(() => {
@@ -270,9 +284,12 @@ export default function ChatWidget() {
             {/* Messages */}
             <div
               ref={listRef}
+              data-lenis-prevent
               style={{
                 flex: 1,
                 overflowY: 'auto',
+                overscrollBehavior: 'contain',
+                WebkitOverflowScrolling: 'touch',
                 padding: '20px 22px',
                 display: 'flex',
                 flexDirection: 'column',

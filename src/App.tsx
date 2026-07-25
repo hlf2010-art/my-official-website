@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
+import { lenisStore } from './lib/lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import FluidBackground from './components/FluidBackground';
@@ -53,6 +54,7 @@ function App() {
       lerp: 0.05,
     });
     lenisRef.current = lenis;
+    lenisStore.current = lenis;
 
     lenis.on('scroll', ScrollTrigger.update);
 
@@ -62,6 +64,7 @@ function App() {
     gsap.ticker.lagSmoothing(0);
 
     return () => {
+      lenisStore.current = null;
       lenis.destroy();
     };
   }, []);

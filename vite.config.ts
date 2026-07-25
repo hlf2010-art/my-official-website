@@ -1,16 +1,19 @@
 import path from "path"
+import type { IncomingMessage, ServerResponse } from "node:http"
 import react from "@vitejs/plugin-react"
 import { defineConfig, loadEnv } from "vite"
 import { inspectAttr } from 'plugin-inspect-react-code'
 
+interface ChatMsg { role: 'user' | 'assistant'; content: string }
+
 /* Local dev chat proxy: Vite dev has no serverless/edge runtime, so /api/chat
  * is handled right here in the dev server. The key lives in .env.local
  * (gitignored). System prompts are shared with the EdgeOne edge function. */
-function devChatProxy(apiKey) {
+function devChatProxy(apiKey: string | undefined) {
   return {
     name: 'dev-chat-proxy',
-    configureServer(server) {
-      server.middlewares.use('/api/chat', async (req, res) => {
+    configureServer(server: { middlewares: { use: (route: string, handler: (req: IncomingMessage, res: ServerResponse) => void) => void } }) {
+      server.middlewares.use('/api/chat', async (req: IncomingMessage, res: ServerResponse) => {
         if (req.method !== 'POST') {
           res.statusCode = 405
           res.end(JSON.stringify({ error: 'method_not_allowed' }))
@@ -22,15 +25,16 @@ function devChatProxy(apiKey) {
           return
         }
         try {
-          const chunks = []
-          for await (const c of req) chunks.push(c)
+          const chunks: Buffer[] = []
+          for await (const c of req) chunks.push(c as Buffer)
           const body = JSON.parse(Buffer.concat(chunks).toString('utf8'))
+          // @ts-ignore plain-JS module, no type declarations
           const { SYSTEM_PROMPT_ZH, SYSTEM_PROMPT_EN } = await import('./edge-functions/api/chat.js')
-          const rawMessages = Array.isArray(body?.messages) ? body.messages.slice(-12) : []
+          const rawMessages: ChatMsg[] = Array.isArray(body?.messages) ? body.messages.slice(-12) : []
           const lang = body?.lang === 'en' ? 'en' : 'zh'
           const messages = rawMessages
-            .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
-            .map((m) => ({ role: m.role, content: m.content.slice(0, 1500) }))
+            .filter((m: ChatMsg) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
+            .map((m: ChatMsg) => ({ role: m.role, content: m.content.slice(0, 1500) }))
           const upstream = await fetch('https://api.deepseek.com/chat/completions', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
