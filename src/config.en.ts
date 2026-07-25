@@ -236,7 +236,7 @@ export const experienceConfig: ExperienceConfig = {
       logoPath: "images/logos/cbi.png",
     },
     {
-      period: "Summer 2018",
+      period: "Summer 2016",
       company: "frog Design",
       role: "Design Intern",
       location: "United States",
