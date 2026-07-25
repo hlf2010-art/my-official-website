@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Mic, SendHorizonal, ChevronRight, Check, MousePointer2, Package, History } from 'lucide-react';
+import { Mic, SendHorizonal, ChevronRight, Check, MousePointer2, Package, History, ScanSearch, ClipboardList } from 'lucide-react';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { C, FONT, ALERTS, STEPS, FLOWS, SUGGESTIONS, SHOWCASE, REJECT_REASON_CHIPS } from './copilotData';
 import type { ChatMsg, RiskAlert } from './copilotData';
@@ -323,6 +323,20 @@ function MsgBubble({
 
 /* ---------- main dashboard ---------- */
 
+/* live workbench state — mirrors the agent conversation into the artifact
+   pane: alert under investigation → proposed plan → decision record */
+interface WbState {
+  alert: RiskAlert | null;
+  plan: {
+    params: { label: string; from: string; to: string }[];
+    note?: string;
+    impact?: { batch: string; scope: string };
+  } | null;
+  record: { id: string; operator: string; time: string; batch: string } | null;
+  status: 'idle' | 'investigating' | 'proposed' | 'accepted' | 'rejected' | 'rolledback';
+  reason?: string;
+}
+
 interface Props {
   mode: 'showcase' | 'interactive';
   progress?: number; // 0..1, showcase only
@@ -338,6 +352,7 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
   const [typing, setTyping] = useState(false);
   const [step, setStep] = useState(0);
   const [solved, setSolved] = useState<Set<string>>(new Set());
+  const [wb, setWb] = useState<WbState>({ alert: null, plan: null, record: null, status: 'idle' });
   const scrollRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<number | null>(null);
 
@@ -381,6 +396,16 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
       if (done) {
         if (timerRef.current) window.clearInterval(timerRef.current);
         setTyping(false);
+        /* mirror the finished message into the workbench artifact pane */
+        if (full.params) {
+          setWb((w) => ({
+            ...w,
+            plan: { params: full.params!, note: full.note, impact: full.impact },
+            status: 'proposed',
+            reason: undefined,
+          }));
+        }
+        if (full.record) setWb((w) => ({ ...w, record: full.record! }));
       }
     }, 24);
   };
@@ -396,6 +421,7 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
   const handleSolve = (a: RiskAlert) => {
     if (typing) return;
     setStep(1);
+    setWb({ alert: a, plan: null, record: null, status: 'investigating' });
     runFlow(FLOWS[a.id] ? a.id : 'generic_alerts');
   };
 
@@ -403,9 +429,11 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
     if (typing) return;
     if (a === '採納建議') {
       setStep(3);
+      setWb((w) => ({ ...w, status: 'accepted' }));
       setMsgs((m) => [...m, { role: 'user', text: '採納建議' }]);
       window.setTimeout(() => pushAi(FLOWS.accepted[0]), 300);
     } else if (a === '一鍵回滾') {
+      setWb((w) => ({ ...w, status: 'rolledback' }));
       setMsgs((m) => [...m, { role: 'user', text: '一鍵回滾' }]);
       window.setTimeout(() => pushAi(FLOWS.rollback[0]), 300);
     } else if (a === '查看發送記錄') {
@@ -417,6 +445,7 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
       setMsgs((m) => [...m, { role: 'user', text: a }]);
       window.setTimeout(() => pushAi(FLOWS.rejecting[0]), 300);
     } else if (REJECT_REASON_CHIPS.includes(a)) {
+      setWb((w) => ({ ...w, status: 'rejected', reason: a }));
       setMsgs((m) => [...m, { role: 'user', text: a }]);
       window.setTimeout(() => pushAi(FLOWS.rejected[0]), 300);
     } else if (a === '重新生成一版') {
@@ -483,6 +512,25 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
   const cardP = (i: number) => seg(p, 0.2 + i * 0.04, 0.3 + i * 0.04);
   const donutP = seg(p, 0.08, 0.2);
   const frameP = ease(seg(p, 0, 0.08));
+
+  /* interactive mode — Claude-artifacts style split pane:
+     live workbench on the left, agent conversation on the right */
+  if (interactive) {
+    return (
+      <InteractiveCopilot
+        msgs={msgs}
+        typing={typing}
+        input={input}
+        setInput={setInput}
+        onSend={handleSend}
+        onAction={handleAction}
+        onSolve={(al) => { setSolved((s) => new Set(s).add(al.id)); handleSolve(al); }}
+        solved={solved}
+        wb={wb}
+        scrollRef={scrollRef}
+      />
+    );
+  }
 
   return (
     <div
@@ -747,6 +795,476 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
         }
         @media (max-width: 720px) {
           .copilot-rail { display: none; }
+        }
+      `}</style>
+    </div>
+  );
+}
+
+/* ---------- interactive split-pane: workbench (left) + agent (right) ---------- */
+
+const TASK_STEPS = ['排查', '方案', '決策', '留痕'];
+
+function wbStepIndex(status: WbState['status']) {
+  switch (status) {
+    case 'investigating': return 0;
+    case 'proposed': return 1;
+    case 'rolledback': return 2;
+    case 'accepted':
+    case 'rejected': return 3;
+    default: return -1;
+  }
+}
+
+function wbTaskText(wb: WbState) {
+  switch (wb.status) {
+    case 'idle': return '從左側選擇一條預警，開始排查';
+    case 'investigating': return `排查中 · 機臺 ${wb.alert?.machine ?? ''}`;
+    case 'proposed': return '方案已生成 · 等待您的決策';
+    case 'accepted': return '已採納 · 進入發送記錄';
+    case 'rejected': return '已否決 · 理由已歸檔';
+    case 'rolledback': return '已回滾至原參數';
+  }
+}
+
+function InteractiveCopilot({
+  msgs, typing, input, setInput, onSend, onAction, onSolve, solved, wb, scrollRef,
+}: {
+  msgs: ChatMsg[];
+  typing: boolean;
+  input: string;
+  setInput: (v: string) => void;
+  onSend: (raw?: string) => void;
+  onAction: (a: string) => void;
+  onSolve: (a: RiskAlert) => void;
+  solved: Set<string>;
+  wb: WbState;
+  scrollRef: { current: HTMLDivElement | null };
+}) {
+  const stepIdx = wbStepIndex(wb.status);
+  const investigating = wb.status === 'investigating';
+  const stamp =
+    wb.status === 'accepted' ? { t: '已採納', c: C.teal }
+    : wb.status === 'rejected' ? { t: `已否決${wb.reason ? ` · ${wb.reason}` : ''}`, c: C.danger }
+    : wb.status === 'rolledback' ? { t: '已回滾', c: C.warn }
+    : null;
+
+  return (
+    <div
+      style={{
+        position: 'relative',
+        fontFamily: FONT,
+        background: `radial-gradient(120% 90% at 8% 0%, ${C.glowOrange}, transparent 55%), radial-gradient(100% 80% at 100% 100%, ${C.glowTeal}, transparent 55%), linear-gradient(160deg, ${C.bgDeep}, #0E1220)`,
+        border: `1px solid ${C.borderSoft}`,
+        borderRadius: 18,
+        overflow: 'hidden',
+        contain: 'layout style',
+        boxShadow: '0 4px 12px rgba(0,0,0,0.32), 0 28px 72px rgba(0,0,0,0.42)',
+      }}
+    >
+      {/* window bar */}
+      <div style={{
+        display: 'flex', alignItems: 'center', gap: 8,
+        padding: '12px 18px', borderBottom: `1px solid ${C.borderSoft}`,
+        background: 'rgba(0,0,0,0.22)',
+      }}>
+        {['#E5484D', '#E8C35A', '#2FD4A7'].map((c) => (
+          <span key={c} style={{ width: 10, height: 10, borderRadius: 5, background: c, opacity: 0.85 }} />
+        ))}
+        <span style={{ marginLeft: 10, fontSize: 11, color: C.textMid, letterSpacing: '0.08em' }}>
+          成型智能調參 AI Copilot · 量產調參工作台
+        </span>
+        <span className="copilot-systime" style={{ marginLeft: 'auto', fontSize: 10, color: C.textLow, letterSpacing: '0.08em' }}>
+          系統時間：2023-12-22, 15:22
+        </span>
+      </div>
+
+      <div className="copilot-split" style={{ display: 'flex', minHeight: 560 }}>
+        {/* ===== left: live workbench ===== */}
+        <div
+          className="copilot-wb"
+          style={{
+            flex: '1 1 55%', minWidth: 0, padding: 18,
+            display: 'flex', flexDirection: 'column', gap: 12,
+            overflowY: 'auto', maxHeight: 660,
+          }}
+        >
+          {/* alert overview */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 12 }}>
+            <div style={{
+              background: C.bgCard, border: `1px solid ${C.borderSoft}`, borderRadius: 12,
+              padding: '14px 16px', gridRow: 'span 2', display: 'flex', flexDirection: 'column', gap: 10,
+            }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                <span style={{ fontSize: 13, color: C.textHi, fontWeight: 600 }}>系統預警狀態中心</span>
+                <span style={{ fontSize: 10, color: C.textLow, whiteSpace: 'nowrap' }}>15:22</span>
+              </div>
+              <Donut progress={1} size={92} />
+              <div style={{ fontSize: 10.5, color: C.textLow, marginTop: 'auto' }}>*點擊預警卡片「去解決」開始排查</div>
+            </div>
+            {ALERTS.map((a) => {
+              const activeCard = wb.alert?.id === a.id && (investigating || wb.status === 'proposed');
+              return (
+                <div key={a.id} style={{ position: 'relative' }}>
+                  {solved.has(a.id) && (
+                    <span style={{
+                      position: 'absolute', top: 8, right: 8, zIndex: 2,
+                      fontSize: 10, color: C.teal, background: C.tealDim,
+                      padding: '2px 8px', borderRadius: 6, border: `1px solid ${C.teal}44`,
+                    }}>已處理</span>
+                  )}
+                  <RiskCard
+                    alert={a}
+                    appear={1}
+                    interactive
+                    spotlight={activeCard ? 0.35 : 0}
+                    onSolve={onSolve}
+                  />
+                </div>
+              );
+            })}
+          </div>
+
+          {/* investigation artifact */}
+          {wb.alert && (investigating || wb.plan) && (
+            <div style={{
+              background: C.bgCard, border: `1px solid ${C.borderSoft}`, borderRadius: 12,
+              padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 10,
+              animation: `copilot-msg-in 0.5s ${EASE_EXPO} both`,
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <ScanSearch size={13} color={C.teal} />
+                <span style={{ fontSize: 12.5, color: C.textHi, fontWeight: 600 }}>
+                  {investigating ? '排查中' : '排查完成'} · 機臺 {wb.alert.machine}
+                </span>
+                {investigating && (
+                  <span style={{
+                    width: 7, height: 7, borderRadius: 4, background: C.teal,
+                    animation: 'copilot-pulse-dot 1.1s ease-in-out infinite',
+                  }} />
+                )}
+                <span style={{ marginLeft: 'auto', fontSize: 10, color: C.textLow }}>任務 {wb.alert.task}</span>
+              </div>
+              <div style={{ fontSize: 11.5, color: C.textMid, lineHeight: 1.7 }}>{wb.alert.issue}</div>
+              {wb.alert.chart === 'trend' && (
+                <svg width="100%" height="46" viewBox="0 0 260 46" preserveAspectRatio="none">
+                  <line x1="0" y1="10" x2="260" y2="10" stroke={C.danger} strokeWidth="1" strokeDasharray="4 4" opacity="0.6" />
+                  <line x1="0" y1="38" x2="260" y2="38" stroke={C.warn} strokeWidth="1" strokeDasharray="4 4" opacity="0.6" />
+                  <polyline points="0,16 40,15 80,18 120,17 160,22 200,27 230,31 260,34" fill="none" stroke={C.teal} strokeWidth="2" />
+                  <rect x="196" y="18" width="34" height="18" fill={C.warn} opacity="0.18" rx="3" />
+                </svg>
+              )}
+              {wb.alert.chart === 'bars' && (
+                <svg width="100%" height="46" viewBox="0 0 260 46" preserveAspectRatio="none">
+                  <line x1="0" y1="28.8" x2="260" y2="28.8" stroke={C.warn} strokeWidth="1" strokeDasharray="4 4" opacity="0.6" />
+                  {[0, 1, 0, 1, 5].map((v, i) => {
+                    const x = 16 + i * 50;
+                    const h = v * 5.6;
+                    const last = i === 4;
+                    return (
+                      <g key={i}>
+                        <rect x={x} y={40 - h} width="30" height={Math.max(h, 1.5)} rx="2" fill={last ? C.danger : C.teal} opacity={last ? 0.95 : 0.5} />
+                        {last && (
+                          <text x={x + 15} y={40 - h - 5} textAnchor="middle" fill={C.danger} fontSize="10" fontWeight="600" fontFamily={FONT}>5 件</text>
+                        )}
+                      </g>
+                    );
+                  })}
+                  <line x1="0" y1="40" x2="260" y2="40" stroke={C.borderSoft} strokeWidth="1" />
+                </svg>
+              )}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                {SHOWCASE.analysisSteps.map((s, i) => (
+                  <div
+                    key={s}
+                    style={{
+                      display: 'flex', alignItems: 'center', gap: 8,
+                      animation: investigating ? `copilot-msg-in 0.45s ${EASE_EXPO} both` : 'none',
+                      animationDelay: investigating ? `${0.25 + i * 0.5}s` : '0s',
+                    }}
+                  >
+                    <span style={{
+                      width: 15, height: 15, borderRadius: 8, flexShrink: 0,
+                      background: C.tealDim, border: `1px solid ${C.teal}66`,
+                      display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                    }}>
+                      <Check size={9} color={C.teal} />
+                    </span>
+                    <span style={{ fontSize: 11.5, color: C.textMid }}>{s}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* plan artifact */}
+          {wb.plan && (
+            <div style={{
+              background: C.bgCard,
+              border: `1px solid ${wb.status === 'proposed' ? C.teal + '55' : C.borderSoft}`,
+              borderRadius: 12, padding: '14px 16px',
+              display: 'flex', flexDirection: 'column', gap: 10,
+              animation: `copilot-msg-in 0.5s ${EASE_EXPO} both`,
+              transition: `border-color 0.4s ${EASE_EXPO}`,
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <ClipboardList size={13} color={C.teal} />
+                <span style={{ fontSize: 12.5, color: C.textHi, fontWeight: 600 }}>
+                  調參方案{wb.plan.impact ? ` · ${wb.plan.impact.batch}` : ''}
+                </span>
+                <span style={{ fontSize: 10, color: C.textLow }}>AI 生成 · 不會自動執行</span>
+                {stamp && (
+                  <span style={{
+                    marginLeft: 'auto', fontSize: 10.5, fontFamily: FONT,
+                    color: stamp.c, background: `${stamp.c}1F`, border: `1px solid ${stamp.c}55`,
+                    borderRadius: 7, padding: '3px 10px', whiteSpace: 'nowrap',
+                  }}>
+                    {stamp.t}
+                  </span>
+                )}
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                {wb.plan.params.map((pr) => (
+                  <div key={pr.label} style={{
+                    display: 'flex', alignItems: 'center', gap: 12,
+                    background: 'rgba(0,0,0,0.25)', borderRadius: 8, padding: '9px 12px',
+                  }}>
+                    <span style={{ fontSize: 11.5, color: C.textMid, minWidth: 68 }}>{pr.label}</span>
+                    <span style={{ fontSize: 12.5, color: C.textLow, textDecoration: 'line-through' }}>{pr.from}</span>
+                    <span style={{ fontSize: 12.5, color: C.teal }}>→</span>
+                    <span style={{ fontSize: 13, color: C.teal, fontWeight: 600 }}>{pr.to}</span>
+                  </div>
+                ))}
+              </div>
+              {wb.plan.note && (
+                <div style={{ fontSize: 11, color: C.textMid, lineHeight: 1.7, borderLeft: `2px solid ${C.warn}66`, paddingLeft: 10 }}>
+                  {wb.plan.note}
+                </div>
+              )}
+              {wb.plan.impact && (
+                <div style={{
+                  display: 'inline-flex', alignItems: 'center', gap: 6, alignSelf: 'flex-start',
+                  fontSize: 10.5, color: C.warn, background: C.warnDim,
+                  border: `1px solid ${C.warn}44`, borderRadius: 8, padding: '4px 10px',
+                }}>
+                  <Package size={11} />
+                  影響批次&nbsp;{wb.plan.impact.batch}&nbsp;·&nbsp;{wb.plan.impact.scope}
+                </div>
+              )}
+              {wb.status === 'proposed' && (
+                <div style={{ display: 'flex', gap: 8, marginTop: 2 }}>
+                  <button
+                    onClick={() => onAction('採納建議')}
+                    style={{
+                      fontSize: 12, fontFamily: FONT, fontWeight: 600, cursor: 'pointer',
+                      background: C.teal, color: '#0B1210', border: 'none',
+                      borderRadius: 9, padding: '8px 20px',
+                      transition: `filter 0.25s ${EASE_EXPO}, transform 0.25s ${EASE_EXPO}`,
+                    }}
+                    onMouseEnter={(e) => { e.currentTarget.style.filter = 'brightness(1.15)'; }}
+                    onMouseLeave={(e) => { e.currentTarget.style.filter = 'none'; }}
+                  >
+                    採納建議
+                  </button>
+                  <button
+                    onClick={() => onAction('否決建議')}
+                    style={{
+                      fontSize: 12, fontFamily: FONT, cursor: 'pointer',
+                      background: 'transparent', color: C.danger,
+                      border: `1px solid ${C.danger}66`, borderRadius: 9, padding: '8px 20px',
+                      transition: `background-color 0.25s ${EASE_EXPO}`,
+                    }}
+                    onMouseEnter={(e) => { e.currentTarget.style.background = C.dangerDim; }}
+                    onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
+                  >
+                    否決建議
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* decision record artifact */}
+          {wb.record && (
+            <div style={{
+              background: 'rgba(0,0,0,0.28)', border: `1px solid ${C.teal}33`,
+              borderRadius: 12, padding: '12px 16px',
+              animation: `copilot-msg-in 0.5s ${EASE_EXPO} both`,
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 10.5, color: C.teal, letterSpacing: '0.08em', flexWrap: 'wrap' }}>
+                <History size={11} /> 決策留痕&nbsp;·&nbsp;{wb.record.id}
+                {wb.status === 'rolledback' && (
+                  <span style={{
+                    fontSize: 10, color: C.warn, background: C.warnDim,
+                    border: `1px solid ${C.warn}55`, borderRadius: 6, padding: '2px 8px',
+                  }}>已撤銷</span>
+                )}
+              </div>
+              <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginTop: 8, fontSize: 10.5, color: C.textMid }}>
+                <span>決策人&nbsp;{wb.record.operator}</span>
+                <span>時間&nbsp;{wb.record.time}</span>
+                <span>影響批次&nbsp;{wb.record.batch}</span>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* ===== right: agent pane ===== */}
+        <div
+          className="copilot-agent"
+          style={{
+            flex: '0 0 380px', minWidth: 0,
+            borderLeft: `1px solid ${C.borderSoft}`,
+            background: 'rgba(0,0,0,0.18)',
+            display: 'flex', flexDirection: 'column',
+          }}
+        >
+          {/* task status */}
+          <div style={{ padding: '14px 16px 12px', borderBottom: `1px solid ${C.borderSoft}` }}>
+            <div style={{ fontSize: 10, color: C.textLow, letterSpacing: '0.14em', marginBottom: 8 }}>任務狀態</div>
+            <div style={{ fontSize: 12.5, color: C.textHi, lineHeight: 1.6, minHeight: 20 }}>{wbTaskText(wb)}</div>
+            <div style={{ display: 'flex', alignItems: 'flex-start', marginTop: 12 }}>
+              {TASK_STEPS.map((s, i) => (
+                <div key={s} style={{ flex: 1, position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
+                  {i > 0 && (
+                    <span style={{
+                      position: 'absolute', top: 4, left: 'calc(-50% + 6px)', right: 'calc(50% + 6px)', height: 1,
+                      background: i <= stepIdx ? `${C.teal}66` : C.borderSoft,
+                      transition: `background 0.45s ${EASE_EXPO}`,
+                    }} />
+                  )}
+                  <span style={{
+                    width: 8, height: 8, borderRadius: 4, zIndex: 1,
+                    background: i <= stepIdx ? C.teal : 'transparent',
+                    border: `1.5px solid ${i <= stepIdx ? C.teal : C.border}`,
+                    boxShadow: i === stepIdx ? `0 0 9px ${C.teal}99` : 'none',
+                    transition: `all 0.45s ${EASE_EXPO}`,
+                  }} />
+                  <span style={{
+                    fontSize: 9.5, letterSpacing: '0.06em',
+                    color: i <= stepIdx ? C.textHi : C.textLow,
+                    transition: `color 0.45s ${EASE_EXPO}`,
+                  }}>{s}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* conversation */}
+          <div
+            ref={scrollRef}
+            className="copilot-agent-scroll"
+            style={{
+              flex: 1, minHeight: 0, overflowY: 'auto',
+              display: 'flex', flexDirection: 'column', gap: 10,
+              padding: '14px 14px 8px',
+            }}
+          >
+            {msgs.length === 0 ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 14, padding: '6px 2px' }}>
+                <div>
+                  <div style={{ fontSize: 16, color: C.textHi, fontWeight: 600, letterSpacing: '0.02em' }}>
+                    您好，我是成型智能調參 AI 助手
+                  </div>
+                  <div style={{ fontSize: 12, color: C.textMid, marginTop: 8, lineHeight: 1.8 }}>
+                    描述調參需求，或點擊左側預警卡片的「去解決」——我會排查並給出可解釋的調參方案，最終決策權始終在您手上。
+                  </div>
+                </div>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  {SUGGESTIONS.map((s) => (
+                    <button
+                      key={s}
+                      onClick={() => onSend(s)}
+                      style={{
+                        fontSize: 11, color: C.textMid, background: 'transparent',
+                        border: `1px solid ${C.border}`, borderRadius: 14,
+                        padding: '5px 12px', cursor: 'pointer', fontFamily: FONT,
+                        transition: `color 0.25s ${EASE_EXPO}, border-color 0.25s ${EASE_EXPO}`,
+                      }}
+                      onMouseEnter={(e) => { e.currentTarget.style.color = C.teal; e.currentTarget.style.borderColor = `${C.teal}66`; }}
+                      onMouseLeave={(e) => { e.currentTarget.style.color = C.textMid; e.currentTarget.style.borderColor = C.border; }}
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              msgs.map((m, i) => (
+                <MsgBubble key={i} msg={m} onAction={onAction} />
+              ))
+            )}
+            {typing && (
+              <div style={{ fontSize: 11, color: C.textLow, paddingLeft: 6 }}>AI 正在輸入…</div>
+            )}
+          </div>
+
+          {/* input */}
+          <div style={{ padding: '10px 12px 14px', borderTop: `1px solid ${C.borderSoft}` }}>
+            <div style={{
+              display: 'flex', alignItems: 'center', gap: 10,
+              background: 'rgba(0,0,0,0.3)',
+              border: `1px solid ${C.teal}44`,
+              borderRadius: 12, padding: '8px 8px 8px 16px',
+            }}>
+              <input
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && onSend()}
+                placeholder="描述調參需求，或點擊左側預警卡片…"
+                style={{
+                  flex: 1, background: 'transparent', border: 'none', outline: 'none',
+                  color: C.textHi, fontSize: 12.5, fontFamily: FONT, minWidth: 0,
+                }}
+              />
+              <Mic size={16} color={C.textLow} style={{ flexShrink: 0 }} />
+              <button
+                onClick={() => onSend()}
+                style={{
+                  display: 'inline-flex', alignItems: 'center', gap: 6,
+                  background: C.teal, color: '#0B1210', border: 'none',
+                  borderRadius: 10, padding: '8px 18px',
+                  fontSize: 12.5, fontFamily: FONT, fontWeight: 600, cursor: 'pointer',
+                }}
+              >
+                提問 <SendHorizonal size={13} />
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <style>{`
+        @keyframes copilot-msg-in {
+          from { opacity: 0; transform: translateY(10px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes copilot-caret-blink {
+          0%, 49% { opacity: 1; }
+          50%, 100% { opacity: 0; }
+        }
+        .copilot-caret {
+          display: inline-block;
+          animation: copilot-caret-blink 0.9s step-end infinite;
+        }
+        @keyframes copilot-pulse {
+          0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(229,72,77,0.5); }
+          50% { transform: scale(1.07); box-shadow: 0 0 0 7px rgba(229,72,77,0); }
+        }
+        @keyframes copilot-pulse-dot {
+          0%, 100% { opacity: 1; transform: scale(1); }
+          50% { opacity: 0.35; transform: scale(0.72); }
+        }
+        @media (max-width: 860px) {
+          .copilot-split { flex-direction: column; }
+          .copilot-agent {
+            order: 1; flex: none !important;
+            border-left: none !important;
+            border-bottom: 1px solid rgba(255,255,255,0.07) !important;
+          }
+          .copilot-agent-scroll { max-height: 340px; }
+          .copilot-wb { order: 2; max-height: none !important; }
+          .copilot-systime { display: none; }
         }
       `}</style>
     </div>
