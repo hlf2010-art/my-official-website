@@ -6,7 +6,7 @@ import {
 import { RadarCard, UploadCard, TrackerRow, Avatar, MatchCard } from './KoraBoard';
 import {
   K, FONT, CANDIDATES, REPLACEMENT, BANNER, TRACKER, CHAT, MATCHES,
-  EMPLOYER_NAV, SEEKER_NAV, REJECT_REASONS, TOAST,
+  EMPLOYER_NAV, SEEKER_NAV, REJECT_REASONS, LEARNINGS, TOAST,
 } from './koraData';
 import type { Candidate } from './koraData';
 import { glassLight, glassDark, SPRING, SH, EASE_EXPO } from './glass';
@@ -33,14 +33,16 @@ interface ChatMsg {
 /* ---------- employer candidate card (interactive) ---------- */
 
 function EmpCard({
-  c, rejecting, onView, onAskReject, onCancelReject, onReject,
+  c, score, delta, rejecting, onView, onAskReject, onCancelReject, onReject,
 }: {
   c: Candidate;
+  score: number;
+  delta?: number; // live re-weight in flight — floated beside the score
   rejecting: boolean;
   onView: (c: Candidate) => void;
   onAskReject: () => void;
   onCancelReject: () => void;
-  onReject: () => void;
+  onReject: (reason: string) => void;
 }) {
   const [hover, setHover] = useState(false);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
@@ -84,9 +86,21 @@ function EmpCard({
             <div style={{ fontSize: 13, fontWeight: 600, color: K.textHi, fontFamily: FONT, whiteSpace: 'nowrap' }}>{c.name}</div>
             <div style={{ fontSize: 10, color: K.textLow, fontFamily: FONT }}>{c.loc} · Exp {c.exp}</div>
           </div>
-          <div style={{ marginLeft: 'auto', textAlign: 'right' }}>
-            <div style={{ fontSize: 21, fontWeight: 700, color: K.indigo, fontFamily: FONT, lineHeight: 1 }}>{c.score}%</div>
+          <div style={{ marginLeft: 'auto', textAlign: 'right', position: 'relative' }}>
+            <div style={{ fontSize: 21, fontWeight: 700, color: K.indigo, fontFamily: FONT, lineHeight: 1, transition: `color 0.3s ${EASE_EXPO}` }}>{score}%</div>
             <div style={{ fontSize: 8, color: K.textLow, fontFamily: FONT, letterSpacing: '0.08em', marginTop: 2 }}>MATCH</div>
+            {delta !== undefined && delta !== 0 && (
+              <span
+                style={{
+                  position: 'absolute', top: -7, right: 34,
+                  fontSize: 9.5, fontWeight: 700, fontFamily: FONT, whiteSpace: 'nowrap',
+                  color: delta < 0 ? '#DC2626' : K.green,
+                  animation: 'kora-pop-in 0.35s ease-out both',
+                }}
+              >
+                {delta > 0 ? `+${delta}` : delta}
+              </span>
+            )}
           </div>
         </div>
         <div className="kora-summary" style={{ fontSize: 10.5, color: K.textMid, fontFamily: FONT, lineHeight: 1.5 }}>{c.summary}</div>
@@ -125,7 +139,7 @@ function EmpCard({
               <button
                 key={r}
                 className="kora-press"
-                onClick={onReject}
+                onClick={() => onReject(r)}
                 style={{
                   fontSize: 9, fontFamily: FONT, fontWeight: 500,
                   color: '#B91C1C', background: 'rgba(220,38,38,0.06)',
@@ -199,10 +213,24 @@ export default function KoraInteractive() {
   const timerRef = useRef<number | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const toastTimer = useRef<number | null>(null);
+  /* visible training loop — live scores, in-flight re-weights, learning note */
+  const [scores, setScores] = useState<Record<string, number>>(() => {
+    const m: Record<string, number> = {};
+    [...CANDIDATES, REPLACEMENT].forEach((c) => { m[c.id] = c.score; });
+    return m;
+  });
+  const [adjusting, setAdjusting] = useState<Record<string, number>>({});
+  const [learning, setLearning] = useState<string | null>(null);
+  const learnTimer = useRef<number | null>(null);
+  const scoreRaf = useRef<number | null>(null);
+  const rejectTimer = useRef<number | null>(null);
 
   useEffect(() => () => {
     if (timerRef.current) window.clearInterval(timerRef.current);
     if (toastTimer.current) window.clearTimeout(toastTimer.current);
+    if (learnTimer.current) window.clearTimeout(learnTimer.current);
+    if (rejectTimer.current) window.clearTimeout(rejectTimer.current);
+    if (scoreRaf.current) cancelAnimationFrame(scoreRaf.current);
   }, []);
 
   useEffect(() => {
@@ -224,10 +252,39 @@ export default function KoraInteractive() {
     toastTimer.current = window.setTimeout(() => setToast(false), 2600);
   };
 
-  const handleReject = (id: string) => {
+  /* reject with a reason → Nora says what she learned → remaining match
+     scores visibly re-weight. The judgment is the recruiter's; the
+     lesson is the model's. */
+  const handleReject = (id: string, reason: string) => {
     setRejected((s) => new Set(s).add(id));
     setRejectingId(null);
     showToast(TOAST);
+    const L = LEARNINGS[reason];
+    if (!L) return;
+    setLearning(`"${reason}" — ${L.text}`);
+    if (learnTimer.current) window.clearTimeout(learnTimer.current);
+    learnTimer.current = window.setTimeout(() => setLearning(null), 4600);
+    if (rejectTimer.current) window.clearTimeout(rejectTimer.current);
+    rejectTimer.current = window.setTimeout(() => {
+      const targets = Object.entries(L.deltas).filter(([cid, d]) => d !== 0 && cid !== id && !rejected.has(cid));
+      if (targets.length === 0) return;
+      const start: Record<string, number> = {};
+      targets.forEach(([cid]) => { start[cid] = scores[cid]; });
+      setAdjusting(Object.fromEntries(targets));
+      const t0 = performance.now();
+      const step = (t: number) => {
+        const k = Math.min(1, (t - t0) / 650);
+        const e = 1 - Math.pow(1 - k, 3);
+        setScores((s) => {
+          const n = { ...s };
+          targets.forEach(([cid, d]) => { n[cid] = Math.round(start[cid] + d * e); });
+          return n;
+        });
+        if (k < 1) scoreRaf.current = requestAnimationFrame(step);
+        else setAdjusting({});
+      };
+      scoreRaf.current = requestAnimationFrame(step);
+    }, 720);
   };
 
   const TRACKER_ACTION_RESULT: Record<string, string> = {
@@ -435,16 +492,38 @@ export default function KoraInteractive() {
                 </div>
               </div>
 
+              {/* the feedback loop, stated — what the last rejection taught the model */}
+              {learning && (
+                <div
+                  style={{
+                    display: 'flex', alignItems: 'center', gap: 7,
+                    background: K.indigoDim, border: '1px solid rgba(79,70,229,0.22)',
+                    borderRadius: 10, padding: '7px 12px',
+                    animation: `kora-pop-in 0.4s ${SPRING} both`,
+                  }}
+                >
+                  <Sparkles size={11} color={K.indigo} style={{ flexShrink: 0 }} />
+                  <span style={{ fontSize: 10, color: K.indigoDeep, fontFamily: FONT }}>
+                    <strong>Nora learned:</strong>&nbsp;{learning}
+                  </span>
+                  <span style={{ marginLeft: 'auto', fontSize: 8.5, color: K.textLow, fontFamily: FONT, whiteSpace: 'nowrap' }}>
+                    re-weighting matches
+                  </span>
+                </div>
+              )}
+
               <div className="kora-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 12 }}>
                 {shownCandidates.map((c) => (
                   <EmpCard
                     key={c.id}
                     c={c}
+                    score={scores[c.id] ?? c.score}
+                    delta={adjusting[c.id]}
                     rejecting={rejectingId === c.id}
                     onView={(cc) => { setDrawer(cc); setInvited(false); }}
                     onAskReject={() => setRejectingId(c.id)}
                     onCancelReject={() => setRejectingId(null)}
-                    onReject={() => handleReject(c.id)}
+                    onReject={(reason) => handleReject(c.id, reason)}
                   />
                 ))}
               </div>

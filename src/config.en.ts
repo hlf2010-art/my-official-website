@@ -290,6 +290,7 @@ export const projectDetailConfig: ProjectDetailConfig = {
   backLabel: "← Back",
   demoLabel: "Interactive demo — click an alert or ask something",
   koraDemoLabel: "Interactive demo — open a candidate profile, or chat with Nora",
+  briefingDemoLabel: "Interactive demo — pick a role, brief it well, then let the AI draft",
 }
 
 export const copilotShowcaseConfig: CopilotShowcaseConfig = {

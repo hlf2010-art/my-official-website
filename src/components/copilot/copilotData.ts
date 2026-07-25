@@ -151,7 +151,7 @@ export const FLOWS: Record<string, ChatMsg[]> = {
       ],
       note: '依據：過去 90 天同模具 14 起飛邊案例 · 影響範圍：僅當前任務 PE_96624 · 風險提示：降壓可能增加短射風險，建議首件全檢。',
       impact: { batch: 'PE_96624', scope: '當前任務 · 預計 1,200 件' },
-      actions: ['採納建議', '繼續追問'],
+      actions: ['採納建議', '否決建議', '繼續追問'],
     },
   ],
   a2: [
@@ -165,7 +165,7 @@ export const FLOWS: Record<string, ChatMsg[]> = {
       ],
       note: '依據：SPC 監控模型 v2.3 · 影響範圍：當前批次 · 若 2 個週期後仍偏移，建議停機檢查熱流道。',
       impact: { batch: 'PE_96631', scope: '當前批次 · 預計 860 件' },
-      actions: ['採納建議', '繼續追問'],
+      actions: ['採納建議', '否決建議', '繼續追問'],
     },
   ],
   generic_plan: [
@@ -180,7 +180,7 @@ export const FLOWS: Record<string, ChatMsg[]> = {
       ],
       note: '方案不會自動執行——確認後將進入「參數調整」流程，由您做最終決策。',
       impact: { batch: 'PE_96624', scope: '全任務 · 預計 1,200 件' },
-      actions: ['採納建議', '再給一版激進方案'],
+      actions: ['採納建議', '否決建議', '再給一版激進方案'],
     },
   ],
   generic_alerts: [
@@ -211,6 +211,22 @@ export const FLOWS: Record<string, ChatMsg[]> = {
       text: '「發送記錄」共 1 條：ADJ-20231222-047 · 狀態：已生效 · 等待首件全檢結果回填。每條記錄都包含決策人、時間戳與影響批次，可隨時回滾。',
     },
   ],
+  /* 否決路径 — AI 只有建議權；一线的否决连同理由回流，校准後續建議 */
+  rejecting: [
+    {
+      role: 'ai',
+      text: '理解，參數保持原值，不做任何變更。方便留一句否決的理由嗎？會連同這張調參單一起歸檔，幫助系統校準後續的建議。',
+      actions: ['幅度太大', '時機不合適', '與現場經驗不符'],
+    },
+  ],
+  rejected: [
+    {
+      role: 'ai',
+      text: '已記錄您的否決與理由，原參數不變。該條建議標記「已否決」並回填知識庫——同模具、同材料的類似場景，系統會降低此類調整的推薦權重。AI 只有建議權，決定永遠在您手上。',
+      record: { id: 'REJ-20231222-048', operator: '李師傅', time: '2023-12-22 15:26', batch: 'PE_96624' },
+      actions: ['重新生成一版', '查看發送記錄'],
+    },
+  ],
   fallback: [
     {
       role: 'ai',
@@ -218,6 +234,9 @@ export const FLOWS: Record<string, ChatMsg[]> = {
     },
   ],
 };
+
+/* 否决理由 chips — 点选即归档为训练信号 */
+export const REJECT_REASON_CHIPS = ['幅度太大', '時機不合適', '與現場經驗不符'];
 
 export const SUGGESTIONS = [
   '目前有哪些高風險預警？',

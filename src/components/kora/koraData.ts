@@ -127,6 +127,23 @@ export const REPLACEMENT: Candidate = {
 /* rejection reasons — every "Not a Fit" flows back as training signal */
 export const REJECT_REASONS = ['Rate too high', 'Not senior enough', 'Timezone mismatch'];
 
+/* the feedback loop made visible: what Nora learns from each reason,
+   and how remaining candidates' match scores re-weight in response */
+export const LEARNINGS: Record<string, { text: string; deltas: Record<string, number> }> = {
+  'Rate too high': {
+    text: 'rate sensitivity noted — comp expectations re-weighted',
+    deltas: { c1: -1, c2: -2, c5: -2 },
+  },
+  'Not senior enough': {
+    text: 'seniority bar raised — junior-leaning profiles deprioritized',
+    deltas: { c2: -2, c3: +1, c5: -1 },
+  },
+  'Timezone mismatch': {
+    text: 'overlap window tightened — sub-4h profiles deprioritized',
+    deltas: { c1: -1, c3: -1, c5: -1 },
+  },
+};
+
 export const PROFILE = {
   name: 'Wei Chen',
   photo: 'images/avatars/c1.jpg',

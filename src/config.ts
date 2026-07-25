@@ -107,6 +107,7 @@ export interface ProjectDetailConfig {
   backLabel: string
   demoLabel: string
   koraDemoLabel: string
+  briefingDemoLabel: string
 }
 
 export interface CopilotShowcaseConfig {
@@ -424,6 +425,7 @@ export const projectDetailConfig: ProjectDetailConfig = {
   backLabel: "← 返回",
   demoLabel: "交互式 Demo · 点击预警卡片或输入问题试试",
   koraDemoLabel: "交互式 Demo · 打开候选人档案，或和 Nora 聊聊",
+  briefingDemoLabel: "交互式 Demo · 选一个角色，把需求说清楚，再让 AI 动笔",
 }
 
 export const copilotShowcaseConfig: CopilotShowcaseConfig = {

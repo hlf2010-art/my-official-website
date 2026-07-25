@@ -70,3 +70,103 @@ export const DECISION = {
   exportReady: '初稿已就绪 —— 18 页，全部可继续编辑',
   exportCta: '导出 PPTX',
 };
+
+/* ==================================================================
+   Interactive demo (project detail page)
+   The two-layer story the showcase can't hold: AI 先澄清 brief，再动笔生成。
+   Three personas, three depths of ask — 同一个工具，三种交付深度。
+   ================================================================== */
+
+export interface BriefQuestion {
+  id: string;
+  q: string;
+  options: string[];
+}
+
+export interface Persona {
+  id: 'associate' | 'consultant' | 'partner';
+  label: string;
+  request: string;
+  askIntro: string;
+  questions: BriefQuestion[];
+  confirmCta: string;
+  outlineTitle: string;
+  outlineNote: string;
+  decisionLine: string;
+  exportLine: string;
+  exportDone: string;
+}
+
+export const PERSONAS: Persona[] = [
+  {
+    id: 'associate',
+    label: 'Associate',
+    request: 'PL 已经把方向和框架定好了——帮我把这页片子 polish 到能上会的程度。',
+    askIntro: '收到。方向不动，动笔前只确认一件事：',
+    questions: [
+      { id: 'frame', q: '框架沿用 PL 已定版本？', options: ['沿用，只优化表达', '微调局部结构'] },
+    ],
+    confirmCta: '开始精修',
+    outlineTitle: '精修清单 · AI 已按 PL 框架完成',
+    outlineNote: '表达升级，方向不动——每一处修改都可追溯：',
+    decisionLine: '关键页的版式仍由你确认：AI 排版，人做判断。',
+    exportLine: '精修完成 —— 已同步至项目共享盘，PL 可直接审阅',
+    exportDone: '已同步 · PL 收到审阅提醒',
+  },
+  {
+    id: 'consultant',
+    label: 'Consultant',
+    request: '帮我把这周的客户洞察整理成一份进展汇报。',
+    askIntro: '在动笔前，我需要确认三件事——brief 越清楚，返工越少：',
+    questions: [
+      { id: 'audience', q: '这份汇报给谁看？', options: ['CFO · 关注成本与回报', 'CEO · 关注增长叙事'] },
+      { id: 'argument', q: '核心论点是什么？', options: ['先压毛利换份额', '稳毛利守存量'] },
+      { id: 'data', q: '数据在哪里？', options: ['市场数据.xlsx + 访谈纪要', '还在收集，先用占位'] },
+    ],
+    confirmCta: '生成初稿',
+    outlineTitle: '叙事大纲 · AI 生成',
+    outlineNote: '按「结论先行」组织——每页都挂着自己的素材来源：',
+    decisionLine: '第 03 页是客户的决策页，版式由你定：',
+    exportLine: '初稿已就绪 —— 18 页，全部可继续编辑',
+    exportDone: '已导出 · 18 页均可继续编辑',
+  },
+  {
+    id: 'partner',
+    label: 'Partner',
+    request: '客户对方案还有顾虑——帮我把汇报的叙事做得更有信服力，促成签单。',
+    askIntro: '明白，这一单的关键在叙事切入。两个问题：',
+    questions: [
+      { id: 'objection', q: '客户最大的反对点是什么？', options: ['价格与短期回报', '组织变革风险'] },
+      { id: 'venue', q: '汇报的场合？', options: ['指导委员会 · 20 分钟', '董事会 · 5 分钟'] },
+    ],
+    confirmCta: '生成叙事策略',
+    outlineTitle: '叙事策略 · 双版本对照',
+    outlineNote: '两种切入——A 开门见山先给答案，B 层层递进制造共识：',
+    decisionLine: '说服路径由你判断：AI 提供选项，不替你下注。',
+    exportLine: '终版叙事已锁定 —— 附 12 条反对点应答',
+    exportDone: '已导出 · 应答附录随附',
+  },
+];
+
+/* generated outline per persona — consultant reuses the showcase outline */
+export const INTERACTIVE_OUTLINES: Record<Persona['id'], OutlineRow[]> = {
+  associate: [
+    { no: '01', title: '标题：从描述改为结论', type: '措辞', note: '「市场概况」→「拐点已至」', src: '第 01 页' },
+    { no: '02', title: '数据先行：图表前置，论证殿后', type: '结构', note: '贴合 CFO 阅读习惯', src: '第 02 页' },
+    { no: '03', title: '统一措辞锋利度 · 删除 14 处口语化表达', type: '措辞', note: '高价值页 · 需人工确认', src: '第 03 页', flagship: true },
+    { no: '04', title: '配色与版式对齐品牌模板 v3', type: '视觉', note: '自动套用，可追溯', src: '全篇' },
+  ],
+  consultant: OUTLINE,
+  partner: [
+    { no: '01', title: '开场：把客户的成本焦虑前置', type: '叙事', note: '先共情，再给答案', src: '访谈纪要.docx' },
+    { no: '02', title: '代价透明化——把反对点写成章节', type: '叙事', note: '化质疑为议程', src: '市场数据.xlsx' },
+    { no: '03', title: '决策页：推荐路径与让步空间', type: '决策页', note: '高价值页 · 需人工确认', src: '访谈纪要.docx · 语音备忘', flagship: true },
+    { no: '04', title: '附录：反对点应答手册', type: '附录', note: 'Q&A 预演 12 条', src: '旧版汇报.pdf' },
+  ],
+};
+
+/* human-in-the-loop boundaries, stated where the user can see them */
+export const HITL = {
+  aiNote: 'AI 排版 · 人做判断',
+  exportLocked: '确认关键页后可导出',
+};

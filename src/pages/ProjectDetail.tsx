@@ -3,6 +3,7 @@ import { useConfigs } from '../i18n';
 import { useIsMobile } from '../hooks/useIsMobile';
 import CopilotDashboard from '../components/copilot/CopilotDashboard';
 import KoraInteractive from '../components/kora/KoraInteractive';
+import BriefingInteractive from '../components/briefing/BriefingInteractive';
 
 interface Props {
   project: ProjectData;
@@ -265,6 +266,28 @@ export default function ProjectDetail({ project, onBack }: Props) {
           </div>
           <div style={{ maxWidth: 1120 }}>
             <KoraInteractive />
+          </div>
+        </div>
+      )}
+
+      {/* Interactive demo — Briefing Agent */}
+      {project.id === 'briefing-agent' && (
+        <div style={{ padding: isMobile ? '0 6vw 12vh' : '0 5vw 14vh' }}>
+          <div
+            className="font-sans-body"
+            style={{
+              fontSize: 10,
+              letterSpacing: '0.3em',
+              color: 'rgba(255,255,255,0.6)',
+              textTransform: 'uppercase',
+              marginBottom: 20,
+              textShadow,
+            }}
+          >
+            {projectDetailConfig.briefingDemoLabel}
+          </div>
+          <div style={{ maxWidth: 1120 }}>
+            <BriefingInteractive />
           </div>
         </div>
       )}

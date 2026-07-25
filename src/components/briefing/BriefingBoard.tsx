@@ -141,7 +141,7 @@ function OutlineRowView({ index, p }: { index: number; p: number }) {
 
 /* ---------- act 3: real slide thumbnails + simulated cursor ---------- */
 
-function MiniSlide({ variant, dimmed }: { variant: 'A' | 'B'; dimmed: boolean }) {
+export function MiniSlide({ variant, dimmed }: { variant: 'A' | 'B'; dimmed: boolean }) {
   return (
     <div
       style={{

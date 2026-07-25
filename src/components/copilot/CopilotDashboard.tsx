@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Mic, SendHorizonal, ChevronRight, Check, MousePointer2, Package, History } from 'lucide-react';
 import { useIsMobile } from '../../hooks/useIsMobile';
-import { C, FONT, ALERTS, STEPS, FLOWS, SUGGESTIONS, SHOWCASE } from './copilotData';
+import { C, FONT, ALERTS, STEPS, FLOWS, SUGGESTIONS, SHOWCASE, REJECT_REASON_CHIPS } from './copilotData';
 import type { ChatMsg, RiskAlert } from './copilotData';
 
 /* ---------- helpers ---------- */
@@ -413,6 +413,15 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
       window.setTimeout(() => pushAi(FLOWS.records[0]), 300);
     } else if (a === '處理高風險預警') {
       handleSolve(ALERTS[0]);
+    } else if (a === '否決建議') {
+      setMsgs((m) => [...m, { role: 'user', text: a }]);
+      window.setTimeout(() => pushAi(FLOWS.rejecting[0]), 300);
+    } else if (REJECT_REASON_CHIPS.includes(a)) {
+      setMsgs((m) => [...m, { role: 'user', text: a }]);
+      window.setTimeout(() => pushAi(FLOWS.rejected[0]), 300);
+    } else if (a === '重新生成一版') {
+      setMsgs((m) => [...m, { role: 'user', text: a }]);
+      window.setTimeout(() => pushAi(FLOWS.generic_plan[1]), 300);
     } else {
       setMsgs((m) => [...m, { role: 'user', text: a }]);
       window.setTimeout(() => pushAi(FLOWS.fallback[0]), 300);
