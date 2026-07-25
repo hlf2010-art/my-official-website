@@ -90,9 +90,9 @@ export const galleryConfig: GalleryConfig = {
         { label: "Outcome", value: "Higher throughput & consistency" },
       ],
       paragraphs: [
-        "The project began with internal interviews across consulting and design teams. We found that the real time sink in presentation production was never ideation — it was the repetitive work of briefing, layout adjustment, screenshot reconstruction, and quality checks.",
-        "I designed an AI workflow that turns fragmented inputs into a structured, fully editable first draft — while decisions on high-value pages always remain in human hands.",
-        "I led the product concept, service model, and PoC roadmap end to end. Its value lies in repeatability: design throughput and delivery consistency no longer depend on any individual's form on the day.",
+        "The project grew out of a real pain point inside the internal production team: consultants' requests for slide reformatting, polishing, and rebuilding were often communicated unclearly — designers reworked decks again and again, and complaints followed. Linfeng's internal interviews confirmed the deeper pattern: the real time sink in presentation production was never ideation — it was the repetitive work of briefing, layout adjustment, screenshot reconstruction, and quality checks.",
+        "He designed an AI workflow that turns fragmented inputs into a structured, fully editable first draft — while decisions on high-value pages always remain in human hands.",
+        "He led the product concept, service model, and PoC roadmap end to end. Its value lies in repeatability: design throughput and delivery consistency no longer depend on any individual's form on the day.",
       ],
     },
     {
@@ -214,7 +214,7 @@ export const experienceConfig: ExperienceConfig = {
       role: "Senior Experience Designer",
       location: "Shanghai",
       summary:
-        "Enterprise AI and digital transformation for Fortune 500 clients across manufacturing, finance, and insurance — owning experience strategy and product design from opportunity discovery to PoC validation.",
+        "Enterprise AI and digital transformation for Fortune 500 clients across manufacturing, finance, and insurance. In the past two years focused on AI workflows, while also building and optimizing AI-powered creative workflows — owning experience strategy and product design from opportunity discovery to PoC validation.",
       logoPath: "images/logos/bcg.svg",
     },
     {
