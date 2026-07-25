@@ -97,6 +97,10 @@ export interface ChatMsg {
   note?: string;
   actions?: string[];
   steps?: string[];
+  /* blast radius of the suggestion — shown as a structured chip, not prose */
+  impact?: { batch: string; scope: string };
+  /* decision audit-trail card — who decided what, when, on which batch */
+  record?: { id: string; operator: string; time: string; batch: string };
 }
 
 /* Full showcase screenplay — a multi-round resolution story with analysis
@@ -117,6 +121,7 @@ export const SHOWCASE = {
       { label: '鎖模力確認', from: '未校驗', to: '重新校驗' },
     ],
     note: '依據：過去 90 天同模具 14 起飛邊案例 · 影響範圍：僅當前任務 PE_96624 · 風險提示：降壓可能增加短射風險，建議首件全檢。',
+    impact: { batch: 'PE_96624', scope: '當前任務 · 預計 1,200 件' },
   },
   followUp: {
     user: '降壓會不會造成短射？',
@@ -124,7 +129,11 @@ export const SHOWCASE = {
     actions: ['採納建議', '繼續追問'],
   },
   acceptUser: '採納建議',
-  accepted: '已記錄您的決策，參數調整單已生成並進入「發送記錄」。執行結果將回填知識庫，成為可複用的調參經驗。',
+  accepted: {
+    text: '已記錄您的決策，參數調整單已生成並進入「發送記錄」。執行結果將回填知識庫，成為可複用的調參經驗。',
+    record: { id: 'ADJ-20231222-047', operator: '李師傅', time: '2023-12-22 15:24', batch: 'PE_96624' },
+    actions: ['一鍵回滾', '查看發送記錄'],
+  },
 };
 
 /* Scripted resolution flows — grounded in the case study's design principles:
@@ -141,6 +150,7 @@ export const FLOWS: Record<string, ChatMsg[]> = {
         { label: '鎖模力確認', from: '未校驗', to: '重新校驗' },
       ],
       note: '依據：過去 90 天同模具 14 起飛邊案例 · 影響範圍：僅當前任務 PE_96624 · 風險提示：降壓可能增加短射風險，建議首件全檢。',
+      impact: { batch: 'PE_96624', scope: '當前任務 · 預計 1,200 件' },
       actions: ['採納建議', '繼續追問'],
     },
   ],
@@ -154,6 +164,7 @@ export const FLOWS: Record<string, ChatMsg[]> = {
         { label: '冷卻時間', from: '12 s', to: '13 s' },
       ],
       note: '依據：SPC 監控模型 v2.3 · 影響範圍：當前批次 · 若 2 個週期後仍偏移，建議停機檢查熱流道。',
+      impact: { batch: 'PE_96631', scope: '當前批次 · 預計 860 件' },
       actions: ['採納建議', '繼續追問'],
     },
   ],
@@ -168,6 +179,7 @@ export const FLOWS: Record<string, ChatMsg[]> = {
         { label: '射出速度', from: '45 mm/s', to: '42 mm/s' },
       ],
       note: '方案不會自動執行——確認後將進入「參數調整」流程，由您做最終決策。',
+      impact: { batch: 'PE_96624', scope: '全任務 · 預計 1,200 件' },
       actions: ['採納建議', '再給一版激進方案'],
     },
   ],
@@ -183,6 +195,20 @@ export const FLOWS: Record<string, ChatMsg[]> = {
     {
       role: 'ai',
       text: '已記錄您的決策，參數調整單已生成並進入「發送記錄」。執行結果將回填知識庫，成為可複用的調參經驗。',
+      record: { id: 'ADJ-20231222-047', operator: '李師傅', time: '2023-12-22 15:24', batch: 'PE_96624' },
+      actions: ['一鍵回滾', '查看發送記錄'],
+    },
+  ],
+  rollback: [
+    {
+      role: 'ai',
+      text: '已回滾至原參數（射出壓力 57 Mpa · 熔體溫度 237 °C · 鎖模力恢復未校驗狀態）。調整單 ADJ-20231222-047 已在留痕中標記「已撤銷」，撤銷時間與操作人一併歸檔。',
+    },
+  ],
+  records: [
+    {
+      role: 'ai',
+      text: '「發送記錄」共 1 條：ADJ-20231222-047 · 狀態：已生效 · 等待首件全檢結果回填。每條記錄都包含決策人、時間戳與影響批次，可隨時回滾。',
     },
   ],
   fallback: [

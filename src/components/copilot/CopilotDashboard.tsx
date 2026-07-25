@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Mic, SendHorizonal, ChevronRight, Check, MousePointer2 } from 'lucide-react';
+import { Mic, SendHorizonal, ChevronRight, Check, MousePointer2, Package, History } from 'lucide-react';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { C, FONT, ALERTS, STEPS, FLOWS, SUGGESTIONS, SHOWCASE } from './copilotData';
 import type { ChatMsg, RiskAlert } from './copilotData';
@@ -267,6 +267,32 @@ function MsgBubble({
             {msg.note}
           </div>
         )}
+        {msg.impact && (
+          <div style={{
+            display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 8,
+            fontSize: 10.5, fontFamily: FONT, color: C.warn,
+            background: C.warnDim, border: `1px solid ${C.warn}44`,
+            borderRadius: 8, padding: '4px 10px',
+          }}>
+            <Package size={11} />
+            影響批次&nbsp;{msg.impact.batch}&nbsp;·&nbsp;{msg.impact.scope}
+          </div>
+        )}
+        {msg.record && (
+          <div style={{
+            marginTop: 10, background: 'rgba(0,0,0,0.28)',
+            border: `1px solid ${C.teal}33`, borderRadius: 10, padding: '9px 12px',
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 10, color: C.teal, fontFamily: FONT, letterSpacing: '0.08em' }}>
+              <History size={11} /> 決策留痕&nbsp;·&nbsp;{msg.record.id}
+            </div>
+            <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginTop: 6, fontSize: 10.5, color: C.textMid, fontFamily: FONT }}>
+              <span>決策人&nbsp;{msg.record.operator}</span>
+              <span>時間&nbsp;{msg.record.time}</span>
+              <span>影響批次&nbsp;{msg.record.batch}</span>
+            </div>
+          </div>
+        )}
         {msg.actions && (onAction || pressed !== undefined) && (
           <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
             {msg.actions.map((a, i) => (
@@ -280,9 +306,9 @@ function MsgBubble({
                   background: i === 0 ? C.teal : 'transparent',
                   border: `1px solid ${C.teal}${i === 0 ? '' : '66'}`,
                   fontWeight: i === 0 ? 600 : 400,
-                  transform: pressed && i === 0 ? 'scale(0.9)' : 'scale(1)',
-                  filter: pressed && i === 0 ? 'brightness(1.35)' : 'none',
-                  transition: 'transform 0.18s, filter 0.18s',
+                  transform: pressed && i === 0 ? 'scale(0.96)' : 'scale(1)',
+                  filter: pressed && i === 0 ? 'brightness(1.18)' : 'none',
+                  transition: `transform 0.24s ${EASE_EXPO}, filter 0.24s ${EASE_EXPO}`,
                 }}
               >
                 {a}
@@ -379,6 +405,12 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
       setStep(3);
       setMsgs((m) => [...m, { role: 'user', text: '採納建議' }]);
       window.setTimeout(() => pushAi(FLOWS.accepted[0]), 300);
+    } else if (a === '一鍵回滾') {
+      setMsgs((m) => [...m, { role: 'user', text: '一鍵回滾' }]);
+      window.setTimeout(() => pushAi(FLOWS.rollback[0]), 300);
+    } else if (a === '查看發送記錄') {
+      setMsgs((m) => [...m, { role: 'user', text: '查看發送記錄' }]);
+      window.setTimeout(() => pushAi(FLOWS.records[0]), 300);
     } else if (a === '處理高風險預警') {
       handleSolve(ALERTS[0]);
     } else {
@@ -414,6 +446,7 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
         text: full.text.slice(0, Math.round(full.text.length * ease(diagP))),
         params: full.params.slice(0, Math.floor(paramsP * (full.params.length + 0.999))),
         note: noteP > 0.4 ? full.note : undefined,
+        impact: noteP > 0.7 ? full.impact : undefined,
       });
     }
     if (fuP > 0.4) out.push({ role: 'user', text: SHOWCASE.followUp.user });
@@ -426,7 +459,14 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
       });
     }
     if (pressP > 0.55) out.push({ role: 'user', text: SHOWCASE.acceptUser });
-    if (doneP > 0.25) out.push({ role: 'ai', text: SHOWCASE.accepted });
+    if (doneP > 0.25) {
+      out.push({
+        role: 'ai',
+        text: SHOWCASE.accepted.text,
+        record: SHOWCASE.accepted.record,
+        actions: doneP > 0.6 ? SHOWCASE.accepted.actions : undefined,
+      });
+    }
     return out;
   }, [interactive, chatP, stepsP, diagP, paramsP, noteP, fuP, riskP, actP, pressP, doneP, demoTyped]);
 
@@ -447,7 +487,7 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
         contain: 'layout style',
         opacity: interactive ? 1 : frameP,
         transform: interactive ? 'none' : `translateY(${(1 - frameP) * 40}px) scale(${0.96 + frameP * 0.04})`,
-        boxShadow: '0 30px 80px rgba(0,0,0,0.5)',
+        boxShadow: '0 4px 12px rgba(0,0,0,0.32), 0 28px 72px rgba(0,0,0,0.42)',
       }}
     >
       {/* window bar */}

@@ -41,20 +41,21 @@ export const FRAGS: Frag[] = [
   { id: 'f5', icon: 'pdf', name: '旧版汇报.pdf', meta: '去年 Q4 · 42 页', tag: '参考', sx: 58, sy: 68, sr: -6, tx: 52, ty: 56 },
 ];
 
-/* Act 2 — generated narrative outline */
+/* Act 2 — generated narrative outline; every page carries its source trail */
 export interface OutlineRow {
   no: string;
   title: string;
   type: string;
   note: string;
+  src: string;
   flagship?: boolean;
 }
 
 export const OUTLINE: OutlineRow[] = [
-  { no: '01', title: '市场拐点已至', type: '封面 · 观点', note: '数据取自「市场数据.xlsx」' },
-  { no: '02', title: '三种破局路径', type: '对比页', note: '引用「竞品截图 ×3」' },
-  { no: '03', title: '推荐路径与代价', type: '决策页', note: '高价值页面 · 需人工确认', flagship: true },
-  { no: '04', title: '落地路线图', type: '路线图', note: '已重建旧版 deck 第 7 页截图' },
+  { no: '01', title: '市场拐点已至', type: '封面 · 观点', note: '拐点判断由数据支撑', src: '市场数据.xlsx' },
+  { no: '02', title: '三种破局路径', type: '对比页', note: '横向对标三家竞品', src: '竞品截图 ×3' },
+  { no: '03', title: '推荐路径与代价', type: '决策页', note: '高价值页面 · 需人工确认', src: '访谈纪要.docx · 语音备忘', flagship: true },
+  { no: '04', title: '落地路线图', type: '路线图', note: '已重建旧版 deck 第 7 页', src: '旧版汇报.pdf' },
 ];
 
 /* Act 3 — human decision on the flagship page */
@@ -64,6 +65,8 @@ export const DECISION = {
   optionB: '全宽图表 · 数据先行',
   confirm: '确认版式',
   stamped: '已应用 · 人工确认',
+  sources: ['访谈纪要.docx', '市场数据.xlsx', "语音备忘 2'31''"],
+  checked: '4 处引用已核对',
   exportReady: '初稿已就绪 —— 18 页，全部可继续编辑',
   exportCta: '导出 PPTX',
 };

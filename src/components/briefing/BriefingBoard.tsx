@@ -86,9 +86,9 @@ function OutlineRowView({ index, p }: { index: number; p: number }) {
         gap: 14,
         padding: '10px 14px',
         borderRadius: 10,
-        background: spotlight > 0.2 ? B.bgCardHover : B.bgCard,
-        border: `1px solid ${spotlight > 0.3 ? B.accent + 'AA' : B.borderSoft}`,
-        boxShadow: spotlight > 0.05 ? `0 1px 3px rgba(0,0,0,0.28), 0 10px 34px rgba(229,180,91,${(0.12 * spotlight).toFixed(3)})` : '0 1px 2px rgba(0,0,0,0.2), 0 4px 12px rgba(0,0,0,0.16)',
+        background: spotlight > 0.2 || row.flagship ? B.bgCardHover : B.bgCard,
+        border: `1px solid ${spotlight > 0.3 ? B.accent + 'AA' : row.flagship ? B.accent + '44' : B.borderSoft}`,
+        boxShadow: `${row.flagship ? `inset 2px 0 0 ${B.accent}99, ` : ''}${spotlight > 0.05 ? `0 1px 3px rgba(0,0,0,0.28), 0 10px 34px rgba(229,180,91,${(0.12 * spotlight).toFixed(3)})` : '0 1px 2px rgba(0,0,0,0.2), 0 4px 12px rgba(0,0,0,0.16)'}`,
         opacity: enter,
         transform: `translateY(${(1 - enter) * 24}px)`,
         transition: `border-color 0.3s ${EASE_EXPO}, box-shadow 0.35s ${EASE_EXPO}, background-color 0.3s ${EASE_EXPO}`,
@@ -118,8 +118,20 @@ function OutlineRowView({ index, p }: { index: number; p: number }) {
           {DECISION.badge}
         </span>
       )}
-      <span style={{ marginLeft: 'auto', fontSize: 10, color: B.textLow, fontFamily: FONT, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '34%' }}>
-        {row.note}
+      <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
+        <span className="briefing-note" style={{ fontSize: 10, color: B.textLow, fontFamily: FONT, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+          {row.note}
+        </span>
+        <span
+          style={{
+            display: 'inline-flex', alignItems: 'center', gap: 4, flexShrink: 0,
+            fontSize: 9, fontFamily: FONT, color: B.accent,
+            background: B.accentDim, border: `1px solid ${B.accent}33`,
+            borderRadius: 6, padding: '2px 7px', whiteSpace: 'nowrap',
+          }}
+        >
+          <FileText size={9} /> {row.src}
+        </span>
       </span>
     </div>
   );
@@ -188,8 +200,8 @@ function MiniSlide({ variant, dimmed }: { variant: 'A' | 'B'; dimmed: boolean })
           </svg>
         </div>
       )}
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4, fontSize: 4.5, color: '#9AA09A', fontFamily: FONT }}>
-        <span>来源：市场数据.xlsx · 竞品截图 ×3</span>
+      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4, borderTop: '1px solid rgba(26,29,26,0.1)', paddingTop: 3, fontSize: 4.5, color: '#9AA09A', fontFamily: FONT }}>
+        <span>来源：访谈纪要.docx · 语音备忘 2'31'' · 市场数据.xlsx</span>
         <span>03</span>
       </div>
     </div>
@@ -345,6 +357,36 @@ function DecisionPanel({ p }: { p: number }) {
             </span>
           )}
         </div>
+      </div>
+
+      {/* source trail — which raw materials fed this page, citations verified */}
+      <div
+        style={{
+          display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap',
+          marginTop: 10, paddingTop: 10, borderTop: `1px solid ${B.borderSoft}`,
+          opacity: enter,
+        }}
+      >
+        <span style={{ fontSize: 9, color: B.textLow, fontFamily: FONT, letterSpacing: '0.1em' }}>本頁素材來源</span>
+        {DECISION.sources.map((s, i) => {
+          const SrcIcon = [FileText, Table2, Mic][i];
+          return (
+            <span
+              key={s}
+              style={{
+                display: 'inline-flex', alignItems: 'center', gap: 4,
+                fontSize: 9, fontFamily: FONT, color: B.accent,
+                background: B.accentDim, border: `1px solid ${B.accent}33`,
+                borderRadius: 6, padding: '2px 7px', whiteSpace: 'nowrap',
+              }}
+            >
+              <SrcIcon size={9} /> {s}
+            </span>
+          );
+        })}
+        <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 9, color: B.textMid, fontFamily: FONT, whiteSpace: 'nowrap' }}>
+          <Check size={10} color={B.accent} /> {DECISION.checked}
+        </span>
       </div>
 
       {/* click ripples — hidden on mobile (stacked layout shifts positions) */}
@@ -554,6 +596,7 @@ export default function BriefingBoard({ progress = 1 }: { progress?: number }) {
           .briefing-rail { display: none; }
           .briefing-options { flex-direction: column; }
           .briefing-confirm { min-height: 52px; }
+          .briefing-note { display: none; }
         }
       `}</style>
     </div>
