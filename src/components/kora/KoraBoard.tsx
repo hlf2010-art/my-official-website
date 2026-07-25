@@ -1,0 +1,793 @@
+import {
+  Search, Users, Briefcase, BarChart3, Radar as RadarIcon, FileUp, MessageSquare,
+  Sparkles, Check, MousePointer2, ChevronRight, FileText, X, SendHorizonal, Mic,
+} from 'lucide-react';
+import { useIsMobile } from '../../hooks/useIsMobile';
+import {
+  K, FONT, SEARCH_TEXT, CANDIDATES, REPLACEMENT, PROFILE, TOAST,
+  RADAR, FILES, BANNER, TRACKER, CHAT, EMPLOYER_NAV, SEEKER_NAV,
+} from './koraData';
+import type { Candidate } from './koraData';
+
+/* ---------- helpers ---------- */
+
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const seg = (p: number, a: number, b: number) => clamp01((p - a) / (b - a));
+const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+/* simulated cursor — glides to 「View Profile」 on card 1, clicks; then to
+   「Not a Fit」 on card 4, clicks; fades out before the seeker half */
+const CURSOR_KEYS = [
+  { p: 0.36, x: 90, y: 90, o: 0 },
+  { p: 0.4, x: 56, y: 56, o: 1 },
+  { p: 0.435, x: 40, y: 46, o: 1 },
+  { p: 0.47, x: 40, y: 46, o: 1 },
+  { p: 0.53, x: 62, y: 60, o: 1 },
+  { p: 0.565, x: 84, y: 76, o: 1 },
+  { p: 0.6, x: 84, y: 76, o: 1 },
+  { p: 0.67, x: 70, y: 45, o: 0 },
+  { p: 1.01, x: 70, y: 45, o: 0 },
+];
+
+function cursorAt(p: number) {
+  for (let i = 0; i < CURSOR_KEYS.length - 1; i++) {
+    const a = CURSOR_KEYS[i];
+    const b = CURSOR_KEYS[i + 1];
+    if (p <= b.p) {
+      const t = ease(clamp01((p - a.p) / (b.p - a.p)));
+      return { x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), o: lerp(a.o, b.o, t) };
+    }
+  }
+  return CURSOR_KEYS[CURSOR_KEYS.length - 1];
+}
+
+/* ---------- candidate card ---------- */
+
+function CandidateCard({
+  c, index, p, pressed, swap,
+}: {
+  c: Candidate; index: number; p: number; pressed?: 'view' | 'reject'; swap?: boolean;
+}) {
+  /* swap cards enter on the replacement timeline instead of the opening stagger */
+  const enter = swap ? ease(seg(p, 0.63, 0.7)) : ease(seg(p, 0.16 + index * 0.035, 0.25 + index * 0.035));
+  const scoreP = swap ? ease(seg(p, 0.66, 0.74)) : ease(seg(p, 0.26 + index * 0.03, 0.36 + index * 0.03));
+  const rejected = c.id === 'c4' ? seg(p, 0.59, 0.66) : 0;
+  const opacity = enter * (1 - rejected);
+  if (opacity <= 0.001) return null;
+  const score = Math.round(c.score * scoreP);
+  return (
+    <div
+      style={{
+        background: K.card,
+        border: `1px solid ${K.border}`,
+        borderRadius: 14,
+        padding: '12px 14px',
+        opacity,
+        transform: `translateY(${(1 - enter) * 26}px) scale(${1 - rejected * 0.06})`,
+        boxShadow: '0 8px 24px rgba(30,41,59,0.07)',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 7,
+        minWidth: 0,
+      }}
+    >
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <span
+          style={{
+            width: 34, height: 34, borderRadius: 17, flexShrink: 0,
+            background: `${c.tint}1E`, color: c.tint,
+            display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+            fontSize: 12, fontWeight: 700, fontFamily: FONT,
+          }}
+        >
+          {c.initials}
+        </span>
+        <div style={{ minWidth: 0 }}>
+          <div style={{ fontSize: 13, fontWeight: 600, color: K.textHi, fontFamily: FONT, whiteSpace: 'nowrap' }}>{c.name}</div>
+          <div style={{ fontSize: 10, color: K.textLow, fontFamily: FONT }}>{c.loc} · Exp {c.exp}</div>
+        </div>
+        <div style={{ marginLeft: 'auto', textAlign: 'right' }}>
+          <div style={{ fontSize: 21, fontWeight: 700, color: K.indigo, fontFamily: FONT, lineHeight: 1 }}>{score}%</div>
+          <div style={{ fontSize: 8, color: K.textLow, fontFamily: FONT, letterSpacing: '0.08em', marginTop: 2 }}>MATCH</div>
+        </div>
+      </div>
+      <div className="kora-summary" style={{ fontSize: 10.5, color: K.textMid, fontFamily: FONT, lineHeight: 1.5 }}>{c.summary}</div>
+      <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
+        {c.tags.map((t) => (
+          <span
+            key={t}
+            style={{
+              fontSize: 9, fontFamily: FONT, padding: '2px 8px', borderRadius: 9,
+              color: K.indigoDeep, background: K.indigoDim, border: `1px solid rgba(79,70,229,0.16)`,
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {t}
+          </span>
+        ))}
+      </div>
+      <div style={{ display: 'flex', gap: 8, marginTop: 'auto' }}>
+        <span
+          style={{
+            fontSize: 10.5, fontFamily: FONT, fontWeight: 600,
+            color: '#FFFFFF', background: K.indigo,
+            borderRadius: 8, padding: '6px 12px',
+            display: 'inline-flex', alignItems: 'center', gap: 4,
+            transform: pressed === 'view' ? 'scale(0.9)' : 'scale(1)',
+            filter: pressed === 'view' ? 'brightness(1.15)' : 'none',
+            transition: 'transform 0.18s, filter 0.18s',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          View Profile <ChevronRight size={11} />
+        </span>
+        <span
+          style={{
+            fontSize: 10.5, fontFamily: FONT,
+            color: K.textMid, background: 'transparent',
+            border: `1px solid ${K.border}`, borderRadius: 8, padding: '6px 12px',
+            transform: pressed === 'reject' ? 'scale(0.9)' : 'scale(1)',
+            transition: 'transform 0.18s',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          Not a Fit
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- profile drawer (slides in after View Profile click) ---------- */
+
+function ProfileDrawer({ p }: { p: number }) {
+  const enter = ease(seg(p, 0.465, 0.54));
+  const exit = seg(p, 0.555, 0.61);
+  const t = enter * (1 - exit);
+  if (t <= 0.001) return null;
+  return (
+    <div
+      className="kora-drawer"
+      style={{
+        position: 'absolute', top: 12, right: 12, bottom: 12, width: '37%',
+        background: K.card,
+        border: `1px solid ${K.border}`,
+        borderRadius: 16,
+        boxShadow: '0 24px 60px rgba(30,41,59,0.18)',
+        opacity: t,
+        transform: `translateX(${(1 - t) * 60}px)`,
+        padding: '16px 16px 14px',
+        display: 'flex', flexDirection: 'column', gap: 10,
+        zIndex: 4,
+      }}
+    >
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <span
+          style={{
+            width: 38, height: 38, borderRadius: 19,
+            background: 'rgba(79,70,229,0.12)', color: K.indigo,
+            display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+            fontSize: 13, fontWeight: 700, fontFamily: FONT,
+          }}
+        >
+          CW
+        </span>
+        <div>
+          <div style={{ fontSize: 13.5, fontWeight: 600, color: K.textHi, fontFamily: FONT }}>{PROFILE.name}</div>
+          <div style={{ fontSize: 10, color: K.textMid, fontFamily: FONT }}>{PROFILE.role}</div>
+        </div>
+        <X size={13} color={K.textLow} style={{ marginLeft: 'auto' }} />
+      </div>
+      {PROFILE.bars.map((b, i) => {
+        const w = ease(seg(p, 0.5 + i * 0.025, 0.58 + i * 0.025)) * b.v;
+        return (
+          <div key={b.label}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
+              <span style={{ fontSize: 10, color: K.textMid, fontFamily: FONT }}>{b.label}</span>
+              <span style={{ fontSize: 10, color: K.indigo, fontFamily: FONT, fontWeight: 600 }}>{Math.round(w)}%</span>
+            </div>
+            <div style={{ height: 6, borderRadius: 3, background: K.cardSoft }}>
+              <div style={{ width: `${w}%`, height: 6, borderRadius: 3, background: `linear-gradient(90deg, ${K.indigo}, ${K.purple})` }} />
+            </div>
+          </div>
+        );
+      })}
+      <div style={{ fontSize: 10, color: K.textLow, fontFamily: FONT }}>{PROFILE.meta}</div>
+      <span
+        style={{
+          marginTop: 'auto', alignSelf: 'stretch', textAlign: 'center',
+          fontSize: 11, fontFamily: FONT, fontWeight: 600,
+          color: '#FFFFFF', background: K.indigo,
+          borderRadius: 9, padding: '8px 0',
+        }}
+      >
+        {PROFILE.cta}
+      </span>
+    </div>
+  );
+}
+
+/* ---------- seeker: radar card ---------- */
+
+function RadarCard({ p }: { p: number }) {
+  const draw = ease(seg(p, 0.76, 0.85));
+  const labelOp = seg(p, 0.82, 0.88);
+  const score = Math.round(RADAR.score * ease(seg(p, 0.78, 0.88)));
+  /* triangle vertices: top / bottom-left / bottom-right (viewBox 200x170) */
+  const cx = 100, cy = 92, R = 66;
+  const pt = (i: number, r: number) => {
+    const ang = (-90 + i * 120) * (Math.PI / 180);
+    return [cx + r * Math.cos(ang), cy + r * Math.sin(ang)];
+  };
+  const ring = (f: number) =>
+    [0, 1, 2].map((i) => pt(i, R * f).join(',')).join(' ');
+  const dataPts = [0, 1, 2]
+    .map((i) => pt(i, R * RADAR.values[i] * draw).join(','))
+    .join(' ');
+  return (
+    <div
+      className="kora-radar-card"
+      style={{
+        flex: 1.2,
+        background: K.card, border: `1px solid ${K.border}`, borderRadius: 14,
+        padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 8,
+        boxShadow: '0 8px 24px rgba(30,41,59,0.07)', minWidth: 0,
+      }}
+    >
+      <div style={{ position: 'relative', flexShrink: 0 }}>
+        <svg width="168" height="150" viewBox="0 0 200 170">
+          {[1, 0.66, 0.33].map((f) => (
+            <polygon key={f} points={ring(f)} fill="none" stroke={K.border} strokeWidth="1" />
+          ))}
+          {[0, 1, 2].map((i) => {
+            const [x, y] = pt(i, R);
+            return <line key={i} x1={cx} y1={cy} x2={x} y2={y} stroke={K.border} strokeWidth="1" />;
+          })}
+          <polygon points={dataPts} fill="rgba(79,70,229,0.16)" stroke={K.indigo} strokeWidth="1.5" />
+          {[0, 1, 2].map((i) => {
+            const [x, y] = pt(i, R * RADAR.values[i] * draw);
+            return <circle key={i} cx={x} cy={y} r="3.4" fill={K.blue} stroke="#fff" strokeWidth="1.2" />;
+          })}
+          {[0, 1, 2].map((i) => {
+            const [x, y] = pt(i, R + 16);
+            return (
+              <text
+                key={i} x={x} y={y} textAnchor="middle"
+                fontSize="9.5" fill={K.textMid} fontFamily={FONT} opacity={labelOp}
+              >
+                {RADAR.axes[i]}
+              </text>
+            );
+          })}
+        </svg>
+      </div>
+      <div style={{ minWidth: 0 }}>
+        <div style={{ fontSize: 11, color: K.textMid, fontFamily: FONT, letterSpacing: '0.04em' }}>Skill Map</div>
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 4 }}>
+          <span style={{ fontSize: 34, fontWeight: 700, color: K.indigo, fontFamily: FONT, lineHeight: 1 }}>{score}</span>
+          <span style={{ fontSize: 10, color: K.textLow, fontFamily: FONT }}>/ 100</span>
+        </div>
+        <div style={{ fontSize: 10, color: K.textMid, fontFamily: FONT, marginTop: 4, lineHeight: 1.5 }}>
+          Competitiveness Score
+        </div>
+        <span
+          style={{
+            display: 'inline-flex', alignItems: 'center', gap: 5, marginTop: 8,
+            fontSize: 10, fontFamily: FONT, fontWeight: 600,
+            color: K.indigo, background: K.indigoDim,
+            border: `1px solid rgba(79,70,229,0.2)`, borderRadius: 12, padding: '5px 11px',
+            opacity: seg(p, 0.84, 0.9),
+            whiteSpace: 'nowrap',
+          }}
+        >
+          <Sparkles size={10} /> Improve with Kora
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- seeker: upload card ---------- */
+
+function UploadCard({ p }: { p: number }) {
+  return (
+    <div
+      className="kora-upload-card"
+      style={{
+        flex: 1,
+        background: K.card, border: `1px solid ${K.border}`, borderRadius: 14,
+        padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 8,
+        boxShadow: '0 8px 24px rgba(30,41,59,0.07)', minWidth: 0,
+      }}
+    >
+      <div style={{ fontSize: 11, color: K.textMid, fontFamily: FONT }}>Resume & Portfolio</div>
+      <div
+        style={{
+          border: `1.5px dashed ${K.border}`, borderRadius: 10,
+          padding: '8px 10px', textAlign: 'center',
+          fontSize: 10, color: K.textLow, fontFamily: FONT,
+        }}
+      >
+        Drop files here, or <span style={{ color: K.indigo, fontWeight: 600 }}>browse</span>
+      </div>
+      {FILES.map((f, i) => {
+        const enter = ease(seg(p, 0.78 + i * 0.03, 0.85 + i * 0.03));
+        return (
+          <div
+            key={f.name}
+            style={{
+              display: 'flex', alignItems: 'center', gap: 8,
+              background: K.cardSoft, borderRadius: 9, padding: '7px 10px',
+              opacity: enter, transform: `translateY(${(1 - enter) * 12}px)`,
+            }}
+          >
+            <FileText size={13} color={K.indigo} style={{ flexShrink: 0 }} />
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontSize: 10.5, color: K.textHi, fontFamily: FONT, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{f.name}</div>
+              <div style={{ fontSize: 9, color: K.textLow, fontFamily: FONT }}>{f.meta}</div>
+            </div>
+            <span style={{ marginLeft: 'auto', width: 7, height: 7, borderRadius: 4, background: K.green, flexShrink: 0 }} />
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ---------- seeker: tracker row ---------- */
+
+const TONE: Record<string, { c: string; bg: string }> = {
+  green: { c: '#16A34A', bg: 'rgba(22,163,74,0.1)' },
+  purple: { c: '#8B5CF6', bg: 'rgba(139,92,246,0.1)' },
+  gray: { c: '#8A93A6', bg: 'rgba(138,147,166,0.14)' },
+};
+
+function TrackerRow({ index, p }: { index: number; p: number }) {
+  const r = TRACKER[index];
+  const tone = TONE[r.tone];
+  const enter = ease(seg(p, 0.86 + index * 0.03, 0.9 + index * 0.03));
+  return (
+    <div
+      style={{
+        display: 'flex', alignItems: 'center', gap: 10,
+        background: K.card, border: `1px solid ${K.border}`, borderRadius: 11,
+        padding: '8px 12px',
+        opacity: enter, transform: `translateY(${(1 - enter) * 16}px)`,
+        boxShadow: '0 4px 14px rgba(30,41,59,0.05)',
+      }}
+    >
+      <span
+        style={{
+          width: 28, height: 28, borderRadius: 8, flexShrink: 0,
+          background: K.cardSoft, color: K.indigo,
+          display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+          fontSize: 11, fontWeight: 700, fontFamily: FONT,
+        }}
+      >
+        {r.title.charAt(0)}
+      </span>
+      <div style={{ minWidth: 0 }}>
+        <div style={{ fontSize: 11.5, fontWeight: 600, color: K.textHi, fontFamily: FONT, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+          {r.title}
+        </div>
+        <div style={{ fontSize: 9.5, color: K.textLow, fontFamily: FONT }}>{r.company} · {r.rate}</div>
+      </div>
+      <span
+        style={{
+          marginLeft: 'auto', flexShrink: 0,
+          fontSize: 9, fontFamily: FONT, fontWeight: 600,
+          color: tone.c, background: tone.bg,
+          borderRadius: 10, padding: '3px 9px', whiteSpace: 'nowrap',
+        }}
+      >
+        {r.status}
+      </span>
+      <span className="kora-track-time" style={{ fontSize: 9, color: K.textLow, fontFamily: FONT, flexShrink: 0, width: 74, textAlign: 'right' }}>
+        {r.time}
+      </span>
+    </div>
+  );
+}
+
+/* ---------- seeker: Kora chat sheet ---------- */
+
+function ChatSheet({ p }: { p: number }) {
+  const up = ease(seg(p, 0.9, 0.95));
+  if (up <= 0.001) return null;
+  const qP = seg(p, 0.94, 0.963);
+  const aP = ease(seg(p, 0.966, 0.998));
+  const qText = CHAT.question.slice(0, Math.round(CHAT.question.length * qP));
+  const aText = CHAT.answer.slice(0, Math.round(CHAT.answer.length * aP));
+  return (
+    <div
+      style={{
+        position: 'absolute', left: 10, right: 10, bottom: 10, top: '30%',
+        background: K.card,
+        border: `1px solid ${K.border}`,
+        borderRadius: 16,
+        boxShadow: '0 -12px 50px rgba(30,41,59,0.2)',
+        transform: `translateY(${(1 - up) * 105}%)`,
+        display: 'flex', flexDirection: 'column',
+        overflow: 'hidden',
+        zIndex: 5,
+      }}
+    >
+      <div style={{ display: 'flex', alignItems: 'center', gap: 9, padding: '11px 14px', borderBottom: `1px solid ${K.border}` }}>
+        <span
+          style={{
+            width: 26, height: 26, borderRadius: 13,
+            background: `linear-gradient(135deg, ${K.indigo}, ${K.purple})`,
+            display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+          }}
+        >
+          <Sparkles size={12} color="#fff" />
+        </span>
+        <div>
+          <div style={{ fontSize: 12, fontWeight: 600, color: K.textHi, fontFamily: FONT }}>
+            Meet <span style={{ color: K.indigo }}>Kora</span> — Your AI Career Agent
+          </div>
+          <div style={{ fontSize: 9, color: K.textLow, fontFamily: FONT }}>The more you share, the better your matches</div>
+        </div>
+      </div>
+      <div style={{ flex: 1, padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 8, overflow: 'hidden' }}>
+        {qP > 0.02 && (
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <div
+              style={{
+                maxWidth: '78%',
+                background: K.indigoDim, border: `1px solid rgba(79,70,229,0.25)`,
+                borderRadius: '12px 12px 4px 12px', padding: '8px 12px',
+                fontSize: 11.5, color: K.textHi, fontFamily: FONT, lineHeight: 1.55,
+              }}
+            >
+              {qText}
+              {qP > 0.02 && qP < 1 && <span className="kora-caret" style={{ color: K.indigo }}>▍</span>}
+            </div>
+          </div>
+        )}
+        {aP > 0.01 && (
+          <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
+            <div
+              style={{
+                maxWidth: '85%',
+                background: K.cardSoft, border: `1px solid ${K.border}`,
+                borderRadius: '12px 12px 12px 4px', padding: '9px 12px',
+                fontSize: 11.5, color: K.textHi, fontFamily: FONT, lineHeight: 1.6,
+              }}
+            >
+              {aText}
+              {aP > 0.01 && aP < 1 && <span className="kora-caret" style={{ color: K.indigo }}>▍</span>}
+            </div>
+          </div>
+        )}
+      </div>
+      <div style={{ padding: '8px 14px 10px', borderTop: `1px solid ${K.border}` }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: K.cardSoft, borderRadius: 10, padding: '7px 12px' }}>
+          <span style={{ flex: 1, fontSize: 10.5, color: K.textLow, fontFamily: FONT }}>Ask Kora anything…</span>
+          <Mic size={12} color={K.textLow} />
+          <SendHorizonal size={12} color={K.indigo} />
+        </div>
+        <div style={{ fontSize: 8, color: K.textLow, fontFamily: FONT, textAlign: 'center', marginTop: 5 }}>{CHAT.disclaimer}</div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- main board (showcase only) ---------- */
+
+export default function KoraBoard({ progress = 1 }: { progress?: number }) {
+  const p = progress;
+  const isMobile = useIsMobile();
+  const frameP = ease(seg(p, 0, 0.07));
+  const typed = SEARCH_TEXT.slice(0, Math.round(SEARCH_TEXT.length * seg(p, 0.08, 0.18)));
+  const screenA = 1 - seg(p, 0.7, 0.76);
+  const screenB = seg(p, 0.72, 0.78);
+  const toastP = seg(p, 0.63, 0.68) * (1 - seg(p, 0.86, 0.92));
+  const bannerP = ease(seg(p, 0.835, 0.875));
+  const cur = cursorAt(p);
+  const click1 = p >= 0.435 && p < 0.465;
+  const click2 = p >= 0.565 && p < 0.59;
+  const stageH = isMobile ? 590 : 470;
+  const navIcons = [Users, Briefcase, BarChart3];
+  const seekerIcons = [RadarIcon, FileUp, MessageSquare];
+
+  return (
+    <div
+      style={{
+        position: 'relative',
+        fontFamily: FONT,
+        background: `linear-gradient(165deg, ${K.bgTop}, ${K.bgBottom})`,
+        border: `1px solid rgba(255,255,255,0.65)`,
+        borderRadius: 18,
+        overflow: 'hidden',
+        contain: 'layout style',
+        opacity: frameP,
+        transform: `translateY(${(1 - frameP) * 40}px) scale(${0.96 + frameP * 0.04})`,
+        boxShadow: '0 30px 80px rgba(15,23,42,0.45)',
+      }}
+    >
+      {/* window bar */}
+      <div
+        style={{
+          display: 'flex', alignItems: 'center', gap: 8,
+          padding: '12px 18px', borderBottom: `1px solid ${K.border}`,
+          background: 'rgba(255,255,255,0.72)',
+        }}
+      >
+        {['#E5484D', '#E8C35A', '#7BC47F'].map((c) => (
+          <span key={c} style={{ width: 10, height: 10, borderRadius: 5, background: c, opacity: 0.85 }} />
+        ))}
+        <span style={{ marginLeft: 10, position: 'relative', fontSize: 11, color: K.textMid, letterSpacing: '0.08em' }}>
+          <span style={{ opacity: screenA, transition: 'opacity 0.3s' }}>Nora · Employer Dashboard</span>
+          <span style={{ position: 'absolute', left: 0, top: 0, opacity: screenB, whiteSpace: 'nowrap', transition: 'opacity 0.3s' }}>
+            Nora · Job Seeker Dashboard
+          </span>
+        </span>
+        <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 10, color: K.textLow, letterSpacing: '0.08em' }}>
+          <Sparkles size={11} color={K.indigo} /> AI Matching · Live
+        </span>
+      </div>
+
+      <div style={{ display: 'flex' }}>
+        {/* sidebar */}
+        <div
+          className="kora-nav"
+          style={{
+            width: 168, flexShrink: 0, padding: '20px 14px',
+            background: `linear-gradient(180deg, ${K.nav}, ${K.navDeep})`,
+            display: 'flex', flexDirection: 'column',
+            minHeight: stageH + 60,
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 26 }}>
+            <Sparkles size={14} color="#A5B4FC" />
+            <span style={{ fontSize: 16, fontWeight: 700, color: '#FFFFFF', fontFamily: FONT, letterSpacing: '0.02em' }}>Nora</span>
+          </div>
+          <div style={{ position: 'relative' }}>
+            {[EMPLOYER_NAV, SEEKER_NAV].map((nav, half) => (
+              <div
+                key={half}
+                style={{
+                  position: half === 0 ? 'relative' : 'absolute',
+                  inset: half === 0 ? undefined : 0,
+                  top: 0, left: 0, right: 0,
+                  opacity: half === 0 ? screenA : screenB,
+                  display: 'flex', flexDirection: 'column', gap: 4,
+                }}
+              >
+                {nav.map((label, i) => {
+                  const Icon = (half === 0 ? navIcons : seekerIcons)[i];
+                  const active = i === 0;
+                  return (
+                    <div
+                      key={label}
+                      style={{
+                        display: 'flex', alignItems: 'center', gap: 9,
+                        padding: '8px 10px', borderRadius: 9,
+                        background: active ? 'rgba(255,255,255,0.12)' : 'transparent',
+                        borderLeft: active ? '2px solid #A5B4FC' : '2px solid transparent',
+                      }}
+                    >
+                      <Icon size={13} color={active ? '#FFFFFF' : K.navText} />
+                      <span style={{ fontSize: 11, color: active ? '#FFFFFF' : K.navText, fontFamily: FONT, whiteSpace: 'nowrap' }}>{label}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+          <div style={{ marginTop: 'auto', display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span
+              style={{
+                width: 26, height: 26, borderRadius: 13,
+                background: 'rgba(255,255,255,0.14)', color: '#fff',
+                display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                fontSize: 10, fontWeight: 700, fontFamily: FONT,
+              }}
+            >
+              U
+            </span>
+            <span style={{ fontSize: 10, color: K.navText, fontFamily: FONT }}>User Name</span>
+          </div>
+        </div>
+
+        {/* main stage */}
+        <div style={{ flex: 1, padding: '16px 16px 14px', minWidth: 0, position: 'relative' }}>
+          <div style={{ position: 'relative', height: stageH }}>
+            {/* ============ SCREEN A — employer ============ */}
+            <div
+              style={{
+                position: 'absolute', inset: 0,
+                opacity: screenA,
+                pointerEvents: 'none',
+                display: 'flex', flexDirection: 'column', gap: 12,
+              }}
+            >
+              {/* topbar */}
+              <div style={{ opacity: seg(p, 0.04, 0.1) }}>
+                <div className="kora-topbar" style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                  <div>
+                    <div style={{ fontSize: 15, fontWeight: 700, color: K.textHi, fontFamily: FONT }}>Welcome back, Hiring Team</div>
+                    <div style={{ fontSize: 10.5, color: K.textMid, fontFamily: FONT, marginTop: 3 }}>
+                      Here are the latest AI-ranked candidates based on your hiring needs
+                    </div>
+                  </div>
+                  <div
+                    style={{
+                      marginLeft: 'auto', flexShrink: 0,
+                      display: 'flex', alignItems: 'center', gap: 8,
+                      background: K.card, border: `1px solid ${K.border}`,
+                      borderRadius: 10, padding: '8px 12px', minWidth: 210,
+                      boxShadow: '0 4px 14px rgba(30,41,59,0.06)',
+                    }}
+                  >
+                    <Search size={13} color={K.textLow} />
+                    <span style={{ fontSize: 11, color: K.textHi, fontFamily: FONT, whiteSpace: 'nowrap' }}>
+                      {typed}
+                      {seg(p, 0.08, 0.18) > 0 && seg(p, 0.08, 0.18) < 1 && <span className="kora-caret" style={{ color: K.indigo }}>▍</span>}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* candidate grid */}
+              <div
+                className="kora-grid"
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(2, 1fr)',
+                  gap: 12,
+                }}
+              >
+                {CANDIDATES.map((c, i) =>
+                  c.id === 'c4' ? (
+                    /* c4 and its replacement share one grid area — crossfade, no height jump */
+                    <div key="c4" style={{ display: 'grid' }}>
+                      <div style={{ gridArea: '1 / 1' }}>
+                        <CandidateCard c={c} index={i} p={p} pressed={click2 ? 'reject' : undefined} />
+                      </div>
+                      <div style={{ gridArea: '1 / 1' }}>
+                        <CandidateCard c={REPLACEMENT} index={i} p={p} swap />
+                      </div>
+                    </div>
+                  ) : (
+                    <CandidateCard
+                      key={c.id}
+                      c={c}
+                      index={i}
+                      p={p}
+                      pressed={c.id === 'c1' && click1 ? 'view' : undefined}
+                    />
+                  )
+                )}
+              </div>
+
+              {/* toast */}
+              {toastP > 0.001 && (
+                <div
+                  style={{
+                    position: 'absolute', top: 8, left: '50%',
+                    transform: `translateX(-50%) translateY(${(1 - ease(toastP)) * -14}px)`,
+                    opacity: toastP,
+                    background: K.textHi, color: '#fff',
+                    borderRadius: 20, padding: '7px 14px',
+                    display: 'inline-flex', alignItems: 'center', gap: 7,
+                    fontSize: 10.5, fontFamily: FONT,
+                    boxShadow: '0 10px 30px rgba(15,23,42,0.3)',
+                    whiteSpace: 'nowrap', zIndex: 6,
+                  }}
+                >
+                  <Check size={11} color="#4ADE80" /> {TOAST}
+                </div>
+              )}
+
+              <ProfileDrawer p={p} />
+            </div>
+
+            {/* ============ SCREEN B — job seeker ============ */}
+            <div
+              style={{
+                position: 'absolute', inset: 0,
+                opacity: screenB,
+                transform: `translateY(${(1 - ease(screenB)) * 30}px)`,
+                pointerEvents: 'none',
+                display: 'flex', flexDirection: 'column', gap: 10,
+              }}
+            >
+              <div className="kora-seeker-row" style={{ display: 'flex', gap: 12 }}>
+                <RadarCard p={p} />
+                <UploadCard p={p} />
+              </div>
+
+              {bannerP > 0.001 && (
+                <div
+                  style={{
+                    display: 'flex', alignItems: 'center', gap: 10,
+                    background: `linear-gradient(90deg, ${K.indigo}, ${K.purple})`,
+                    borderRadius: 12, padding: '10px 14px',
+                    opacity: bannerP, transform: `translateY(${(1 - bannerP) * 16}px)`,
+                    boxShadow: '0 10px 26px rgba(79,70,229,0.3)',
+                  }}
+                >
+                  <Sparkles size={14} color="#fff" style={{ flexShrink: 0 }} />
+                  <span style={{ fontSize: 11.5, fontWeight: 600, color: '#fff', fontFamily: FONT }}>{BANNER}</span>
+                </div>
+              )}
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                {TRACKER.map((_, i) => (
+                  <TrackerRow key={i} index={i} p={p} />
+                ))}
+              </div>
+
+              <ChatSheet p={p} />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* click ripples — desktop only */}
+      {!isMobile &&
+        [
+          { r: seg(p, 0.435, 0.48), x: 40, y: 46 },
+          { r: seg(p, 0.565, 0.61), x: 84, y: 76 },
+        ].map(
+          (rip, i) =>
+            rip.r > 0 &&
+            rip.r < 1 && (
+              <span
+                key={i}
+                style={{
+                  position: 'absolute', left: `${rip.x}%`, top: `${rip.y}%`,
+                  width: 20, height: 20, borderRadius: 10,
+                  border: `1.5px solid ${K.indigo}`,
+                  transform: `translate(-50%, -50%) scale(${(0.4 + rip.r * 1.8).toFixed(3)})`,
+                  opacity: 1 - rip.r,
+                  pointerEvents: 'none', zIndex: 7,
+                }}
+              />
+            )
+        )}
+
+      {/* simulated cursor — desktop only */}
+      {!isMobile && cur.o > 0.01 && screenA > 0.5 && (
+        <div
+          style={{
+            position: 'absolute', left: `${cur.x}%`, top: `${cur.y}%`,
+            opacity: cur.o,
+            transform: `scale(${click1 || click2 ? 0.74 : 1})`,
+            transformOrigin: 'top left',
+            transition: 'transform 0.12s',
+            pointerEvents: 'none', zIndex: 8,
+            filter: 'drop-shadow(0 2px 5px rgba(15,23,42,0.45))',
+          }}
+        >
+          <MousePointer2 size={17} color="#1E293B" fill="#FFFFFF" />
+        </div>
+      )}
+
+      <style>{`
+        @keyframes kora-caret-blink {
+          0%, 49% { opacity: 1; }
+          50%, 100% { opacity: 0; }
+        }
+        .kora-caret {
+          display: inline-block;
+          animation: kora-caret-blink 0.9s step-end infinite;
+        }
+        @media (max-width: 720px) {
+          .kora-nav { display: none; }
+          .kora-grid { grid-template-columns: 1fr !important; gap: 8px !important; }
+          .kora-summary { display: none; }
+          .kora-topbar { flex-direction: column; align-items: stretch !important; gap: 8px !important; }
+          .kora-topbar > div:last-child { margin-left: 0 !important; min-width: 0 !important; }
+          .kora-seeker-row { flex-direction: column; }
+          .kora-upload-card { display: none !important; }
+          .kora-drawer { width: 78% !important; }
+          .kora-track-time { display: none; }
+        }
+      `}</style>
+    </div>
+  );
+}
