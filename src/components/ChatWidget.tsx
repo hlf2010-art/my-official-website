@@ -17,8 +17,27 @@ export function openLinfengChat() {
   window.dispatchEvent(new Event(OPEN_EVENT));
 }
 
+/* Circular portrait for the AI twin — same photo as the philosophy section. */
+function AiAvatar({ size = 26, path }: { size?: number; path: string }) {
+  return (
+    <img
+      src={path}
+      alt="AI Linfeng"
+      style={{
+        width: size,
+        height: size,
+        borderRadius: '50%',
+        objectFit: 'cover',
+        flexShrink: 0,
+        border: '1px solid rgba(255,255,255,0.2)',
+        boxShadow: '0 2px 10px rgba(0,0,0,0.4)',
+      }}
+    />
+  );
+}
+
 export default function ChatWidget() {
-  const { chatConfig, footerConfig } = useConfigs();
+  const { chatConfig, footerConfig, philosophyConfig } = useConfigs();
   const { lang } = useLang();
   const isMobile = useIsMobile();
 
@@ -240,31 +259,34 @@ export default function ChatWidget() {
                 borderBottom: '1px solid rgba(255,255,255,0.08)',
               }}
             >
-              <div>
-                <p
-                  className="font-serif-display"
-                  style={{
-                    margin: 0,
-                    fontSize: '20px',
-                    fontWeight: 300,
-                    letterSpacing: '0.06em',
-                    color: '#EDE8E4',
-                  }}
-                >
-                  {chatConfig.panelTitle}
-                </p>
-                <p
-                  className="font-sans-body"
-                  style={{
-                    margin: '6px 0 0',
-                    fontSize: '10px',
-                    letterSpacing: '0.2em',
-                    textTransform: 'uppercase',
-                    color: 'rgba(237,232,228,0.4)',
-                  }}
-                >
-                  {chatConfig.panelSubtitle}
-                </p>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                <AiAvatar size={38} path={philosophyConfig.avatarPath} />
+                <div>
+                  <p
+                    className="font-serif-display"
+                    style={{
+                      margin: 0,
+                      fontSize: '20px',
+                      fontWeight: 300,
+                      letterSpacing: '0.06em',
+                      color: '#EDE8E4',
+                    }}
+                  >
+                    {chatConfig.panelTitle}
+                  </p>
+                  <p
+                    className="font-sans-body"
+                    style={{
+                      margin: '6px 0 0',
+                      fontSize: '10px',
+                      letterSpacing: '0.2em',
+                      textTransform: 'uppercase',
+                      color: 'rgba(237,232,228,0.4)',
+                    }}
+                  >
+                    {chatConfig.panelSubtitle}
+                  </p>
+                </div>
               </div>
               <button
                 onClick={() => setOpen(false)}
@@ -297,16 +319,19 @@ export default function ChatWidget() {
               }}
             >
               {/* Greeting */}
-              <div
-                className="font-sans-body"
-                style={{
-                  fontSize: '14px',
-                  lineHeight: 1.9,
-                  fontWeight: 300,
-                  color: 'rgba(237,232,228,0.85)',
-                }}
-              >
-                {chatConfig.greeting}
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+                <AiAvatar size={26} path={philosophyConfig.avatarPath} />
+                <div
+                  className="font-sans-body"
+                  style={{
+                    fontSize: '14px',
+                    lineHeight: 1.9,
+                    fontWeight: 300,
+                    color: 'rgba(237,232,228,0.85)',
+                  }}
+                >
+                  {chatConfig.greeting}
+                </div>
               </div>
 
               {/* Suggestions (only before first user message) */}
@@ -367,23 +392,25 @@ export default function ChatWidget() {
                     </div>
                   </div>
                 ) : (
-                  <div
-                    key={i}
-                    className="font-sans-body"
-                    style={{
-                      fontSize: '14px',
-                      lineHeight: 1.9,
-                      fontWeight: 300,
-                      color: 'rgba(237,232,228,0.85)',
-                      whiteSpace: 'pre-wrap',
-                    }}
-                  >
-                    {m.content}
-                    {busy && i === messages.length - 1 && (
-                      <span className="chat-caret" style={{ color: '#30B0D0' }}>
-                        ▍
-                      </span>
-                    )}
+                  <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+                    <AiAvatar size={26} path={philosophyConfig.avatarPath} />
+                    <div
+                      className="font-sans-body"
+                      style={{
+                        fontSize: '14px',
+                        lineHeight: 1.9,
+                        fontWeight: 300,
+                        color: 'rgba(237,232,228,0.85)',
+                        whiteSpace: 'pre-wrap',
+                      }}
+                    >
+                      {m.content}
+                      {busy && i === messages.length - 1 && (
+                        <span className="chat-caret" style={{ color: '#30B0D0' }}>
+                          ▍
+                        </span>
+                      )}
+                    </div>
                   </div>
                 )
               )}
