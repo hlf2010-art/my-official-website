@@ -34,14 +34,14 @@ function Bubble({ role, children }: { role: 'user' | 'ai'; children: React.React
           border: `1px solid ${isUser ? B.accent + '44' : B.borderSoft}`,
           borderLeft: isUser ? undefined : `2px solid ${B.accent}66`,
           borderRadius: isUser ? '8px 8px 3px 8px' : '8px 8px 8px 3px',
-          padding: '9px 14px 10px',
-          fontSize: 12.5, color: B.textHi, fontFamily: FONT, lineHeight: 1.7,
+          padding: '7px 12px 7px',
+          fontSize: 12.5, color: B.textHi, fontFamily: FONT, lineHeight: 1.5,
           boxShadow: SH_CARD,
         }}
       >
         <div style={{
           fontFamily: `'Cormorant Garamond', serif`,
-          fontSize: 11, fontWeight: 600, letterSpacing: '0.04em', marginBottom: 4,
+          fontSize: 11, fontWeight: 600, letterSpacing: '0.04em', marginBottom: 3,
           color: isUser ? B.textLow : B.accent,
         }}>
           {isUser ? '我的输入' : '顾问批注'}
@@ -586,8 +586,8 @@ export default function BriefingInteractive() {
             data-lenis-prevent
             style={{
               flex: 1, minHeight: 0, overflowY: 'auto',
-              display: 'flex', flexDirection: 'column', gap: 10,
-              padding: '14px 14px 10px',
+              display: 'flex', flexDirection: 'column', gap: 8,
+              padding: '12px 14px 8px',
             }}
           >
             <Bubble role="user">{persona.request}</Bubble>
@@ -600,8 +600,8 @@ export default function BriefingInteractive() {
                   key={q.id}
                   style={{
                     background: B.bgCard, border: `1px solid ${picked ? B.accent + '44' : B.borderSoft}`,
-                    borderRadius: 12, padding: '12px 14px', boxShadow: SH_CARD,
-                    display: 'flex', flexDirection: 'column', gap: 9,
+                    borderRadius: 12, padding: '10px 13px', boxShadow: SH_CARD,
+                    display: 'flex', flexDirection: 'column', gap: 7,
                     animation: `brix-in 0.5s ${0.08 * qi}s ${EASE_EXPO} both`,
                     transition: `border-color 0.3s ${EASE_EXPO}`,
                   }}
@@ -630,7 +630,7 @@ export default function BriefingInteractive() {
                             color: sel ? '#0B1210' : B.textMid,
                             background: sel ? B.accent : 'rgba(0,0,0,0.22)',
                             border: `1px solid ${sel ? B.accent : B.border}`,
-                            borderRadius: 6, padding: '6px 14px', cursor: stage === 0 ? 'pointer' : 'default',
+                            borderRadius: 6, padding: '5px 13px', cursor: stage === 0 ? 'pointer' : 'default',
                             letterSpacing: '0.03em',
                             transition: `color 0.22s ${EASE_EXPO}, background-color 0.22s ${EASE_EXPO}, border-color 0.22s ${EASE_EXPO}`,
                           }}

@@ -853,14 +853,14 @@ export default function KoraInteractive() {
                           background: m.role === 'user' ? K.indigoDim : K.card,
                           border: `1px solid ${m.role === 'user' ? 'rgba(79,70,229,0.25)' : K.border}`,
                           borderRadius: m.role === 'user' ? '12px 12px 4px 12px' : '12px 12px 12px 4px',
-                          padding: '7px 12px 8px',
-                          fontSize: 11.5, color: K.textHi, fontFamily: FONT, lineHeight: 1.6,
+                          padding: '6px 11px 6px',
+                          fontSize: 11.5, color: K.textHi, fontFamily: FONT, lineHeight: 1.5,
                           boxShadow: SH.one,
                           animation: `kora-pop-in 0.4s ${SPRING} both`,
                         }}
                       >
                         {m.role === 'ai' && (
-                          <div style={{ fontSize: 8.5, fontWeight: 700, color: K.indigo, fontFamily: FONT, letterSpacing: '0.1em', marginBottom: 3 }}>NORA</div>
+                          <div style={{ fontSize: 8.5, fontWeight: 700, color: K.indigo, fontFamily: FONT, letterSpacing: '0.1em', marginBottom: 2 }}>NORA</div>
                         )}
                         {m.text}
                       </div>
@@ -910,14 +910,14 @@ export default function KoraInteractive() {
                           background: m.role === 'user' ? K.indigoDim : K.card,
                           border: `1px solid ${m.role === 'user' ? 'rgba(79,70,229,0.25)' : K.border}`,
                           borderRadius: m.role === 'user' ? '12px 12px 4px 12px' : '12px 12px 12px 4px',
-                          padding: '7px 12px 8px',
-                          fontSize: 11.5, color: K.textHi, fontFamily: FONT, lineHeight: 1.6,
+                          padding: '6px 11px 6px',
+                          fontSize: 11.5, color: K.textHi, fontFamily: FONT, lineHeight: 1.5,
                           boxShadow: SH.one,
                           animation: `kora-pop-in 0.4s ${SPRING} both`,
                         }}
                       >
                         {m.role === 'ai' && (
-                          <div style={{ fontSize: 8.5, fontWeight: 700, color: K.indigo, fontFamily: FONT, letterSpacing: '0.1em', marginBottom: 3 }}>NORA</div>
+                          <div style={{ fontSize: 8.5, fontWeight: 700, color: K.indigo, fontFamily: FONT, letterSpacing: '0.1em', marginBottom: 2 }}>NORA</div>
                         )}
                         {m.text}
                       </div>
