@@ -280,7 +280,7 @@ export const projectDetailConfig: ProjectDetailConfig = {
 }
 
 export const copilotShowcaseConfig: CopilotShowcaseConfig = {
-  sectionLabel: "LIVE DEMO",
+  sectionLabel: "Enterprise AI · Smart Manufacturing / Leading EMS manufacturer",
   title: "Manufacturing Copilot, running live",
   caption: "Scroll to watch the AI triage alerts and draft explainable tuning advice — every recommendation shows its reasoning.",
   scenes: [
@@ -295,7 +295,7 @@ export const copilotShowcaseConfig: CopilotShowcaseConfig = {
 }
 
 export const briefingShowcaseConfig: CopilotShowcaseConfig = {
-  sectionLabel: "LIVE DEMO",
+  sectionLabel: "AI Workflow · Presentation Production / Leading consultancy",
   title: "Briefing Agent, drafting live",
   caption: "Keep scrolling — watch scattered inputs grow into a coherent executive narrative.",
   scenes: [
@@ -310,7 +310,7 @@ export const briefingShowcaseConfig: CopilotShowcaseConfig = {
 }
 
 export const koraShowcaseConfig: CopilotShowcaseConfig = {
-  sectionLabel: "LIVE DEMO",
+  sectionLabel: "Two-sided Platform · AI Matching / Cross-border hiring startup Nora",
   title: "Nora, matching across borders",
   caption: "One last scroll — the employer's pick first, then the seeker's side of the same match.",
   scenes: [

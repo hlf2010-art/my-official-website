@@ -407,7 +407,7 @@ export const projectDetailConfig: ProjectDetailConfig = {
 }
 
 export const copilotShowcaseConfig: CopilotShowcaseConfig = {
-  sectionLabel: "LIVE DEMO / 动态演示",
+  sectionLabel: "企业 AI · 智能制造 / 某头部 EMS 制造商",
   title: "智造 Copilot，正在运转",
   caption: "向下滚动，看 AI 如何排查预警、给出可解释的调参建议。",
   scenes: [
@@ -422,7 +422,7 @@ export const copilotShowcaseConfig: CopilotShowcaseConfig = {
 }
 
 export const briefingShowcaseConfig: CopilotShowcaseConfig = {
-  sectionLabel: "LIVE DEMO / 动态演示",
+  sectionLabel: "AI 工作流 · 演示生产 / 某头部咨询公司",
   title: "简报智能体，正在起草",
   caption: "继续滚动，看碎片素材如何长成一份有逻辑的高管叙事。",
   scenes: [
@@ -437,7 +437,7 @@ export const briefingShowcaseConfig: CopilotShowcaseConfig = {
 }
 
 export const koraShowcaseConfig: CopilotShowcaseConfig = {
-  sectionLabel: "LIVE DEMO / 动态演示",
+  sectionLabel: "双边平台 · AI 匹配 / 跨境技术招聘初创 Nora",
   title: "跨境招聘云，正在匹配",
   caption: "最后一次滚动——前半场看雇主如何挑人，后半场看求职者如何被看见。",
   scenes: [
