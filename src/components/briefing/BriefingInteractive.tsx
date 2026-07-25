@@ -620,7 +620,8 @@ export default function BriefingInteractive() {
                             color: sel ? '#0B1210' : B.textMid,
                             background: sel ? B.accent : 'rgba(0,0,0,0.22)',
                             border: `1px solid ${sel ? B.accent : B.border}`,
-                            borderRadius: 14, padding: '6px 14px', cursor: stage === 0 ? 'pointer' : 'default',
+                            borderRadius: 6, padding: '6px 14px', cursor: stage === 0 ? 'pointer' : 'default',
+                            letterSpacing: '0.03em',
                             transition: `color 0.22s ${EASE_EXPO}, background-color 0.22s ${EASE_EXPO}, border-color 0.22s ${EASE_EXPO}`,
                           }}
                         >
@@ -688,11 +689,22 @@ export default function BriefingInteractive() {
             )}
           </div>
 
-          {/* hint footer — no free input in a guided flow */}
-          <div style={{ padding: '10px 16px 12px', borderTop: `1px solid ${B.borderSoft}` }}>
-            <div style={{ fontSize: 10, color: B.textLow, lineHeight: 1.7, textAlign: 'center' }}>
-              回答 AI 的澄清问题 · 在左侧工作台确认关键页面<br />
-              AI 起草，人做判断——高价值页面未经确认不会导出
+          {/* deck footer — no free input in a guided flow */}
+          <div style={{
+            padding: '9px 16px 10px', borderTop: `1px solid ${B.borderSoft}`,
+            display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10,
+          }}>
+            <div style={{ fontSize: 9, color: B.textLow, lineHeight: 1.7, letterSpacing: '0.06em' }}>
+              AI 起草 · 人做判断——回答澄清问题，在左侧确认关键页面<br />
+              高价值页面未经确认不会导出
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+              <span style={{
+                fontSize: 8, fontWeight: 700, letterSpacing: '0.16em',
+                color: '#C9A45C', border: '1px solid rgba(201,164,92,0.45)',
+                borderRadius: 4, padding: '2px 6px',
+              }}>DRAFT</span>
+              <span style={{ fontSize: 8.5, color: B.textLow, letterSpacing: '0.1em' }}>内部讨论稿</span>
             </div>
           </div>
         </div>

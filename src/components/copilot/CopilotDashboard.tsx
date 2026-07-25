@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Mic, SendHorizonal, ChevronRight, Check, MousePointer2, Package, History, ScanSearch, ClipboardList } from 'lucide-react';
+import { SendHorizonal, ChevronRight, Check, MousePointer2, Package, History, ScanSearch, ClipboardList } from 'lucide-react';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { C, FONT, ALERTS, STEPS, FLOWS, SUGGESTIONS, SHOWCASE, REJECT_REASON_CHIPS } from './copilotData';
 import type { ChatMsg, RiskAlert } from './copilotData';
@@ -680,7 +680,7 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
             display: 'flex', alignItems: 'center', gap: 10,
             background: 'rgba(0,0,0,0.3)',
             border: `1px solid ${C.teal}44`,
-            borderRadius: 12, padding: '8px 8px 8px 16px',
+            borderRadius: 8, padding: '8px 8px 8px 16px',
           }}>
             <input
               value={interactive ? input : demoTyped}
@@ -693,18 +693,18 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
                 color: C.textHi, fontSize: 12.5, fontFamily: FONT, minWidth: 0,
               }}
             />
-            <Mic size={16} color={C.textLow} style={{ flexShrink: 0 }} />
+            <ScanSearch size={16} color={C.textLow} style={{ flexShrink: 0 }} />
             <button
               onClick={() => interactive && handleSend()}
               style={{
                 display: 'inline-flex', alignItems: 'center', gap: 6,
                 background: C.teal, color: '#0B1210', border: 'none',
-                borderRadius: 10, padding: '8px 18px',
-                fontSize: 12.5, fontFamily: FONT, fontWeight: 600,
+                borderRadius: 8, padding: '8px 18px', letterSpacing: '0.08em',
+                fontSize: 12.5, fontFamily: FONT, fontWeight: 700,
                 cursor: interactive ? 'pointer' : 'default',
               }}
             >
-              提問 <SendHorizonal size={13} />
+              送出 <SendHorizonal size={13} />
             </button>
           </div>
 
@@ -716,15 +716,16 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
                   key={s}
                   onClick={() => handleSend(s)}
                   style={{
-                    fontSize: 11, color: C.textMid, background: 'transparent',
-                    border: `1px solid ${C.border}`, borderRadius: 14,
-                    padding: '5px 12px', cursor: 'pointer', fontFamily: FONT,
-                    transition: `color 0.25s ${EASE_EXPO}, border-color 0.25s ${EASE_EXPO}`,
+                    fontSize: 10.5, color: C.textMid, background: 'rgba(0,0,0,0.25)',
+                    border: `1px solid ${C.border}`, borderRadius: 6,
+                    padding: '6px 11px', cursor: 'pointer',
+                    fontFamily: "'SFMono-Regular', Menlo, Consolas, monospace", letterSpacing: '0.02em',
+                    transition: `color 0.25s ${EASE_EXPO}, border-color 0.25s ${EASE_EXPO}, transform 0.25s ${EASE_EXPO}`,
                   }}
-                  onMouseEnter={(e) => { e.currentTarget.style.color = C.teal; e.currentTarget.style.borderColor = C.teal + '66'; }}
-                  onMouseLeave={(e) => { e.currentTarget.style.color = C.textMid; e.currentTarget.style.borderColor = C.border; }}
+                  onMouseEnter={(e) => { e.currentTarget.style.color = C.teal; e.currentTarget.style.borderColor = C.teal + '66'; e.currentTarget.style.transform = 'translateY(-1px)'; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.color = C.textMid; e.currentTarget.style.borderColor = C.border; e.currentTarget.style.transform = 'none'; }}
                 >
-                  {s}
+                  <span style={{ color: C.teal, marginRight: 6 }}>»</span>{s}
                 </button>
               ))}
             </div>
@@ -1184,6 +1185,14 @@ function InteractiveCopilot({
             {msgs.length === 0 ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14, padding: '6px 2px' }}>
                 <div>
+                  <div style={{
+                    display: 'flex', alignItems: 'center', gap: 6, marginBottom: 10,
+                    fontFamily: "'SFMono-Regular', Menlo, Consolas, monospace",
+                    fontSize: 9.5, color: C.teal, letterSpacing: '0.12em',
+                  }}>
+                    <span style={{ width: 6, height: 6, background: C.teal, flexShrink: 0, animation: 'copilot-pulse-dot 1.4s ease-in-out infinite' }} />
+                    SYS READY · 產線 7 · 12 台機臺在線
+                  </div>
                   <div style={{ fontSize: 16, color: C.textHi, fontWeight: 600, letterSpacing: '0.02em' }}>
                     您好，我是成型智能調參 AI 助手
                   </div>
@@ -1197,15 +1206,16 @@ function InteractiveCopilot({
                       key={s}
                       onClick={() => onSend(s)}
                       style={{
-                        fontSize: 11, color: C.textMid, background: 'transparent',
-                        border: `1px solid ${C.border}`, borderRadius: 14,
-                        padding: '5px 12px', cursor: 'pointer', fontFamily: FONT,
-                        transition: `color 0.25s ${EASE_EXPO}, border-color 0.25s ${EASE_EXPO}`,
+                        fontSize: 10.5, color: C.textMid, background: 'rgba(0,0,0,0.25)',
+                        border: `1px solid ${C.border}`, borderRadius: 6,
+                        padding: '6px 11px', cursor: 'pointer',
+                        fontFamily: "'SFMono-Regular', Menlo, Consolas, monospace", letterSpacing: '0.02em',
+                        transition: `color 0.25s ${EASE_EXPO}, border-color 0.25s ${EASE_EXPO}, transform 0.25s ${EASE_EXPO}`,
                       }}
-                      onMouseEnter={(e) => { e.currentTarget.style.color = C.teal; e.currentTarget.style.borderColor = `${C.teal}66`; }}
-                      onMouseLeave={(e) => { e.currentTarget.style.color = C.textMid; e.currentTarget.style.borderColor = C.border; }}
+                      onMouseEnter={(e) => { e.currentTarget.style.color = C.teal; e.currentTarget.style.borderColor = `${C.teal}66`; e.currentTarget.style.transform = 'translateY(-1px)'; }}
+                      onMouseLeave={(e) => { e.currentTarget.style.color = C.textMid; e.currentTarget.style.borderColor = C.border; e.currentTarget.style.transform = 'none'; }}
                     >
-                      {s}
+                      <span style={{ color: C.teal, marginRight: 6 }}>»</span>{s}
                     </button>
                   ))}
                 </div>
@@ -1226,7 +1236,7 @@ function InteractiveCopilot({
               display: 'flex', alignItems: 'center', gap: 10,
               background: 'rgba(0,0,0,0.3)',
               border: `1px solid ${C.teal}44`,
-              borderRadius: 12, padding: '8px 8px 8px 16px',
+              borderRadius: 8, padding: '8px 8px 8px 16px',
             }}>
               <input
                 value={input}
@@ -1238,17 +1248,17 @@ function InteractiveCopilot({
                   color: C.textHi, fontSize: 12.5, fontFamily: FONT, minWidth: 0,
                 }}
               />
-              <Mic size={16} color={C.textLow} style={{ flexShrink: 0 }} />
+              <ScanSearch size={16} color={C.textLow} style={{ flexShrink: 0, cursor: 'pointer' }} />
               <button
                 onClick={() => onSend()}
                 style={{
                   display: 'inline-flex', alignItems: 'center', gap: 6,
                   background: C.teal, color: '#0B1210', border: 'none',
-                  borderRadius: 10, padding: '8px 18px',
-                  fontSize: 12.5, fontFamily: FONT, fontWeight: 600, cursor: 'pointer',
+                  borderRadius: 8, padding: '8px 18px', letterSpacing: '0.08em',
+                  fontSize: 12.5, fontFamily: FONT, fontWeight: 700, cursor: 'pointer',
                 }}
               >
-                提問 <SendHorizonal size={13} />
+                送出 <SendHorizonal size={13} />
               </button>
             </div>
           </div>

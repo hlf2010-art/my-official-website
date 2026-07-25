@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  Search, Sparkles, Check, ChevronRight, X, SendHorizonal, Mic, Clock, Globe,
+  Search, Sparkles, Check, ChevronRight, X, SendHorizonal, Mic, Clock, Globe, Paperclip,
 } from 'lucide-react';
 import { RadarCard, UploadCard, TrackerRow, Avatar, MatchCard } from './KoraBoard';
 import {
@@ -859,12 +859,13 @@ export default function KoraInteractive() {
                         className="kora-press"
                         onClick={() => empSend(s)}
                         style={{
+                          display: 'inline-flex', alignItems: 'center', gap: 5,
                           fontSize: 10, fontFamily: FONT, color: K.indigoDeep,
-                          background: 'transparent', border: '1px solid rgba(79,70,229,0.35)',
+                          background: 'rgba(79,70,229,0.06)', border: '1px solid rgba(79,70,229,0.35)',
                           borderRadius: 13, padding: '5px 11px', cursor: 'pointer',
                         }}
                       >
-                        {s}
+                        <Search size={9} color={K.indigo} />{s}
                       </button>
                     ))}
                   </div>
@@ -913,33 +914,47 @@ export default function KoraInteractive() {
                 {typing && <div style={{ fontSize: 10, color: K.textLow, fontFamily: FONT }}>Nora is typing…</div>}
                 {msgs.length === 0 && (
                   <>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 9, padding: '2px 2px 4px' }}>
-                      <span
-                        style={{
-                          width: 26, height: 26, borderRadius: 13, flexShrink: 0,
-                          background: `linear-gradient(135deg, ${K.indigo}, ${K.purple})`,
-                          display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                        }}
-                      >
-                        <Sparkles size={12} color="#fff" />
-                      </span>
-                      <div style={{ fontSize: 11, color: K.textMid, fontFamily: FONT, lineHeight: 1.5 }}>
+                    <div style={{
+                      background: K.card, border: `1px solid ${K.border}`, borderRadius: 12,
+                      padding: '11px 12px 6px', boxShadow: SH.one,
+                    }}>
+                      <div style={{ fontSize: 11, color: K.textMid, fontFamily: FONT, lineHeight: 1.5, marginBottom: 6 }}>
                         Meet <strong style={{ color: K.indigo }}>Nora</strong> — your AI career agent. The more you share, the better your matches.
                       </div>
+                      {[
+                        { Icon: Globe, t: 'Finds visa-friendly remote roles across timezones' },
+                        { Icon: Sparkles, t: 'Sharpens your Skill Map and lifts your match score' },
+                        { Icon: Clock, t: 'Tracks every application in one timeline' },
+                      ].map(({ Icon, t }, i) => (
+                        <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 0', borderTop: `1px solid ${K.border}` }}>
+                          <span style={{
+                            width: 18, height: 18, borderRadius: 5, background: K.indigoDim, flexShrink: 0,
+                            display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                          }}>
+                            <Icon size={10} color={K.indigo} />
+                          </span>
+                          <span style={{ fontSize: 10, color: K.textMid, fontFamily: FONT }}>{t}</span>
+                        </div>
+                      ))}
                     </div>
                     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                      {['Find remote roles with visa sponsorship', 'How do I improve my score?', "What's my application status?"].map((s) => (
+                      {[
+                        { Icon: Globe, s: 'Find remote roles with visa sponsorship' },
+                        { Icon: Sparkles, s: 'How do I improve my score?' },
+                        { Icon: Clock, s: "What's my application status?" },
+                      ].map(({ Icon, s }) => (
                         <button
                           key={s}
                           className="kora-press"
                           onClick={() => send(s)}
                           style={{
+                            display: 'inline-flex', alignItems: 'center', gap: 5,
                             fontSize: 10, fontFamily: FONT, color: K.indigoDeep,
-                            background: 'transparent', border: `1px solid rgba(79,70,229,0.35)`,
+                            background: 'rgba(79,70,229,0.06)', border: `1px solid rgba(79,70,229,0.35)`,
                             borderRadius: 13, padding: '5px 11px', cursor: 'pointer',
                           }}
                         >
-                          {s}
+                          <Icon size={9} color={K.indigo} />{s}
                         </button>
                       ))}
                     </div>
@@ -952,6 +967,9 @@ export default function KoraInteractive() {
           {/* input */}
           <div style={{ padding: '8px 14px 10px', borderTop: `1px solid ${K.border}`, background: 'rgba(255,255,255,0.5)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, ...glassLight, borderRadius: 10, padding: '7px 12px', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.9), 0 1px 2px rgba(30,41,59,0.04), 0 6px 16px rgba(30,41,59,0.06)' }}>
+              <span title={view === 'employer' ? '上傳 JD' : '上傳簡歷'} style={{ display: 'inline-flex', flexShrink: 0, cursor: 'pointer' }}>
+                <Paperclip size={12} color={K.textLow} />
+              </span>
               <input
                 value={view === 'employer' ? empInput : input}
                 onChange={(e) => (view === 'employer' ? setEmpInput(e.target.value) : setInput(e.target.value))}
