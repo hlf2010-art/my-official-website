@@ -82,7 +82,7 @@ export const galleryConfig: GalleryConfig = {
       location: "Shanghai",
       year: "2026",
       image: "images/project-4.jpg",
-      subtitle: "From scattered inputs to coherent executive narratives.",
+      subtitle: "From a vague request to a slide that holds up under scrutiny.",
       meta: [
         { label: "Role", value: "Product Lead" },
         { label: "Client", value: "Leading consultancy · Internal product" },
@@ -91,8 +91,9 @@ export const galleryConfig: GalleryConfig = {
       ],
       paragraphs: [
         "The project grew out of a real pain point inside the internal production team: consultants' requests for slide reformatting, polishing, and rebuilding were often communicated unclearly — designers reworked decks again and again, and complaints followed. Linfeng's internal interviews confirmed the deeper pattern: the real time sink in presentation production was never ideation — it was the repetitive work of briefing, layout adjustment, screenshot reconstruction, and quality checks.",
-        "He designed an AI workflow that turns fragmented inputs into a structured, fully editable first draft — while decisions on high-value pages always remain in human hands.",
-        "He led the product concept, service model, and PoC roadmap end to end. Its value lies in repeatability: design throughput and delivery consistency no longer depend on any individual's form on the day.",
+        "The first layer of AI intervention is the briefing itself: consultants simply pour in their existing thoughts and materials, and the AI proactively clarifies what is missing — who is this page for, what argument should it support, where is the data — turning a vague request into a structured brief both sides confirm. Unclear communication is the root of rework, so clarity happens before any work begins.",
+        "Once the brief is confirmed, generation begins: the AI organizes the narrative argument-first, expanding the consultants' existing insights into a page that is clearly structured, logically rigorous, and content-rich — layout automatically aligned to the corporate template library, fully editable throughout. It doesn't finish the work for people; it lets them start refining from an 80-point draft.",
+        "Human judgment is explicitly positioned: the core argument is decided by the consultant, high-value pages are flagged for human confirmation, layout options are chosen by people rather than the AI, and the final output is checked by a designer. Linfeng led the product concept, service model, and PoC roadmap end to end; its value lies in repeatability — design throughput and delivery consistency no longer depend on any individual's form on the day.",
       ],
     },
     {
