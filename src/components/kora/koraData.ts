@@ -38,6 +38,7 @@ export interface Candidate {
   id: string;
   initials: string;
   tint: string; // avatar background
+  photo: string; // profile pic
   name: string;
   loc: string;
   exp: string;
@@ -48,35 +49,36 @@ export interface Candidate {
 
 export const CANDIDATES: Candidate[] = [
   {
-    id: 'c1', initials: 'WC', tint: '#4F46E5', name: 'Wei Chen', loc: 'Shanghai, CN', exp: '6 yrs',
+    id: 'c1', initials: 'WC', tint: '#4F46E5', photo: 'images/avatars/c1.jpg', name: 'Wei Chen', loc: 'Shanghai, CN', exp: '6 yrs',
     summary: 'Full-stack engineer, 4 yrs React — led a cross-border e-commerce rebuild.',
     tags: ['React', 'TypeScript', 'Node'], score: 90,
   },
   {
-    id: 'c2', initials: 'AB', tint: '#0EA5E9', name: 'Amanda Bai', loc: 'Beijing, CN', exp: '5 yrs',
+    id: 'c2', initials: 'AB', tint: '#0EA5E9', photo: 'images/avatars/c2.jpg', name: 'Amanda Bai', loc: 'Beijing, CN', exp: '5 yrs',
     summary: 'Frontend lead shipping fintech dashboards for EU markets, fluent English.',
     tags: ['React', 'GraphQL', 'Design Sys'], score: 86,
   },
   {
-    id: 'c3', initials: 'CW', tint: '#16A34A', name: 'Corey Wang', loc: 'Hangzhou, CN', exp: '7 yrs',
+    id: 'c3', initials: 'CW', tint: '#16A34A', photo: 'images/avatars/c3.jpg', name: 'Corey Wang', loc: 'Hangzhou, CN', exp: '7 yrs',
     summary: 'Ex-Alibaba — deep WebPerf track record, 3 yrs on US-remote teams.',
     tags: ['React', 'Next.js', 'WebPerf'], score: 85,
   },
   {
-    id: 'c4', initials: 'LT', tint: '#8B5CF6', name: 'Lily Tang', loc: 'Chengdu, CN', exp: '4 yrs',
+    id: 'c4', initials: 'LT', tint: '#8B5CF6', photo: 'images/avatars/c4.jpg', name: 'Lily Tang', loc: 'Chengdu, CN', exp: '4 yrs',
     summary: 'Strong UI craft; limited large-scale app experience so far.',
     tags: ['React', 'CSS', 'Figma'], score: 74,
   },
 ];
 
 export const REPLACEMENT: Candidate = {
-  id: 'c5', initials: 'JL', tint: '#E11D74', name: 'Jiale Li', loc: 'Shenzhen, CN', exp: '5 yrs',
+  id: 'c5', initials: 'JL', tint: '#E11D74', photo: 'images/avatars/c5.jpg', name: 'Jiale Li', loc: 'Shenzhen, CN', exp: '5 yrs',
   summary: 'Scaled design-engineering at a US SaaS, remote-first teams.',
   tags: ['React', 'TypeScript', 'Node'], score: 84,
 };
 
 export const PROFILE = {
   name: 'Wei Chen',
+  photo: 'images/avatars/c1.jpg',
   role: 'Senior Frontend Engineer',
   bars: [
     { label: 'Hard Skills', v: 92 },

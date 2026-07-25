@@ -3,7 +3,7 @@ import {
   Search, Users, Briefcase, BarChart3, Radar as RadarIcon, FileUp, MessageSquare,
   Sparkles, Check, ChevronRight, X, SendHorizonal, Mic,
 } from 'lucide-react';
-import { RadarCard, UploadCard, TrackerRow } from './KoraBoard';
+import { RadarCard, UploadCard, TrackerRow, Avatar } from './KoraBoard';
 import {
   K, FONT, CANDIDATES, REPLACEMENT, BANNER, TRACKER, CHAT,
   EMPLOYER_NAV, SEEKER_NAV,
@@ -48,16 +48,7 @@ function EmpCard({
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        <span
-          style={{
-            width: 34, height: 34, borderRadius: 17, flexShrink: 0,
-            background: `${c.tint}1E`, color: c.tint,
-            display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: 12, fontWeight: 700, fontFamily: FONT,
-          }}
-        >
-          {c.initials}
-        </span>
+        <Avatar photo={c.photo} initials={c.initials} tint={c.tint} size={34} />
         <div style={{ minWidth: 0 }}>
           <div style={{ fontSize: 13, fontWeight: 600, color: K.textHi, fontFamily: FONT, whiteSpace: 'nowrap' }}>{c.name}</div>
           <div style={{ fontSize: 10, color: K.textLow, fontFamily: FONT }}>{c.loc} · Exp {c.exp}</div>
@@ -543,16 +534,7 @@ export default function KoraInteractive() {
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <span
-                  style={{
-                    width: 38, height: 38, borderRadius: 19,
-                    background: `${drawer.tint}1E`, color: drawer.tint,
-                    display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                    fontSize: 13, fontWeight: 700, fontFamily: FONT,
-                  }}
-                >
-                  {drawer.initials}
-                </span>
+                <Avatar photo={drawer.photo} initials={drawer.initials} tint={drawer.tint} size={38} />
                 <div>
                   <div style={{ fontSize: 13.5, fontWeight: 600, color: K.textHi, fontFamily: FONT }}>{drawer.name}</div>
                   <div style={{ fontSize: 10, color: K.textMid, fontFamily: FONT }}>{drawer.loc} · Exp {drawer.exp}</div>

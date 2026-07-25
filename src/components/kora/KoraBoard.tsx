@@ -42,6 +42,42 @@ function cursorAt(p: number) {
   return CURSOR_KEYS[CURSOR_KEYS.length - 1];
 }
 
+/* ---------- shared avatar: real profile pic, initials fallback ---------- */
+
+export function Avatar({
+  photo, initials, tint, size,
+}: {
+  photo?: string; initials: string; tint: string; size: number;
+}) {
+  const half = size / 2;
+  if (photo) {
+    return (
+      <img
+        src={photo}
+        alt={initials}
+        loading="lazy"
+        style={{
+          width: size, height: size, borderRadius: half, flexShrink: 0,
+          objectFit: 'cover', objectPosition: 'center top',
+          display: 'block', background: `${tint}1E`,
+        }}
+      />
+    );
+  }
+  return (
+    <span
+      style={{
+        width: size, height: size, borderRadius: half, flexShrink: 0,
+        background: `${tint}1E`, color: tint,
+        display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+        fontSize: size * 0.36, fontWeight: 700, fontFamily: FONT,
+      }}
+    >
+      {initials}
+    </span>
+  );
+}
+
 /* ---------- candidate card ---------- */
 
 function CandidateCard({
@@ -73,16 +109,7 @@ function CandidateCard({
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        <span
-          style={{
-            width: 34, height: 34, borderRadius: 17, flexShrink: 0,
-            background: `${c.tint}1E`, color: c.tint,
-            display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: 12, fontWeight: 700, fontFamily: FONT,
-          }}
-        >
-          {c.initials}
-        </span>
+        <Avatar photo={c.photo} initials={c.initials} tint={c.tint} size={34} />
         <div style={{ minWidth: 0 }}>
           <div style={{ fontSize: 13, fontWeight: 600, color: K.textHi, fontFamily: FONT, whiteSpace: 'nowrap' }}>{c.name}</div>
           <div style={{ fontSize: 10, color: K.textLow, fontFamily: FONT }}>{c.loc} · Exp {c.exp}</div>
@@ -163,16 +190,7 @@ function ProfileDrawer({ p }: { p: number }) {
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        <span
-          style={{
-            width: 38, height: 38, borderRadius: 19,
-            background: 'rgba(79,70,229,0.12)', color: K.indigo,
-            display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: 13, fontWeight: 700, fontFamily: FONT,
-          }}
-        >
-          CW
-        </span>
+        <Avatar photo={PROFILE.photo} initials="WC" tint={K.indigo} size={38} />
         <div>
           <div style={{ fontSize: 13.5, fontWeight: 600, color: K.textHi, fontFamily: FONT }}>{PROFILE.name}</div>
           <div style={{ fontSize: 10, color: K.textMid, fontFamily: FONT }}>{PROFILE.role}</div>
