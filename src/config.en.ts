@@ -221,7 +221,7 @@ export const experienceConfig: ExperienceConfig = {
 
 export const footerConfig: FooterConfig = {
   visionText:
-    "Eight years in, the feedback I value most is never about being \u201Cbeautiful\u201D — it is the user's quiet \u201Coh, of course.\u201D If you are building products meant to be truly used, I would love to hear from you.",
+    "Eight years in, the feedback I value most is never about being “beautiful” — it is the user's quiet “oh, of course.” If you are building products meant to be truly used, I would love to hear from you.",
   brandName: "HUA LINFENG",
   columns: [
     {
@@ -263,7 +263,7 @@ export const copilotShowcaseConfig: CopilotShowcaseConfig = {
   caption: "Scroll to watch the AI triage alerts and draft explainable tuning advice — every recommendation shows its reasoning.",
   scenes: [
     "Alerts stream in and triage themselves by severity.",
-    "One tap on \u201CResolve\u201D — the copilot starts investigating.",
+    "One tap on “Resolve” — the copilot starts investigating.",
     "Process curves, similar cases, material windows — pulled at once.",
     "Every recommendation shows its evidence, scope, and risks.",
     "Operators can push back — and get a verifiable answer.",
@@ -282,6 +282,20 @@ export const briefingShowcaseConfig: CopilotShowcaseConfig = {
     "High-value pages are flagged for human review.",
     "Layout A or B — a person chooses, not the AI.",
     "Confirmed. Export a first draft that stays fully editable.",
+  ],
+}
+
+export const koraShowcaseConfig: CopilotShowcaseConfig = {
+  sectionLabel: "LIVE DEMO",
+  title: "Nora, matching across borders",
+  caption: "One last scroll — the employer's pick first, then the seeker's side of the same match.",
+  scenes: [
+    "One JD in — the AI searches the global talent pool.",
+    "Candidates arrive ranked — the score is the AI's confidence.",
+    "Open, reject — every judgment teaches the model.",
+    "On the other side: a seeker sees their competitiveness first.",
+    "Kora has already sent 10+ applications on their behalf.",
+    "The conversation continues — offers are on the way.",
   ],
 }
 
