@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { X, Send, Sparkles, Copy, Check, Mail, MessageCircle, Phone, Maximize2, Minimize2 } from 'lucide-react';
+import { X, Send, Sparkles, Copy, Check, Mail, Phone, Maximize2, Minimize2 } from 'lucide-react';
 import { useConfigs, useLang } from '../i18n';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { lenisStore } from '../lib/lenis';
 import { Markdown } from '../lib/markdown';
+import WeChatIcon from './icons/WeChatIcon';
 
 interface Msg {
   role: 'user' | 'assistant';
@@ -587,7 +588,7 @@ export default function ChatWidget() {
                         ? Mail
                         : entry.href?.startsWith('tel:')
                           ? Phone
-                          : MessageCircle;
+                          : WeChatIcon;
                       const key = entry.text;
                       return (
                         <button

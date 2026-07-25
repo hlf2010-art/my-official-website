@@ -1,13 +1,14 @@
 import { useConfigs, useLang } from '../i18n';
-import { Mail, Phone, MessageCircle, Linkedin, Dribbble, ArrowUpRight, ArrowUp, Sparkles } from 'lucide-react';
+import { Mail, Phone, Linkedin, Dribbble, ArrowUpRight, ArrowUp, Sparkles } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import WeChatIcon from '../components/icons/WeChatIcon';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { openLinfengChat } from '../components/ChatWidget';
 
-function pickEntryIcon(text: string, href?: string): LucideIcon | null {
+function pickEntryIcon(text: string, href?: string): LucideIcon | typeof WeChatIcon | null {
   if (href && href.startsWith('mailto:')) return Mail;
   if (href && href.startsWith('tel:')) return Phone;
-  if (text.includes('微信') || /wechat/i.test(text)) return MessageCircle;
+  if (text.includes('微信') || /wechat/i.test(text)) return WeChatIcon;
   if (/linkedin/i.test(text)) return Linkedin;
   if (/dribbble/i.test(text)) return Dribbble;
   if (href) return ArrowUpRight;
