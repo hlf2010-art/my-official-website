@@ -266,7 +266,7 @@ export const footerConfig: FooterConfig = {
     },
     {
       heading: "Based in",
-      entries: [{ text: "Shanghai, China\nBFA Industrial Design, CCA\nMinor in Interaction Design" }],
+      entries: [{ text: "Shanghai, China\nHigh school & college in the US\nBFA Industrial Design, CCA · Minor in Interaction Design" }],
     },
   ],
   copyright: "© 2026 HUA LINFENG · 华临风",

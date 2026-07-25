@@ -393,7 +393,7 @@ export const footerConfig: FooterConfig = {
     },
     {
       heading: "驻地",
-      entries: [{ text: "中国 · 上海\nCCA 工业设计学士\n辅修交互设计" }],
+      entries: [{ text: "中国 · 上海\n高中与本科均在美国就读\nCCA 工业设计学士 · 辅修交互设计" }],
     },
   ],
   copyright: "© 2026 HUA LINFENG · 华临风",
