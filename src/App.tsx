@@ -40,10 +40,27 @@ function App() {
 
   /* Bridge for the AI twin's navigate actions: open a project detail page or
    * scroll to a home section (works from both the home and detail views). */
+  const breatheHighlight = (el: HTMLElement) => {
+    const computed = getComputedStyle(el);
+    const prevInlinePos = el.style.position;
+    if (computed.position === 'static') el.style.position = 'relative';
+    const overlay = document.createElement('div');
+    overlay.className = 'section-breathe';
+    el.appendChild(overlay);
+    overlay.addEventListener('animationend', () => {
+      overlay.remove();
+      if (computed.position === 'static') el.style.position = prevInlinePos;
+    });
+  };
+
   useEffect(() => {
     const scrollToSection = (id: string) => {
       const el = document.getElementById(id);
-      if (el) lenisRef.current?.scrollTo(el as HTMLElement, { duration: 1.5 });
+      if (el)
+        lenisRef.current?.scrollTo(el as HTMLElement, {
+          duration: 1.5,
+          onComplete: () => breatheHighlight(el as HTMLElement),
+        });
     };
     const onOpenProject = (e: Event) => {
       const id = (e as CustomEvent<string>).detail;
@@ -78,7 +95,12 @@ function App() {
         requestAnimationFrame(() => {
           lenisRef.current?.resize();
           const el = document.getElementById(section);
-          if (el) lenisRef.current?.scrollTo(el as HTMLElement, { duration: 1.5, force: true });
+          if (el)
+            lenisRef.current?.scrollTo(el as HTMLElement, {
+              duration: 1.5,
+              force: true,
+              onComplete: () => breatheHighlight(el as HTMLElement),
+            });
         });
       });
       return;

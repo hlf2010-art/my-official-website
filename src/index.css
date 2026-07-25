@@ -282,6 +282,42 @@
   border-color: rgba(48, 176, 208, 0.7);
 }
 
+/* Section landing highlight — one and a half breaths after AI-guided
+ * navigation scrolls a section into place */
+@keyframes sectionBreathe {
+  0% {
+    opacity: 0;
+  }
+  22% {
+    opacity: 1;
+  }
+  52% {
+    opacity: 0.3;
+  }
+  76% {
+    opacity: 0.65;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.section-breathe {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(48, 176, 208, 0.5),
+    inset 0 0 64px rgba(48, 176, 208, 0.07);
+  animation: sectionBreathe 2.2s cubic-bezier(0.37, 0, 0.63, 1) forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .section-breathe {
+    animation-duration: 0.6s;
+  }
+}
+
 /* Mobile nav overlay */
 @keyframes navOverlayIn {
   from {
