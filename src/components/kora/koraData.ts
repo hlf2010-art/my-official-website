@@ -1,0 +1,131 @@
+/* Design tokens & script for the Nora cross-border hiring showcase —
+   the portfolio's only LIGHT-themed product: pale blue-gray surfaces,
+   white cards, indigo primary, semantic green/blue/purple/gray states */
+
+export const K = {
+  bgTop: '#EDF1F8',
+  bgBottom: '#DDE4F1',
+  card: '#FFFFFF',
+  cardSoft: '#F5F7FC',
+  border: '#E3E8F2',
+  borderSoft: 'rgba(30,41,59,0.06)',
+  textHi: '#1E293B',
+  textMid: '#64748B',
+  textLow: '#9AA5B8',
+  indigo: '#4F46E5',
+  indigoDeep: '#3730A3',
+  indigoDim: 'rgba(79,70,229,0.08)',
+  nav: '#282362',
+  navDeep: '#1E1A4E',
+  navText: '#BDB9EE',
+  green: '#16A34A',
+  greenDim: 'rgba(22,163,74,0.1)',
+  blue: '#3B82F6',
+  blueDim: 'rgba(59,130,246,0.1)',
+  purple: '#8B5CF6',
+  purpleDim: 'rgba(139,92,246,0.1)',
+  gray: '#8A93A6',
+  grayDim: 'rgba(138,147,166,0.14)',
+};
+
+export const FONT = `'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif`;
+
+/* ---------- employer side ---------- */
+
+export const SEARCH_TEXT = 'Senior Frontend Engineer';
+
+export interface Candidate {
+  id: string;
+  initials: string;
+  tint: string; // avatar background
+  name: string;
+  loc: string;
+  exp: string;
+  summary: string;
+  tags: string[];
+  score: number;
+}
+
+export const CANDIDATES: Candidate[] = [
+  {
+    id: 'c1', initials: 'CW', tint: '#4F46E5', name: 'Chen Wei', loc: 'Shanghai', exp: '6 yrs',
+    summary: 'Full-stack engineer, 4 yrs React — led a cross-border e-commerce rebuild.',
+    tags: ['React', 'TypeScript', 'Node'], score: 90,
+  },
+  {
+    id: 'c2', initials: 'AO', tint: '#0EA5E9', name: 'Amara Osei', loc: 'Lagos', exp: '5 yrs',
+    summary: 'Frontend lead shipping fintech dashboards for EU markets.',
+    tags: ['React', 'GraphQL', 'Design Sys'], score: 86,
+  },
+  {
+    id: 'c3', initials: 'LM', tint: '#16A34A', name: 'Lucas Meyer', loc: 'Berlin', exp: '7 yrs',
+    summary: 'Ex-Zalando — deep performance-optimization track record.',
+    tags: ['React', 'Next.js', 'WebPerf'], score: 82,
+  },
+  {
+    id: 'c4', initials: 'SR', tint: '#8B5CF6', name: 'Sofia Rossi', loc: 'Milan', exp: '4 yrs',
+    summary: 'Strong UI craft; limited large-scale app experience so far.',
+    tags: ['React', 'CSS', 'Figma'], score: 74,
+  },
+];
+
+export const REPLACEMENT: Candidate = {
+  id: 'c5', initials: 'DR', tint: '#E11D74', name: 'Diego Ramírez', loc: 'Mexico City', exp: '5 yrs',
+  summary: 'Scaled design-engineering at a US SaaS, remote-first teams.',
+  tags: ['React', 'TypeScript', 'Node'], score: 84,
+};
+
+export const PROFILE = {
+  name: 'Chen Wei',
+  role: 'Senior Frontend Engineer',
+  bars: [
+    { label: 'Hard Skills', v: 92 },
+    { label: 'Soft Skills', v: 85 },
+    { label: 'Global Readiness', v: 88 },
+  ],
+  meta: 'GMT+8 · $85/h · Available in 2 weeks',
+  cta: 'Invite to Interview',
+};
+
+export const TOAST = 'Preference recorded — recommendations will improve';
+
+/* ---------- seeker side ---------- */
+
+export const RADAR = {
+  axes: ['Hard Skills', 'Soft Skills', 'Global Readiness'],
+  values: [0.9, 0.78, 0.84],
+  score: 86,
+};
+
+export const FILES = [
+  { name: 'My Resume.pdf', meta: '2.4 MB · Updated 2d ago' },
+  { name: 'Portfolio_v3.pdf', meta: '18 MB · Updated 1w ago' },
+];
+
+export const BANNER = 'Kora AI has automatically applied to 10+ jobs on your behalf!';
+
+export interface TrackRow {
+  title: string;
+  company: string;
+  rate: string;
+  status: string;
+  tone: 'green' | 'purple' | 'gray';
+  time: string;
+}
+
+export const TRACKER: TrackRow[] = [
+  { title: 'Frontend Engineer', company: 'AI Startup · SF', rate: '$300/h', status: 'Confirmed interview', tone: 'green', time: 'Applied 2d ago' },
+  { title: 'Growth Marketer', company: 'Global DTC Brand', rate: '$100/h', status: 'Awaiting Response', tone: 'purple', time: 'Applied 5d ago' },
+  { title: 'E-commerce Specialist', company: 'Global Chain', rate: '—', status: 'Application Failed', tone: 'gray', time: 'Applied 1w ago' },
+];
+
+export const CHAT = {
+  question: 'What roles fit me best right now?',
+  answer:
+    "Based on your Skill Map, senior frontend roles at global startups are your sweet spot. I've queued 12 new matches — 3 offer full remote with visa sponsorship.",
+  disclaimer: 'Kora can make mistakes. Check important info.',
+};
+
+/* sidebar nav — crossfades between the two halves */
+export const EMPLOYER_NAV = ['AI Recommended', 'Your Jobs', 'Hiring Status'];
+export const SEEKER_NAV = ['Skill Map', 'Applications', 'Kora Chat'];
