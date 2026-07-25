@@ -226,14 +226,14 @@ export const galleryConfig: GalleryConfig = {
       subtitle: "同一份简历，两端的命运。",
       meta: [
         { label: "角色", value: "产品体验设计" },
-        { label: "客户", value: "跨境招聘初创 · Nora" },
+        { label: "客户", value: "跨境技术招聘初创 · Nora" },
         { label: "领域", value: "双边平台 · AI 匹配" },
         { label: "成果", value: "双边核心体验从 0 到 1 落地" },
       ],
       paragraphs: [
-        "Nora 想解决的是跨境招聘里的匹配效率：雇主找不到合适的全球人才，求职者的简历石沉大海。双边平台的设计难点在于——两端的体验必须同时成立，任何一端失衡，另一端的供给就会枯竭。",
+        "Nora 想解决的是海外技术岗招聘里的匹配效率：海外雇主很难触达合适的中国技术人才，而求职者的简历往往石沉大海。双边平台的设计难点在于——两端的体验必须同时成立，任何一端失衡，另一端的供给就会枯竭。",
         "雇主端，我围绕「可解释的匹配」设计：每位候选人都附带匹配分与依据，雇主可以查看档案，也可以一键否决——每一次否决都在回流训练推荐模型。招聘漏斗（已邀请 / 待回复 / 不合适）第一次变得实时可见。",
-        "求职者端，核心是让等待变得透明：Skill Map 竞争力雷达让人看清自己的位置，Kora 自动代投并追踪每份申请的状态，职业 Agent 则把「海投」变成一场有方向的对话。",
+        "求职者端，核心是让等待变得透明：Skill Map 竞争力雷达让人看清自己的位置，Nora 自动代投并追踪每份申请的状态，职业 Agent 则把「海投」变成一场有方向的对话。",
       ],
     },
     {
@@ -398,7 +398,7 @@ export const footerConfig: FooterConfig = {
 export const projectDetailConfig: ProjectDetailConfig = {
   backLabel: "← 返回",
   demoLabel: "交互式 Demo · 点击预警卡片或输入问题试试",
-  koraDemoLabel: "交互式 Demo · 打开候选人档案，或和 Kora 聊聊",
+  koraDemoLabel: "交互式 Demo · 打开候选人档案，或和 Nora 聊聊",
 }
 
 export const copilotShowcaseConfig: CopilotShowcaseConfig = {
@@ -434,11 +434,11 @@ export const koraShowcaseConfig: CopilotShowcaseConfig = {
   title: "跨境招聘云，正在匹配",
   caption: "最后一次滚动——前半场看雇主如何挑人，后半场看求职者如何被看见。",
   scenes: [
-    "一份 JD 输入，AI 开始在全球人才库里检索。",
+    "一份海外 JD 输入，AI 开始检索中国技术人才库。",
     "候选人按匹配度排序——分数，就是 AI 的把握。",
     "点开、否决，每一次判断都在教它变得更准。",
     "平台的另一端：求职者先看清自己的竞争力。",
-    "Kora 已经替他投出了 10+ 份申请。",
+    "Nora 已经替他投出了 10+ 份申请。",
     "对话还在继续，offer 在路上。",
   ],
 }

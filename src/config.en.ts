@@ -102,14 +102,14 @@ export const galleryConfig: GalleryConfig = {
       subtitle: "One résumé, two destinies.",
       meta: [
         { label: "Role", value: "Product Experience Design" },
-        { label: "Client", value: "Cross-border hiring startup · Nora" },
+        { label: "Client", value: "Global tech-hiring startup · Nora" },
         { label: "Domain", value: "Two-sided Platform · AI Matching" },
         { label: "Outcome", value: "Core two-sided experience, 0→1" },
       ],
       paragraphs: [
-        "Nora set out to fix matching efficiency in cross-border hiring: employers couldn't find the right global talent, and seekers' résumés vanished into silence. The hard part of a two-sided platform is that both experiences must hold at once — imbalance on one side starves the other of supply.",
+        "Nora set out to fix matching efficiency in overseas tech hiring: employers abroad struggled to reach the right Chinese tech talent, and seekers' résumés vanished into silence. The hard part of a two-sided platform is that both experiences must hold at once — imbalance on one side starves the other of supply.",
         "On the employer side, I designed around explainable matching: every candidate arrives with a match score and its reasoning. Employers can open a profile or reject with one tap — every rejection flows back to train the recommendation model. For the first time, the hiring funnel (invited / pending / not a fit) is visible in real time.",
-        "On the seeker side, the goal was to make waiting transparent: a Skill Map radar shows people where they stand, Kora auto-applies and tracks every application's state, and the career agent turns spray-and-pray into a directed conversation.",
+        "On the seeker side, the goal was to make waiting transparent: a Skill Map radar shows people where they stand, Nora auto-applies and tracks every application's state, and the career agent turns spray-and-pray into a directed conversation.",
       ],
     },
     {
@@ -274,7 +274,7 @@ export const footerConfig: FooterConfig = {
 export const projectDetailConfig: ProjectDetailConfig = {
   backLabel: "← Back",
   demoLabel: "Interactive demo — click an alert or ask something",
-  koraDemoLabel: "Interactive demo — open a candidate profile, or chat with Kora",
+  koraDemoLabel: "Interactive demo — open a candidate profile, or chat with Nora",
 }
 
 export const copilotShowcaseConfig: CopilotShowcaseConfig = {
@@ -310,11 +310,11 @@ export const koraShowcaseConfig: CopilotShowcaseConfig = {
   title: "Nora, matching across borders",
   caption: "One last scroll — the employer's pick first, then the seeker's side of the same match.",
   scenes: [
-    "One JD in — the AI searches the global talent pool.",
+    "One overseas JD in — the AI searches China's tech talent pool.",
     "Candidates arrive ranked — the score is the AI's confidence.",
     "Open, reject — every judgment teaches the model.",
     "On the other side: a seeker sees their competitiveness first.",
-    "Kora has already sent 10+ applications on their behalf.",
+    "Nora has already sent 10+ applications on their behalf.",
     "The conversation continues — offers are on the way.",
   ],
 }

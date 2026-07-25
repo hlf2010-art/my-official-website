@@ -48,35 +48,35 @@ export interface Candidate {
 
 export const CANDIDATES: Candidate[] = [
   {
-    id: 'c1', initials: 'CW', tint: '#4F46E5', name: 'Chen Wei', loc: 'Shanghai', exp: '6 yrs',
+    id: 'c1', initials: 'WC', tint: '#4F46E5', name: 'Wei Chen', loc: 'Shanghai, CN', exp: '6 yrs',
     summary: 'Full-stack engineer, 4 yrs React — led a cross-border e-commerce rebuild.',
     tags: ['React', 'TypeScript', 'Node'], score: 90,
   },
   {
-    id: 'c2', initials: 'AO', tint: '#0EA5E9', name: 'Amara Osei', loc: 'Lagos', exp: '5 yrs',
-    summary: 'Frontend lead shipping fintech dashboards for EU markets.',
+    id: 'c2', initials: 'AB', tint: '#0EA5E9', name: 'Amanda Bai', loc: 'Beijing, CN', exp: '5 yrs',
+    summary: 'Frontend lead shipping fintech dashboards for EU markets, fluent English.',
     tags: ['React', 'GraphQL', 'Design Sys'], score: 86,
   },
   {
-    id: 'c3', initials: 'LM', tint: '#16A34A', name: 'Lucas Meyer', loc: 'Berlin', exp: '7 yrs',
-    summary: 'Ex-Zalando — deep performance-optimization track record.',
-    tags: ['React', 'Next.js', 'WebPerf'], score: 82,
+    id: 'c3', initials: 'CW', tint: '#16A34A', name: 'Corey Wang', loc: 'Hangzhou, CN', exp: '7 yrs',
+    summary: 'Ex-Alibaba — deep WebPerf track record, 3 yrs on US-remote teams.',
+    tags: ['React', 'Next.js', 'WebPerf'], score: 85,
   },
   {
-    id: 'c4', initials: 'SR', tint: '#8B5CF6', name: 'Sofia Rossi', loc: 'Milan', exp: '4 yrs',
+    id: 'c4', initials: 'LT', tint: '#8B5CF6', name: 'Lily Tang', loc: 'Chengdu, CN', exp: '4 yrs',
     summary: 'Strong UI craft; limited large-scale app experience so far.',
     tags: ['React', 'CSS', 'Figma'], score: 74,
   },
 ];
 
 export const REPLACEMENT: Candidate = {
-  id: 'c5', initials: 'DR', tint: '#E11D74', name: 'Diego Ramírez', loc: 'Mexico City', exp: '5 yrs',
+  id: 'c5', initials: 'JL', tint: '#E11D74', name: 'Jiale Li', loc: 'Shenzhen, CN', exp: '5 yrs',
   summary: 'Scaled design-engineering at a US SaaS, remote-first teams.',
   tags: ['React', 'TypeScript', 'Node'], score: 84,
 };
 
 export const PROFILE = {
-  name: 'Chen Wei',
+  name: 'Wei Chen',
   role: 'Senior Frontend Engineer',
   bars: [
     { label: 'Hard Skills', v: 92 },
@@ -102,7 +102,7 @@ export const FILES = [
   { name: 'Portfolio_v3.pdf', meta: '18 MB · Updated 1w ago' },
 ];
 
-export const BANNER = 'Kora AI has automatically applied to 10+ jobs on your behalf!';
+export const BANNER = 'Nora AI has automatically applied to 10+ jobs on your behalf!';
 
 export interface TrackRow {
   title: string;
@@ -115,17 +115,17 @@ export interface TrackRow {
 
 export const TRACKER: TrackRow[] = [
   { title: 'Frontend Engineer', company: 'AI Startup · SF', rate: '$300/h', status: 'Confirmed interview', tone: 'green', time: 'Applied 2d ago' },
-  { title: 'Growth Marketer', company: 'Global DTC Brand', rate: '$100/h', status: 'Awaiting Response', tone: 'purple', time: 'Applied 5d ago' },
-  { title: 'E-commerce Specialist', company: 'Global Chain', rate: '—', status: 'Application Failed', tone: 'gray', time: 'Applied 1w ago' },
+  { title: 'Backend Engineer', company: 'Fintech · London', rate: '$240/h', status: 'Awaiting Response', tone: 'purple', time: 'Applied 5d ago' },
+  { title: 'ML Engineer', company: 'SaaS · Berlin', rate: '—', status: 'Application Failed', tone: 'gray', time: 'Applied 1w ago' },
 ];
 
 export const CHAT = {
   question: 'What roles fit me best right now?',
   answer:
-    "Based on your Skill Map, senior frontend roles at global startups are your sweet spot. I've queued 12 new matches — 3 offer full remote with visa sponsorship.",
-  disclaimer: 'Kora can make mistakes. Check important info.',
+    "Based on your Skill Map, senior frontend roles at overseas startups are your sweet spot. I've queued 12 new matches — 3 offer full remote with visa sponsorship.",
+  disclaimer: 'Nora can make mistakes. Check important info.',
 };
 
 /* sidebar nav — crossfades between the two halves */
 export const EMPLOYER_NAV = ['AI Recommended', 'Your Jobs', 'Hiring Status'];
-export const SEEKER_NAV = ['Skill Map', 'Applications', 'Kora Chat'];
+export const SEEKER_NAV = ['Skill Map', 'Applications', 'Nora Chat'];

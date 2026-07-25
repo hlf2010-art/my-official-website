@@ -281,7 +281,7 @@ export function RadarCard({ p }: { p: number }) {
             whiteSpace: 'nowrap',
           }}
         >
-          <Sparkles size={10} /> Improve with Kora
+          <Sparkles size={10} /> Improve with Nora
         </span>
       </div>
     </div>
@@ -423,7 +423,7 @@ function ChatSheet({ p }: { p: number }) {
         </span>
         <div>
           <div style={{ fontSize: 12, fontWeight: 600, color: K.textHi, fontFamily: FONT }}>
-            Meet <span style={{ color: K.indigo }}>Kora</span> — Your AI Career Agent
+            Meet <span style={{ color: K.indigo }}>Nora</span> — Your AI Career Agent
           </div>
           <div style={{ fontSize: 9, color: K.textLow, fontFamily: FONT }}>The more you share, the better your matches</div>
         </div>
@@ -462,7 +462,7 @@ function ChatSheet({ p }: { p: number }) {
       </div>
       <div style={{ padding: '8px 14px 10px', borderTop: `1px solid ${K.border}` }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: K.cardSoft, borderRadius: 10, padding: '7px 12px' }}>
-          <span style={{ flex: 1, fontSize: 10.5, color: K.textLow, fontFamily: FONT }}>Ask Kora anything…</span>
+          <span style={{ flex: 1, fontSize: 10.5, color: K.textLow, fontFamily: FONT }}>Ask Nora anything…</span>
           <Mic size={12} color={K.textLow} />
           <SendHorizonal size={12} color={K.indigo} />
         </div>

@@ -179,7 +179,7 @@ export default function KoraInteractive() {
   const reply = (text: string): string => {
     if (/remote|visa|sponsor|role|match|fit/i.test(text)) return CHAT.answer;
     if (/score|improve|skill|radar/i.test(text))
-      return 'Your Hard Skills are strong (90). The fastest lift is Global Readiness — add a timezone-overlap note and a 60-second English intro video to your profile. Kora can draft both for you.';
+      return 'Your Hard Skills are strong (90). The fastest lift is Global Readiness — add a timezone-overlap note and a 60-second English intro video to your profile. Nora can draft both for you.';
     if (/interview|status|application|track/i.test(text))
       return 'You have 1 confirmed interview (Frontend Engineer · AI Startup), 1 application awaiting response, and 12 new matches queued. Want me to start interview prep?';
     return 'I can help with job matches, Skill Map improvements, interview prep, or application tracking — try one of the suggestions below.';
@@ -231,7 +231,7 @@ export default function KoraInteractive() {
           <span key={c} style={{ width: 10, height: 10, borderRadius: 5, background: c, opacity: 0.85 }} />
         ))}
         <span style={{ marginLeft: 10, fontSize: 11, color: K.textMid, letterSpacing: '0.08em' }}>
-          Nora · Cross-border Hiring
+          Nora · Global Tech Hiring
         </span>
         <div
           style={{
@@ -439,7 +439,7 @@ export default function KoraInteractive() {
                   </span>
                   <div>
                     <div style={{ fontSize: 12, fontWeight: 600, color: K.textHi, fontFamily: FONT }}>
-                      Meet <span style={{ color: K.indigo }}>Kora</span> — Your AI Career Agent
+                      Meet <span style={{ color: K.indigo }}>Nora</span> — Your AI Career Agent
                     </div>
                     <div style={{ fontSize: 9, color: K.textLow, fontFamily: FONT }}>The more you share, the better your matches</div>
                   </div>
@@ -465,7 +465,7 @@ export default function KoraInteractive() {
                       </div>
                     </div>
                   ))}
-                  {typing && <div style={{ fontSize: 10, color: K.textLow, fontFamily: FONT }}>Kora is typing…</div>}
+                  {typing && <div style={{ fontSize: 10, color: K.textLow, fontFamily: FONT }}>Nora is typing…</div>}
                   {msgs.length === 0 && (
                     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                       {['Find remote roles with visa sponsorship', 'How do I improve my score?', "What's my application status?"].map((s) => (
@@ -490,7 +490,7 @@ export default function KoraInteractive() {
                       value={input}
                       onChange={(e) => setInput(e.target.value)}
                       onKeyDown={(e) => e.key === 'Enter' && send()}
-                      placeholder="Ask Kora anything…"
+                      placeholder="Ask Nora anything…"
                       style={{
                         flex: 1, background: 'transparent', border: 'none', outline: 'none',
                         color: K.textHi, fontSize: 11, fontFamily: FONT, minWidth: 0,
