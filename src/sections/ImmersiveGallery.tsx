@@ -11,10 +11,15 @@ interface Props {
   onSelect: (id: string) => void;
 }
 
+/* These three already have scroll-driven live demos with their own CTAs —
+ * showing rectangular cards for them again would be redundant. */
+const LIVE_DEMO_IDS = ['manufacturing-copilot', 'briefing-agent', 'nora-hiring'];
+
 export default function ImmersiveGallery({ onSelect }: Props) {
   const { galleryConfig } = useConfigs();
   const textShadow = '0 2px 24px rgba(0,0,0,0.45)';
   const PROJECTS = galleryConfig.projects;
+  const archiveProjects = PROJECTS.filter((p) => !LIVE_DEMO_IDS.includes(p.id));
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const isMobile = useIsMobile();
 
@@ -76,15 +81,46 @@ export default function ImmersiveGallery({ onSelect }: Props) {
         <KoraShowcase onSelect={onSelect} />
       </div>
 
-      {/* Projects — asymmetric alternating layout on desktop, stacked on mobile */}
+      {/* Archive projects — the ones without live demos get the classic cards */}
       <div
         style={{
           position: 'relative',
           padding: '0 2rem',
-          marginTop: isMobile ? '8vh' : '12vh',
+          marginTop: isMobile ? '8vh' : '14vh',
         }}
       >
-        {PROJECTS.map((project, i) => {
+        {/* Archive sub-header */}
+        <div style={{ marginBottom: isMobile ? '5vh' : '8vh' }}>
+          <div
+            className="font-sans-body"
+            style={{
+              fontSize: 10,
+              letterSpacing: '0.25em',
+              color: 'rgba(255,255,255,0.55)',
+              textTransform: 'uppercase',
+              marginBottom: 14,
+              textShadow,
+            }}
+          >
+            {galleryConfig.archiveLabel}
+          </div>
+          <h3
+            className="font-serif-display"
+            style={{
+              fontSize: 'clamp(22px, 3vw, 36px)',
+              fontWeight: 200,
+              color: '#ffffff',
+              letterSpacing: '0.05em',
+              lineHeight: 1.2,
+              margin: 0,
+              textShadow,
+            }}
+          >
+            {galleryConfig.archiveTitle}
+          </h3>
+        </div>
+
+        {archiveProjects.map((project, i) => {
           const isLeft = i % 2 === 0;
           return (
             <div
@@ -97,10 +133,8 @@ export default function ImmersiveGallery({ onSelect }: Props) {
                   : i === 0
                     ? 0
                     : i === 1
-                      ? '-55vh'
-                      : i === 2
-                        ? '-20vh'
-                        : '-45vh',
+                      ? '-32vh'
+                      : '-14vh',
                 marginBottom: isMobile ? '12vh' : 0,
                 paddingLeft: isMobile ? 0 : isLeft ? '5vw' : '40vw',
                 paddingRight: isMobile ? 0 : isLeft ? '40vw' : '5vw',

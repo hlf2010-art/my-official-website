@@ -52,6 +52,8 @@ export interface ProjectData {
 export interface GalleryConfig {
   sectionLabel: string
   title: string
+  archiveLabel: string
+  archiveTitle: string
   projects: ProjectData[]
 }
 
@@ -179,6 +181,8 @@ export const philosophyConfig: PhilosophyConfig = {
 export const galleryConfig: GalleryConfig = {
   sectionLabel: "FEATURED WORKS / 精选作品",
   title: "作品",
+  archiveLabel: "MORE PROJECTS / 更多项目",
+  archiveTitle: "更多项目",
   projects: [
     {
       id: "manufacturing-copilot",

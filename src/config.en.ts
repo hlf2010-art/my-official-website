@@ -54,6 +54,8 @@ export const philosophyConfig: PhilosophyConfig = {
 export const galleryConfig: GalleryConfig = {
   sectionLabel: "FEATURED WORKS",
   title: "Works",
+  archiveLabel: "MORE PROJECTS",
+  archiveTitle: "More projects",
   projects: [
     {
       id: "manufacturing-copilot",
