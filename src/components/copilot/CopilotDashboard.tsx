@@ -572,7 +572,7 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
         </span>
       </div>
 
-      <div style={{ display: 'flex', minHeight: 460 }}>
+      <div style={{ display: 'flex', minHeight: 460, height: isMobile ? 780 : 720 }}>
         {/* stepper rail */}
         <div
           className="copilot-rail"
@@ -619,7 +619,7 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
 
           {/* alert row */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: 12 }}>
-            <div style={{
+            <div className="copilot-donut" style={{
               background: C.bgCard, border: `1px solid ${C.borderSoft}`, borderRadius: 12,
               padding: '14px 16px', gridRow: 'span 2', display: 'flex', flexDirection: 'column', gap: 12,
             }}>
@@ -631,7 +631,7 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
               <div style={{ fontSize: 10.5, color: C.textLow, marginTop: 'auto' }}>*請點擊右側預警卡片進行檢查</div>
             </div>
             {ALERTS.map((a, i) => (
-              <div key={a.id} style={{ position: 'relative' }}>
+              <div key={a.id} className={i >= 2 ? 'copilot-alert-opt' : undefined} style={{ position: 'relative' }}>
                 {((interactive && solved.has(a.id)) || (!interactive && a.id === 'a1' && doneP > 0.25)) && (
                   <span style={{
                     position: 'absolute', top: 8, right: 8, zIndex: 2,
@@ -650,15 +650,15 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
             ))}
           </div>
 
-          {/* conversation */}
-          {shownMsgs.length > 0 && (
+          {/* conversation — fixed-height zone, scrolls internally as the story plays */}
+          {(
             <div
               ref={scrollRef}
               className="copilot-chat-scroll"
               data-lenis-prevent
               style={{
                 display: 'flex', flexDirection: 'column', gap: 8,
-                maxHeight: 300, overflowY: 'auto',
+                flex: 1, minHeight: 0, overflowY: 'auto',
                 padding: '4px 2px',
               }}
             >
@@ -806,6 +806,8 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
         }
         @media (max-width: 720px) {
           .copilot-rail { display: none; }
+          .copilot-donut { display: none; }
+          .copilot-alert-opt { display: none; }
         }
       `}</style>
     </div>

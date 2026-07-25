@@ -436,6 +436,7 @@ function DecisionPanel({ p }: { p: number }) {
 
 export default function BriefingBoard({ progress = 1 }: { progress?: number }) {
   const p = progress;
+  const isMobile = useIsMobile();
   const frameP = ease(seg(p, 0, 0.08));
   const act1Out = 1 - seg(p, 0.4, 0.47);
   const act2In = seg(p, 0.43, 0.5);
@@ -555,35 +556,37 @@ export default function BriefingBoard({ progress = 1 }: { progress?: number }) {
             </div>
           </div>
 
-          {/* decision + export — flows below the stage */}
-          <DecisionPanel p={p} />
-          {exportP > 0 && (
-            <div
-              style={{
-                marginTop: 10,
-                display: 'flex', alignItems: 'center', gap: 12,
-                background: B.accentDim,
-                border: `1px solid ${B.accent}55`,
-                borderRadius: 12,
-                padding: '11px 16px',
-                opacity: exportP,
-                transform: `translateY(${(1 - exportP) * 16}px)`,
-              }}
-            >
-              <span style={{ fontSize: 12, color: B.textHi, fontFamily: FONT }}>{DECISION.exportReady}</span>
-              <span
+          {/* decision + export — fixed-height zone; the board never grows mid-scroll */}
+          <div style={{ height: isMobile ? 270 : 200, marginTop: 10 }}>
+            <DecisionPanel p={p} />
+            {exportP > 0 && (
+              <div
                 style={{
-                  marginLeft: 'auto',
-                  display: 'inline-flex', alignItems: 'center', gap: 6,
-                  fontSize: 12, fontFamily: FONT, fontWeight: 600,
-                  color: '#FFFFFF', background: B.green,
-                  borderRadius: 10, padding: '7px 16px', whiteSpace: 'nowrap',
+                  marginTop: 10,
+                  display: 'flex', alignItems: 'center', gap: 12,
+                  background: B.accentDim,
+                  border: `1px solid ${B.accent}55`,
+                  borderRadius: 12,
+                  padding: '11px 16px',
+                  opacity: exportP,
+                  transform: `translateY(${(1 - exportP) * 16}px)`,
                 }}
               >
-                {DECISION.exportCta} <Download size={13} />
-              </span>
-            </div>
-          )}
+                <span style={{ fontSize: 12, color: B.textHi, fontFamily: FONT }}>{DECISION.exportReady}</span>
+                <span
+                  style={{
+                    marginLeft: 'auto',
+                    display: 'inline-flex', alignItems: 'center', gap: 6,
+                    fontSize: 12, fontFamily: FONT, fontWeight: 600,
+                    color: '#FFFFFF', background: B.green,
+                    borderRadius: 10, padding: '7px 16px', whiteSpace: 'nowrap',
+                  }}
+                >
+                  {DECISION.exportCta} <Download size={13} />
+                </span>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
