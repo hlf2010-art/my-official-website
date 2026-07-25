@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import type { ProjectData } from '../config';
 import { useConfigs } from '../i18n';
 import { useIsMobile } from '../hooks/useIsMobile';
@@ -14,6 +15,15 @@ export default function ProjectDetail({ project, onBack }: Props) {
   const { projectDetailConfig } = useConfigs();
   const textShadow = '0 2px 24px rgba(0,0,0,0.45)';
   const isMobile = useIsMobile();
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 80);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   return (
     <div
@@ -31,13 +41,14 @@ export default function ProjectDetail({ project, onBack }: Props) {
           position: 'sticky',
           top: 0,
           zIndex: 20,
-          padding: '28px 4vw',
+          padding: isMobile ? '10px 5vw' : '12px 4vw',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          backdropFilter: 'blur(8px)',
-          WebkitBackdropFilter: 'blur(8px)',
-          background: 'rgba(5,10,15,0.25)',
+          transition: 'background-color 0.5s ease',
+          backdropFilter: scrolled ? 'blur(8px)' : 'none',
+          WebkitBackdropFilter: scrolled ? 'blur(8px)' : 'none',
+          backgroundColor: scrolled ? 'rgba(5,10,15,0.7)' : 'transparent',
         }}
       >
         <button
