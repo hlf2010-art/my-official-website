@@ -655,6 +655,7 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
             <div
               ref={scrollRef}
               className="copilot-chat-scroll"
+              data-lenis-prevent
               style={{
                 display: 'flex', flexDirection: 'column', gap: 10,
                 maxHeight: 300, overflowY: 'auto',
@@ -904,6 +905,7 @@ function InteractiveCopilot({
         {/* ===== left: live workbench ===== */}
         <div
           className="copilot-wb"
+          data-lenis-prevent
           style={{
             flex: '1 1 55%', minWidth: 0, padding: 18,
             display: 'flex', flexDirection: 'column', gap: 12,
@@ -1185,6 +1187,7 @@ function InteractiveCopilot({
           <div
             ref={scrollRef}
             className="copilot-agent-scroll"
+            data-lenis-prevent
             style={{
               flex: 1, minHeight: 0, overflowY: 'auto',
               display: 'flex', flexDirection: 'column', gap: 10,

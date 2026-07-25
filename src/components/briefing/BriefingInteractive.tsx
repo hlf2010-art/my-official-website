@@ -168,6 +168,7 @@ export default function BriefingInteractive() {
         <div
           ref={wbScrollRef}
           className="brix-wb"
+          data-lenis-prevent
           style={{
             flex: '1 1 55%', minWidth: 0, padding: 18,
             display: 'flex', flexDirection: 'column', gap: 12,
@@ -582,6 +583,7 @@ export default function BriefingInteractive() {
           <div
             ref={chatScrollRef}
             className="brix-agent-scroll"
+            data-lenis-prevent
             style={{
               flex: 1, minHeight: 0, overflowY: 'auto',
               display: 'flex', flexDirection: 'column', gap: 10,

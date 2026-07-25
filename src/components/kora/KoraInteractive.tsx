@@ -489,6 +489,7 @@ export default function KoraInteractive() {
         >
           <div
             className="kora-wb-scroll"
+            data-lenis-prevent
             style={{
               flex: 1, minHeight: 0, overflowY: 'auto',
               padding: '16px 16px 14px',
@@ -653,6 +654,7 @@ export default function KoraInteractive() {
           {drawer && (
             <div
               className="kora-drawer"
+              data-lenis-prevent
               style={{
                 position: 'absolute', top: 12, right: 12, bottom: 12, width: '44%',
                 ...glassLight,
@@ -810,6 +812,7 @@ export default function KoraInteractive() {
           <div
             ref={scrollRef}
             className="kora-agent-scroll"
+            data-lenis-prevent
             style={{
               flex: 1, minHeight: 0, overflowY: 'auto',
               display: 'flex', flexDirection: 'column', gap: 8,
