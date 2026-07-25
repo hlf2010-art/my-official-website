@@ -582,7 +582,7 @@ export default function KoraBoard({ progress = 1 }: { progress?: number }) {
   const typed = SEARCH_TEXT.slice(0, Math.round(SEARCH_TEXT.length * seg(p, 0.08, 0.18)));
   const screenA = 1 - seg(p, 0.7, 0.76);
   const screenB = seg(p, 0.72, 0.78);
-  const toastP = seg(p, 0.63, 0.68) * (1 - seg(p, 0.86, 0.92));
+  const toastP = seg(p, 0.63, 0.67) * (1 - seg(p, 0.7, 0.74));
   const bannerP = ease(seg(p, 0.835, 0.875));
   /* cursor with inertia — trails its target and leans into the direction
      of travel, like a real hand moving a mouse */
