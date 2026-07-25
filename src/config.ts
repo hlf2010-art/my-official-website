@@ -408,6 +408,20 @@ export const briefingShowcaseConfig: CopilotShowcaseConfig = {
   ],
 }
 
+export const koraShowcaseConfig: CopilotShowcaseConfig = {
+  sectionLabel: "LIVE DEMO / 动态演示",
+  title: "跨境招聘云，正在匹配",
+  caption: "最后一次滚动——前半场看雇主如何挑人，后半场看求职者如何被看见。",
+  scenes: [
+    "一份 JD 输入，AI 开始在全球人才库里检索。",
+    "候选人按匹配度排序——分数，就是 AI 的把握。",
+    "点开、否决，每一次判断都在教它变得更准。",
+    "平台的另一端：求职者先看清自己的竞争力。",
+    "Kora 已经替他投出了 10+ 份申请。",
+    "对话还在继续，offer 在路上。",
+  ],
+}
+
 export const interludeConfig: InterludeConfig = {
   kicker: "两个产品，同一条原则",
   lineA: "AI 起草，",
