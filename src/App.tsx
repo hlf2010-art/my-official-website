@@ -8,6 +8,7 @@ import Navigation from './components/Navigation';
 import ChatWidget from './components/ChatWidget';
 import HeroField from './sections/HeroField';
 import PhilosophyCarousel from './sections/PhilosophyCarousel';
+import PathConvergence from './sections/PathConvergence';
 import ImmersiveGallery from './sections/ImmersiveGallery';
 import MediumsGlossary from './sections/MediumsGlossary';
 import Experience from './sections/Experience';
@@ -187,6 +188,10 @@ function App() {
 
       <div id="philosophy" style={{ position: 'relative', zIndex: 2 }}>
         <PhilosophyCarousel />
+      </div>
+
+      <div id="path" style={{ position: 'relative', zIndex: 2 }}>
+        <PathConvergence />
       </div>
 
       <div id="gallery" style={{ position: 'relative', zIndex: 3 }}>

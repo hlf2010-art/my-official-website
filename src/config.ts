@@ -186,6 +186,38 @@ export const philosophyConfig: PhilosophyConfig = {
   avatarPath: "images/avatar.jpg",
 }
 
+/* 「来路」区块 —— 不是一次转身，而是十年汇聚：四段经历收敛为今天的方向 */
+export interface PathConfig {
+  eyebrow: string
+  title: string
+  intro: string
+  stages: { discipline: string; org: string; gained: string }[]
+  nowLabel: string
+  statements: string[]
+  certsLabel: string
+  certs: string[]
+}
+
+export const pathConfig: PathConfig = {
+  eyebrow: "来路 · THE PATH",
+  title: "不是一次转身，而是十年汇聚",
+  intro:
+    "我并不是在某个时刻突然转向 AI 设计的。回头看，这更像一条逐渐收敛的路径——岗位名称一直在变，解决的问题始终是同一个：把复杂的技术、业务目标和人的真实需求，转化为可以被理解、验证和落地的产品体验。",
+  stages: [
+    { discipline: "工业设计", org: "CCA · 加州艺术学院", gained: "系统思考、快速原型、在真实场景里验证的习惯" },
+    { discipline: "用户体验与服务设计", org: "CBi ChinaBridge", gained: "从单个产品，走向用户旅程与服务系统" },
+    { discipline: "数字产品设计与管理", org: "Capgemini 凯捷咨询", gained: "协调业务、产品、技术与组织之间的关系" },
+    { discipline: "企业 AI 体验与工作流设计", org: "BCG 波士顿咨询", gained: "定义模型如何进入真实业务：AI 负责什么，人负责什么" },
+  ],
+  nowLabel: "现在",
+  statements: [
+    "真正的转折发生在 BCG。企业数字化项目里最难的从来不是技术能否实现，而是：一线是否愿意用，管理层是否相信它创造价值，IT 与数据团队是否具备支撑条件，以及 AI 应该在什么环节替代、辅助，或把决策权交还给人。",
+    "所以我做的不是训练模型，而是定义模型与人的边界——用户如何理解模型的输出，什么时候需要人工判断，系统如何建立信任、反馈与持续改进的机制。面对不确定的模型能力，更好的做法不是一次设计出「完美的 AI」，而是快速建立原型，观察人与模型如何协作，不断调整两者之间的边界。这是工业设计留给我的方法，至今仍然有效。",
+  ],
+  certsLabel: "技术基础",
+  certs: ["NVIDIA AI 认证", "Microsoft Azure AI 认证"],
+}
+
 export const galleryConfig: GalleryConfig = {
   sectionLabel: "FEATURED WORKS / 精选作品",
   title: "作品",

@@ -3,6 +3,7 @@ import type {
   NavigationConfig,
   HeroConfig,
   PhilosophyConfig,
+  PathConfig,
   GalleryConfig,
   MediumsConfig,
   ExperienceConfig,
@@ -49,6 +50,26 @@ export const philosophyConfig: PhilosophyConfig = {
   body: "My training began in industrial design at CCA; today I practice experience strategy at BCG. Eight years on, the question remains the same: what do people truly need from an experience? A good interface is nearly invisible — unnoticed, because everything simply falls into place.",
   rollingWords: ["EMPATHY", "CLARITY", "RHYTHM", "SYSTEM", "DELIGHT"],
   avatarPath: "images/avatar.jpg",
+}
+
+export const pathConfig: PathConfig = {
+  eyebrow: "THE PATH",
+  title: "Not a pivot — a decade of convergence",
+  intro:
+    "I never switched into AI design at one dramatic moment. In hindsight it was a gradually converging path — the titles kept changing, but the problem stayed the same: turning complex technology, business goals, and real human needs into product experiences that can be understood, validated, and shipped.",
+  stages: [
+    { discipline: "Industrial Design", org: "California College of the Arts", gained: "Systems thinking, rapid prototyping, validating in real contexts" },
+    { discipline: "UX & Service Design", org: "CBi ChinaBridge", gained: "From single products to user journeys and service systems" },
+    { discipline: "Digital Product Design & Management", org: "Capgemini", gained: "Aligning business, product, technology, and organization" },
+    { discipline: "Enterprise AI Experience & Workflow Design", org: "BCG", gained: "Defining how models enter real workflows — what AI owns, what people own" },
+  ],
+  nowLabel: "NOW",
+  statements: [
+    "The real turn happened at BCG. The hardest questions in enterprise transformation were never whether the technology worked — but whether frontline teams would use it, whether leadership believed it created value, whether IT and data could support it, and where AI should replace, assist, or hand decisions back to people.",
+    "So my work isn't training models — it's defining the boundary between model and human: how people read model output, when human judgment steps in, and how the system earns trust, feedback, and continuous improvement. Facing uncertain model capability, the answer isn't designing a 'perfect AI' in one shot — it's prototyping fast, watching how people and models collaborate, and adjusting the boundary between them. Industrial design taught me that method, and it still works.",
+  ],
+  certsLabel: "TECHNICAL GROUNDING",
+  certs: ["NVIDIA AI Certified", "Microsoft Azure AI Certified"],
 }
 
 export const galleryConfig: GalleryConfig = {
