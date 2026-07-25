@@ -275,7 +275,7 @@ export const galleryConfig: GalleryConfig = {
       subtitle: "同一份简历，两端的命运。",
       meta: [
         { label: "角色", value: "产品体验设计" },
-        { label: "客户", value: "跨境技术招聘初创 · Nora" },
+        { label: "客户", value: "Nora · 高瓴资本领投初创" },
         { label: "领域", value: "双边平台 · AI 匹配" },
         { label: "成果", value: "双边核心体验从 0 到 1 落地" },
       ],
@@ -480,11 +480,11 @@ export const copilotShowcaseConfig: CopilotShowcaseConfig = {
 export const briefingShowcaseConfig: CopilotShowcaseConfig = {
   sectionLabel: "AI 工作流 · 演示生产 / 某头部咨询公司",
   title: "简报智能体，正在起草",
-  caption: "继续滚动，看碎片素材如何长成一份有逻辑的高管叙事。",
+  caption: "继续滚动，看一句模糊需求如何被澄清、确认，长成一份有逻辑的高管叙事。",
   scenes: [
-    "碎片素材倒入——纪要、表格、截图、语音。",
-    "AI 自动打标、归类，素材各就其位。",
-    "叙事大纲逐页生成，逻辑线浮现。",
+    "顾问倒入已有的想法与素材——纪要、表格、截图、语音。",
+    "AI 逐条打标、挂上出处——动笔之前，先把模糊处问清楚。",
+    "Brief 双方确认后，叙事大纲逐页生成，逻辑线浮现。",
     "高价值页面，标出「需人工确认」。",
     "版式 A 或 B，由人选，不由 AI 选。",
     "确认之后，导出可继续编辑的初稿。",
@@ -510,7 +510,7 @@ export const koraShowcaseConfig: CopilotShowcaseConfig = {
 }
 
 export const interludeConfig: InterludeConfig = {
-  kicker: "两个产品，同一条原则",
+  kicker: "三个产品，同一条原则",
   lineA: "AI 起草，",
   lineB: "人做决策。",
 }

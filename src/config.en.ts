@@ -128,7 +128,7 @@ export const galleryConfig: GalleryConfig = {
       subtitle: "One résumé, two destinies.",
       meta: [
         { label: "Role", value: "Product Experience Design" },
-        { label: "Client", value: "Global tech-hiring startup · Nora" },
+        { label: "Client", value: "Nora · Hillhouse-backed startup" },
         { label: "Domain", value: "Two-sided Platform · AI Matching" },
         { label: "Outcome", value: "Core two-sided experience, 0→1" },
       ],
@@ -333,11 +333,11 @@ export const copilotShowcaseConfig: CopilotShowcaseConfig = {
 export const briefingShowcaseConfig: CopilotShowcaseConfig = {
   sectionLabel: "AI Workflow · Presentation Production / Leading consultancy",
   title: "Briefing Agent, drafting live",
-  caption: "Keep scrolling — watch scattered inputs grow into a coherent executive narrative.",
+  caption: "Keep scrolling — watch a fuzzy ask get clarified and confirmed before it grows into an executive narrative.",
   scenes: [
-    "Fragments pour in — notes, sheets, screenshots, voice memos.",
-    "The agent tags and sorts every piece into place.",
-    "An outline assembles page by page; the narrative arc emerges.",
+    "The consultant pours in existing thinking and material — notes, sheets, screenshots, voice memos.",
+    "The agent tags each piece with its source — and asks before it writes.",
+    "With the brief confirmed, an outline assembles page by page; the narrative arc emerges.",
     "High-value pages are flagged for human review.",
     "Layout A or B — a person chooses, not the AI.",
     "Confirmed. Export a first draft that stays fully editable.",
@@ -363,7 +363,7 @@ export const koraShowcaseConfig: CopilotShowcaseConfig = {
 }
 
 export const interludeConfig: InterludeConfig = {
-  kicker: "Two products, one principle.",
+  kicker: "Three products, one principle.",
   lineA: "AI drafts.",
   lineB: " Humans decide.",
 }

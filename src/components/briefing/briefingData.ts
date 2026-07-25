@@ -20,7 +20,7 @@ export const B = {
 
 export const FONT = `'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif`;
 
-export const BSTEPS = ['素材整理', '大纲生成', '页面精修', '导出交付'];
+export const BSTEPS = ['素材溯源', '大纲生成', '人工确认', '导出交付'];
 
 /* Act 1 — scattered raw inputs. s* = scattered pose, t* = tidied pose (%/deg) */
 export interface Frag {
