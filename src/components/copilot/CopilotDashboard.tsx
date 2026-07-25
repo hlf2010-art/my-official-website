@@ -10,6 +10,8 @@ const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const seg = (p: number, a: number, b: number) => clamp01((p - a) / (b - a));
 const ease = (t: number) => 1 - Math.pow(1 - t, 3);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+/* Apple-like deceleration for UI transitions */
+const EASE_EXPO = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
 /* simulated cursor — glides to 「去解決」 then to 「採納建議」, with clicks */
 const CURSOR_KEYS = [
@@ -117,12 +119,14 @@ function RiskCard({
         zIndex: sp > 0.3 ? 2 : 0,
         background: hover || sp > 0.3 ? C.bgCardHover : C.bgCard,
         border: `1px solid ${sp > 0.3 ? C.teal + 'AA' : hover ? C.border : C.borderSoft}`,
-        boxShadow: sp > 0.05 ? `0 14px 44px rgba(47,212,167,${(0.14 * sp).toFixed(3)})` : 'none',
+        boxShadow: sp > 0.05
+          ? `0 2px 6px rgba(0,0,0,0.28), 0 14px 44px rgba(47,212,167,${(0.14 * sp).toFixed(3)})`
+          : '0 1px 2px rgba(0,0,0,0.22), 0 6px 16px rgba(0,0,0,0.16)',
         borderRadius: 12,
         padding: '14px 16px',
         opacity: t,
         transform: `translateY(${(1 - t) * 26}px) scale(${(1 + sp * 0.025).toFixed(4)})`,
-        transition: 'background 0.25s, border 0.25s, box-shadow 0.25s',
+        transition: `background 0.3s ${EASE_EXPO}, border-color 0.3s ${EASE_EXPO}, box-shadow 0.35s ${EASE_EXPO}`,
         display: 'flex',
         flexDirection: 'column',
         gap: 8,
@@ -188,7 +192,7 @@ function RiskCard({
             borderRadius: 8, padding: '5px 14px',
             cursor: interactive ? 'pointer' : 'default',
             display: 'inline-flex', alignItems: 'center', gap: 4,
-            transition: 'transform 0.2s, background 0.2s',
+            transition: `transform 0.25s ${EASE_EXPO}, background-color 0.25s ${EASE_EXPO}`,
             transform: hover ? 'translateX(2px)' : 'none',
             animation: sp > 0.4 ? 'copilot-pulse 0.9s ease-in-out infinite' : 'none',
           }}
@@ -228,7 +232,7 @@ function MsgBubble({
                 key={s}
                 style={{
                   display: 'flex', alignItems: 'center', gap: 8,
-                  animation: 'copilot-msg-in 0.4s ease both',
+                  animation: 'copilot-msg-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both',
                 }}
               >
                 <span style={{
@@ -487,11 +491,11 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
                   background: active ? C.tealDim : 'transparent',
                   color: active ? C.teal : C.textLow,
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  fontSize: 10.5, transition: 'all 0.3s',
+                  fontSize: 10.5, transition: `color 0.3s ${EASE_EXPO}, background-color 0.3s ${EASE_EXPO}, border-color 0.3s ${EASE_EXPO}`,
                 }}>
                   {(interactive ? i < step : i < demoStep) ? <Check size={11} /> : i + 1}
                 </span>
-                <span style={{ fontSize: 12, color: active ? C.textHi : C.textLow, paddingTop: 3, transition: 'color 0.3s' }}>{s}</span>
+                <span style={{ fontSize: 12, color: active ? C.textHi : C.textLow, paddingTop: 3, transition: `color 0.3s ${EASE_EXPO}` }}>{s}</span>
               </div>
             );
           })}
@@ -598,7 +602,7 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
               style={{
                 display: 'inline-flex', alignItems: 'center', gap: 6,
                 background: C.teal, color: '#0B1210', border: 'none',
-                borderRadius: 9, padding: '8px 18px',
+                borderRadius: 10, padding: '8px 18px',
                 fontSize: 12.5, fontFamily: FONT, fontWeight: 600,
                 cursor: interactive ? 'pointer' : 'default',
               }}
@@ -618,7 +622,7 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
                     fontSize: 11, color: C.textMid, background: 'transparent',
                     border: `1px solid ${C.border}`, borderRadius: 14,
                     padding: '5px 12px', cursor: 'pointer', fontFamily: FONT,
-                    transition: 'color 0.2s, border-color 0.2s',
+                    transition: `color 0.25s ${EASE_EXPO}, border-color 0.25s ${EASE_EXPO}`,
                   }}
                   onMouseEnter={(e) => { e.currentTarget.style.color = C.teal; e.currentTarget.style.borderColor = C.teal + '66'; }}
                   onMouseLeave={(e) => { e.currentTarget.style.color = C.textMid; e.currentTarget.style.borderColor = C.border; }}
@@ -665,7 +669,7 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
                 opacity: cur.o,
                 transform: `scale(${clicking ? 0.74 : 1})`,
                 transformOrigin: 'top left',
-                transition: 'transform 0.12s',
+                transition: `transform 0.16s ${EASE_EXPO}`,
                 pointerEvents: 'none', zIndex: 6,
                 filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.6))',
               }}

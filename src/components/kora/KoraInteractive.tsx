@@ -9,7 +9,7 @@ import {
   EMPLOYER_NAV, SEEKER_NAV, REJECT_REASONS, TOAST,
 } from './koraData';
 import type { Candidate } from './koraData';
-import { glassLight, glassDark, SPRING } from './glass';
+import { glassLight, glassDark, SPRING, SH, EASE_EXPO } from './glass';
 
 /**
  * Interactive Nora board for the project detail page — real clicks:
@@ -70,10 +70,10 @@ function EmpCard({
           display: 'flex', flexDirection: 'column', gap: 7, minWidth: 0,
           transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)${hover && FINE_POINTER ? ' translateY(-2px)' : ''}`,
           transition: resting
-            ? `transform 0.7s ${SPRING}, box-shadow 0.25s`
-            : 'transform 0.08s, box-shadow 0.25s',
+            ? `transform 0.7s ${SPRING}, box-shadow 0.35s ${EASE_EXPO}`
+            : 'transform 0.08s, box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1)',
           boxShadow: hover
-            ? 'inset 0 1px 0 rgba(255,255,255,0.85), inset 0 -1px 0 rgba(30,41,59,0.05), 0 26px 54px rgba(79,70,229,0.2)'
+            ? 'inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -0.5px 0 rgba(30,41,59,0.04), 0 2px 6px rgba(79,70,229,0.14), 0 24px 48px rgba(79,70,229,0.16)'
             : glassLight.boxShadow,
           animation: `kora-pop-in 0.55s ${SPRING} both`,
         }}
@@ -104,7 +104,7 @@ function EmpCard({
             <span
               key={t}
               style={{
-                fontSize: 9, fontFamily: FONT, padding: '2px 8px', borderRadius: 9,
+                fontSize: 9, fontFamily: FONT, padding: '2px 8px', borderRadius: 8,
                 color: K.indigoDeep, background: K.indigoDim, border: '1px solid rgba(79,70,229,0.16)',
                 whiteSpace: 'nowrap',
               }}
@@ -153,7 +153,7 @@ function EmpCard({
                 color: '#FFFFFF', background: K.indigo, border: 'none',
                 borderRadius: 8, padding: '6px 12px', cursor: 'pointer',
                 display: 'inline-flex', alignItems: 'center', gap: 4,
-                transition: 'filter 0.18s',
+                transition: `filter 0.22s ${EASE_EXPO}`,
               }}
               onMouseEnter={(e) => { e.currentTarget.style.filter = 'brightness(1.12)'; }}
               onMouseLeave={(e) => { e.currentTarget.style.filter = 'none'; }}
@@ -167,7 +167,7 @@ function EmpCard({
                 fontSize: 10.5, fontFamily: FONT,
                 color: K.textMid, background: 'transparent',
                 border: `1px solid ${K.border}`, borderRadius: 8, padding: '6px 12px',
-                cursor: 'pointer', transition: 'color 0.18s, border-color 0.18s',
+                cursor: 'pointer', transition: `color 0.22s ${EASE_EXPO}, border-color 0.22s ${EASE_EXPO}`,
               }}
               onMouseEnter={(e) => { e.currentTarget.style.color = '#DC2626'; e.currentTarget.style.borderColor = '#DC262655'; }}
               onMouseLeave={(e) => { e.currentTarget.style.color = K.textMid; e.currentTarget.style.borderColor = K.border; }}
@@ -290,7 +290,7 @@ export default function KoraInteractive() {
         borderRadius: 18,
         overflow: 'hidden',
         contain: 'layout style',
-        boxShadow: '0 30px 80px rgba(15,23,42,0.45)',
+        boxShadow: SH.four,
       }}
     >
       {/* window bar + view toggle */}
@@ -323,7 +323,7 @@ export default function KoraInteractive() {
                 color: view === v ? '#fff' : K.textMid,
                 background: view === v ? K.indigo : 'transparent',
                 border: 'none', borderRadius: 8, padding: '5px 12px', cursor: 'pointer',
-                transition: 'all 0.2s', whiteSpace: 'nowrap',
+                transition: `color 0.25s ${EASE_EXPO}, background-color 0.25s ${EASE_EXPO}`, whiteSpace: 'nowrap',
               }}
             >
               {v === 'employer' ? 'Employer' : 'Job Seeker'}
@@ -355,7 +355,8 @@ export default function KoraInteractive() {
                 onClick={() => setView('employer')}
                 style={{
                   display: 'flex', alignItems: 'center', gap: 9,
-                  padding: '8px 10px', borderRadius: 9, cursor: 'pointer', marginBottom: 4,
+                  padding: '8px 10px', borderRadius: 10, cursor: 'pointer', marginBottom: 4,
+                  transition: `background-color 0.25s ${EASE_EXPO}, border-color 0.25s ${EASE_EXPO}`,
                   background: active ? 'rgba(255,255,255,0.12)' : 'transparent',
                   borderLeft: active ? '2px solid #A5B4FC' : '2px solid transparent',
                 }}
@@ -375,7 +376,8 @@ export default function KoraInteractive() {
                 onClick={() => setView('seeker')}
                 style={{
                   display: 'flex', alignItems: 'center', gap: 9,
-                  padding: '8px 10px', borderRadius: 9, cursor: 'pointer', marginBottom: 4,
+                  padding: '8px 10px', borderRadius: 10, cursor: 'pointer', marginBottom: 4,
+                  transition: `background-color 0.25s ${EASE_EXPO}, border-color 0.25s ${EASE_EXPO}`,
                   background: active ? 'rgba(255,255,255,0.12)' : 'transparent',
                   borderLeft: active ? '2px solid #A5B4FC' : '2px solid transparent',
                 }}
@@ -417,7 +419,7 @@ export default function KoraInteractive() {
                     display: 'flex', alignItems: 'center', gap: 8,
                     background: K.card, border: `1px solid ${K.border}`,
                     borderRadius: 10, padding: '8px 12px', minWidth: 210,
-                    boxShadow: '0 4px 14px rgba(30,41,59,0.06)',
+                    boxShadow: SH.one,
                   }}
                 >
                   <Search size={13} color={K.textLow} />
@@ -464,7 +466,7 @@ export default function KoraInteractive() {
                   display: 'flex', alignItems: 'center', gap: 10,
                   background: `linear-gradient(90deg, ${K.indigo}, ${K.purple})`,
                   borderRadius: 12, padding: '10px 14px',
-                  boxShadow: '0 10px 26px rgba(79,70,229,0.3)',
+                  boxShadow: SH.indigo,
                 }}
               >
                 <Sparkles size={14} color="#fff" style={{ flexShrink: 0 }} />
@@ -484,7 +486,7 @@ export default function KoraInteractive() {
                       background: filter === f ? K.indigo : K.card,
                       border: `1px solid ${filter === f ? K.indigo : K.border}`,
                       borderRadius: 12, padding: '4px 11px', cursor: 'pointer',
-                      transition: 'all 0.2s',
+                      transition: `color 0.25s ${EASE_EXPO}, background-color 0.25s ${EASE_EXPO}, border-color 0.25s ${EASE_EXPO}`,
                     }}
                   >
                     {f}
@@ -590,7 +592,7 @@ export default function KoraInteractive() {
                   )}
                 </div>
                 <div style={{ padding: '8px 14px 10px', borderTop: `1px solid ${K.border}` }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, ...glassLight, borderRadius: 10, padding: '7px 12px', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.85), 0 4px 14px rgba(30,41,59,0.08)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, ...glassLight, borderRadius: 10, padding: '7px 12px', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.9), 0 1px 2px rgba(30,41,59,0.04), 0 6px 16px rgba(30,41,59,0.06)' }}>
                     <input
                       value={input}
                       onChange={(e) => setInput(e.target.value)}
@@ -703,9 +705,9 @@ export default function KoraInteractive() {
                   color: invited ? K.green : '#FFFFFF',
                   background: invited ? K.greenDim : K.indigo,
                   border: invited ? `1px solid ${K.green}55` : 'none',
-                  borderRadius: 9, padding: '8px 0', cursor: 'pointer',
+                  borderRadius: 10, padding: '8px 0', cursor: 'pointer',
                   display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 5,
-                  transition: 'all 0.25s',
+                  transition: `color 0.3s ${EASE_EXPO}, background-color 0.3s ${EASE_EXPO}, border-color 0.3s ${EASE_EXPO}`,
                 }}
               >
                 {invited ? (<><Check size={12} /> Invited</>) : 'Invite to Interview'}
@@ -727,7 +729,7 @@ export default function KoraInteractive() {
           transition: transform 0.55s ${SPRING};
         }
         .kora-press:active {
-          transform: scale(0.93);
+          transform: scale(0.96);
           transition-duration: 0.07s;
         }
         @media (max-width: 720px) {

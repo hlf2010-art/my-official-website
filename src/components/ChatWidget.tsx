@@ -167,7 +167,7 @@ export default function ChatWidget() {
             fontSize: '12px',
             letterSpacing: '0.12em',
             cursor: 'pointer',
-            boxShadow: '0 8px 32px rgba(0,0,0,0.45)',
+            boxShadow: '0 2px 6px rgba(0,0,0,0.3), 0 10px 28px rgba(0,0,0,0.35)',
             opacity: pillVisible ? 1 : 0,
             transform: pillVisible ? 'translateY(0)' : 'translateY(16px)',
             pointerEvents: pillVisible ? 'auto' : 'none',
@@ -212,7 +212,7 @@ export default function ChatWidget() {
               display: 'flex',
               flexDirection: 'column',
               overflow: 'hidden',
-              boxShadow: '0 24px 80px rgba(0,0,0,0.6)',
+              boxShadow: '0 4px 12px rgba(0,0,0,0.35), 0 24px 72px rgba(0,0,0,0.45)',
               animation: 'chatPanelIn 0.45s cubic-bezier(0.22,1,0.36,1)',
             }}
           >
@@ -311,7 +311,7 @@ export default function ChatWidget() {
                         fontWeight: 300,
                         letterSpacing: '0.03em',
                         cursor: 'pointer',
-                        transition: 'all 0.3s ease',
+                        transition: 'border-color 0.3s cubic-bezier(0.22,1,0.36,1), background-color 0.3s cubic-bezier(0.22,1,0.36,1), color 0.3s cubic-bezier(0.22,1,0.36,1)',
                       }}
                       onMouseEnter={(e) => {
                         e.currentTarget.style.borderColor = 'rgba(48,176,208,0.6)';
@@ -510,7 +510,7 @@ export default function ChatWidget() {
                     alignItems: 'center',
                     justifyContent: 'center',
                     cursor: busy || !input.trim() ? 'default' : 'pointer',
-                    transition: 'all 0.3s ease',
+                    transition: 'background-color 0.3s cubic-bezier(0.22,1,0.36,1), color 0.3s cubic-bezier(0.22,1,0.36,1), transform 0.2s cubic-bezier(0.22,1,0.36,1)',
                     flexShrink: 0,
                   }}
                 >

@@ -9,7 +9,7 @@ import {
   RADAR, FILES, BANNER, TRACKER, CHAT, MATCHES, EMPLOYER_NAV, SEEKER_NAV,
 } from './koraData';
 import type { Candidate, TrackRow, MatchJob } from './koraData';
-import { glassLight, glassDark } from './glass';
+import { glassLight, glassDark, SH, EASE_EXPO } from './glass';
 
 /* ---------- helpers ---------- */
 
@@ -95,12 +95,12 @@ export function MatchCard({ j, enter = 1 }: { j: MatchJob; enter?: number }) {
       style={{
         background: K.card,
         border: `1px solid ${K.border}`,
-        borderRadius: 11,
+        borderRadius: 12,
         padding: '8px 11px',
         display: 'flex', alignItems: 'center', gap: 10,
         opacity: clamp01(enter),
         transform: `translateY(${(1 - enter) * 14}px)`,
-        boxShadow: '0 4px 12px rgba(30,41,59,0.05)',
+        boxShadow: SH.one,
       }}
     >
       <div style={{ minWidth: 0, flex: 1 }}>
@@ -180,7 +180,7 @@ function CandidateCard({
           <span
             key={t}
             style={{
-              fontSize: 9, fontFamily: FONT, padding: '2px 8px', borderRadius: 9,
+              fontSize: 9, fontFamily: FONT, padding: '2px 8px', borderRadius: 8,
               color: K.indigoDeep, background: K.indigoDim, border: `1px solid rgba(79,70,229,0.16)`,
               whiteSpace: 'nowrap',
             }}
@@ -196,9 +196,9 @@ function CandidateCard({
             color: '#FFFFFF', background: K.indigo,
             borderRadius: 8, padding: '6px 12px',
             display: 'inline-flex', alignItems: 'center', gap: 4,
-            transform: pressed === 'view' ? 'scale(0.9)' : 'scale(1)',
-            filter: pressed === 'view' ? 'brightness(1.15)' : 'none',
-            transition: 'transform 0.18s, filter 0.18s',
+            transform: pressed === 'view' ? 'scale(0.96)' : 'scale(1)',
+            filter: pressed === 'view' ? 'brightness(1.12)' : 'none',
+            transition: `transform 0.24s ${EASE_EXPO}, filter 0.24s ${EASE_EXPO}`,
             whiteSpace: 'nowrap',
           }}
         >
@@ -209,8 +209,8 @@ function CandidateCard({
             fontSize: 10.5, fontFamily: FONT,
             color: K.textMid, background: 'transparent',
             border: `1px solid ${K.border}`, borderRadius: 8, padding: '6px 12px',
-            transform: pressed === 'reject' ? 'scale(0.9)' : 'scale(1)',
-            transition: 'transform 0.18s',
+            transform: pressed === 'reject' ? 'scale(0.96)' : 'scale(1)',
+            transition: `transform 0.24s ${EASE_EXPO}`,
             whiteSpace: 'nowrap',
           }}
         >
@@ -273,7 +273,7 @@ function ProfileDrawer({ p }: { p: number }) {
           marginTop: 'auto', alignSelf: 'stretch', textAlign: 'center',
           fontSize: 11, fontFamily: FONT, fontWeight: 600,
           color: '#FFFFFF', background: K.indigo,
-          borderRadius: 9, padding: '8px 0',
+          borderRadius: 10, padding: '8px 0',
         }}
       >
         {PROFILE.cta}
@@ -306,7 +306,7 @@ export function RadarCard({ p }: { p: number }) {
         flex: 1.2,
         background: K.card, border: `1px solid ${K.border}`, borderRadius: 14,
         padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 8,
-        boxShadow: '0 8px 24px rgba(30,41,59,0.07)', minWidth: 0,
+        boxShadow: SH.two, minWidth: 0,
       }}
     >
       <div style={{ position: 'relative', flexShrink: 0 }}>
@@ -372,7 +372,7 @@ export function UploadCard({ p }: { p: number }) {
         flex: 1,
         background: K.card, border: `1px solid ${K.border}`, borderRadius: 14,
         padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 8,
-        boxShadow: '0 8px 24px rgba(30,41,59,0.07)', minWidth: 0,
+        boxShadow: SH.two, minWidth: 0,
       }}
     >
       <div style={{ fontSize: 11, color: K.textMid, fontFamily: FONT }}>Resume & Portfolio</div>
@@ -392,7 +392,7 @@ export function UploadCard({ p }: { p: number }) {
             key={f.name}
             style={{
               display: 'flex', alignItems: 'center', gap: 8,
-              background: K.cardSoft, borderRadius: 9, padding: '7px 10px',
+              background: K.cardSoft, borderRadius: 10, padding: '7px 10px',
               opacity: enter, transform: `translateY(${(1 - enter) * 12}px)`,
             }}
           >
@@ -423,10 +423,10 @@ export function TrackerRow({ r, enter, onAction }: { r: TrackRow; enter: number;
     <div
       style={{
         display: 'flex', alignItems: 'center', gap: 10,
-        background: K.card, border: `1px solid ${K.border}`, borderRadius: 11,
+        background: K.card, border: `1px solid ${K.border}`, borderRadius: 12,
         padding: '8px 12px',
         opacity: enter, transform: `translateY(${(1 - enter) * 16}px)`,
-        boxShadow: '0 4px 14px rgba(30,41,59,0.05)',
+        boxShadow: SH.one,
       }}
     >
       <span
@@ -731,7 +731,7 @@ export default function KoraBoard({ progress = 1 }: { progress?: number }) {
                       display: 'flex', alignItems: 'center', gap: 8,
                       background: K.card, border: `1px solid ${K.border}`,
                       borderRadius: 10, padding: '8px 12px', minWidth: 210,
-                      boxShadow: '0 4px 14px rgba(30,41,59,0.06)',
+                      boxShadow: SH.one,
                     }}
                   >
                     <Search size={13} color={K.textLow} />
@@ -819,7 +819,7 @@ export default function KoraBoard({ progress = 1 }: { progress?: number }) {
                     background: `linear-gradient(90deg, ${K.indigo}, ${K.purple})`,
                     borderRadius: 12, padding: '10px 14px',
                     opacity: bannerP, transform: `translateY(${(1 - bannerP) * 16}px)`,
-                    boxShadow: '0 10px 26px rgba(79,70,229,0.3)',
+                    boxShadow: SH.indigo,
                   }}
                 >
                   <Sparkles size={14} color="#fff" style={{ flexShrink: 0 }} />
@@ -870,7 +870,7 @@ export default function KoraBoard({ progress = 1 }: { progress?: number }) {
             opacity: cur.o,
             transform: `scale(${click1 || click2 ? 0.74 : 1}) rotate(${curTilt.toFixed(1)}deg)`,
             transformOrigin: 'top left',
-            transition: 'transform 0.12s',
+            transition: `transform 0.16s ${EASE_EXPO}`,
             pointerEvents: 'none', zIndex: 8,
             filter: 'drop-shadow(0 2px 5px rgba(15,23,42,0.45))',
           }}

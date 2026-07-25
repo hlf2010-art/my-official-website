@@ -11,6 +11,8 @@ const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const seg = (p: number, a: number, b: number) => clamp01((p - a) / (b - a));
 const ease = (t: number) => 1 - Math.pow(1 - t, 3);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+/* Apple-like deceleration for UI transitions */
+const EASE_EXPO = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
 const ICONS = {
   doc: FileText,
@@ -44,8 +46,8 @@ function FragChip({ index, p }: { index: number; p: number }) {
         padding: '10px 12px',
         width: '29%',
         minWidth: 150,
-        transition: 'border-color 0.3s',
-        boxShadow: tidy < 0.5 ? '0 10px 30px rgba(0,0,0,0.35)' : 'none',
+        transition: `border-color 0.3s ${EASE_EXPO}, box-shadow 0.35s ${EASE_EXPO}`,
+        boxShadow: tidy < 0.5 ? '0 1px 3px rgba(0,0,0,0.3), 0 12px 28px rgba(0,0,0,0.3)' : '0 1px 2px rgba(0,0,0,0.22), 0 5px 14px rgba(0,0,0,0.18)',
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -58,7 +60,7 @@ function FragChip({ index, p }: { index: number; p: number }) {
         <span style={{ fontSize: 10, color: B.textLow, fontFamily: FONT }}>{f.meta}</span>
         <span
           style={{
-            fontSize: 9.5, fontFamily: FONT, padding: '1px 8px', borderRadius: 5,
+            fontSize: 9.5, fontFamily: FONT, padding: '1px 8px', borderRadius: 6,
             color: B.accent, background: B.accentDim, border: `1px solid ${B.accent}44`,
             opacity: seg(tidy, 0.55, 0.9), whiteSpace: 'nowrap',
           }}
@@ -86,10 +88,10 @@ function OutlineRowView({ index, p }: { index: number; p: number }) {
         borderRadius: 10,
         background: spotlight > 0.2 ? B.bgCardHover : B.bgCard,
         border: `1px solid ${spotlight > 0.3 ? B.accent + 'AA' : B.borderSoft}`,
-        boxShadow: spotlight > 0.05 ? `0 10px 34px rgba(229,180,91,${(0.1 * spotlight).toFixed(3)})` : 'none',
+        boxShadow: spotlight > 0.05 ? `0 1px 3px rgba(0,0,0,0.28), 0 10px 34px rgba(229,180,91,${(0.12 * spotlight).toFixed(3)})` : '0 1px 2px rgba(0,0,0,0.2), 0 4px 12px rgba(0,0,0,0.16)',
         opacity: enter,
         transform: `translateY(${(1 - enter) * 24}px)`,
-        transition: 'border-color 0.3s, box-shadow 0.3s, background 0.3s',
+        transition: `border-color 0.3s ${EASE_EXPO}, box-shadow 0.35s ${EASE_EXPO}, background-color 0.3s ${EASE_EXPO}`,
       }}
     >
       <span style={{ fontSize: 15, color: B.accent, fontFamily: `'Cormorant Garamond', serif`, fontWeight: 500, minWidth: 26 }}>
@@ -98,7 +100,7 @@ function OutlineRowView({ index, p }: { index: number; p: number }) {
       <span style={{ fontSize: 13, color: B.textHi, fontFamily: FONT, fontWeight: 500 }}>{row.title}</span>
       <span
         style={{
-          fontSize: 9.5, fontFamily: FONT, padding: '2px 8px', borderRadius: 5,
+          fontSize: 9.5, fontFamily: FONT, padding: '2px 8px', borderRadius: 6,
           color: B.info, background: 'rgba(127,168,224,0.12)', border: '1px solid rgba(127,168,224,0.3)',
           whiteSpace: 'nowrap',
         }}
@@ -108,7 +110,7 @@ function OutlineRowView({ index, p }: { index: number; p: number }) {
       {row.flagship && spotlight > 0.4 && (
         <span
           style={{
-            fontSize: 9.5, fontFamily: FONT, padding: '2px 8px', borderRadius: 5,
+            fontSize: 9.5, fontFamily: FONT, padding: '2px 8px', borderRadius: 6,
             color: B.accent, background: B.accentDim, border: `1px solid ${B.accent}66`,
             whiteSpace: 'nowrap', animation: 'briefing-pulse 1s ease-in-out infinite',
           }}
@@ -139,8 +141,8 @@ function MiniSlide({ variant, dimmed }: { variant: 'A' | 'B'; dimmed: boolean })
         flexDirection: 'column',
         padding: '7% 7% 5%',
         opacity: dimmed ? 0.45 : 1,
-        transition: 'opacity 0.4s',
-        boxShadow: '0 6px 18px rgba(0,0,0,0.35)',
+        transition: `opacity 0.4s ${EASE_EXPO}`,
+        boxShadow: '0 1px 2px rgba(0,0,0,0.3), 0 8px 20px rgba(0,0,0,0.28)',
       }}
     >
       <div style={{ fontSize: 7.5, fontWeight: 700, color: '#1A1D1A', fontFamily: FONT, lineHeight: 1.35 }}>
@@ -239,7 +241,7 @@ function DecisionPanel({ p }: { p: number }) {
         padding: '12px 14px',
         opacity: enter,
         transform: `translateY(${(1 - enter) * 20}px)`,
-        transition: 'border-color 0.4s',
+        transition: `border-color 0.4s ${EASE_EXPO}`,
         position: 'relative',
         overflow: 'hidden',
       }}
@@ -250,7 +252,7 @@ function DecisionPanel({ p }: { p: number }) {
         <span style={{ fontSize: 10, color: B.textMid, fontFamily: FONT }}>推荐路径与代价</span>
         <span
           style={{
-            marginLeft: 'auto', fontSize: 9, fontFamily: FONT, padding: '2px 8px', borderRadius: 5,
+            marginLeft: 'auto', fontSize: 9, fontFamily: FONT, padding: '2px 8px', borderRadius: 6,
             color: B.info, background: 'rgba(127,168,224,0.1)', border: '1px solid rgba(127,168,224,0.28)',
             whiteSpace: 'nowrap',
           }}
@@ -270,9 +272,9 @@ function DecisionPanel({ p }: { p: number }) {
                 position: 'relative',
                 border: `1.5px solid ${active ? B.accent : B.borderSoft}`,
                 background: active ? B.accentDim : 'rgba(0,0,0,0.2)',
-                borderRadius: 9,
+                borderRadius: 10,
                 padding: 6,
-                transition: 'all 0.3s',
+                transition: `border-color 0.3s ${EASE_EXPO}, background-color 0.3s ${EASE_EXPO}`,
               }}
             >
               <MiniSlide variant={key} dimmed={key === 'B' && chosen} />
@@ -282,7 +284,7 @@ function DecisionPanel({ p }: { p: number }) {
                     width: 11, height: 11, borderRadius: 6,
                     border: `1.5px solid ${active ? B.accent : B.textLow}`,
                     background: active ? B.accent : 'transparent',
-                    transition: 'all 0.25s',
+                    transition: `border-color 0.25s ${EASE_EXPO}, background-color 0.25s ${EASE_EXPO}`,
                     flexShrink: 0,
                   }}
                 />
@@ -299,8 +301,8 @@ function DecisionPanel({ p }: { p: number }) {
                     position: 'absolute', top: -8, right: 10,
                     fontSize: 9, fontFamily: FONT, fontWeight: 600,
                     color: '#FFFFFF', background: B.green,
-                    borderRadius: 5, padding: '2px 8px',
-                    boxShadow: '0 4px 12px rgba(0,0,0,0.4)',
+                    borderRadius: 6, padding: '2px 8px',
+                    boxShadow: '0 1px 2px rgba(0,0,0,0.32), 0 5px 14px rgba(0,0,0,0.3)',
                   }}
                 >
                   当前版式
@@ -333,9 +335,9 @@ function DecisionPanel({ p }: { p: number }) {
                 color: chosen ? '#FFFFFF' : B.textLow,
                 background: chosen ? B.green : 'rgba(255,255,255,0.07)',
                 borderRadius: 16, padding: '7px 16px',
-                transform: press ? 'scale(0.86)' : 'scale(1)',
-                filter: press ? 'brightness(1.3)' : 'none',
-                transition: 'all 0.2s',
+                transform: press ? 'scale(0.94)' : 'scale(1)',
+                filter: press ? 'brightness(1.18)' : 'none',
+                transition: `transform 0.24s ${EASE_EXPO}, filter 0.24s ${EASE_EXPO}, color 0.25s ${EASE_EXPO}, background-color 0.25s ${EASE_EXPO}`,
                 whiteSpace: 'nowrap',
               }}
             >
@@ -376,7 +378,7 @@ function DecisionPanel({ p }: { p: number }) {
             opacity: cur.o,
             transform: `scale(${click1 || press ? 0.74 : 1})`,
             transformOrigin: 'top left',
-            transition: 'transform 0.12s',
+            transition: `transform 0.16s ${EASE_EXPO}`,
             pointerEvents: 'none', zIndex: 4,
             filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.6))',
           }}
@@ -409,7 +411,7 @@ export default function BriefingBoard({ progress = 1 }: { progress?: number }) {
         contain: 'layout style',
         opacity: frameP,
         transform: `translateY(${(1 - frameP) * 40}px) scale(${0.96 + frameP * 0.04})`,
-        boxShadow: '0 30px 80px rgba(0,0,0,0.5)',
+        boxShadow: '0 4px 12px rgba(0,0,0,0.32), 0 28px 72px rgba(0,0,0,0.42)',
       }}
     >
       {/* window bar */}
@@ -456,12 +458,12 @@ export default function BriefingBoard({ progress = 1 }: { progress?: number }) {
                     background: active ? B.accentDim : 'transparent',
                     color: active ? B.accent : B.textLow,
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    fontSize: 10.5, transition: 'all 0.3s',
+                    fontSize: 10.5, transition: `color 0.3s ${EASE_EXPO}, background-color 0.3s ${EASE_EXPO}, border-color 0.3s ${EASE_EXPO}`,
                   }}
                 >
                   {i < demoStep ? <Check size={11} /> : i + 1}
                 </span>
-                <span style={{ fontSize: 12, color: active ? B.textHi : B.textLow, paddingTop: 3, transition: 'color 0.3s' }}>{s}</span>
+                <span style={{ fontSize: 12, color: active ? B.textHi : B.textLow, paddingTop: 3, transition: `color 0.3s ${EASE_EXPO}` }}>{s}</span>
               </div>
             );
           })}
@@ -533,7 +535,7 @@ export default function BriefingBoard({ progress = 1 }: { progress?: number }) {
                   display: 'inline-flex', alignItems: 'center', gap: 6,
                   fontSize: 12, fontFamily: FONT, fontWeight: 600,
                   color: '#FFFFFF', background: B.green,
-                  borderRadius: 9, padding: '7px 16px', whiteSpace: 'nowrap',
+                  borderRadius: 10, padding: '7px 16px', whiteSpace: 'nowrap',
                 }}
               >
                 {DECISION.exportCta} <Download size={13} />

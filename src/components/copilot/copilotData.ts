@@ -27,6 +27,8 @@ export const card: React.CSSProperties = {
   background: C.bgCard,
   border: `1px solid ${C.borderSoft}`,
   borderRadius: 12,
+  /* two-layer elevation: tight key + wide ambient, felt not seen */
+  boxShadow: '0 1px 2px rgba(0,0,0,0.22), 0 6px 16px rgba(0,0,0,0.16)',
 };
 
 export interface RiskAlert {

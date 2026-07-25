@@ -47,7 +47,7 @@ function LangToggle({ compact }: { compact?: boolean }) {
             letterSpacing: '0.08em',
             padding: compact ? '3px 8px' : '4px 10px',
             cursor: 'pointer',
-            transition: 'all 0.3s ease',
+            transition: 'background-color 0.3s cubic-bezier(0.22,1,0.36,1), color 0.3s cubic-bezier(0.22,1,0.36,1), opacity 0.3s cubic-bezier(0.22,1,0.36,1)',
           }}
         >
           {l === 'zh' ? '中' : 'EN'}
