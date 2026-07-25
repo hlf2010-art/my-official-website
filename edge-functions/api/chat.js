@@ -120,10 +120,10 @@ export async function onRequestPost(context) {
         Authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        model: 'deepseek-chat',
+        model: 'deepseek-v4-flash',
         stream: true,
         temperature: 0.3,
-        max_tokens: 700,
+        max_tokens: 1500,
         messages: [
           { role: 'system', content: lang === 'en' ? SYSTEM_PROMPT_EN : SYSTEM_PROMPT_ZH },
           ...messages,
