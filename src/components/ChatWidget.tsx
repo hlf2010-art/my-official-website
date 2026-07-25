@@ -1,14 +1,28 @@
 import { useEffect, useRef, useState } from 'react';
-import { X, Send, Sparkles, Copy, Check, Mail, Phone, Maximize2, Minimize2 } from 'lucide-react';
+import { X, Send, Sparkles, Copy, Check, Mail, Phone, Maximize2, Minimize2, FileText, Download, ArrowUpRight } from 'lucide-react';
 import { useConfigs, useLang } from '../i18n';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { lenisStore } from '../lib/lenis';
 import { Markdown } from '../lib/markdown';
 import WeChatIcon from './icons/WeChatIcon';
 
+type ChatAction =
+  | { type: 'navigate'; target: string }
+  | { type: 'show_case'; project: string }
+  | { type: 'send_resume' }
+  | { type: 'followups'; questions: string[] };
+
 interface Msg {
   role: 'user' | 'assistant';
   content: string;
+  actions?: ChatAction[];
+}
+
+const OPEN_PROJECT_EVENT = 'linfeng-open-project';
+const SCROLL_SECTION_EVENT = 'linfeng-scroll-section';
+
+export function openProjectById(id: string) {
+  window.dispatchEvent(new CustomEvent(OPEN_PROJECT_EVENT, { detail: id }));
 }
 
 const OPEN_EVENT = 'open-linfeng-chat';
@@ -38,6 +52,171 @@ function AiAvatar({ size = 26, path }: { size?: number; path: string }) {
   );
 }
 
+/* Rich project card inserted into the chat by the show_case_card tool. */
+function CaseCard({ id }: { id: string }) {
+  const { getProjectById, chatConfig } = useConfigs();
+  const p = getProjectById(id);
+  if (!p) return null;
+  const client =
+    p.meta.find((m) => /客户|client/i.test(m.label))?.value ?? p.location;
+  return (
+    <button
+      onClick={() => openProjectById(id)}
+      className="font-sans-body"
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 12,
+        width: '100%',
+        textAlign: 'left',
+        background: 'rgba(255,255,255,0.05)',
+        border: '1px solid rgba(255,255,255,0.13)',
+        borderRadius: '14px',
+        padding: '10px 12px',
+        cursor: 'pointer',
+        transition:
+          'border-color 0.3s cubic-bezier(0.22,1,0.36,1), background-color 0.3s cubic-bezier(0.22,1,0.36,1)',
+      }}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.borderColor = 'rgba(48,176,208,0.55)';
+        e.currentTarget.style.background = 'rgba(48,176,208,0.07)';
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.borderColor = 'rgba(255,255,255,0.13)';
+        e.currentTarget.style.background = 'rgba(255,255,255,0.05)';
+      }}
+    >
+      <img
+        src={p.image}
+        alt={p.title}
+        style={{
+          width: 52,
+          height: 52,
+          borderRadius: '10px',
+          objectFit: 'cover',
+          flexShrink: 0,
+          border: '1px solid rgba(255,255,255,0.1)',
+        }}
+      />
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <p
+          className="font-serif-display"
+          style={{
+            margin: 0,
+            fontSize: '14.5px',
+            fontWeight: 400,
+            letterSpacing: '0.03em',
+            color: '#EDE8E4',
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+          }}
+        >
+          {p.title}
+        </p>
+        <p
+          style={{
+            margin: '4px 0 0',
+            fontSize: '11px',
+            fontWeight: 300,
+            letterSpacing: '0.04em',
+            color: 'rgba(237,232,228,0.5)',
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+          }}
+        >
+          {client} · {p.year}
+        </p>
+      </div>
+      <span
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 4,
+          flexShrink: 0,
+          fontSize: '11px',
+          letterSpacing: '0.06em',
+          color: '#30B0D0',
+        }}
+      >
+        {chatConfig.caseCtaLabel}
+        <ArrowUpRight size={12} strokeWidth={1.8} />
+      </span>
+    </button>
+  );
+}
+
+/* Résumé download card inserted into the chat by the send_resume tool. */
+function ResumeCard() {
+  const { chatConfig, experienceConfig } = useConfigs();
+  return (
+    <a
+      href={experienceConfig.resumePath}
+      download
+      className="font-sans-body"
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 12,
+        textDecoration: 'none',
+        background: 'rgba(48,176,208,0.07)',
+        border: '1px solid rgba(48,176,208,0.3)',
+        borderRadius: '14px',
+        padding: '12px 14px',
+        transition:
+          'border-color 0.3s cubic-bezier(0.22,1,0.36,1), background-color 0.3s cubic-bezier(0.22,1,0.36,1)',
+      }}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.borderColor = 'rgba(48,176,208,0.6)';
+        e.currentTarget.style.background = 'rgba(48,176,208,0.12)';
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.borderColor = 'rgba(48,176,208,0.3)';
+        e.currentTarget.style.background = 'rgba(48,176,208,0.07)';
+      }}
+    >
+      <FileText size={20} strokeWidth={1.5} color="#30B0D0" style={{ flexShrink: 0 }} />
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <p
+          className="font-serif-display"
+          style={{ margin: 0, fontSize: '14px', fontWeight: 400, letterSpacing: '0.03em', color: '#EDE8E4' }}
+        >
+          {chatConfig.resumeTitle}
+        </p>
+        <p
+          style={{
+            margin: '3px 0 0',
+            fontSize: '11px',
+            fontWeight: 300,
+            letterSpacing: '0.05em',
+            color: 'rgba(237,232,228,0.5)',
+          }}
+        >
+          {chatConfig.resumeSubtitle}
+        </p>
+      </div>
+      <span
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 5,
+          flexShrink: 0,
+          fontSize: '11px',
+          letterSpacing: '0.08em',
+          color: '#30B0D0',
+          border: '1px solid rgba(48,176,208,0.4)',
+          borderRadius: '999px',
+          padding: '5px 12px',
+        }}
+      >
+        <Download size={11} strokeWidth={1.8} />
+        {chatConfig.resumeCtaLabel}
+      </span>
+    </a>
+  );
+}
+
 export default function ChatWidget() {
   const { chatConfig, footerConfig, philosophyConfig } = useConfigs();
   const { lang } = useLang();
@@ -47,6 +226,7 @@ export default function ChatWidget() {
   const [expanded, setExpanded] = useState(false);
   const [pillVisible, setPillVisible] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([]);
+  const [followups, setFollowups] = useState<string[]>([]);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -119,6 +299,7 @@ export default function ChatWidget() {
     const text = raw.trim();
     if (!text || busy) return;
     setError('');
+    setFollowups([]);
     if (!isRetry) lastQuestionRef.current = text;
     const next: Msg[] = isRetry ? messages : [...messages, { role: 'user', content: text }];
     setMessages([...next, { role: 'assistant', content: '' }]);
@@ -137,6 +318,7 @@ export default function ChatWidget() {
       const decoder = new TextDecoder();
       let buf = '';
       let acc = '';
+      let actions: ChatAction[] = [];
 
       for (;;) {
         const { done, value } = await reader.read();
@@ -151,6 +333,11 @@ export default function ChatWidget() {
           if (!data || data === '[DONE]') continue;
           try {
             const json = JSON.parse(data);
+            /* Terminal agentic event emitted by the backend relay */
+            if (Array.isArray(json.x_actions)) {
+              actions = json.x_actions as ChatAction[];
+              continue;
+            }
             const delta = json.choices?.[0]?.delta?.content || '';
             if (delta) {
               acc += delta;
@@ -166,7 +353,22 @@ export default function ChatWidget() {
           }
         }
       }
-      if (!acc) throw new Error('empty_stream');
+      if (!acc && actions.length === 0) throw new Error('empty_stream');
+
+      /* Attach cards/actions to the reply; if the model spoke no text but did
+       * act, give the reply a minimal voice so the bubble isn't empty. */
+      const finalContent = acc || chatConfig.actionFallbackText;
+      setMessages((cur) => {
+        const copyArr = [...cur];
+        copyArr[copyArr.length - 1] = { role: 'assistant', content: finalContent, actions };
+        return copyArr;
+      });
+
+      const fu = actions.find((a): a is Extract<ChatAction, { type: 'followups' }> => a.type === 'followups');
+      if (fu) setFollowups(fu.questions);
+
+      const nav = actions.find((a): a is Extract<ChatAction, { type: 'navigate' }> => a.type === 'navigate');
+      if (nav) scheduleNavigate(nav.target);
     } catch {
       setMessages((cur) =>
         cur.length > 0 && cur[cur.length - 1].role === 'assistant' && !cur[cur.length - 1].content
@@ -177,6 +379,22 @@ export default function ChatWidget() {
     } finally {
       setBusy(false);
     }
+  };
+
+  /* Let the visitor read the reply first, then close the panel and hand them
+   * over to the page — the hand-off IS the magic moment, on every device. */
+  const scheduleNavigate = (target: string) => {
+    window.setTimeout(() => {
+      setOpen(false);
+      setExpanded(false);
+      window.setTimeout(() => {
+        if (target.startsWith('project:')) {
+          openProjectById(target.slice('project:'.length));
+        } else {
+          window.dispatchEvent(new CustomEvent(SCROLL_SECTION_EVENT, { detail: target }));
+        }
+      }, 380);
+    }, 900);
   };
 
   const contactEntries = footerConfig.columns.find((c) => /联系|contact/i.test(c.heading))?.entries ?? [];
@@ -471,6 +689,33 @@ export default function ChatWidget() {
                               ▍
                             </span>
                           )}
+                          {/* Agentic payload: case cards + résumé card rendered inline */}
+                          {!(busy && i === messages.length - 1) &&
+                            m.actions?.some((a) => a.type === 'show_case') && (
+                              <div
+                                style={{
+                                  display: 'flex',
+                                  flexDirection: 'column',
+                                  gap: 8,
+                                  marginTop: 6,
+                                }}
+                              >
+                                {m.actions
+                                  .filter(
+                                    (a): a is Extract<ChatAction, { type: 'show_case' }> =>
+                                      a.type === 'show_case'
+                                  )
+                                  .map((a) => (
+                                    <CaseCard key={a.project} id={a.project} />
+                                  ))}
+                              </div>
+                            )}
+                          {!(busy && i === messages.length - 1) &&
+                            m.actions?.some((a) => a.type === 'send_resume') && (
+                              <div style={{ marginTop: 6 }}>
+                                <ResumeCard />
+                              </div>
+                            )}
                         </div>
                       )}
                       {/* Action row under the reply — appears on hover once streaming finished */}
@@ -510,6 +755,52 @@ export default function ChatWidget() {
                     </div>
                   </div>
                 )
+              )}
+
+              {/* Dynamic follow-up suggestions from the suggest_followups tool */}
+              {!busy && followups.length > 0 && (
+                <div
+                  className="chat-msg-in"
+                  style={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    gap: 8,
+                    paddingLeft: 36,
+                  }}
+                >
+                  {followups.map((q) => (
+                    <button
+                      key={q}
+                      onClick={() => send(q)}
+                      className="font-sans-body"
+                      style={{
+                        background: 'rgba(255,255,255,0.04)',
+                        border: '1px solid rgba(255,255,255,0.16)',
+                        borderRadius: '999px',
+                        padding: '7px 14px',
+                        fontSize: '12px',
+                        fontWeight: 300,
+                        letterSpacing: '0.04em',
+                        color: 'rgba(237,232,228,0.75)',
+                        cursor: 'pointer',
+                        transition:
+                          'border-color 0.3s cubic-bezier(0.22,1,0.36,1), background-color 0.3s cubic-bezier(0.22,1,0.36,1), color 0.3s cubic-bezier(0.22,1,0.36,1)',
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.borderColor = 'rgba(48,176,208,0.6)';
+                        e.currentTarget.style.background = 'rgba(48,176,208,0.08)';
+                        e.currentTarget.style.color = '#EDE8E4';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.borderColor = 'rgba(255,255,255,0.16)';
+                        e.currentTarget.style.background = 'rgba(255,255,255,0.04)';
+                        e.currentTarget.style.color = 'rgba(237,232,228,0.75)';
+                      }}
+                    >
+                      {q}
+                    </button>
+                  ))}
+                </div>
               )}
 
               {error && (

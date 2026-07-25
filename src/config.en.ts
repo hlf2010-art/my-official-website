@@ -357,6 +357,11 @@ export const chatConfig: ChatConfig = {
   retryLabel: "Retry",
   thinkingText: "Thinking…",
   disclaimer: "AI-generated from Linfeng's real materials, for reference only.",
+  caseCtaLabel: "View full case",
+  resumeTitle: "Linfeng Hua · Résumé",
+  resumeSubtitle: "PDF · English",
+  resumeCtaLabel: "Download",
+  actionFallbackText: "Done — here you go.",
 }
 
 export function getProjectById(id: string): ProjectData | undefined {

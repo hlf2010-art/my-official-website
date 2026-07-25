@@ -141,6 +141,11 @@ export interface ChatConfig {
   retryLabel: string
   thinkingText: string
   disclaimer: string
+  caseCtaLabel: string
+  resumeTitle: string
+  resumeSubtitle: string
+  resumeCtaLabel: string
+  actionFallbackText: string
 }
 
 export const siteConfig: SiteConfig = {
@@ -486,6 +491,11 @@ export const chatConfig: ChatConfig = {
   retryLabel: "重试",
   thinkingText: "正在思考…",
   disclaimer: "AI 基于临风的真实资料生成，仅供参考。",
+  caseCtaLabel: "查看完整案例",
+  resumeTitle: "华临风 · 完整简历",
+  resumeSubtitle: "PDF · 英文版",
+  resumeCtaLabel: "下载",
+  actionFallbackText: "好的，已为你安排好。",
 }
 
 export function getProjectById(id: string): ProjectData | undefined {

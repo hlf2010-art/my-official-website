@@ -24,6 +24,7 @@ function App() {
   const lenisRef = useRef<Lenis | null>(null);
   const savedScrollRef = useRef(0);
   const pendingScrollRef = useRef<number | null>(null);
+  const pendingSectionRef = useRef<string | null>(null);
   const selectedProject = selectedProjectId ? getProjectById(selectedProjectId) : null;
 
   const handleSelectProject = (id: string) => {
@@ -37,7 +38,51 @@ function App() {
     setSelectedProjectId(null);
   };
 
+  /* Bridge for the AI twin's navigate actions: open a project detail page or
+   * scroll to a home section (works from both the home and detail views). */
+  useEffect(() => {
+    const scrollToSection = (id: string) => {
+      const el = document.getElementById(id);
+      if (el) lenisRef.current?.scrollTo(el as HTMLElement, { duration: 1.5 });
+    };
+    const onOpenProject = (e: Event) => {
+      const id = (e as CustomEvent<string>).detail;
+      if (getProjectById(id)) handleSelectProject(id);
+    };
+    const onScrollSection = (e: Event) => {
+      const id = (e as CustomEvent<string>).detail;
+      if (selectedProjectId) {
+        pendingSectionRef.current = id;
+        handleBack();
+      } else {
+        scrollToSection(id);
+      }
+    };
+    window.addEventListener('linfeng-open-project', onOpenProject);
+    window.addEventListener('linfeng-scroll-section', onScrollSection);
+    return () => {
+      window.removeEventListener('linfeng-open-project', onOpenProject);
+      window.removeEventListener('linfeng-scroll-section', onScrollSection);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedProjectId, getProjectById]);
+
   useLayoutEffect(() => {
+    /* Returning home to a specific section takes priority over restoring
+     * the previously saved scroll position. */
+    if (pendingSectionRef.current !== null) {
+      const section = pendingSectionRef.current;
+      pendingSectionRef.current = null;
+      pendingScrollRef.current = null;
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          lenisRef.current?.resize();
+          const el = document.getElementById(section);
+          if (el) lenisRef.current?.scrollTo(el as HTMLElement, { duration: 1.5, force: true });
+        });
+      });
+      return;
+    }
     if (pendingScrollRef.current === null) return;
     const target = pendingScrollRef.current;
     pendingScrollRef.current = null;
