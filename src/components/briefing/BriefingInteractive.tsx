@@ -385,7 +385,7 @@ export default function BriefingInteractive() {
                         <span style={{ fontSize: 10, color: active ? B.textHi : B.textMid }}>
                           {key} · {key === 'A' ? DECISION.optionA : DECISION.optionB}
                         </span>
-                        <span style={{ marginLeft: 'auto', fontSize: 8.5, color: B.textLow, whiteSpace: 'nowrap' }}>16:9 · v3</span>
+                        <span style={{ marginLeft: 'auto', fontSize: 8.5, color: B.textLow, whiteSpace: 'nowrap' }}>4:3 · v3</span>
                       </div>
                       {active && stamped && (
                         <span

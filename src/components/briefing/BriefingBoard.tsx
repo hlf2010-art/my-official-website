@@ -146,7 +146,13 @@ export function MiniSlide({ variant, dimmed }: { variant: 'A' | 'B'; dimmed: boo
   return (
     <div
       style={{
-        aspectRatio: '16 / 9',
+        aspectRatio: '4 / 3',
+        /* bound the thumbnail so wide stages (detail facade) and the pinned
+           showcase agree on one panel height — the decision zone below is
+           reserved against this size */
+        maxWidth: 360,
+        margin: '0 auto',
+        width: '100%',
         background: '#FAFAF7',
         borderRadius: 6,
         overflow: 'hidden',
@@ -290,7 +296,9 @@ function DecisionPanel({ p }: { p: number }) {
                 transition: `border-color 0.3s ${EASE_EXPO}, background-color 0.3s ${EASE_EXPO}`,
               }}
             >
-              <MiniSlide variant={key} dimmed={key === 'B' && chosen} />
+              <div className="mslide-cap">
+                <MiniSlide variant={key} dimmed={key === 'B' && chosen} />
+              </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 6 }}>
                 <span
                   style={{
@@ -305,7 +313,7 @@ function DecisionPanel({ p }: { p: number }) {
                   {key} · {key === 'A' ? DECISION.optionA : DECISION.optionB}
                 </span>
                 <span style={{ marginLeft: 'auto', fontSize: 8.5, color: B.textLow, fontFamily: FONT, whiteSpace: 'nowrap' }}>
-                  16:9 · v3
+                  4:3 · v3
                 </span>
               </div>
               {active && (
@@ -558,8 +566,10 @@ export default function BriefingBoard({ progress = 1 }: { progress?: number }) {
             </div>
           </div>
 
-          {/* decision + export — fixed-height zone; the board never grows mid-scroll */}
-          <div style={{ height: isMobile ? 270 : 200, marginTop: 10 }}>
+          {/* decision + export — fixed-height zone; the board never grows mid-scroll.
+              Sized to hold the 4:3 slide pair + stamp row + export bar, so nothing
+              spills past the board's bottom edge at the finale. */}
+          <div style={{ height: isMobile ? 411 : 476, marginTop: 10 }}>
             <DecisionPanel p={p} />
             {exportP > 0 && (
               <div
@@ -599,8 +609,11 @@ export default function BriefingBoard({ progress = 1 }: { progress?: number }) {
         }
         @media (max-width: 720px) {
           .briefing-rail { display: none; }
-          .briefing-options { flex-direction: column; }
-          .briefing-confirm { min-height: 52px; }
+          /* 4:3 thumbs stay side-by-side (smaller) instead of stacking —
+             two stacked full-width 4:3 slides would push the pinned board
+             far past one viewport on a phone */
+          .briefing-options { flex-wrap: wrap; }
+          .briefing-confirm { min-height: 52px; width: 100%; }
           .briefing-note { display: none; }
         }
       `}</style>
