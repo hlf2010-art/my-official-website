@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useConfigs } from '../i18n';
 import { useIsMobile } from '../hooks/useIsMobile';
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -17,11 +18,13 @@ const ACCENT = '#30B0D0';
 export default function PathConvergence() {
   const { pathConfig } = useConfigs();
   const isMobile = useIsMobile();
+  const reduced = usePrefersReducedMotion();
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const root = rootRef.current;
-    if (!root) return;
+    /* Reduced motion: skip the reveal tweens entirely — rows stay visible. */
+    if (!root || reduced) return;
     const ctx = gsap.context(() => {
       gsap.utils.toArray<HTMLElement>('[data-path-reveal]').forEach((el, i) => {
         gsap.fromTo(
@@ -51,7 +54,7 @@ export default function PathConvergence() {
       });
     }, root);
     return () => ctx.revert();
-  }, []);
+  }, [reduced]);
 
   const textShadow = '0 2px 24px rgba(0,0,0,0.45)';
   const indentStep = isMobile ? 0 : 56;

@@ -4,6 +4,7 @@ import type { LucideIcon } from 'lucide-react';
 import WeChatIcon from '../components/icons/WeChatIcon';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { openLinfengChat } from '../components/ChatWidget';
+import { lenisStore } from '../lib/lenis';
 
 function pickEntryIcon(text: string, href?: string): LucideIcon | typeof WeChatIcon | null {
   if (href && href.startsWith('mailto:')) return Mail;
@@ -237,7 +238,13 @@ export default function Footer() {
           <button
             aria-label={lang === 'en' ? 'Back to top' : '回到顶部'}
             className="to-top"
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            onClick={() => {
+              if (lenisStore.current) {
+                lenisStore.current.scrollTo(0, { duration: 1.4, force: true });
+              } else {
+                window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+              }
+            }}
             style={{
               width: '44px',
               height: '44px',

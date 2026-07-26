@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useConfigs, useLang } from '../i18n';
 import { useIsMobile } from '../hooks/useIsMobile';
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -11,6 +12,7 @@ export default function PhilosophyCarousel() {
   const { lang } = useLang();
   const WORDS = philosophyConfig.rollingWords;
   const isMobile = useIsMobile();
+  const reduced = usePrefersReducedMotion();
   const sectionRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
   const rotationRef = useRef({ value: 0 });
@@ -30,7 +32,8 @@ export default function PhilosophyCarousel() {
           trigger: section,
           start: 'top bottom',
           end: 'bottom top',
-          scrub: 1,
+          /* reduced motion: rotation maps 1:1 to scroll, no scrub lag */
+          scrub: reduced ? true : 1,
           onUpdate: (self) => {
             speedRef.current.value = self.getVelocity() * 0.0003;
           },
@@ -43,6 +46,11 @@ export default function PhilosophyCarousel() {
 
     const animateRing = () => {
       rafRef.current = requestAnimationFrame(animateRing);
+      if (reduced) {
+        /* no inertial trailing, no velocity skew/blur */
+        ring.style.transform = `rotateX(${rotationRef.current.value}deg)`;
+        return;
+      }
       currentRotation += (rotationRef.current.value - currentRotation) * 0.08;
       currentSpeed += (speedRef.current.value - currentSpeed) * 0.1;
       speedRef.current.value *= 0.95;
@@ -70,7 +78,7 @@ export default function PhilosophyCarousel() {
       cancelAnimationFrame(rafRef.current);
       ctx.revert();
     };
-  }, []);
+  }, [reduced]);
 
   const totalItems = WORDS.length * 2;
   const angleStep = 360 / totalItems;

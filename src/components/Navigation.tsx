@@ -3,6 +3,7 @@ import { Menu, X } from 'lucide-react';
 import { useConfigs, useLang } from '../i18n';
 import type { Lang } from '../i18n';
 import { useIsMobile } from '../hooks/useIsMobile';
+import { lenisStore } from '../lib/lenis';
 
 function BrandLogo({ size }: { size: number }) {
   return (
@@ -82,11 +83,20 @@ export default function Navigation() {
     };
   }, [menuOpen]);
 
+  /* Route through the app's shared scroll channel: consistent Lenis easing,
+   * native-instant fallback under reduced motion, and the landing breathe
+   * highlight — same behavior as the AI twin's guided navigation. */
   const handleNavClick = (id: string) => {
     setMenuOpen(false);
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
+    window.dispatchEvent(new CustomEvent('linfeng-scroll-section', { detail: id }));
+  };
+
+  const handleLogoClick = () => {
+    setMenuOpen(false);
+    if (lenisStore.current) {
+      lenisStore.current.scrollTo(0, { duration: 1.4, force: true });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     }
   };
 
@@ -117,10 +127,7 @@ export default function Navigation() {
         <button
           aria-label={lang === 'en' ? 'Back to top' : `${navigationConfig.brandMark} · 回到顶部`}
           className="nav-logo"
-          onClick={() => {
-            setMenuOpen(false);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
+          onClick={handleLogoClick}
           style={{
             background: 'none',
             border: 'none',

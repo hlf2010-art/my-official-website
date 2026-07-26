@@ -18,7 +18,7 @@ export const SH = {
   three: '0 2px 6px rgba(15,23,42,0.06), 0 16px 40px rgba(15,23,42,0.1)',
   /** modal-scale surfaces over a dimmed stage */
   four: '0 4px 12px rgba(15,23,42,0.12), 0 32px 80px rgba(15,23,42,0.28)',
-  /** brand-tinted lift for primary actions (Nora indigo) */
+  /** brand-tinted lift for primary actions (HireNow indigo) */
   indigo: '0 1px 3px rgba(79,70,229,0.24), 0 8px 20px rgba(79,70,229,0.18)',
 } as const;
 

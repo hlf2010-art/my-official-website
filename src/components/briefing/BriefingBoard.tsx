@@ -88,7 +88,7 @@ function OutlineRowView({ index, p }: { index: number; p: number }) {
         borderRadius: 10,
         background: spotlight > 0.2 || row.flagship ? B.bgCardHover : B.bgCard,
         border: `1px solid ${spotlight > 0.3 ? B.accent + 'AA' : row.flagship ? B.accent + '44' : B.borderSoft}`,
-        boxShadow: `${row.flagship ? `inset 2px 0 0 ${B.accent}99, ` : ''}${spotlight > 0.05 ? `0 1px 3px rgba(0,0,0,0.28), 0 10px 34px rgba(229,180,91,${(0.12 * spotlight).toFixed(3)})` : '0 1px 2px rgba(0,0,0,0.2), 0 4px 12px rgba(0,0,0,0.16)'}`,
+        boxShadow: `${row.flagship ? `inset 2px 0 0 ${B.accent}99, ` : ''}${spotlight > 0.05 ? `0 1px 3px rgba(0,0,0,0.28), 0 10px 34px rgba(92,198,147,${(0.14 * spotlight).toFixed(3)})` : '0 1px 2px rgba(0,0,0,0.2), 0 4px 12px rgba(0,0,0,0.16)'}`,
         opacity: enter,
         transform: `translateY(${(1 - enter) * 24}px)`,
         transition: `border-color 0.3s ${EASE_EXPO}, box-shadow 0.35s ${EASE_EXPO}, background-color 0.3s ${EASE_EXPO}`,
@@ -178,7 +178,7 @@ export function MiniSlide({ variant, dimmed }: { variant: 'A' | 'B'; dimmed: boo
               {[[10, 16, 24, 10], [38, 24, 32, 16], [66, 34, 40, 24]].map(([x, h1, h2, h3], i) => (
                 <g key={i}>
                   <rect x={x} y={50 - h1} width="7" height={h1} fill="#147B58" />
-                  <rect x={x + 8.5} y={50 - h2} width="7" height={h2} fill="#4BD583" />
+                  <rect x={x + 8.5} y={50 - h2} width="7" height={h2} fill="#5CC693" />
                   <rect x={x + 17} y={50 - h3} width="7" height={h3} fill="#C9CFC7" />
                 </g>
               ))}
@@ -425,7 +425,7 @@ function DecisionPanel({ p }: { p: number }) {
             filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.6))',
           }}
         >
-          <MousePointer2 size={17} color="#0E1712" fill="#FFFFFF" />
+          <MousePointer2 size={17} color="#0C1511" fill="#FFFFFF" />
         </div>
       )}
     </div>

@@ -185,23 +185,48 @@ export default function ProjectDetail({ project, onBack }: Props) {
             ))}
           </div>
 
-          {/* Body paragraphs */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-            {project.paragraphs.map((p, idx) => (
-              <p
-                key={idx}
-                className="font-sans-body"
-                style={{
-                  fontSize: 15,
-                  lineHeight: 2,
-                  fontWeight: 300,
-                  color: 'rgba(255,255,255,0.82)',
-                  margin: 0,
-                  textShadow,
-                }}
-              >
-                {p}
-              </p>
+          {/* Body sections */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 44 }}>
+            {project.sections.map((section) => (
+              <section key={section.label} style={{ margin: 0 }}>
+                <div
+                  className="font-sans-body"
+                  style={{
+                    fontSize: 10,
+                    letterSpacing: '0.3em',
+                    color: 'rgba(255,255,255,0.55)',
+                    textTransform: 'uppercase',
+                    marginBottom: 14,
+                    textShadow,
+                  }}
+                >
+                  {section.label}
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+                  {section.paragraphs.map((p, idx) => (
+                    <p
+                      key={idx}
+                      className={
+                        section.tone === 'reflection' ? 'font-serif-display' : 'font-sans-body'
+                      }
+                      style={{
+                        fontSize: section.tone === 'reflection' ? 17 : 15,
+                        lineHeight: section.tone === 'reflection' ? 1.9 : 2,
+                        fontWeight: 300,
+                        fontStyle: section.tone === 'reflection' ? 'italic' : 'normal',
+                        color:
+                          section.tone === 'reflection'
+                            ? 'rgba(255,255,255,0.85)'
+                            : 'rgba(255,255,255,0.82)',
+                        margin: 0,
+                        textShadow,
+                      }}
+                    >
+                      {p}
+                    </p>
+                  ))}
+                </div>
+              </section>
             ))}
           </div>
         </article>
@@ -259,7 +284,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
         </div>
       )}
 
-      {/* Interactive demo — Nora cross-border hiring */}
+      {/* Interactive demo — HireNow cross-border hiring */}
       {project.id === 'nora-hiring' && (
         <div id="project-demo" style={{ padding: isMobile ? '0 6vw 12vh' : '0 5vw 14vh' }}>
           <div

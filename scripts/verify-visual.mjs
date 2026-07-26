@@ -1,12 +1,20 @@
 /**
- * Visual regression check for the top navigation bars.
+ * Visual regression check for the top navigation bars + KoraShowcase keyframes.
  *
  * Usage: npm run verify:visual
  *
  * Boots a temporary Vite dev server (or reuses one already on :7100),
- * drives headless Edge via CDP, and captures the homepage + project-detail
- * top bar in both initial (transparent) and scrolled (blurred) states.
+ * drives headless Edge via CDP, and captures:
+ *   1. homepage + project-detail top bar (transparent vs scrolled/blurred)
+ *   2. KoraShowcase scroll keyframes at p≈0.85 / 0.92 / 1.0, with DOM
+ *      assertions: the Skill Map cascade must fully land (90 / 78 / 84)
+ *      before the chat sheet covers the card at p≈0.9, and the finale
+ *      must show the chat + match cards.
+ *   3. Interactive scoring model: rejecting c4 as "Not senior enough" must
+ *      re-weight c3 to 86% — on desktop (1440px) and mobile (390px stacked
+ *      layout), plus a mobile horizontal-overflow guard.
  * Everything is torn down on exit. Screenshots land in validation-shots/.
+ * Exits non-zero when any DOM assertion fails.
  */
 import { spawn, spawnSync } from 'child_process';
 import { writeFileSync, mkdirSync, existsSync } from 'fs';
@@ -152,7 +160,10 @@ async function main() {
     writeFileSync(join(OUT, name), Buffer.from(r.result.data, 'base64'));
     console.log('saved validation-shots/' + name);
   };
-  const evalJs = (expression) => send('Runtime.evaluate', { expression });
+  const evalJs = async (expression) => {
+    const r = await send('Runtime.evaluate', { expression, returnByValue: true });
+    return r.result?.result?.value;
+  };
 
   await send('Page.navigate', { url: BASE });
   await sleep(6000); // vite transform + fonts + intro animations
@@ -173,7 +184,201 @@ async function main() {
   await sleep(1000);
   await shot('4-detail-scrolled.png');
 
+  /* 3. KoraShowcase scroll keyframes — the Skill Map cascade must fully
+        land before the chat sheet rises at p≈0.9 and covers the card */
+  await send('Page.navigate', { url: BASE });
+  await sleep(6000); // fresh load: vite transform + fonts + intro animations
+
+  const trackFound = await evalJs(`(() => {
+    const t = [...document.querySelectorAll('div')].find((d) => d.style.height === '640vh');
+    if (t) window.__koraTrack = t;
+    return Boolean(t);
+  })()`);
+  if (!trackFound) throw new Error('KoraShowcase track (640vh) not found on homepage');
+
+  /* Lenis keeps its own scroll target and can pull the position back —
+     re-assert instant scrolls until the *measured* raw progress holds at q,
+     then let the gsap ticker smoothing snap to it */
+  const scrollToProgress = async (q) => {
+    const t0 = Date.now();
+    let raw = null;
+    while (Date.now() - t0 < 15000) {
+      await evalJs(`(() => {
+        const t = window.__koraTrack;
+        const y = t.getBoundingClientRect().top + window.scrollY + ${q} * (t.offsetHeight - window.innerHeight);
+        window.scrollTo({ top: y, behavior: 'instant' });
+        window.dispatchEvent(new Event('scroll'));
+      })()`);
+      await sleep(500);
+      raw = await evalJs(`(() => {
+        const t = window.__koraTrack;
+        const docTop = t.getBoundingClientRect().top + window.scrollY;
+        return (window.scrollY - docTop) / (t.offsetHeight - window.innerHeight);
+      })()`);
+      if (raw !== null && Math.abs(raw - q) < 0.002) break;
+    }
+    if (raw === null || Math.abs(raw - q) >= 0.002) {
+      console.log(`warn: scroll progress settled at ${raw}, target ${q}`);
+    }
+    await sleep(1500); // smoothing snaps within ~0.8s once raw is stable
+    return raw;
+  };
+
+  const failures = [];
+  const check = (label, ok) => {
+    console.log(`${ok ? 'PASS' : 'FAIL'} — ${label}`);
+    if (!ok) failures.push(label);
+  };
+
+  /* poll a page expression until truthy — animations, Lenis smoothing and
+     React mounts all have jitter; fixed sleeps alone are flaky */
+  const waitFor = async (expr, timeoutMs = 12000) => {
+    const t0 = Date.now();
+    while (Date.now() - t0 < timeoutMs) {
+      if (await evalJs(expr)) return true;
+      await sleep(400);
+    }
+    return false;
+  };
+
+  const KEYFRAMES = [
+    { q: 0.85, name: '5-kora-p085-cascade.png', asserts: null },
+    {
+      q: 0.92,
+      name: '6-kora-p092-skillmap-done.png',
+      asserts: async () => {
+        const vals = await evalJs(`[...document.querySelectorAll('.kora-radar-card span')]
+          .map((s) => s.textContent.trim())
+          .filter((t) => /^\\d+$/.test(t))`);
+        check('Skill Map cascade fully landed by p=0.92 (90/78/84)',
+          JSON.stringify(vals) === JSON.stringify(['90', '78', '84']));
+      },
+    },
+    {
+      q: 1.0,
+      name: '7-kora-p100-finale.png',
+      asserts: async () => {
+        const ok = await waitFor(`(() => {
+          const t = document.body.textContent || '';
+          return t.includes('Meet HireNow') && t.includes('94%');
+        })()`);
+        check('finale shows chat sheet + match cards at p=1.0', ok);
+      },
+    },
+  ];
+
+  for (const kf of KEYFRAMES) {
+    await scrollToProgress(kf.q);
+    await shot(kf.name);
+    if (kf.asserts) await kf.asserts();
+  }
+
+  /* 4. Interactive scoring model — rejecting c4 as "Not senior enough"
+        must raise Experience's weight and lift c3 (deepest experience)
+        from 85% to 86%, all derived from the dimension model */
+  await evalJs(
+    'window.dispatchEvent(new CustomEvent("linfeng-open-project",{detail:"nora-hiring"}));'
+  );
+  const boardUp = await waitFor(`[...document.querySelectorAll('.kora-grid div')]
+    .some((d) => d.childElementCount === 0 && d.textContent.trim() === 'Lily Tang')`);
+  if (!boardUp) throw new Error('interactive demo (nora-hiring) did not mount');
+  await evalJs('document.querySelector(".kora-split")?.scrollIntoView({ block: "center" });');
+  await sleep(1200);
+
+  const cardOf = (name) => `(() => {
+    const nameEl = [...document.querySelectorAll('.kora-grid div')]
+      .find((d) => d.childElementCount === 0 && d.textContent.trim() === '${name}');
+    if (!nameEl) return null;
+    let el = nameEl;
+    while (el && ![...el.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Not a Fit')) el = el.parentElement;
+    return el;
+  })()`;
+
+  const rejectClicked = await evalJs(`(() => {
+    const card = ${cardOf('Lily Tang')};
+    if (!card) return false;
+    [...card.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Not a Fit')?.click();
+    return true;
+  })()`);
+  if (!rejectClicked) throw new Error('c4 card (Lily Tang) not found in interactive demo');
+  await sleep(500);
+
+  await evalJs(`[...document.querySelectorAll('button')]
+    .find((b) => b.textContent.trim() === 'Not senior enough')?.click();`);
+  await sleep(2800); // chat reply + model commit at 720ms + 650ms score tween
+  await shot('8-kora-interactive-reject.png');
+
+  const c3Score = await evalJs(`(() => {
+    const card = ${cardOf('Corey Wang')};
+    if (!card) return null;
+    return [...card.querySelectorAll('div')]
+      .map((d) => (d.childElementCount === 0 ? d.textContent.trim() : ''))
+      .find((t) => /^\\d+%$/.test(t)) ?? null;
+  })()`);
+  check('weighted model re-weights on reject: c3 = 86% after "Not senior enough"', c3Score === '86%');
+
+  /* 5. Mobile viewport (390px) — same reject flow under the stacked
+        .kora-split column layout, plus a horizontal-overflow guard */
+  await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+  await send('Page.navigate', { url: BASE });
+  await sleep(6000);
+  await evalJs(
+    'window.dispatchEvent(new CustomEvent("linfeng-open-project",{detail:"nora-hiring"}));'
+  );
+  const mobileBoardUp = await waitFor(`[...document.querySelectorAll('.kora-grid div')]
+    .some((d) => d.childElementCount === 0 && d.textContent.trim() === 'Lily Tang')`);
+  if (!mobileBoardUp) throw new Error('interactive demo (nora-hiring, mobile) did not mount');
+
+  /* scrollIntoView gets swallowed by Lenis under mobile emulation —
+     re-assert instant window scrolls against live element geometry */
+  const scrollToEl = async (elExpr, offset) => {
+    for (let i = 0; i < 4; i++) {
+      await evalJs(`(() => {
+        const el = ${elExpr};
+        if (!el) return false;
+        const y = el.getBoundingClientRect().top + window.scrollY - ${offset};
+        window.scrollTo({ top: y, behavior: 'instant' });
+        window.dispatchEvent(new Event('scroll'));
+        return true;
+      })()`);
+      await sleep(600);
+    }
+  };
+
+  await scrollToEl('document.querySelector(".kora-wb")', 8);
+  await shot('9-kora-mobile-employer.png');
+
+  const mobileReject = await evalJs(`(() => {
+    const card = ${cardOf('Lily Tang')};
+    if (!card) return false;
+    [...card.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Not a Fit')?.click();
+    return true;
+  })()`);
+  if (!mobileReject) throw new Error('c4 card (Lily Tang) not found in mobile demo');
+  await sleep(500);
+  await evalJs(`[...document.querySelectorAll('button')]
+    .find((b) => b.textContent.trim() === 'Not senior enough')?.click();`);
+  await sleep(2800);
+  await scrollToEl('document.querySelector(".kora-wb")', 8);
+  await shot('10-kora-mobile-reject.png');
+
+  const c3Mobile = await evalJs(`(() => {
+    const card = ${cardOf('Corey Wang')};
+    if (!card) return null;
+    return [...card.querySelectorAll('div')]
+      .map((d) => (d.childElementCount === 0 ? d.textContent.trim() : ''))
+      .find((t) => /^\\d+%$/.test(t)) ?? null;
+  })()`);
+  check('mobile: weighted model re-weights on reject (c3 = 86%)', c3Mobile === '86%');
+
+  const overflow = await evalJs('document.scrollingElement.scrollWidth - window.innerWidth');
+  check('mobile: no horizontal overflow after re-weight', typeof overflow === 'number' && overflow <= 1);
+
   ws.close();
+  if (failures.length > 0) {
+    console.error(`visual verification FAILED: ${failures.length} assertion(s): ${failures.join('; ')}`);
+    process.exit(1);
+  }
   console.log('visual verification complete');
 }
 

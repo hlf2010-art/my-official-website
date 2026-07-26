@@ -3,8 +3,11 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import KoraBoard from '../components/kora/KoraBoard';
 import ShowcaseCTA from './ShowcaseCTA';
+import ShowcaseControls from './ShowcaseControls';
 import { useConfigs } from '../i18n';
 import { useIsMobile } from '../hooks/useIsMobile';
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
+import { lenisStore } from '../lib/lenis';
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const ease = (t: number) => 1 - Math.pow(1 - t, 3);
@@ -19,7 +22,7 @@ const PAN_START = 0.78;
 const PAN_END = 1.0;
 
 /**
- * Scroll-driven live demo of the Nora cross-border hiring platform.
+ * Scroll-driven live demo of the HireNow cross-border hiring platform.
  * First half: the employer reviews AI-ranked candidates (view, reject,
  * teach the model). Second half: the job seeker's side — Skill Map,
  * auto-applied jobs, and the Kora career agent.
@@ -27,6 +30,7 @@ const PAN_END = 1.0;
 export default function KoraShowcase({ onSelect, onSelectDemo }: { onSelect: (id: string) => void; onSelectDemo: (id: string) => void }) {
   const { koraShowcaseConfig } = useConfigs();
   const isMobile = useIsMobile();
+  const reduced = usePrefersReducedMotion();
   const trackRef = useRef<HTMLDivElement>(null);
   const boardRef = useRef<HTMLDivElement>(null);
   const targetRef = useRef(0);
@@ -70,7 +74,9 @@ export default function KoraShowcase({ onSelect, onSelectDemo }: { onSelect: (id
     const tick = () => {
       const t = targetRef.current;
       const s = smoothRef.current;
-      const next = s + (t - s) * (isMobile ? 0.2 : 0.12);
+      /* reduced motion: progress follows scroll 1:1, no inertial trailing */
+      const k = reduced ? 1 : isMobile ? 0.2 : 0.12;
+      const next = s + (t - s) * k;
       if (Math.abs(next - s) > 0.0004 || Math.abs(t - next) < 0.0004) {
         smoothRef.current = Math.abs(t - next) < 0.0004 ? t : next;
         const q = Math.round(smoothRef.current * 1000) / 1000;
@@ -86,7 +92,19 @@ export default function KoraShowcase({ onSelect, onSelectDemo }: { onSelect: (id
     return () => {
       gsap.ticker.remove(tick);
     };
-  }, []);
+  }, [reduced, isMobile]);
+
+  /* Skip exit: land just past the pinned track, next section in view */
+  const handleSkip = () => {
+    const el = trackRef.current;
+    if (!el) return;
+    const y = el.getBoundingClientRect().top + window.scrollY + el.offsetHeight - window.innerHeight + 2;
+    if (lenisStore.current) {
+      lenisStore.current.scrollTo(y, { duration: 1.2, force: true });
+    } else {
+      window.scrollTo({ top: y, behavior: 'instant' as ScrollBehavior });
+    }
+  };
 
   const textShadow = '0 2px 24px rgba(0,0,0,0.45)';
   const p = progress;
@@ -126,6 +144,13 @@ export default function KoraShowcase({ onSelect, onSelectDemo }: { onSelect: (id
             zIndex: 10,
             pointerEvents: 'none',
           }}
+        />
+
+        <ShowcaseControls
+          progress={p}
+          accent="#8B5CF6"
+          skipLabel={koraShowcaseConfig.skipLabel}
+          onSkip={handleSkip}
         />
 
         {/* header */}

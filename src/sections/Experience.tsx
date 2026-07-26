@@ -1,17 +1,25 @@
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { Download } from 'lucide-react';
 import { useConfigs } from '../i18n';
 import { useIsMobile } from '../hooks/useIsMobile';
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 
 export default function Experience() {
   const { experienceConfig } = useConfigs();
   const isMobile = useIsMobile();
-  const [visible, setVisible] = useState(false);
+  const reduced = usePrefersReducedMotion();
+  /* Default visible: the reveal transition is an enhancement only. Content
+   * is hidden (post-layout, pre-paint) solely when the section starts below
+   * the fold AND the observer is guaranteed to bring it back — so a missed
+   * or bypassed trigger can never leave the timeline blank. */
+  const [visible, setVisible] = useState(true);
   const sectionRef = useRef<HTMLElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = sectionRef.current;
-    if (!el) return;
+    if (!el || reduced || !('IntersectionObserver' in window)) return;
+    if (el.getBoundingClientRect().top < window.innerHeight) return; // starts in view
+    setVisible(false);
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting) {
@@ -23,7 +31,7 @@ export default function Experience() {
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [reduced]);
 
   if (experienceConfig.jobs.length === 0) {
     return null;

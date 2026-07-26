@@ -1,7 +1,7 @@
 import React from 'react';
 import { K } from './koraData';
 
-/* Minimal markdown renderer for Nora's chat bubbles (light theme):
+/* Minimal markdown renderer for HireNow's chat bubbles (light theme):
  * **bold**, `code`, [links](url), bare URLs, unordered/ordered lists,
  * paragraphs and blank-line spacing. No italic (CJK-hostile).
  *

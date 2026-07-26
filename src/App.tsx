@@ -15,11 +15,13 @@ import Experience from './sections/Experience';
 import Footer from './sections/Footer';
 import ProjectDetail from './pages/ProjectDetail';
 import { useConfigs } from './i18n';
+import { usePrefersReducedMotion } from './hooks/usePrefersReducedMotion';
 
 gsap.registerPlugin(ScrollTrigger);
 
 function App() {
   const { getProjectById } = useConfigs();
+  const reducedMotion = usePrefersReducedMotion();
   const [fluidActive, setFluidActive] = useState(true);
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
@@ -62,12 +64,33 @@ function App() {
     });
   };
 
+  /* Smooth-scroll helper: Lenis when available, native instant jump as the
+   * fallback (reduced motion, or Lenis not yet initialized). */
+  const scrollToEl = (
+    el: HTMLElement,
+    opts?: { duration?: number; offset?: number; immediate?: boolean; onComplete?: () => void }
+  ) => {
+    const lenis = lenisRef.current;
+    if (lenis) {
+      lenis.scrollTo(el, {
+        duration: opts?.duration ?? 1.5,
+        offset: opts?.offset ?? 0,
+        force: true,
+        immediate: opts?.immediate ?? false,
+        onComplete: opts?.onComplete,
+      });
+    } else {
+      const y = el.getBoundingClientRect().top + window.scrollY + (opts?.offset ?? 0);
+      window.scrollTo({ top: y, behavior: 'instant' as ScrollBehavior });
+      opts?.onComplete?.();
+    }
+  };
+
   useEffect(() => {
     const scrollToSection = (id: string) => {
       const el = document.getElementById(id);
       if (el)
-        lenisRef.current?.scrollTo(el as HTMLElement, {
-          duration: 1.5,
+        scrollToEl(el as HTMLElement, {
           onComplete: () => breatheHighlight(el as HTMLElement),
         });
     };
@@ -103,9 +126,7 @@ function App() {
           lenisRef.current?.resize();
           const el = document.getElementById('project-demo');
           if (el)
-            lenisRef.current?.scrollTo(el as HTMLElement, {
-              duration: 1.5,
-              force: true,
+            scrollToEl(el as HTMLElement, {
               offset: -32,
               onComplete: () => breatheHighlight(el as HTMLElement),
             });
@@ -124,9 +145,7 @@ function App() {
           lenisRef.current?.resize();
           const el = document.getElementById(section);
           if (el)
-            lenisRef.current?.scrollTo(el as HTMLElement, {
-              duration: 1.5,
-              force: true,
+            scrollToEl(el as HTMLElement, {
               onComplete: () => breatheHighlight(el as HTMLElement),
             });
         });
@@ -139,12 +158,20 @@ function App() {
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         lenisRef.current?.resize();
-        lenisRef.current?.scrollTo(target, { immediate: true, force: true });
+        if (lenisRef.current) {
+          lenisRef.current.scrollTo(target, { immediate: true, force: true });
+        } else {
+          window.scrollTo({ top: target, behavior: 'instant' as ScrollBehavior });
+        }
       });
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedProjectId]);
 
+  /* Lenis smooth scrolling is skipped entirely under prefers-reduced-motion:
+   * native scrolling keeps full control with the user. */
   useEffect(() => {
+    if (reducedMotion) return;
     const lenis = new Lenis({
       lerp: 0.05,
     });
@@ -159,10 +186,11 @@ function App() {
     gsap.ticker.lagSmoothing(0);
 
     return () => {
+      lenisRef.current = null;
       lenisStore.current = null;
       lenis.destroy();
     };
-  }, []);
+  }, [reducedMotion]);
 
   useEffect(() => {
     if (selectedProject) return;

@@ -6,19 +6,21 @@ import {
 } from 'lucide-react';
 import { RadarCard, UploadCard, TrackerRow, Avatar, MatchCard } from './KoraBoard';
 import { KoraMarkdown } from './KoraMarkdown';
+import HireNowLogo, { HireNowMark } from './HireNowLogo';
 import {
   K, FONT, CANDIDATES, REPLACEMENT, BANNER, TRACKER, CHAT, MATCHES,
   REJECT_REASONS, LEARNINGS, TOAST, SEARCH_TEXT,
+  baseModel, applyLearning, adjustedBreakdown, modelScore,
 } from './koraData';
-import type { Candidate } from './koraData';
+import type { Candidate, MatchModel } from './koraData';
 import { glassLight, glassDark, SPRING, SH, EASE_EXPO } from './glass';
 
 /**
- * Interactive Nora board — Claude-artifacts style split pane:
+ * Interactive HireNow board — Claude-artifacts style split pane:
  *   LEFT  · live workbench — employer: the candidate board (search, profiles,
  *           reject-with-reason, live score re-weighting). seeker: skill map,
  *           uploads and the application tracker.
- *   RIGHT · agent pane — task status + Nora's conversation. Board events
+ *   RIGHT · agent pane — task status + HireNow's conversation. Board events
  *           (rejects, invites, tracker actions) stream INTO the chat; chat
  *           answers reference the board. Both sides stay in sync.
  * Material: liquid glass + spring physics (see glass.ts).
@@ -170,7 +172,7 @@ function EmpCard({
               animation: `kora-pop-in 0.4s ${SPRING} both`,
             }}
           >
-            <span style={{ fontSize: 9.5, color: K.textLow, fontFamily: FONT }}>Tell Nora why:</span>
+            <span style={{ fontSize: 9.5, color: K.textLow, fontFamily: FONT }}>Tell HireNow why:</span>
             {REJECT_REASONS.map((r) => (
               <button
                 key={r}
@@ -402,15 +404,15 @@ export default function KoraInteractive() {
   /* per-candidate invite state for the compare drawer (single drawer uses `invited`) */
   const [invitedIds, setInvitedIds] = useState<Set<string>>(new Set());
   const [filter, setFilter] = useState('All');
-  /* seeker-side Nora chat */
+  /* seeker-side HireNow chat */
   const [msgs, setMsgs] = useState<ChatMsg[]>([]);
   const [input, setInput] = useState('');
   const [typing, setTyping] = useState(false);
-  /* employer-side Nora chat — seeded with the ranking brief */
+  /* employer-side HireNow chat — seeded with the ranking brief */
   const [empMsgs, setEmpMsgs] = useState<EmpMsg[]>([
     {
       role: 'ai',
-      text: `I ranked **${CANDIDATES.length} candidates** for "${SEARCH_TEXT}" — [Wei Chen](candidate:c1) leads at **90%**.\n\nOpen a profile, or reject anyone who misses the bar and tell me why — I re-weight the board in real time.`,
+      text: `I ranked **${CANDIDATES.length} candidates** for "${SEARCH_TEXT}" — [Wei Chen](candidate:c1) leads at **${CANDIDATES[0].score}%**.\n\nOpen a profile, or reject anyone who misses the bar and tell me why — I re-weight the board in real time.`,
       done: true,
     },
   ]);
@@ -427,6 +429,9 @@ export default function KoraInteractive() {
     return m;
   });
   const [adjusting, setAdjusting] = useState<Record<string, number>>({});
+  /* the scoring model HireNow learns into — dimension weights + per-profile
+     dim nudges; headline scores and breakdown bars both derive from it */
+  const [model, setModel] = useState<MatchModel>(baseModel);
   const [learning, setLearning] = useState<string | null>(null);
   const learnTimer = useRef<number | null>(null);
   const scoreRaf = useRef<number | null>(null);
@@ -499,11 +504,11 @@ export default function KoraInteractive() {
     toastTimer.current = window.setTimeout(() => setToast(false), 2600);
   };
 
-  /* deep-links from chat markdown:
-   *   candidate:c1   → open that profile drawer (employer side)
-   *   board:skillmap → scroll to + flash the Skill Map radar
-   *   board:tracker  → scroll to + flash the application tracker
-   *   board:matches  → scroll to + flash the match cards in chat */
+  /* deep-links from chat markdown — cross-view aware:
+   *   candidate:c1   → open that profile drawer (jumps to employer side first)
+   *   board:skillmap → seeker view, scroll to + flash the Skill Map radar
+   *   board:tracker  → seeker view, scroll to + flash the application tracker
+   *   board:matches  → seeker view, scroll to + flash the match cards in chat */
   const [flash, setFlash] = useState<string | null>(null);
   const flashTimer = useRef<number | null>(null);
   const skillMapRef = useRef<HTMLDivElement>(null);
@@ -521,21 +526,38 @@ export default function KoraInteractive() {
   const openChatLink = (href: string) => {
     if (href.startsWith('candidate:')) {
       const c = [...CANDIDATES, REPLACEMENT].find((x) => x.id === href.slice('candidate:'.length));
-      if (c) { setDrawer(c); setInvited(false); }
+      if (c) {
+        if (view !== 'employer') setView('employer');
+        setDrawer(c);
+        setInvited(false);
+      }
       return;
     }
-    if (href === 'board:skillmap') flashTarget('skillmap', skillMapRef);
-    else if (href === 'board:tracker') flashTarget('tracker', trackerRef);
-    else if (href === 'board:matches') flashTarget('matches', matchesRef);
+    const boardTargets: Record<string, [string, RefObject<HTMLDivElement | null>]> = {
+      'board:skillmap': ['skillmap', skillMapRef],
+      'board:tracker': ['tracker', trackerRef],
+      'board:matches': ['matches', matchesRef],
+    };
+    const target = boardTargets[href];
+    if (!target) return;
+    const fire = () => flashTarget(target[0], target[1]);
+    if (view !== 'seeker') {
+      /* flip sides first, then highlight once the seeker board has mounted */
+      setView('seeker');
+      window.setTimeout(fire, 450);
+    } else {
+      fire();
+    }
   };
 
-  /* pulse ring for chat→board deep-links */
+  /* pulse ring + springy pop for chat→board deep-links */
   const flashStyle = (key: string): CSSProperties => ({
     borderRadius: 16,
     boxShadow:
       flash === key
         ? '0 0 0 2px rgba(79,70,229,0.65), 0 10px 30px rgba(79,70,229,0.28)'
         : '0 0 0 0 rgba(79,70,229,0)',
+    animation: flash === key ? 'kora-flash-pop 0.6s cubic-bezier(0.34,1.56,0.64,1)' : 'none',
     transition: `box-shadow 0.45s ${EASE_EXPO}`,
   });
 
@@ -571,7 +593,7 @@ export default function KoraInteractive() {
       return `[Wei Chen](candidate:c1) leads at **${scores.c1}%** — 94 hard skills, 4h overlap with SF.\n\n- [Corey Wang](candidate:c3) — ${scores.c3}%, deepest experience\n- [Amanda Bai](candidate:c2) — strongest English (94)\n\nOpen any profile for the full breakdown.`;
     if (/reject|reason|learn|teach/i.test(text))
       return 'Hit **"Not a Fit"** on any card and pick a reason:\n\n1. I log the lesson\n2. Remaining matches re-weight in real time\n3. Similar profiles get deprioritized from now on';
-    return 'I can rank candidates, explain match scores, compare **visa or timezone fit** — or reject a card on the left and watch me learn.';
+    return 'I can rank candidates, explain match scores, compare **visa or timezone fit** — or reject a card on the left and watch me learn. Curious about the other side? Peek at the [seeker view](board:skillmap).';
   };
 
   const empSend = (raw?: string) => {
@@ -582,7 +604,7 @@ export default function KoraInteractive() {
     window.setTimeout(() => pushEmpAi(empReply(text)), 350);
   };
 
-  /* reject with a reason → board event streams into the chat → Nora says what
+  /* reject with a reason → board event streams into the chat → HireNow says what
      she learned → remaining match scores visibly re-weight. The judgment is
      the recruiter's; the lesson is the model's. */
   const handleReject = (id: string, reason: string) => {
@@ -598,15 +620,23 @@ export default function KoraInteractive() {
     if (learnTimer.current) window.clearTimeout(learnTimer.current);
     learnTimer.current = window.setTimeout(() => setLearning(null), 4600);
     later(() => pushEmpAi(`Got it — **"${reason}"** — ${L.text}. Re-weighting the remaining matches…`), 420);
-    /* project the post-adjustment leader so Nora can call it in chat */
-    const proj: Record<string, number> = { ...scores };
-    Object.entries(L.deltas).forEach(([cid, d]) => { if (proj[cid] !== undefined) proj[cid] += d; });
+    /* project the post-learning model: weight boost + dim nudges → re-scored
+       pool, so HireNow can call the new leader in chat */
+    const nextModel = applyLearning(model, L);
     const pool = [...CANDIDATES.filter((c) => c.id !== id && !rejected.has(c.id)), REPLACEMENT];
-    const leader = pool.reduce((a, b) => ((proj[b.id] ?? b.score) > (proj[a.id] ?? a.score) ? b : a));
-    later(() => pushEmpAi(`Done — **[${leader.name}](candidate:${leader.id})** now leads at **${proj[leader.id] ?? leader.score}%**. A replacement profile ([${REPLACEMENT.name}](candidate:${REPLACEMENT.id})) was added to the board.`), 1650);
+    const proj: Record<string, number> = {};
+    pool.forEach((c) => { proj[c.id] = modelScore(c, nextModel); });
+    const leader = pool.reduce((a, b) => (proj[b.id] > proj[a.id] ? b : a));
+    later(() => pushEmpAi(`Done — **[${leader.name}](candidate:${leader.id})** now leads at **${proj[leader.id]}%**. A replacement profile ([${REPLACEMENT.name}](candidate:${REPLACEMENT.id})) was added to the board.`), 1650);
+    later(() => pushEmpAi('By the way — candidates watch their own fit move on their [Skill Map](board:skillmap). Flip sides anytime to see what they see.'), 3400);
     if (rejectTimer.current) window.clearTimeout(rejectTimer.current);
     rejectTimer.current = window.setTimeout(() => {
-      const targets = Object.entries(L.deltas).filter(([cid, d]) => d !== 0 && cid !== id && !rejected.has(cid));
+      /* commit the model first — drawer breakdown bars recompute from it,
+         then animate every score that actually moved */
+      const targets: [string, number][] = pool
+        .filter((c) => proj[c.id] !== scores[c.id])
+        .map((c) => [c.id, proj[c.id] - scores[c.id]]);
+      setModel(nextModel);
       if (targets.length === 0) return;
       const start: Record<string, number> = {};
       targets.forEach(([cid]) => { start[cid] = scores[cid]; });
@@ -690,7 +720,7 @@ export default function KoraInteractive() {
       : invited
         ? 'Invite sent · awaiting candidate reply'
         : rejected.size > 0
-          ? 'Decision logged · Nora is learning'
+          ? 'Decision logged · HireNow is learning'
           : `${shownCandidates.length} candidates ranked · awaiting your review`;
 
   return (
@@ -718,7 +748,7 @@ export default function KoraInteractive() {
           <span key={c} style={{ width: 10, height: 10, borderRadius: 5, background: c, opacity: 0.85 }} />
         ))}
         <span style={{ marginLeft: 10, fontSize: 11, color: K.textMid, letterSpacing: '0.08em' }}>
-          Nora · Global Tech Hiring
+          HireNow · Global Tech Hiring
         </span>
         <div
           style={{
@@ -841,7 +871,7 @@ export default function KoraInteractive() {
                 >
                   <Sparkles size={11} color={K.indigo} style={{ flexShrink: 0 }} />
                   <span style={{ fontSize: 10, color: K.indigoDeep, fontFamily: FONT }}>
-                    <strong>Nora learned:</strong>&nbsp;{learning}
+                    <strong>HireNow learned:</strong>&nbsp;{learning}
                   </span>
                   <span style={{ marginLeft: 'auto', fontSize: 8.5, color: K.textLow, fontFamily: FONT, whiteSpace: 'nowrap' }}>
                     re-weighting matches
@@ -1027,7 +1057,7 @@ export default function KoraInteractive() {
                   </span>
                   <div style={{ flex: 1, paddingBottom: 4 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 8, letterSpacing: '0.12em', color: K.textLow, fontFamily: FONT, textTransform: 'uppercase', marginBottom: 4 }}>
-                      <span>Nora Match</span>
+                      <span>HireNow Match</span>
                       <span>Confidence, not a decision</span>
                     </div>
                     <div style={{ height: 5, borderRadius: 3, background: 'rgba(30,41,59,0.07)' }}>
@@ -1059,7 +1089,7 @@ export default function KoraInteractive() {
                 <div style={{ fontSize: 8, color: K.textLow, fontFamily: FONT, letterSpacing: '0.12em', textTransform: 'uppercase' }}>
                   Match Breakdown
                 </div>
-                {drawer.breakdown.map((b, i) => (
+                {adjustedBreakdown(drawer, model).map((b, i) => (
                   <div key={b.label}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
                       <span style={{ fontSize: 10, color: K.textMid, fontFamily: FONT }}>{b.label}</span>
@@ -1233,8 +1263,8 @@ export default function KoraInteractive() {
                   <div style={{ fontSize: 8, color: K.textLow, fontFamily: FONT, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 8 }}>
                     Match Breakdown · Head to Head
                   </div>
-                  {a.breakdown.map((ba, i) => {
-                    const bb = b.breakdown[i];
+                  {adjustedBreakdown(a, model).map((ba, i) => {
+                    const bb = adjustedBreakdown(b, model)[i];
                     if (!bb) return null;
                     const aWins = ba.v >= bb.v;
                     return (
@@ -1296,14 +1326,14 @@ export default function KoraInteractive() {
                 </div>
 
                 <div style={{ marginTop: 'auto', padding: '10px 16px 12px', borderTop: `1px solid ${K.border}`, fontSize: 8.5, color: K.textLow, textAlign: 'center', letterSpacing: '0.1em', textTransform: 'uppercase', fontFamily: FONT }}>
-                  Confidence, not a decision — Nora explains, you decide
+                  Confidence, not a decision — HireNow explains, you decide
                 </div>
               </div>
             );
           })()}
         </div>
 
-        {/* ===== right: agent pane — task status + Nora conversation ===== */}
+        {/* ===== right: agent pane — task status + HireNow conversation ===== */}
         <div
           className="kora-agent"
           style={{
@@ -1318,15 +1348,8 @@ export default function KoraInteractive() {
             <style>{'@keyframes kora-presence { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(0.72); opacity: 0.65; } }'}</style>
             <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
               <span style={{ position: 'relative', flexShrink: 0 }}>
-                <span
-                  style={{
-                    width: 30, height: 30, borderRadius: 15,
-                    background: `linear-gradient(135deg, ${K.indigo}, ${K.purple})`,
-                    display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                    boxShadow: SH.indigo,
-                  }}
-                >
-                  <Sparkles size={13} color="#fff" />
+                <span style={{ display: 'inline-flex', borderRadius: 9, boxShadow: SH.indigo }}>
+                  <HireNowMark size={30} />
                 </span>
                 <span
                   style={{
@@ -1339,7 +1362,7 @@ export default function KoraInteractive() {
               </span>
               <div style={{ minWidth: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span style={{ fontSize: 12.5, fontWeight: 700, color: K.textHi, fontFamily: FONT }}>Nora</span>
+                  <HireNowLogo variant="light" size={12.5} mark={false} />
                   <span
                     style={{
                       fontSize: 8, fontWeight: 600, color: K.indigo, background: K.indigoDim,
@@ -1350,7 +1373,7 @@ export default function KoraInteractive() {
                   </span>
                 </div>
                 <div style={{ fontSize: 10, color: K.textMid, fontFamily: FONT, marginTop: 2, lineHeight: 1.5 }}>
-                  {view === 'employer' ? empTaskText : typing ? 'Nora is typing…' : 'Working your pipeline — matches, applications, interview prep'}
+                  {view === 'employer' ? empTaskText : typing ? 'HireNow is typing…' : 'Working your pipeline — matches, applications, interview prep'}
                 </div>
               </div>
               {view === 'employer' && (
@@ -1439,7 +1462,7 @@ export default function KoraInteractive() {
                     </div>
                   )
                 )}
-                {empTyping && <div style={{ fontSize: 10, color: K.textLow, fontFamily: FONT }}>Nora is typing…</div>}
+                {empTyping && <div style={{ fontSize: 10, color: K.textLow, fontFamily: FONT }}>HireNow is typing…</div>}
                 {empMsgs.length <= 1 && (
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 2 }}>
                     {['Who fits the React role best?', 'Who needs visa sponsorship?', 'Compare timezone overlap'].map((s) => (
@@ -1516,7 +1539,7 @@ export default function KoraInteractive() {
                     )}
                   </div>
                 ))}
-                {typing && <div style={{ fontSize: 10, color: K.textLow, fontFamily: FONT }}>Nora is typing…</div>}
+                {typing && <div style={{ fontSize: 10, color: K.textLow, fontFamily: FONT }}>HireNow is typing…</div>}
                 {msgs.length === 0 && (
                   <>
                     <div style={{
@@ -1524,7 +1547,7 @@ export default function KoraInteractive() {
                       padding: '11px 12px 6px', boxShadow: SH.one,
                     }}>
                       <div style={{ fontSize: 11, color: K.textMid, fontFamily: FONT, lineHeight: 1.5, marginBottom: 6 }}>
-                        Meet <strong style={{ color: K.indigo }}>Nora</strong> — your AI career agent. The more you share, the better your matches.
+                        Meet <strong style={{ color: K.indigo }}>HireNow</strong> — your AI career agent. The more you share, the better your matches.
                       </div>
                       {[
                         { Icon: Globe, t: 'Finds visa-friendly remote roles across timezones' },
@@ -1579,7 +1602,7 @@ export default function KoraInteractive() {
                 value={view === 'employer' ? empInput : input}
                 onChange={(e) => (view === 'employer' ? setEmpInput(e.target.value) : setInput(e.target.value))}
                 onKeyDown={(e) => e.key === 'Enter' && (view === 'employer' ? empSend() : send())}
-                placeholder={view === 'employer' ? 'Ask Nora about the candidates…' : 'Ask Nora anything…'}
+                placeholder={view === 'employer' ? 'Ask HireNow about the candidates…' : 'Ask HireNow anything…'}
                 style={{
                   flex: 1, background: 'transparent', border: 'none', outline: 'none',
                   color: K.textHi, fontSize: 11, fontFamily: FONT, minWidth: 0,
@@ -1605,6 +1628,11 @@ export default function KoraInteractive() {
         @keyframes kora-pop-in {
           from { opacity: 0; transform: translateY(12px) scale(0.98); }
           to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes kora-flash-pop {
+          0% { transform: scale(0.985); }
+          45% { transform: scale(1.02); }
+          100% { transform: scale(1); }
         }
         @keyframes kora-bar-grow {
           from { width: 0; }

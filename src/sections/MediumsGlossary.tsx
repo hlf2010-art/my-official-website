@@ -1,14 +1,14 @@
 import { useEffect, useRef, useCallback, useState } from 'react';
+import type { ReactNode } from 'react';
 import gsap from 'gsap';
-import { Compass, BrainCircuit, Presentation, Workflow } from 'lucide-react';
 import type { MediumItem } from '../config';
 import { useConfigs } from '../i18n';
 import { useIsMobile } from '../hooks/useIsMobile';
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 
-const MEDIUM_ICONS = [Compass, BrainCircuit, Presentation, Workflow];
-
-function GooeyTextRow({ item, filterId, onHover, onLeaveHover }: { item: MediumItem; filterId: string; onHover: () => void; onLeaveHover: () => void }) {
+function GooeyTextRow({ item, filterId, isMobile, children, onHover, onLeaveHover }: { item: MediumItem; filterId: string; isMobile?: boolean; children?: ReactNode; onHover: () => void; onLeaveHover: () => void }) {
   const rowRef = useRef<HTMLDivElement>(null);
+  const reduced = usePrefersReducedMotion();
   const text1Ref = useRef<SVGTextElement>(null);
   const text2Ref = useRef<SVGTextElement>(null);
   const textsGroupRef = useRef<SVGGElement>(null);
@@ -94,8 +94,15 @@ function GooeyTextRow({ item, filterId, onHover, onLeaveHover }: { item: MediumI
     };
   }, [buildTimeline]);
 
+  /* Reduced motion: keep the CN↔EN information swap, drop the gooey morph —
+   * snap to the end state instead of playing the blur/merge animation. */
   const onEnter = () => {
     isHovered.current = true;
+    if (reduced) {
+      tlRef.current?.progress(1);
+      onHover();
+      return;
+    }
     if (textsGroupRef.current) {
       textsGroupRef.current.style.filter = `url(#${filterId})`;
     }
@@ -105,6 +112,11 @@ function GooeyTextRow({ item, filterId, onHover, onLeaveHover }: { item: MediumI
 
   const onLeave = () => {
     isHovered.current = false;
+    if (reduced) {
+      tlRef.current?.progress(0);
+      onLeaveHover();
+      return;
+    }
     if (textsGroupRef.current) {
       textsGroupRef.current.style.filter = `url(#${filterId})`;
     }
@@ -122,11 +134,15 @@ function GooeyTextRow({ item, filterId, onHover, onLeaveHover }: { item: MediumI
         borderBottom: '1px solid rgba(255,255,255,0.08)',
         padding: '28px 0',
         transition: 'border-color 0.4s',
+        display: 'flex',
+        flexDirection: isMobile ? 'column' : 'row',
+        alignItems: isMobile ? 'flex-start' : 'center',
+        gap: isMobile ? 0 : '4vw',
       }}
     >
       <svg
         viewBox="0 0 400 50"
-        style={{ width: '100%', maxWidth: '500px', height: '50px', overflow: 'visible' }}
+        style={{ width: '100%', maxWidth: isMobile ? '500px' : '380px', height: '50px', overflow: 'visible', flexShrink: 0 }}
         preserveAspectRatio="xMinYMid meet"
       >
         <defs>
@@ -173,6 +189,7 @@ function GooeyTextRow({ item, filterId, onHover, onLeaveHover }: { item: MediumI
           </text>
         </g>
       </svg>
+      {children}
     </div>
   );
 }
@@ -182,7 +199,6 @@ export default function MediumsGlossary() {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const isMobile = useIsMobile();
   const mediums = mediumsConfig.items;
-  const hovered = hoveredIndex !== null ? mediums[hoveredIndex] : null;
 
   if (mediums.length === 0) {
     return null;
@@ -197,114 +213,51 @@ export default function MediumsGlossary() {
         minHeight: '80vh',
         background: '#050A0F',
         zIndex: 4,
-        display: 'flex',
-        flexDirection: isMobile ? 'column' : 'row',
         padding: isMobile ? '14vh 8vw' : '16vh 8vw',
-        gap: isMobile ? '0' : '8vw',
       }}
     >
-      {/* Left — titles */}
-      <div style={{ flex: isMobile ? '0 0 auto' : '0 0 50%' }}>
-        <p
-          className="font-sans-body"
-          style={{
-            fontSize: '12px',
-            letterSpacing: '0.3em',
-            color: 'rgba(237,232,228,0.35)',
-            textTransform: 'uppercase',
-            marginBottom: '48px',
-          }}
-        >
-          {mediumsConfig.sectionLabel}
-        </p>
-        <div>
-          {mediums.map((item, idx) => (
-            <div key={idx}>
-              <GooeyTextRow
-                item={item}
-                filterId={`goo-suliu-${idx}`}
-                onHover={() => setHoveredIndex(idx)}
-                onLeaveHover={() => setHoveredIndex(null)}
-              />
-              {isMobile && (
-                <p
-                  className="font-sans-body"
-                  style={{
-                    fontSize: '14px',
-                    lineHeight: 1.9,
-                    color: 'rgba(237,232,228,0.55)',
-                    fontWeight: 300,
-                    margin: '4px 0 28px',
-                  }}
-                >
-                  {item.description}
-                </p>
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Right — description on hover (desktop only; touch shows inline above) */}
-      {!isMobile && (
-        <div
-          style={{
-            flex: '1 1 50%',
-            display: 'flex',
-            alignItems: 'center',
-            position: 'relative',
-          }}
-        >
-          <div
-            style={{
-              opacity: hovered ? 1 : 0,
-              transform: hovered ? 'translateY(0)' : 'translateY(12px)',
-              transition: 'opacity 0.4s ease, transform 0.4s ease',
-              maxWidth: '420px',
-            }}
+      <p
+        className="font-sans-body"
+        style={{
+          fontSize: '12px',
+          letterSpacing: '0.3em',
+          color: 'rgba(237,232,228,0.35)',
+          textTransform: 'uppercase',
+          marginBottom: '48px',
+        }}
+      >
+        {mediumsConfig.sectionLabel}
+      </p>
+      {/* Glossary rows: term on the left, definition always visible on the
+       * right — the gooey CN↔EN morph is hover delight, not a gate. */}
+      <div style={{ maxWidth: isMobile ? 'none' : 1080 }}>
+        {mediums.map((item, idx) => (
+          <GooeyTextRow
+            key={idx}
+            item={item}
+            filterId={`goo-suliu-${idx}`}
+            isMobile={isMobile}
+            onHover={() => setHoveredIndex(idx)}
+            onLeaveHover={() => setHoveredIndex(null)}
           >
-            {hovered && (
-              <>
-                {(() => {
-                  const Icon = MEDIUM_ICONS[(hoveredIndex ?? 0) % MEDIUM_ICONS.length];
-                  return (
-                    <Icon
-                      size={30}
-                      strokeWidth={1.2}
-                      color="#30B0D0"
-                      className="medium-icon"
-                      style={{ marginBottom: '20px' }}
-                    />
-                  );
-                })()}
-                <p
-                  className="font-sans-body"
-                  style={{
-                    fontSize: '12px',
-                    letterSpacing: '0.25em',
-                    color: '#30B0D0',
-                    textTransform: 'uppercase',
-                    marginBottom: '16px',
-                  }}
-                >
-                  {hovered.en}
-                </p>
-                <p
-                  className="font-sans-body"
-                  style={{
-                    fontSize: '22px',
-                    lineHeight: 2,
-                    color: 'rgba(237,232,228,0.65)',
-                    fontWeight: 300,
-                  }}
-                >
-                  {hovered.description}
-                </p>
-              </>
-            )}
-          </div>
-        </div>
-      )}
+            <p
+              className="font-sans-body"
+              style={{
+                flex: 1,
+                fontSize: isMobile ? '14px' : '14.5px',
+                lineHeight: 1.9,
+                color: hoveredIndex === idx ? 'rgba(237,232,228,0.9)' : 'rgba(237,232,228,0.55)',
+                fontWeight: 300,
+                margin: isMobile ? '4px 0 0' : 0,
+                maxWidth: isMobile ? '560px' : 'none',
+                transition: 'color 0.4s ease',
+              }}
+            >
+              {item.description}
+            </p>
+          </GooeyTextRow>
+        ))}
+      </div>
     </section>
   );
 }

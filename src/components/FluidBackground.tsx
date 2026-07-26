@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 
 const fluidVertexShader = `
 varying vec2 v_uv;
@@ -194,10 +195,20 @@ export default function FluidBackground({ isActive = true }: FluidBackgroundProp
   const mouseRef = useRef({ x: 0, y: 0, px: 0, py: 0 });
   const mouseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isActiveRef = useRef(isActive);
+  const restartRef = useRef<() => void>(() => {});
+  const reducedMotion = usePrefersReducedMotion();
+  const reducedRef = useRef(reducedMotion);
 
   useEffect(() => {
     isActiveRef.current = isActive;
   }, [isActive]);
+
+  useEffect(() => {
+    reducedRef.current = reducedMotion;
+    /* motion re-enabled: restart the render loop (it self-terminates
+       on the next frame when reduced motion turns on) */
+    if (!reducedMotion) restartRef.current();
+  }, [reducedMotion]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -268,7 +279,19 @@ export default function FluidBackground({ isActive = true }: FluidBackgroundProp
 
     const startTime = performance.now();
 
+    /* Reduced-motion path: freeze the ambient drift at one static frame,
+       no fluid sim, no pointer brush, no animation loop. */
+    const renderStaticFrame = () => {
+      displayMat.uniforms.u_time.value = 8;
+      renderer.setRenderTarget(null);
+      renderer.render(displayScene, camera);
+    };
+
     const animate = () => {
+      if (reducedRef.current) {
+        renderStaticFrame();
+        return; /* do not schedule another frame */
+      }
       animFrameRef.current = requestAnimationFrame(animate);
 
       if (!isActiveRef.current) return;
@@ -302,6 +325,11 @@ export default function FluidBackground({ isActive = true }: FluidBackgroundProp
     };
 
     animate();
+    /* allow the reduced-motion toggle to restart the loop */
+    restartRef.current = () => {
+      cancelAnimationFrame(animFrameRef.current);
+      animFrameRef.current = requestAnimationFrame(animate);
+    };
 
     const onPointerMove = (e: PointerEvent) => {
       mouseRef.current.px = mouseRef.current.x;
@@ -329,6 +357,9 @@ export default function FluidBackground({ isActive = true }: FluidBackgroundProp
       fluidA.setSize(nsw, nsh);
       fluidB.setSize(nsw, nsh);
       fluidMat.uniforms.uResolution.value.set(nsw, nsh);
+
+      /* loop is stopped under reduced motion — repaint the static frame */
+      if (reducedRef.current) renderStaticFrame();
     };
 
     window.addEventListener('pointermove', onPointerMove);

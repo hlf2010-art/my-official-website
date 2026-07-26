@@ -3,6 +3,8 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useConfigs } from '../i18n';
 import { useIsMobile } from '../hooks/useIsMobile';
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
+import { B } from '../components/briefing/briefingData';
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const seg = (p: number, a: number, b: number) => clamp01((p - a) / (b - a));
@@ -11,11 +13,12 @@ const ease = (t: number) => 1 - Math.pow(1 - t, 3);
 /**
  * Breathing interlude between the two live-demo booths.
  * A single statement fades in, holds, and releases — colored as a bridge:
- * copilot teal → briefing amber.
+ * copilot teal → briefing emerald.
  */
 export default function ShowcaseInterlude() {
   const { interludeConfig } = useConfigs();
   const isMobile = useIsMobile();
+  const reduced = usePrefersReducedMotion();
   const trackRef = useRef<HTMLDivElement>(null);
   const targetRef = useRef(0);
   const smoothRef = useRef(0);
@@ -39,7 +42,8 @@ export default function ShowcaseInterlude() {
     const tick = () => {
       const t = targetRef.current;
       const s = smoothRef.current;
-      const next = s + (t - s) * 0.12;
+      /* reduced motion: direct follow, no trailing */
+      const next = s + (t - s) * (reduced ? 1 : 0.12);
       if (Math.abs(next - s) > 0.0004 || Math.abs(t - next) < 0.0004) {
         smoothRef.current = Math.abs(t - next) < 0.0004 ? t : next;
         setProgress(smoothRef.current);
@@ -49,7 +53,7 @@ export default function ShowcaseInterlude() {
     return () => {
       gsap.ticker.remove(tick);
     };
-  }, []);
+  }, [reduced]);
 
   const p = progress;
   const fadeIn = ease(seg(p, 0.08, 0.38));
@@ -102,7 +106,7 @@ export default function ShowcaseInterlude() {
           }}
         >
           <span style={{ color: '#2FD4A7' }}>{interludeConfig.lineA}</span>
-          <span style={{ color: '#4BD583' }}>{interludeConfig.lineB}</span>
+          <span style={{ color: B.accent }}>{interludeConfig.lineB}</span>
         </div>
 
         {/* thin breathing rule */}
@@ -111,7 +115,7 @@ export default function ShowcaseInterlude() {
             marginTop: isMobile ? 26 : 36,
             width: `${(fadeIn * (isMobile ? 120 : 200)).toFixed(0)}px`,
             height: 1,
-            background: 'linear-gradient(90deg, #2FD4A7, #4BD583)',
+            background: `linear-gradient(90deg, #2FD4A7, ${B.accent})`,
             opacity: op * 0.7,
           }}
         />

@@ -11,6 +11,7 @@ import {
 import type { Candidate, TrackRow, MatchJob } from './koraData';
 import { glassLight, glassDark, SH, EASE_EXPO } from './glass';
 import { KoraMarkdown } from './KoraMarkdown';
+import HireNowLogo, { HireNowMark } from './HireNowLogo';
 
 /* ---------- helpers ---------- */
 
@@ -287,10 +288,8 @@ function ProfileDrawer({ p }: { p: number }) {
 
 export function RadarCard({ p }: { p: number }) {
   const draw = ease(seg(p, 0.76, 0.85));
-  const labelOp = seg(p, 0.82, 0.88);
-  const score = Math.round(RADAR.score * ease(seg(p, 0.78, 0.88)));
   /* triangle vertices: top / bottom-left / bottom-right (viewBox 200x170) */
-  const cx = 100, cy = 92, R = 66;
+  const cx = 100, cy = 88, R = 62;
   const pt = (i: number, r: number) => {
     const ang = (-90 + i * 120) * (Math.PI / 180);
     return [cx + r * Math.cos(ang), cy + r * Math.sin(ang)];
@@ -306,12 +305,34 @@ export function RadarCard({ p }: { p: number }) {
       style={{
         flex: 1.2,
         background: K.card, border: `1px solid ${K.border}`, borderRadius: 14,
-        padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 8,
+        padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 8,
         boxShadow: SH.two, minWidth: 0,
       }}
     >
-      <div style={{ position: 'relative', flexShrink: 0 }}>
-        <svg width="168" height="150" viewBox="0 0 200 170">
+      {/* header — title left, CTA right */}
+      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
+        <div style={{ minWidth: 0 }}>
+          <div style={{ fontSize: 11, color: K.textHi, fontFamily: FONT, fontWeight: 600, letterSpacing: '0.02em' }}>Skill Map</div>
+          <div style={{ fontSize: 9, color: K.textLow, fontFamily: FONT, marginTop: 2 }}>How HireNow reads your fit</div>
+        </div>
+        <span
+          style={{
+            marginLeft: 'auto', flexShrink: 0,
+            display: 'inline-flex', alignItems: 'center', gap: 5,
+            fontSize: 9.5, fontFamily: FONT, fontWeight: 600,
+            color: K.indigo, background: K.indigoDim,
+            border: `1px solid rgba(79,70,229,0.2)`, borderRadius: 12, padding: '5px 11px',
+            opacity: seg(p, 0.84, 0.9),
+            whiteSpace: 'nowrap',
+          }}
+        >
+          <Sparkles size={10} /> Improve with HireNow
+        </span>
+      </div>
+
+      {/* body — radar shape left, precise axis values right */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: 1 }}>
+        <svg width="148" height="128" viewBox="0 0 200 170" style={{ flexShrink: 0 }}>
           {[1, 0.66, 0.33].map((f) => (
             <polygon key={f} points={ring(f)} fill="none" stroke={K.border} strokeWidth="1" />
           ))}
@@ -324,40 +345,31 @@ export function RadarCard({ p }: { p: number }) {
             const [x, y] = pt(i, R * RADAR.values[i] * draw);
             return <circle key={i} cx={x} cy={y} r="3.4" fill={K.blue} stroke="#fff" strokeWidth="1.2" />;
           })}
-          {[0, 1, 2].map((i) => {
-            const [x, y] = pt(i, R + 16);
+        </svg>
+        <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 9 }}>
+          {RADAR.axes.map((axis, i) => {
+            /* cascade must land before the chat sheet rises at p≈0.9 and
+               covers the card — rows finish 0.86 / 0.88 / 0.90 */
+            const enter = ease(seg(p, 0.79 + i * 0.02, 0.86 + i * 0.02));
+            const val = Math.round(RADAR.values[i] * 100 * enter);
             return (
-              <text
-                key={i} x={x} y={y} textAnchor="middle"
-                fontSize="9.5" fill={K.textMid} fontFamily={FONT} opacity={labelOp}
-              >
-                {RADAR.axes[i]}
-              </text>
+              <div key={axis}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 3 }}>
+                  <span style={{ fontSize: 9.5, color: K.textMid, fontFamily: FONT, whiteSpace: 'nowrap' }}>{axis}</span>
+                  <span style={{ fontSize: 9.5, color: K.indigo, fontFamily: FONT, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{val}</span>
+                </div>
+                <div style={{ height: 4, borderRadius: 2, background: K.cardSoft }}>
+                  <div
+                    style={{
+                      width: `${val}%`, height: 4, borderRadius: 2,
+                      background: `linear-gradient(90deg, ${K.indigo}, ${K.purple})`,
+                    }}
+                  />
+                </div>
+              </div>
             );
           })}
-        </svg>
-      </div>
-      <div style={{ minWidth: 0 }}>
-        <div style={{ fontSize: 11, color: K.textMid, fontFamily: FONT, letterSpacing: '0.04em' }}>Skill Map</div>
-        <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 4 }}>
-          <span style={{ fontSize: 34, fontWeight: 700, color: K.indigo, fontFamily: FONT, lineHeight: 1 }}>{score}</span>
-          <span style={{ fontSize: 10, color: K.textLow, fontFamily: FONT }}>/ 100</span>
         </div>
-        <div style={{ fontSize: 10, color: K.textMid, fontFamily: FONT, marginTop: 4, lineHeight: 1.5 }}>
-          Competitiveness Score
-        </div>
-        <span
-          style={{
-            display: 'inline-flex', alignItems: 'center', gap: 5, marginTop: 8,
-            fontSize: 10, fontFamily: FONT, fontWeight: 600,
-            color: K.indigo, background: K.indigoDim,
-            border: `1px solid rgba(79,70,229,0.2)`, borderRadius: 12, padding: '5px 11px',
-            opacity: seg(p, 0.84, 0.9),
-            whiteSpace: 'nowrap',
-          }}
-        >
-          <Sparkles size={10} /> Improve with Nora
-        </span>
       </div>
     </div>
   );
@@ -500,18 +512,10 @@ function ChatSheet({ p }: { p: number }) {
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 9, padding: '11px 14px', borderBottom: `1px solid ${K.border}` }}>
-        <span
-          style={{
-            width: 26, height: 26, borderRadius: 13,
-            background: `linear-gradient(135deg, ${K.indigo}, ${K.purple})`,
-            display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-          }}
-        >
-          <Sparkles size={12} color="#fff" />
-        </span>
+        <HireNowMark size={26} />
         <div>
           <div style={{ fontSize: 12, fontWeight: 600, color: K.textHi, fontFamily: FONT }}>
-            Meet <span style={{ color: K.indigo }}>Nora</span> — Your AI Career Agent
+            Meet <span style={{ color: K.indigo }}>HireNow</span> — Your AI Career Agent
           </div>
           <div style={{ fontSize: 9, color: K.textLow, fontFamily: FONT }}>The more you share, the better your matches</div>
         </div>
@@ -564,7 +568,7 @@ function ChatSheet({ p }: { p: number }) {
       </div>
       <div style={{ padding: '8px 14px 10px', borderTop: `1px solid ${K.border}` }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: K.cardSoft, borderRadius: 10, padding: '7px 12px' }}>
-          <span style={{ flex: 1, fontSize: 10.5, color: K.textLow, fontFamily: FONT }}>Ask Nora anything…</span>
+          <span style={{ flex: 1, fontSize: 10.5, color: K.textLow, fontFamily: FONT }}>Ask HireNow anything…</span>
           <Mic size={12} color={K.textLow} />
           <SendHorizonal size={12} color={K.indigo} />
         </div>
@@ -632,9 +636,9 @@ export default function KoraBoard({ progress = 1 }: { progress?: number }) {
           <span key={c} style={{ width: 10, height: 10, borderRadius: 5, background: c, opacity: 0.85 }} />
         ))}
         <span style={{ marginLeft: 10, position: 'relative', fontSize: 11, color: K.textMid, letterSpacing: '0.08em' }}>
-          <span style={{ opacity: screenA, transition: 'opacity 0.3s' }}>Nora · Employer Dashboard</span>
+          <span style={{ opacity: screenA, transition: 'opacity 0.3s' }}>HireNow · Employer Dashboard</span>
           <span style={{ position: 'absolute', left: 0, top: 0, opacity: screenB, whiteSpace: 'nowrap', transition: 'opacity 0.3s' }}>
-            Nora · Job Seeker Dashboard
+            HireNow · Job Seeker Dashboard
           </span>
         </span>
         <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 10, color: K.textLow, letterSpacing: '0.08em' }}>
@@ -653,9 +657,8 @@ export default function KoraBoard({ progress = 1 }: { progress?: number }) {
             minHeight: stageH + 60,
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 26 }}>
-            <Sparkles size={14} color="#A5B4FC" />
-            <span style={{ fontSize: 16, fontWeight: 700, color: '#FFFFFF', fontFamily: FONT, letterSpacing: '0.02em' }}>Nora</span>
+          <div style={{ display: 'flex', alignItems: 'center', marginBottom: 26 }}>
+            <HireNowLogo variant="dark" size={16} />
           </div>
           <div style={{ position: 'relative' }}>
             {[EMPLOYER_NAV, SEEKER_NAV].map((nav, half) => (

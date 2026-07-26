@@ -233,6 +233,7 @@ export default function ChatWidget() {
   const [copiedKey, setCopiedKey] = useState('');
   const [hoveredMsg, setHoveredMsg] = useState<number | null>(null);
   const [navMenuOpen, setNavMenuOpen] = useState(false);
+  const [footerInView, setFooterInView] = useState(false);
   const lastQuestionRef = useRef('');
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -250,6 +251,20 @@ export default function ChatWidget() {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('linfeng-nav-menu', onNavMenu);
     };
+  }, []);
+
+  /* Hide the floating pill while the footer is on screen — it would cover
+   * the contact/location columns (worst on mobile), and the footer already
+   * offers its own "chat with AI Linfeng" entry, so nothing is lost. */
+  useEffect(() => {
+    const footer = document.getElementById('footer');
+    if (!footer || !('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(
+      (entries) => setFooterInView(entries[0].isIntersecting),
+      { threshold: 0.05 }
+    );
+    observer.observe(footer);
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -425,9 +440,9 @@ export default function ChatWidget() {
             letterSpacing: '0.12em',
             cursor: 'pointer',
             boxShadow: '0 2px 6px rgba(0,0,0,0.3), 0 10px 28px rgba(0,0,0,0.35)',
-            opacity: pillVisible ? 1 : 0,
-            transform: pillVisible ? 'translateY(0)' : 'translateY(16px)',
-            pointerEvents: pillVisible ? 'auto' : 'none',
+            opacity: pillVisible && !footerInView ? 1 : 0,
+            transform: pillVisible && !footerInView ? 'translateY(0)' : 'translateY(16px)',
+            pointerEvents: pillVisible && !footerInView ? 'auto' : 'none',
             transition:
               'opacity 0.5s cubic-bezier(0.22,1,0.36,1), transform 0.5s cubic-bezier(0.22,1,0.36,1), border-color 0.3s ease',
           }}

@@ -1,21 +1,23 @@
 /* Design tokens for the Briefing Agent showcase — BCG emerald identity
-   (official brand green #147B58, brighter tints derived on the same ladder),
-   deliberately distinct from the Copilot's cool teal */
+   (official brand green #147B58; dark-mode tints derived on one muted ladder —
+   hue locked to the brand, saturation pulled down so accents glow on dark
+   without the neon glare), deliberately distinct from the Copilot's cool teal */
 
 export const B = {
-  bgDeep: '#0E1712',
-  bgCard: '#182620',
-  bgCardHover: '#1F3028',
+  bgDeep: '#0C1511',
+  bgCard: '#17241F',
+  bgCardHover: '#1F2F28',
   border: '#2C4036',
   borderSoft: 'rgba(255,255,255,0.07)',
-  textHi: '#EEF3EE',
-  textMid: '#9AA8A0',
-  textLow: '#5C6A62',
-  green: '#147B58', // official BCG green — solid brand moments
-  accent: '#4BD583', // brighter emerald tint for luminous accents on dark
-  accentDim: 'rgba(20,123,88,0.2)',
+  textHi: '#ECF2EE',
+  textMid: '#A0AFA7',
+  textLow: '#75867D', // raised from #5C6A62 — 4.2:1 on bgCard, readable meta text
+  green: '#147B58', // official BCG green — solid brand moments (white text 5.3:1)
+  greenMid: '#2E9E72', // ramp midpoint — gradient stops between brand and accent
+  accent: '#5CC693', // muted emerald — luminous on dark, no neon glare (7.7:1 on bgCard)
+  accentDim: 'rgba(92,198,147,0.14)', // derived from accent, not the deep brand green
   info: '#7FA8E0',
-  glowGreen: 'rgba(20,123,88,0.12)',
+  glowGreen: 'rgba(46,158,114,0.14)',
 };
 
 export const FONT = `'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif`;

@@ -132,9 +132,11 @@ export default function HeroField() {
               className="font-sans-body cta-btn"
               onClick={() => {
                 if (heroConfig.ctaTargetId) {
-                  document
-                    .getElementById(heroConfig.ctaTargetId)
-                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  /* shared scroll channel: Lenis easing + landing highlight,
+                     native instant under reduced motion */
+                  window.dispatchEvent(
+                    new CustomEvent('linfeng-scroll-section', { detail: heroConfig.ctaTargetId })
+                  );
                 }
               }}
               style={{

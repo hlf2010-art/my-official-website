@@ -91,11 +91,44 @@ export const galleryConfig: GalleryConfig = {
         { label: "Domain", value: "Enterprise AI · Smart Manufacturing" },
         { label: "Outcome", value: "Defect rate -30% · Maintenance cost -15% (proj.)" },
       ],
-      paragraphs: [
-        "The client was a leading global EMS manufacturer, where scheduling, process tuning, and on-floor problem-solving ran on the tacit knowledge of senior staff — knowledge that resists capture, let alone scale. But the resistance to AI was just as real: a factory has its own order, and a recommendation the front line doesn't trust will never land, however accurate it may be.",
-        "The project had to convince three perspectives at once. Front-line crews needed recommendations that are understandable and overridable — every suggestion must show its reasoning, and people can overturn it at any time. The production, IT, data, and engineering teams needed clear boundaries — where AI steps in, where humans decide, no ambiguity. Management and executives needed a decision-ready narrative — what to invest, what improves, how it gets validated. Linfeng began with weeks on the factory floor and in back offices, mapping each perspective's demands one by one.",
-        "The design proceeded in two moves. First, scenarios were screened through a three-dimensional framework — user value × business impact × data readiness — prioritizing among process tuning, scheduling, equipment diagnostics, and knowledge reuse. Then, with all four teams, he charted the end-to-end human–machine decision flow. One principle held throughout: every AI recommendation must be explainable, traceable, and overridable.",
-        "Five priority PoC scenarios — new-model tuning, mass-production tuning, scheduling, fault diagnosis, and a production app hub — were translated into interactive prototypes and a narrative executives could act on. The pilot was approved, with validation projecting a 30% defect-rate reduction and 15% lower maintenance costs. Beyond the numbers, the project distilled one conviction: the key to enterprise AI design is not making AI smarter, but making the human–machine relationship clean, predictable, and never out of control.",
+      sections: [
+        {
+          label: "Background",
+          paragraphs: [
+            "The client was a leading global EMS manufacturer, where scheduling, process tuning, and on-floor problem-solving ran on the tacit knowledge of senior staff — knowledge that resists capture, let alone scale.",
+          ],
+        },
+        {
+          label: "The Challenge",
+          paragraphs: [
+            "But the resistance to AI was just as real: a factory has its own order, and a recommendation the front line doesn't trust will never land, however accurate it may be.",
+          ],
+        },
+        {
+          label: "The Users",
+          paragraphs: [
+            "The project had to convince three perspectives at once. Front-line crews needed recommendations that are understandable and overridable — every suggestion must show its reasoning, and people can overturn it at any time. The production, IT, data, and engineering teams needed clear boundaries — where AI steps in, where humans decide, no ambiguity. Management and executives needed a decision-ready narrative — what to invest, what improves, how it gets validated. Linfeng began with weeks on the factory floor and in back offices, mapping each perspective's demands one by one.",
+          ],
+        },
+        {
+          label: "Design Approach",
+          paragraphs: [
+            "The design proceeded in two moves. First, scenarios were screened through a three-dimensional framework — user value × business impact × data readiness — prioritizing among process tuning, scheduling, equipment diagnostics, and knowledge reuse. Then, with all four teams, he charted the end-to-end human–machine decision flow. One principle held throughout: every AI recommendation must be explainable, traceable, and overridable.",
+          ],
+        },
+        {
+          label: "Outcomes",
+          paragraphs: [
+            "Five priority proof-of-concept (PoC) scenarios — new-model tuning, mass-production tuning, scheduling, fault diagnosis, and a production app hub — became interactive prototypes and a story executives could understand and act on directly. The pilot was approved, with validation projecting a 30% defect-rate reduction and 15% lower maintenance costs.",
+          ],
+        },
+        {
+          label: "Reflections",
+          tone: "reflection",
+          paragraphs: [
+            "Beyond the numbers, the project distilled one conviction: the key to enterprise AI design is not making AI smarter, but making the human–machine relationship clean, predictable, and never out of control.",
+          ],
+        },
       ],
       decisions: [
         { title: "Conversation beside the floor", rationale: "The two-pane structure keeps the workbench and the agent side by side: as the dialogue deepens, machine data, charts, and task state update in step. A recommendation must stand on live evidence, not on a lone line in a chat log." },
@@ -118,12 +151,46 @@ export const galleryConfig: GalleryConfig = {
         { label: "Domain", value: "AI Workflow · Presentation Production" },
         { label: "Outcome", value: "Higher throughput & consistency" },
       ],
-      paragraphs: [
-        "The project grew out of a real pain point inside the internal production team: consultants' requests for slide reformatting, polishing, and rebuilding were often communicated unclearly — designers reworked decks again and again, and complaints followed. Linfeng's internal interviews confirmed the deeper pattern: the real time sink in presentation production was never ideation — it was the repetitive work of briefing, layout adjustment, screenshot reconstruction, and quality checks.",
-        "The research also surfaced the tool's real difficulty: it must serve three audiences with fundamentally different needs. Junior Associates simply want to polish a slide — whose direction and rough framing the PL has already set — into presentable quality, since hands-on slide writing and beautification are their daily work. Seasoned Consultants care about turning their own insights into a structured page quickly — which template for the page, which data-visualization form, how pages connect logically — to earn the PL's approval. And senior PLs and Principals, carrying revenue targets and resource-allocation power, weigh whether the narrative and angle are persuasive enough to win the client's buy-in and repeat business, answering to the partners' expectations. The three groups think from different altitudes, so their expectations of the same AI diverge by nature — the design must catch each of the three need lines on its own terms, not hand down an averaged answer.",
-        "The first layer of AI intervention is the briefing itself: consultants simply pour in their existing thoughts and materials, and the AI proactively clarifies what is missing — who is this page for, what argument should it support, where is the data — turning a vague request into a structured brief both sides confirm. Unclear communication is the root of rework, so clarity happens before any work begins.",
-        "Once the brief is confirmed, generation begins: the AI organizes the narrative argument-first, expanding the consultants' existing insights into a page that is clearly structured, logically rigorous, and content-rich — layout automatically aligned to the corporate template library, fully editable throughout. It doesn't finish the work for people; it lets them refine from an 80-point draft. The three need lines are each met here: for Associates, the AI takes over the foundational polish of layout and language; for Consultants, it recommends suitable single-page templates and data-visualization forms while untangling cross-page logic; for PLs and Principals, it lays out a clear narrative skeleton for them to sharpen the angle and persuasiveness.",
-        "Human judgment is explicitly positioned: the core argument is decided by the consultant, high-value pages are flagged for human confirmation, layout options are chosen by people rather than the AI, and the final output is checked by a designer. Linfeng led the product concept, service model, and PoC roadmap end to end; its value lies in repeatability — design throughput and delivery consistency no longer depend on any individual's form on the day.",
+      sections: [
+        {
+          label: "Background",
+          paragraphs: [
+            "The project grew out of a real pain point inside the internal production team: consultants' requests for slide reformatting, polishing, and rebuilding were often communicated unclearly — designers reworked decks again and again, and complaints followed.",
+          ],
+        },
+        {
+          label: "The Challenge",
+          paragraphs: [
+            "Linfeng's internal interviews confirmed the deeper pattern: the real time sink in presentation production was never ideation — it was the repetitive work of briefing, layout adjustment, screenshot reconstruction, and quality checks.",
+          ],
+        },
+        {
+          label: "The Users",
+          paragraphs: [
+            "The research also surfaced the tool's real difficulty: it must serve three audiences with fundamentally different needs. Junior Associates simply want to polish a slide — whose direction and rough framing the PL has already set — into presentable quality, since hands-on slide writing and beautification are their daily work. Seasoned Consultants care about turning their own insights into a structured page quickly — which template for the page, which data-visualization form, how pages connect logically — to earn the PL's approval. And senior PLs (project leaders) and Principals, carrying revenue targets and resource-allocation power, weigh whether the narrative and angle are persuasive enough to win the client's buy-in and repeat business, answering to the partners' expectations. The three groups think from different altitudes, so their expectations of the same AI diverge by nature — the design must address each group's needs on its own terms, not hand down an averaged answer that serves no one well.",
+          ],
+        },
+        {
+          label: "Design Approach",
+          paragraphs: [
+            "The first layer of AI intervention is the briefing itself: consultants simply pour in their existing thoughts and materials, and the AI proactively clarifies what is missing — who is this page for, what argument should it support, where is the data — turning a vague request into a structured brief both sides confirm. Unclear communication is the root of rework, so clarity happens before any work begins.",
+            "Once the brief is confirmed, generation begins: the AI organizes the narrative argument-first, expanding the consultants' existing insights into a page that is clearly structured, logically rigorous, and content-rich — layout automatically aligned to the corporate template library, fully editable throughout. It doesn't finish the work for people; it lets them refine from an 80-point draft. Each group's needs are met here: for Associates, the AI takes over the foundational polish of layout and language; for Consultants, it recommends suitable single-page templates and data-visualization forms while untangling cross-page logic; for PLs and Principals, it lays out a clear narrative skeleton for them to sharpen the angle and persuasiveness.",
+            "Human judgment is explicitly positioned: the core argument is decided by the consultant, high-value pages are flagged for human confirmation, layout options are chosen by people rather than the AI, and the final output is checked by a designer.",
+          ],
+        },
+        {
+          label: "Outcomes",
+          paragraphs: [
+            "Linfeng led the product concept, service model, and proof-of-concept (PoC) roadmap end to end. Its value lies in repeatability — design throughput and delivery consistency no longer depend on any individual's form on the day.",
+          ],
+        },
+        {
+          label: "Reflections",
+          tone: "reflection",
+          paragraphs: [
+            "This project gave me a concrete answer to 'will AI replace designers': AI can take over repetitive execution, but whether the brief is clear, whether the story persuades, and whether the final deck passes — those judgments must stay with people. The hard part is not getting AI to do more; it is drawing the division of labor between people and AI clearly — in the interface, not in a document. That list of 'decisions only humans can make' has become my starting point on every AI product since.",
+          ],
+        },
       ],
       decisions: [
         { title: "Ask who you are first", rationale: "Associate, Consultant, and PL / Principal are three distinct need lines. The role choice at entry is not a survey — it directly changes how deeply the AI intervenes: foundational polish, structured expression, or narrative skeleton." },
@@ -135,26 +202,60 @@ export const galleryConfig: GalleryConfig = {
     },
     {
       id: "nora-hiring",
-      title: "Nora Hiring Cloud",
+      title: "HireNow",
       location: "Shanghai",
       year: "2024",
       image: "images/cases/nora-hiring.jpg",
       subtitle: "One résumé, two destinies.",
       meta: [
         { label: "Role", value: "Product Experience Design" },
-        { label: "Client", value: "Nora · Hillhouse-backed startup" },
+        { label: "Client", value: "HireNow · Hillhouse-backed startup" },
         { label: "Domain", value: "Two-sided Platform · AI Matching" },
         { label: "Outcome", value: "Core two-sided experience, 0→1" },
       ],
-      paragraphs: [
-        "Nora set out to fix matching efficiency in overseas tech hiring: employers abroad struggled to reach the right Chinese tech talent, and seekers' résumés vanished into silence. The hard part of a two-sided platform is that both experiences must hold at once — imbalance on one side starves the other of supply.",
-        "The two sides carry entirely different anxieties. On the employer side are overseas hiring teams: screening is expensive, and candidates from China sit behind a natural layer of distance — they don't need more résumés, they need recommendations whose reasoning they can read. On the seeker side are Chinese tech professionals: applications vanish without a word, they don't know where they fall short, and the waiting has no echo — they don't need another channel, they need transparency and a sense of direction. The design must convince both sides at once.",
-        "On the employer side, Linfeng designed around explainable matching: every candidate arrives with a match score and its reasoning. Employers can open a profile or reject with one tap — every rejection flows back to train the recommendation model. For the first time, the hiring funnel (invited / pending / not a fit) is visible in real time. On the seeker side, the goal was to make waiting transparent: a Skill Map radar shows people where they stand, Nora auto-applies and tracks every application's state, and the career agent turns spray-and-pray into a directed conversation.",
-        "Human judgment stays at the center of the system: the match score is the AI's confidence, not the AI's decision — every acceptance and rejection from employers defines the model's next round of recommendations. The core two-sided experience went 0→1 on that foundation: employers dare to trust, seekers dare to wait.",
+      sections: [
+        {
+          label: "Background",
+          paragraphs: [
+            "HireNow set out to fix matching efficiency in overseas tech hiring: employers abroad struggled to reach the right Chinese tech talent, and seekers' résumés vanished into silence.",
+          ],
+        },
+        {
+          label: "The Challenge",
+          paragraphs: [
+            "A two-sided platform connects employers on one side and job seekers on the other. The hard part is that both experiences must hold at once — imbalance on one side starves the other of supply.",
+          ],
+        },
+        {
+          label: "The Users",
+          paragraphs: [
+            "The two sides carry entirely different anxieties. On the employer side are overseas hiring teams: screening is expensive, and candidates from China sit behind a natural layer of distance — they don't need more résumés, they need recommendations whose reasoning they can read. On the seeker side are Chinese tech professionals: applications vanish without a word, they don't know where they fall short, and the waiting has no echo — they don't need another channel, they need transparency and a sense of direction. The design must convince both sides at once.",
+          ],
+        },
+        {
+          label: "Design Approach",
+          paragraphs: [
+            "On the employer side, Linfeng designed around explainable matching: every candidate arrives with a match score and its reasoning. Employers can open a profile or reject with one tap — every rejection flows back to train the recommendation model. For the first time, the hiring funnel (invited / pending / not a fit) is visible in real time. On the seeker side, the goal was to make waiting transparent: a Skill Map radar shows people where they stand, HireNow auto-applies and tracks every application's state, and the career agent turns spray-and-pray into a directed conversation.",
+            "Human judgment stays at the center of the system: the match score is the AI's confidence, not the AI's decision — every acceptance and rejection from employers defines the model's next round of recommendations.",
+          ],
+        },
+        {
+          label: "Outcomes",
+          paragraphs: [
+            "The core two-sided experience went from 0 to 1 on that foundation: employers could read the reasoning behind every recommendation, seekers could see the status of every application — employers dare to trust, seekers dare to wait.",
+          ],
+        },
+        {
+          label: "Reflections",
+          tone: "reflection",
+          paragraphs: [
+            "Building a two-sided product taught me two things. First, fairness is not sameness: employers and seekers want entirely different things, and design is not splitting the difference — it is making each side feel the platform is on their side. Second, feedback must be visible: only when employers see their rejections actually change the recommendations will they keep trusting the system. Trust is never claimed — it is verified, one interaction at a time.",
+          ],
+        },
       ],
       decisions: [
-        { title: "Confidence, not a decision", rationale: "The score always travels with its reasoning and a 'Confidence, not a decision' cue. Every acceptance and rejection from employers defines the model's next round — human judgment stays at the center of the system." },
-        { title: "Rejection is training", rationale: "'Not a Fit' demands a reason; every rejection re-weights the board in real time, and a 'Nora learned' note states exactly what the model took away. A feedback loop only builds trust when it is visible." },
+        { title: "Confidence, not a decision", rationale: "The score is never a black box: it is derived in real time from six weighted dimensions — hard skills, soft skills, experience, timezone overlap, English, and compensation fit — and every dimension bar in the profile is the score's reasoning made visible. A 'Confidence, not a decision' cue keeps human judgment at the center of the system." },
+        { title: "Rejection is training", rationale: "'Not a Fit' demands a reason, and each reason maps to a dimension's weight: 'Rate too high' raises compensation fit, 'Not senior enough' raises experience, 'Timezone mismatch' raises timezone overlap — while similar profiles are trimmed on that dimension. Scores re-rank across the pool in real time, the bars themselves shift, and a 'HireNow learned' note states exactly what the model took away." },
         { title: "Deal-breakers, front-loaded", rationale: "Timezone overlap, visa status, and availability surface on the first layer of cards and profiles, with visa-free marked green. Cross-border matches die on these facts — every second they show up late costs both sides time." },
         { title: "Never break the screening flow", rationale: "Inside the profile drawer, ← / → flips to the next candidate and Esc closes, with the order strictly following the live ranking. Screening is a high-frequency continuous act — every trip back to the list is a broken flow." },
         { title: "Decisions are relative", rationale: "Compare mode puts two candidates side by side: tornado bars make each dimension's winner obvious, and the overall leader is explicitly marked. Hiring decisions are rarely absolute — they are a trade-off between two people." },
@@ -174,10 +275,32 @@ export const galleryConfig: GalleryConfig = {
         { label: "Domain", value: "Data Platform · Enablement" },
         { label: "Outcome", value: "Up to -50% data-handling time" },
       ],
-      paragraphs: [
-        "L'ORÉAL's enterprise data lived across 56 sources and 20+ datasets with inconsistent business logic — employees spent hours every month collecting, cleaning, and reconciling. The mandate was clear: drive enterprise-wide adoption of a Shared Domain Data Set.",
-        "I segmented users into three groups — data users, power users, and data talents — and designed personalized upskilling roadmaps embedded directly into the platform's Learning Center. Data literacy became part of the product, not an afterthought.",
-        "The result was one portal across 18 data domains, built on three core functions: Learning Center, Data Catalog, and Data Quality. Monthly data-handling time dropped from 8 to 4 hours per person — savings of up to 50%.",
+      sections: [
+        {
+          label: "Background & Challenge",
+          paragraphs: [
+            "L'ORÉAL's enterprise data lived across 56 sources and 20+ datasets with inconsistent business logic — employees spent hours every month collecting, cleaning, and reconciling. The mandate was clear: build on a Shared Domain Data Set (SDDS) and get employees across the company to actually use data in their daily work.",
+          ],
+        },
+        {
+          label: "Design & Users",
+          paragraphs: [
+            "I segmented users into three groups — data users, power users, and data talents — and designed personalized upskilling roadmaps embedded directly into the platform's Learning Center. Data literacy became part of the product, not an afterthought.",
+          ],
+        },
+        {
+          label: "Outcomes",
+          paragraphs: [
+            "The result was one portal across 18 data domains, built on three core functions: Learning Center, Data Catalog, and Data Quality. Monthly data-handling time dropped from 8 to 4 hours per person — savings of up to 50%.",
+          ],
+        },
+        {
+          label: "Reflections",
+          tone: "reflection",
+          paragraphs: [
+            "This project taught me that the biggest barrier for a data platform is not technology but people: launch is only the beginning — whether employees are willing and able to use the tool decides whether the project succeeds. Since then, 'helping people learn' has weighed as much as 'getting the features right' in my enterprise work.",
+          ],
+        },
       ],
     },
     {
@@ -193,10 +316,32 @@ export const galleryConfig: GalleryConfig = {
         { label: "Domain", value: "Mobile CRM · Pharma Digital" },
         { label: "Outcome", value: "One mobile platform for 14 user types" },
       ],
-      paragraphs: [
-        "In 2021, AstraZeneca Shanghai engaged our team to build a mobile CRM for medical sales reps. The existing system ran on a PC-based Salesforce architecture — reps couldn't check client information on the road, schedules were opaque, and approvals vanished into a black box. The rep's core work scenario was precisely nowhere near a desk.",
-        "We ran a full design audit of the legacy system, distilled four core pain points, then designed complete journeys and flows for 14 user types across 5 business units — validating and iterating with stakeholders through multiple rounds.",
-        "The final design orbits a rep's day: a home page aggregating KPIs and frequent actions, client management with pinning and potential grading, and two-way transparent approvals — plus a help center built for a high-turnover team. AstraZeneca gained its first unified mobile business platform.",
+      sections: [
+        {
+          label: "Background & Challenge",
+          paragraphs: [
+            "In 2021, AstraZeneca Shanghai engaged our team to build a mobile CRM for medical sales reps. The existing system ran on a PC-based Salesforce architecture — reps couldn't check client information on the road, schedules were opaque, and approvals vanished into a black box. The rep's core work scenario was precisely nowhere near a desk.",
+          ],
+        },
+        {
+          label: "Design & Users",
+          paragraphs: [
+            "We ran a full design audit of the legacy system, distilled four core pain points, then designed complete journeys and flows for 14 user types across 5 business units — validating and iterating with stakeholders through multiple rounds. The final design orbits a rep's day: a home page aggregating KPIs and frequent actions, client management with pinning and potential grading, and two-way transparent approvals — plus a help center built for a high-turnover team.",
+          ],
+        },
+        {
+          label: "Outcomes",
+          paragraphs: [
+            "AstraZeneca gained its first unified mobile business platform — and for the first time, a rep's core work could be done from a phone.",
+          ],
+        },
+        {
+          label: "Reflections",
+          tone: "reflection",
+          paragraphs: [
+            "Auditing the old system taught me something: its problem was not missing features, but that the moments reps needed it most — out on the road, between visits — were exactly the moments it could not be used. Since then, I always look at how a user's real day unfolds before writing a feature list.",
+          ],
+        },
       ],
     },
     {
@@ -212,10 +357,32 @@ export const galleryConfig: GalleryConfig = {
         { label: "Domain", value: "Enterprise System Redesign · Retail Digital" },
         { label: "Outcome", value: "End-to-end sales flow rebuild" },
       ],
-      paragraphs: [
-        "HIKVISION's store sales ran on an SAP system designed for operators and administrators — control-first, with salespeople forced to adapt. Breakpoints and rework were simply part of every day.",
-        "Starting from a gap analysis, we re-layered the architecture — front-end sales scenarios, a central data platform, and the SAP/WMS back end — then mapped end-to-end journeys and information architecture along the three main flows: quotation, ordering, and fulfillment.",
-        "Four principles governed the design: minimalism, efficiency, readability, and modularity — only what matters on each screen, everything readable at a glance. For the first time, the system worked to help salespeople close, not to keep them in check.",
+      sections: [
+        {
+          label: "Background & Challenge",
+          paragraphs: [
+            "HIKVISION's store sales ran on an SAP system designed for operators and administrators — control-first, with salespeople forced to adapt. Breakpoints and rework were simply part of every day.",
+          ],
+        },
+        {
+          label: "Design & Users",
+          paragraphs: [
+            "Starting from a gap analysis, we re-layered the architecture — front-end sales scenarios, a central data platform, and the SAP/WMS back end — then mapped end-to-end journeys and information architecture along the three main flows: quotation, ordering, and fulfillment. Four principles governed the design: minimalism, efficiency, readability, and modularity — only what matters on each screen, everything readable at a glance.",
+          ],
+        },
+        {
+          label: "Outcomes",
+          paragraphs: [
+            "For the first time, the end-to-end sales flow worked to help salespeople close, not to keep them in check — breakpoints and rework were no longer part of every day.",
+          ],
+        },
+        {
+          label: "Reflections",
+          tone: "reflection",
+          paragraphs: [
+            "Redesigning a legacy system, the hardest part is not drawing new screens — it is changing how people see the system: is it there to keep staff in check, or to help the front line succeed? 'Who does this system serve?' has been my first question on every enterprise project since.",
+          ],
+        },
       ],
     },
   ],
@@ -332,7 +499,7 @@ export const footerConfig: FooterConfig = {
 export const projectDetailConfig: ProjectDetailConfig = {
   backLabel: "← Back",
   demoLabel: "Interactive demo — click an alert or ask something",
-  koraDemoLabel: "Interactive demo — open a candidate profile, or chat with Nora",
+  koraDemoLabel: "Interactive demo — open a candidate profile, or chat with HireNow",
   briefingDemoLabel: "Interactive demo — pick a role, brief it well, then let the AI draft",
   decisionsLabel: "Design decisions — every detail has a reason",
 }
@@ -351,6 +518,7 @@ export const copilotShowcaseConfig: CopilotShowcaseConfig = {
   ],
   ctaLabel: "View Full Case Study",
   demoCtaLabel: "Try the Interactive Demo",
+  skipLabel: "Skip demo",
 }
 
 export const briefingShowcaseConfig: CopilotShowcaseConfig = {
@@ -367,22 +535,24 @@ export const briefingShowcaseConfig: CopilotShowcaseConfig = {
   ],
   ctaLabel: "View Full Case Study",
   demoCtaLabel: "Try the Interactive Demo",
+  skipLabel: "Skip demo",
 }
 
 export const koraShowcaseConfig: CopilotShowcaseConfig = {
   sectionLabel: "Cross-border Hiring Platform · AI Matching / Hillhouse-backed startup",
-  title: "Nora, matching across borders",
+  title: "HireNow, matching across borders",
   caption: "One last scroll — the employer's pick first, then the seeker's side of the same match.",
   scenes: [
     "One overseas JD in — the AI searches China's tech talent pool.",
     "Candidates arrive ranked — the score is the AI's confidence.",
     "Open, reject — every judgment teaches the model.",
     "On the other side: a seeker sees their competitiveness first.",
-    "Nora has already sent 10+ applications on their behalf.",
+    "HireNow has already sent 10+ applications on their behalf.",
     "The conversation continues — offers are on the way.",
   ],
   ctaLabel: "View Full Case Study",
   demoCtaLabel: "Try the Interactive Demo",
+  skipLabel: "Skip demo",
 }
 
 export const interludeConfig: InterludeConfig = {

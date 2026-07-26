@@ -655,7 +655,6 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
             <div
               ref={scrollRef}
               className="copilot-chat-scroll"
-              data-lenis-prevent
               style={{
                 display: 'flex', flexDirection: 'column', gap: 8,
                 flex: 1, minHeight: 0, overflowY: 'auto',

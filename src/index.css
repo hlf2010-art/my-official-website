@@ -344,6 +344,16 @@
   .medium-icon {
     animation: none;
   }
+
+  /* Global safety net: no CSS animation or transition may outlast a blink.
+     JS-driven motion degrades separately via usePrefersReducedMotion. */
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* ---------- scrollbar styling ---------- */

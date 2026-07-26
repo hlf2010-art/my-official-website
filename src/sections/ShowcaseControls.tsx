@@ -1,0 +1,111 @@
+import { useLang } from '../i18n';
+import { useIsMobile } from '../hooks/useIsMobile';
+
+interface Props {
+  /** 0..1 narrative progress of the pinned demo */
+  progress: number;
+  /** accent color for the progress fill + skip hover */
+  accent: string;
+  skipLabel: string;
+  onSkip: () => void;
+}
+
+/**
+ * Persistent demo controls, bottom-left of the pinned viewport:
+ * an explicit progress readout (bar + percentage) and a "skip demo" exit
+ * that lands past the pinned track. Complements the thin top rule, which
+ * alone was too subtle to orient visitors inside a ~600vh narrative.
+ */
+export default function ShowcaseControls({ progress, accent, skipLabel, onSkip }: Props) {
+  const { lang } = useLang();
+  const isMobile = useIsMobile();
+  const pct = Math.round(progress * 100);
+  /* fixed (viewport-relative) rather than absolute: the sticky container is
+     taller than the viewport mid-demo, so an absolutely-positioned bar would
+     ride below the visible area exactly when guidance matters most.
+     Visible only while the pinned narrative owns the viewport; the finale
+     CTAs take over near the end. */
+  const visible = progress > 0.001 && progress < 0.97;
+
+  return (
+    <div
+      style={{
+        position: 'fixed',
+        left: isMobile ? 14 : '2rem',
+        bottom: isMobile ? 14 : 18,
+        display: 'flex',
+        alignItems: 'center',
+        gap: 16,
+        zIndex: 20,
+        opacity: visible ? 1 : 0,
+        pointerEvents: visible ? 'auto' : 'none',
+        transition: 'opacity 0.4s ease',
+      }}
+    >
+      <div
+        role="progressbar"
+        aria-label={lang === 'en' ? 'Demo progress' : '演示进度'}
+        aria-valuenow={pct}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        style={{ display: 'flex', alignItems: 'center', gap: 10 }}
+      >
+        <div
+          style={{
+            width: isMobile ? 56 : 72,
+            height: 2,
+            background: 'rgba(255,255,255,0.16)',
+            borderRadius: 2,
+            overflow: 'hidden',
+          }}
+        >
+          <div
+            style={{
+              width: `${pct}%`,
+              height: '100%',
+              background: accent,
+              transition: 'width 0.2s linear',
+            }}
+          />
+        </div>
+        <span
+          className="font-sans-body"
+          style={{
+            fontSize: 11,
+            letterSpacing: '0.08em',
+            color: 'rgba(255,255,255,0.55)',
+            fontVariantNumeric: 'tabular-nums',
+            minWidth: 34,
+          }}
+        >
+          {pct}%
+        </span>
+      </div>
+      <button
+        onClick={onSkip}
+        className="font-sans-body"
+        style={{
+          background: 'none',
+          border: 'none',
+          borderBottom: '1px solid rgba(255,255,255,0.25)',
+          padding: '0 0 2px',
+          fontSize: 11.5,
+          letterSpacing: '0.12em',
+          color: 'rgba(255,255,255,0.6)',
+          cursor: 'pointer',
+          transition: 'color 0.3s ease, border-color 0.3s ease',
+        }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.color = accent;
+          e.currentTarget.style.borderColor = accent;
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.color = 'rgba(255,255,255,0.6)';
+          e.currentTarget.style.borderColor = 'rgba(255,255,255,0.25)';
+        }}
+      >
+        {skipLabel} ↓
+      </button>
+    </div>
+  );
+}
