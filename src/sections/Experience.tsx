@@ -176,6 +176,79 @@ export default function Experience() {
         ))}
       </div>
 
+      {/* Selected clients */}
+      <div
+        style={{
+          marginTop: isMobile ? '64px' : '88px',
+          marginLeft: isMobile ? '36px' : '52px',
+          paddingTop: isMobile ? '32px' : '40px',
+          borderTop: '1px solid rgba(255,255,255,0.08)',
+        }}
+      >
+        <p
+          className="font-sans-body"
+          style={{
+            fontSize: '11px',
+            letterSpacing: '0.3em',
+            color: 'rgba(237,232,228,0.35)',
+            textTransform: 'uppercase',
+            margin: 0,
+            marginBottom: '10px',
+          }}
+        >
+          {experienceConfig.clientsLabel}
+        </p>
+        <h3
+          className="font-serif-display"
+          style={{
+            fontSize: isMobile ? '20px' : '24px',
+            fontWeight: 300,
+            color: '#EDE8E4',
+            letterSpacing: '0.05em',
+            margin: 0,
+            marginBottom: isMobile ? '28px' : '36px',
+          }}
+        >
+          {experienceConfig.clientsTitle}
+        </h3>
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: isMobile ? '24px 32px' : '32px 56px',
+          }}
+        >
+          {experienceConfig.clients.map((client) => (
+            <div key={client.name} style={{ minWidth: isMobile ? '40%' : 'auto' }}>
+              <p
+                className="font-serif-display"
+                style={{
+                  fontSize: isMobile ? '17px' : '19px',
+                  fontWeight: 400,
+                  color: 'rgba(237,232,228,0.85)',
+                  letterSpacing: '0.04em',
+                  margin: 0,
+                  marginBottom: '4px',
+                }}
+              >
+                {client.name}
+              </p>
+              <p
+                className="font-sans-body"
+                style={{
+                  fontSize: '11px',
+                  letterSpacing: '0.15em',
+                  color: 'rgba(237,232,228,0.4)',
+                  margin: 0,
+                }}
+              >
+                {client.industry}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+
       {/* Resume download */}
       <a
         href={experienceConfig.resumePath}

@@ -89,10 +89,18 @@ export interface JobItem {
   logoPath: string
 }
 
+export interface ClientItem {
+  name: string
+  industry: string
+}
+
 export interface ExperienceConfig {
   sectionLabel: string
   title: string
   jobs: JobItem[]
+  clientsLabel: string
+  clientsTitle: string
+  clients: ClientItem[]
   resumeLabel: string
   resumePath: string
 }
@@ -619,6 +627,16 @@ export const experienceConfig: ExperienceConfig = {
         "大三暑假，于传奇设计工作室 frog 实习，参与产品与体验设计项目，接受一线的设计职业化训练。",
       logoPath: "images/logos/frog.svg",
     },
+  ],
+  clientsLabel: "合作客户 SELECTED CLIENTS",
+  clientsTitle: "他们曾把项目交给我",
+  clients: [
+    { name: "蚂蚁集团", industry: "金融科技" },
+    { name: "阿斯利康", industry: "医药健康" },
+    { name: "宜家 IKEA", industry: "消费零售" },
+    { name: "海康威视", industry: "智能物联" },
+    { name: "UnionBank", industry: "银行金融" },
+    { name: "鸿海集团", industry: "智能制造" },
   ],
   resumeLabel: "下载完整简历",
   resumePath: "resume-linfeng-hua.pdf",

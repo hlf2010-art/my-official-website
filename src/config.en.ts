@@ -459,6 +459,16 @@ export const experienceConfig: ExperienceConfig = {
       logoPath: "images/logos/frog.svg",
     },
   ],
+  clientsLabel: "SELECTED CLIENTS",
+  clientsTitle: "Clients who trusted me with their projects",
+  clients: [
+    { name: "Ant Group", industry: "Fintech" },
+    { name: "AstraZeneca", industry: "Pharma & Healthcare" },
+    { name: "IKEA", industry: "Retail" },
+    { name: "Hikvision", industry: "AIoT" },
+    { name: "UnionBank", industry: "Banking" },
+    { name: "Hon Hai (Foxconn)", industry: "Manufacturing" },
+  ],
   resumeLabel: "Download Full Résumé",
   resumePath: "resume-linfeng-hua.pdf",
 }
