@@ -6,6 +6,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import FluidBackground from './components/FluidBackground';
 import Navigation from './components/Navigation';
 import ChatWidget from './components/ChatWidget';
+import Cursor from './components/Cursor';
+import Loader from './components/Loader';
 import HeroField from './sections/HeroField';
 import PhilosophyCarousel from './sections/PhilosophyCarousel';
 import PathConvergence from './sections/PathConvergence';
@@ -23,6 +25,7 @@ function App() {
   const { getProjectById } = useConfigs();
   const reducedMotion = usePrefersReducedMotion();
   const [fluidActive, setFluidActive] = useState(true);
+  const [revealed, setRevealed] = useState(false);
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
   const savedScrollRef = useRef(0);
@@ -228,17 +231,19 @@ function App() {
         <FluidBackground isActive={true} />
         <ProjectDetail project={selectedProject} onBack={handleBack} />
         <ChatWidget />
+        <Cursor />
       </div>
     );
   }
 
   return (
     <div style={{ position: 'relative' }}>
+      <Loader onReveal={() => setRevealed(true)} />
       <FluidBackground isActive={fluidActive} />
       <Navigation />
 
       <div id="hero-section" style={{ position: 'relative', zIndex: 1 }}>
-        <HeroField />
+        <HeroField revealed={revealed} />
       </div>
 
       <div id="philosophy" style={{ position: 'relative', zIndex: 2 }}>
@@ -265,6 +270,7 @@ function App() {
         </div>
       </div>
       <ChatWidget />
+      <Cursor />
     </div>
   );
 }

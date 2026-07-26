@@ -395,3 +395,212 @@ html {
 .copilot-chat-scroll::-webkit-scrollbar-thumb:hover {
   background: rgba(47, 212, 167, 0.45);
 }
+
+/* ——— Split-text masks (hero entrance) ——— */
+.char-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  /* wind bends chars about their baseline, like rooted grass */
+  transform-origin: 50% 100%;
+}
+.word-keep {
+  display: inline-block;
+  white-space: nowrap;
+}
+.char-inner {
+  display: inline-block;
+  will-change: transform;
+}
+.char-space {
+  display: inline-block;
+  width: 0.3em;
+}
+.line-mask {
+  display: block;
+  overflow: hidden;
+}
+.line-inner {
+  display: block;
+  will-change: transform;
+  /* headroom so Cormorant descenders are not clipped by the clip mask */
+  padding-bottom: 0.15em;
+  margin-bottom: -0.15em;
+}
+
+/* ——— Custom ink cursor ——— */
+.cc-pos {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 9999;
+  transition: opacity 0.3s ease;
+}
+.cc-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ffffff;
+  mix-blend-mode: difference;
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.3s ease;
+}
+.cc-ring {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    width 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    opacity 0.3s ease;
+}
+.cc-label {
+  opacity: 0;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: #050a0f;
+  white-space: nowrap;
+  transition: opacity 0.25s ease;
+}
+
+/* ——— Loader curtain ——— */
+.loader-root {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: #050a0f;
+  display: flex;
+  align-items: flex-end;
+  transition: transform 0.95s cubic-bezier(0.76, 0, 0.24, 1);
+  will-change: transform;
+}
+.loader-lift {
+  transform: translateY(-100.5%);
+}
+.loader-meta {
+  padding: 0 6vw 9vh;
+  transition: opacity 0.3s ease;
+}
+.loader-lift .loader-meta {
+  opacity: 0;
+}
+.loader-wordmark {
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+  margin-bottom: 12px;
+}
+.loader-count {
+  font-size: clamp(56px, 7vw, 96px);
+  font-weight: 300;
+  color: #ede8e4;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+.loader-pct {
+  font-size: 0.35em;
+  color: rgba(255, 255, 255, 0.45);
+  margin-left: 6px;
+}
+.loader-bar-track {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.loader-bar {
+  width: 100%;
+  height: 100%;
+  background: #30b0d0;
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+/* ——— Floating archive preview ——— */
+.fp-pos {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 80;
+  pointer-events: none;
+  will-change: transform;
+}
+.fp-card {
+  position: relative;
+  width: 300px;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: #0a1218;
+  box-shadow: var(--shd-3);
+}
+.fp-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  user-select: none;
+}
+.fp-caption {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  padding: 6px 12px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.92);
+  background: rgba(5, 10, 15, 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+/* enter: wipe in from the left, settling from a slight overscale */
+@keyframes fpWipeIn {
+  from {
+    clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
+    transform: scale(1.06);
+  }
+  to {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    transform: scale(1);
+  }
+}
+.fp-wipe-in {
+  animation: fpWipeIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* exit: keep travelling right — the card flips past like a page */
+@keyframes fpWipeOut {
+  from {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  }
+  to {
+    clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%);
+  }
+}
+.fp-wipe-out {
+  animation: fpWipeOut 0.3s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+/* Native cursor suppression — inline styles set cursor:pointer all over the
+ * site, so !important is required; text-entry surfaces keep the I-beam. */
+@media (pointer: fine) {
+  body.custom-cursor-on {
+    cursor: none;
+  }
+  body.custom-cursor-on *:not(input):not(textarea):not([contenteditable='true']) {
+    cursor: none !important;
+  }
+}

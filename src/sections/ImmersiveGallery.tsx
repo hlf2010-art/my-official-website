@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { useConfigs } from '../i18n';
 import { useIsMobile } from '../hooks/useIsMobile';
+import FloatingPreview from '../components/FloatingPreview';
 import CopilotShowcase from './CopilotShowcase';
 import ShowcaseInterlude from './ShowcaseInterlude';
 import BriefingShowcase from './BriefingShowcase';
@@ -23,6 +24,18 @@ export default function ImmersiveGallery({ onSelect, onSelectDemo }: Props) {
   const archiveProjects = PROJECTS.filter((p) => !LIVE_DEMO_IDS.includes(p.id));
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const isMobile = useIsMobile();
+  const hoveredProject = archiveProjects.find((p) => p.id === hoveredId) ?? null;
+
+  /* Preload the archive covers so the first hover never flashes empty. */
+  useEffect(() => {
+    if (isMobile || typeof window.matchMedia !== 'function') return;
+    if (!window.matchMedia('(pointer: fine)').matches) return;
+    archiveProjects.forEach((p) => {
+      const img = new Image();
+      img.src = p.image;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isMobile]);
 
   if (PROJECTS.length === 0 && !galleryConfig.title) {
     return null;
@@ -130,6 +143,7 @@ export default function ImmersiveGallery({ onSelect, onSelectDemo }: Props) {
             return (
               <div
                 key={project.id}
+                data-cursor="view"
                 onClick={() => onSelect(project.id)}
                 onMouseEnter={() => setHoveredId(project.id)}
                 onMouseLeave={() => setHoveredId(null)}
@@ -214,6 +228,15 @@ export default function ImmersiveGallery({ onSelect, onSelectDemo }: Props) {
           })}
         </div>
       </div>
+
+      {/* Floating cover preview — trails the cursor over archive rows */}
+      <FloatingPreview
+        project={
+          hoveredProject
+            ? { id: hoveredProject.id, title: hoveredProject.title, image: hoveredProject.image }
+            : null
+        }
+      />
     </section>
   );
 }

@@ -4,6 +4,7 @@ import { useConfigs, useLang } from '../i18n';
 import type { Lang } from '../i18n';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { lenisStore } from '../lib/lenis';
+import Magnetic from './Magnetic';
 
 function BrandLogo({ size }: { size: number }) {
   return (
@@ -124,21 +125,23 @@ export default function Navigation() {
           WebkitBackdropFilter: scrolled || menuOpen ? 'blur(8px)' : 'none',
         }}
       >
-        <button
-          aria-label={lang === 'en' ? 'Back to top' : `${navigationConfig.brandMark} · 回到顶部`}
-          className="nav-logo"
-          onClick={handleLogoClick}
-          style={{
-            background: 'none',
-            border: 'none',
-            padding: 0,
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-          }}
-        >
-          <BrandLogo size={isMobile ? 30 : 34} />
-        </button>
+        <Magnetic strength={7} radius={70}>
+          <button
+            aria-label={lang === 'en' ? 'Back to top' : `${navigationConfig.brandMark} · 回到顶部`}
+            className="nav-logo"
+            onClick={handleLogoClick}
+            style={{
+              background: 'none',
+              border: 'none',
+              padding: '6px',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+            }}
+          >
+            <BrandLogo size={isMobile ? 30 : 34} />
+          </button>
+        </Magnetic>
 
         {/* Desktop: inline links + language toggle */}
         {!isMobile && (
