@@ -1,29 +1,95 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import type { ProjectData } from '../config';
 import { useConfigs } from '../i18n';
 import { useIsMobile } from '../hooks/useIsMobile';
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import CopilotDashboard from '../components/copilot/CopilotDashboard';
 import KoraInteractive from '../components/kora/KoraInteractive';
+import KoraBoard from '../components/kora/KoraBoard';
 import BriefingInteractive from '../components/briefing/BriefingInteractive';
+import BriefingBoard from '../components/briefing/BriefingBoard';
+import CaseFigure from '../components/figures/CaseFigures';
 
 interface Props {
   project: ProjectData;
   onBack: () => void;
 }
 
+/* Staggered entrance helper — inline custom property consumed by .pd-rise */
+const rise = (d: number) => ({ '--d': `${d}s` }) as CSSProperties;
+
 export default function ProjectDetail({ project, onBack }: Props) {
-  const { projectDetailConfig } = useConfigs();
+  const { projectDetailConfig, galleryConfig } = useConfigs();
   const textShadow = '0 2px 24px rgba(0,0,0,0.45)';
   const isMobile = useIsMobile();
+  const reducedMotion = usePrefersReducedMotion();
   const [scrolled, setScrolled] = useState(false);
+  const heroImgRef = useRef<HTMLDivElement>(null);
+  const facadeRef = useRef<HTMLDivElement>(null);
+  /* Facade state: poster first, live demo on user intent. Once activated the
+     demo stays mounted (hidden) so any progress survives a collapse. */
+  const [demoActive, setDemoActive] = useState(false);
+  const [everActivated, setEverActivated] = useState(false);
+  /* Frame height is only locked during the swap, so the page below never
+     jumps; cleared afterwards to let the demo breathe at its natural height. */
+  const [frameHeight, setFrameHeight] = useState<number | undefined>(undefined);
+
+  /* Bookend coda: the next case in gallery order, wrapping around */
+  const projects = galleryConfig.projects;
+  const currentIdx = projects.findIndex((p) => p.id === project.id);
+  const nextProject = projects[(currentIdx + 1) % projects.length];
+
+  /* The live demo a case can stage — at most one per project. The poster is
+     the demo's own presentational board (its real UI as a still frame), so
+     the facade and the live stage are pixel-identical in style. */
+  const demo =
+    project.id === 'manufacturing-copilot'
+      ? { label: projectDetailConfig.demoLabel, node: <CopilotDashboard mode="interactive" />, poster: <CopilotDashboard mode="showcase" progress={1} /> }
+      : project.id === 'nora-hiring'
+        ? { label: projectDetailConfig.koraDemoLabel, node: <KoraInteractive />, poster: <KoraBoard progress={1} /> }
+        : project.id === 'briefing-agent'
+          ? { label: projectDetailConfig.briefingDemoLabel, node: <BriefingInteractive />, poster: <BriefingBoard progress={1} /> }
+          : null;
+
+  const swapFrame = (activate: boolean) => {
+    const el = facadeRef.current;
+    if (el) setFrameHeight(el.offsetHeight);
+    if (activate) setEverActivated(true);
+    setDemoActive(activate);
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        if (facadeRef.current) setFrameHeight(facadeRef.current.scrollHeight);
+      }),
+    );
+    window.setTimeout(() => setFrameHeight(undefined), 700);
+  };
+  const activateDemo = () => swapFrame(true);
+  const collapseDemo = () => swapFrame(false);
 
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > 80);
+      /* Hero poster drifts slightly slower than the page — quiet parallax,
+         paused while the frame is a live demo */
+      if (!reducedMotion && !demoActive && heroImgRef.current) {
+        const y = Math.min(window.scrollY * 0.1, 140);
+        heroImgRef.current.style.transform = `translate3d(0, ${y}px, 0)`;
+      }
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [reducedMotion, demoActive]);
+
+  const openNext = () => {
+    window.dispatchEvent(new CustomEvent('linfeng-open-project', { detail: nextProject.id }));
+  };
+
+  const grid12: CSSProperties = {
+    display: 'grid',
+    gridTemplateColumns: isMobile ? '1fr' : 'repeat(12, 1fr)',
+    columnGap: 20,
+  };
 
   return (
     <div
@@ -83,287 +149,406 @@ export default function ProjectDetail({ project, onBack }: Props) {
         </div>
       </div>
 
-      {/* Content — left article / right image (stacked on mobile) */}
-      <div
+      {/* ——— Hero: an exhibition poster, not a document header ——— */}
+      <section
         style={{
-          display: 'grid',
-          gridTemplateColumns: isMobile ? '1fr' : '1.2fr 1fr',
-          gap: isMobile ? '8vh' : '6vw',
-          padding: isMobile ? '4vh 6vw 10vh' : '6vh 5vw 12vh',
-          alignItems: 'start',
+          minHeight: '100svh',
+          display: 'flex',
+          flexDirection: 'column',
+          padding: isMobile ? '0 6vw' : '0 5vw',
         }}
       >
-        {/* Left — article */}
-        <article style={{ maxWidth: 560 }}>
-          <div
-            className="font-sans-body"
-            style={{
-              fontSize: 10,
-              letterSpacing: '0.3em',
-              color: 'rgba(255,255,255,0.6)',
-              textTransform: 'uppercase',
-              marginBottom: 18,
-              textShadow,
-            }}
-          >
-            {project.location} · {project.year}
+        <div
+          style={{
+            ...grid12,
+            flex: 1,
+            alignItems: 'start',
+            paddingTop: isMobile ? '9vh' : '12vh',
+            paddingBottom: isMobile ? '5vh' : '6vh',
+          }}
+        >
+          {/* Title block — full width, stacked above the cover */}
+          <div style={{ gridColumn: isMobile ? 'auto' : '1 / 13' }}>
+            <div
+              className="font-sans-body pd-rise"
+              style={{
+                ...rise(0.05),
+                fontSize: 11,
+                letterSpacing: '0.3em',
+                textTransform: 'uppercase',
+                color: 'rgba(255,255,255,0.55)',
+                textShadow,
+                marginBottom: '3.2vh',
+              }}
+            >
+              {project.location} · {project.year} — {project.id}
+            </div>
+            <h1
+              className="font-serif-display pd-rise"
+              style={{
+                ...rise(0.16),
+                fontSize: 'clamp(46px, 7.2vw, 104px)',
+                fontWeight: 300,
+                letterSpacing: '0.02em',
+                lineHeight: 1.06,
+                margin: 0,
+                color: '#ffffff',
+                textShadow,
+              }}
+            >
+              {project.title}
+            </h1>
+            <p
+              className="font-serif-display pd-rise"
+              style={{
+                ...rise(0.3),
+                fontSize: 'clamp(17px, 1.5vw, 23px)',
+                fontWeight: 300,
+                fontStyle: 'italic',
+                lineHeight: 1.7,
+                color: 'rgba(255,255,255,0.78)',
+                margin: '3.4vh 0 0',
+                maxWidth: '36ch',
+                textShadow,
+              }}
+            >
+              {project.subtitle}
+            </p>
           </div>
-          <h1
-            className="font-serif-display"
-            style={{
-              fontSize: 'clamp(36px, 5vw, 72px)',
-              fontWeight: 200,
-              letterSpacing: '0.06em',
-              lineHeight: 1.1,
-              margin: 0,
-              marginBottom: 24,
-              color: '#ffffff',
-              textShadow,
-            }}
-          >
-            {project.title}
-          </h1>
-          <p
-            className="font-serif-display"
-            style={{
-              fontSize: 'clamp(16px, 1.4vw, 20px)',
-              fontWeight: 300,
-              lineHeight: 1.6,
-              color: 'rgba(255,255,255,0.82)',
-              fontStyle: 'italic',
-              margin: 0,
-              marginBottom: 48,
-              textShadow,
-            }}
-          >
-            {project.subtitle}
-          </p>
 
-          {/* Meta rows */}
+          {/* Cover — static poster that flips into the live demo on demand.
+              Facade pattern: fast first paint, interaction on user intent. */}
           <div
+            className="pd-rise"
             style={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 10,
-              marginBottom: 48,
-              paddingTop: 20,
-              paddingBottom: 24,
-              borderTop: '1px solid rgba(255,255,255,0.18)',
-              borderBottom: '1px solid rgba(255,255,255,0.18)',
+              ...rise(0.42),
+              gridColumn: isMobile ? 'auto' : '1 / 13',
+              marginTop: isMobile ? '5vh' : '6vh',
             }}
           >
-            {project.meta.map((m) => (
+            <div
+              id="project-demo"
+              ref={facadeRef}
+              style={{
+                position: 'relative',
+                overflow: frameHeight !== undefined ? 'hidden' : 'visible',
+                height: frameHeight,
+                transition: reducedMotion ? 'none' : 'height 0.55s cubic-bezier(0.22, 1, 0.36, 1)',
+                border: '1px solid rgba(255,255,255,0.14)',
+                boxShadow: 'var(--shd-3)',
+                background: 'rgba(255,255,255,0.02)',
+              }}
+            >
+              {/* static poster — the demo's own board as a still frame when one
+                  exists, else the case's cover image; stays mounted for the fade */}
               <div
-                key={m.label}
-                style={{ display: 'flex', justifyContent: 'space-between', gap: 20 }}
+                ref={heroImgRef}
+                style={
+                  demoActive
+                    ? { position: 'absolute', inset: 0, opacity: 0, pointerEvents: 'none', transition: 'opacity 0.4s ease', willChange: 'transform' }
+                    : { position: 'relative', ...(demo ? {} : { aspectRatio: '16 / 10' }), opacity: 1, transition: 'opacity 0.4s ease', willChange: 'transform' }
+                }
               >
-                <span
-                  className="font-sans-body"
-                  style={{
-                    fontSize: 10,
-                    letterSpacing: '0.25em',
-                    color: 'rgba(255,255,255,0.55)',
-                    textTransform: 'uppercase',
-                    textShadow,
-                  }}
-                >
-                  {m.label}
-                </span>
-                <span
-                  className="font-sans-body"
-                  style={{
-                    fontSize: 12,
-                    letterSpacing: '0.12em',
-                    color: 'rgba(255,255,255,0.88)',
-                    textAlign: 'right',
-                    textShadow,
-                  }}
-                >
-                  {m.value}
-                </span>
+                {demo ? (
+                  <div aria-hidden="true" style={{ pointerEvents: 'none', userSelect: 'none' }}>
+                    {demo.poster}
+                  </div>
+                ) : (
+                  <img
+                    src={project.image}
+                    alt={project.title}
+                    style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                  />
+                )}
               </div>
-            ))}
-          </div>
 
-          {/* Body sections */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 44 }}>
-            {project.sections.map((section) => (
-              <section key={section.label} style={{ margin: 0 }}>
+              {/* play invitation — only when the case actually has a demo */}
+              {demo && !demoActive && (
+                <div
+                  style={{
+                    position: 'absolute', inset: 0,
+                    display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14,
+                    background: 'linear-gradient(180deg, rgba(5,10,15,0.04), rgba(5,10,15,0.44))',
+                  }}
+                >
+                  <button
+                    data-demo-play
+                    onClick={activateDemo}
+                    aria-label={projectDetailConfig.playLabel}
+                    className="font-sans-body"
+                    style={{
+                      display: 'inline-flex', alignItems: 'center', gap: 9,
+                      padding: '13px 30px', borderRadius: 999,
+                      border: '1px solid rgba(255,255,255,0.2)',
+                      background: 'rgba(5,10,15,0.72)',
+                      backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)',
+                      color: '#ffffff', fontSize: 13, letterSpacing: '0.14em',
+                      cursor: 'pointer',
+                      boxShadow: '0 4px 24px rgba(0,0,0,0.35)',
+                      transition: 'transform 0.3s cubic-bezier(0.22,1,0.36,1), background-color 0.3s ease',
+                    }}
+                    onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.05)'; e.currentTarget.style.background = 'rgba(48,176,208,0.85)'; }}
+                    onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1)'; e.currentTarget.style.background = 'rgba(5,10,15,0.72)'; }}
+                  >
+                    <span style={{ fontSize: 11 }}>▶</span> {projectDetailConfig.playLabel}
+                  </button>
+                  <div
+                    className="font-sans-body"
+                    style={{ fontSize: 11, color: 'rgba(255,255,255,0.78)', letterSpacing: '0.05em', textShadow, padding: '0 8%', textAlign: 'center' }}
+                  >
+                    {demo.label}
+                  </div>
+                </div>
+              )}
+
+              {/* live demo — stays mounted once activated, so progress survives a collapse */}
+              {demo && everActivated && (
+                <div
+                  style={
+                    demoActive
+                      ? { position: 'relative', opacity: 1, transition: 'opacity 0.4s ease 0.12s' }
+                      : { position: 'absolute', inset: 0, opacity: 0, pointerEvents: 'none', transition: 'opacity 0.3s ease' }
+                  }
+                >
+                  {demo.node}
+                </div>
+              )}
+
+              {/* collapse affordance — a way back, always visible while live */}
+              {demo && demoActive && (
+                <button
+                  onClick={collapseDemo}
+                  className="font-sans-body"
+                  style={{
+                    position: 'absolute', top: 10, right: 10, zIndex: 5,
+                    padding: '7px 14px', borderRadius: 999,
+                    border: '1px solid rgba(255,255,255,0.25)',
+                    background: 'rgba(5,10,15,0.55)',
+                    backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)',
+                    color: 'rgba(255,255,255,0.85)', fontSize: 10.5, letterSpacing: '0.12em',
+                    cursor: 'pointer',
+                  }}
+                >
+                  ✕ {projectDetailConfig.collapseLabel}
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Placard — meta facts as a full-width exhibition label */}
+        <div
+          className="pd-rise"
+          style={{
+            ...rise(0.56),
+            borderTop: '1px solid rgba(255,255,255,0.16)',
+            display: 'grid',
+            gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : `repeat(${project.meta.length}, 1fr)`,
+            gap: isMobile ? '24px 20px' : 20,
+            padding: isMobile ? '22px 0 5vh' : '24px 0 4.5vh',
+          }}
+        >
+          {project.meta.map((m) => (
+            <div key={m.label}>
+              <div
+                className="font-sans-body"
+                style={{
+                  fontSize: 10,
+                  letterSpacing: '0.28em',
+                  textTransform: 'uppercase',
+                  color: 'rgba(255,255,255,0.42)',
+                }}
+              >
+                {m.label}
+              </div>
+              <div
+                className="font-sans-body"
+                style={{
+                  fontSize: 13.5,
+                  letterSpacing: '0.04em',
+                  color: 'rgba(255,255,255,0.92)',
+                  marginTop: 9,
+                  lineHeight: 1.6,
+                }}
+              >
+                {m.value}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ——— Body: sections on a 12-column editorial grid ——— */}
+      <div style={{ padding: isMobile ? '11vh 6vw 0' : '14vh 5vw 0' }}>
+        {project.sections.map((section, i) =>
+          section.tone === 'reflection' ? (
+            /* Pull-quote break — the rhythm shift that keeps long reads alive */
+            <section
+              key={section.label}
+              style={{
+                maxWidth: 860,
+                margin: isMobile ? '0 auto 10vh' : '0 auto 13vh',
+                textAlign: 'center',
+              }}
+            >
+              <div
+                style={{
+                  width: 40,
+                  height: 1,
+                  background: 'rgba(48,176,208,0.55)',
+                  margin: '0 auto 26px',
+                }}
+              />
+              <div
+                className="font-sans-body"
+                style={{
+                  fontSize: 10,
+                  letterSpacing: '0.3em',
+                  textTransform: 'uppercase',
+                  color: 'rgba(255,255,255,0.5)',
+                  marginBottom: 24,
+                  textShadow,
+                }}
+              >
+                {String(i + 1).padStart(2, '0')} · {section.label}
+              </div>
+              {section.paragraphs.map((p, idx) => (
+                <p
+                  key={idx}
+                  className="font-serif-display"
+                  style={{
+                    fontSize: 'clamp(19px, 1.8vw, 25px)',
+                    fontStyle: 'italic',
+                    fontWeight: 300,
+                    lineHeight: 1.9,
+                    color: 'rgba(255,255,255,0.88)',
+                    margin: idx === 0 ? 0 : '1.4em 0 0',
+                    textShadow,
+                  }}
+                >
+                  {p}
+                </p>
+              ))}
+            </section>
+          ) : (
+            /* Standard section — label column + reading column + animated figure */
+            <section
+              key={section.label}
+              style={{
+                ...grid12,
+                rowGap: isMobile ? 16 : 0,
+                marginBottom: isMobile ? '8.5vh' : '11.5vh',
+              }}
+            >
+              <div
+                style={{
+                  gridColumn: isMobile ? 'auto' : '1 / 4',
+                }}
+              >
+                <div
+                  className="font-sans-body"
+                  style={{
+                    fontSize: 11,
+                    letterSpacing: '0.2em',
+                    color: 'rgba(255,255,255,0.32)',
+                  }}
+                >
+                  {String(i + 1).padStart(2, '0')}
+                </div>
+                <div
+                  style={{
+                    width: 26,
+                    height: 1,
+                    background: 'rgba(255,255,255,0.22)',
+                    margin: '12px 0',
+                  }}
+                />
                 <div
                   className="font-sans-body"
                   style={{
                     fontSize: 10,
                     letterSpacing: '0.3em',
-                    color: 'rgba(255,255,255,0.55)',
                     textTransform: 'uppercase',
-                    marginBottom: 14,
+                    color: 'rgba(255,255,255,0.55)',
                     textShadow,
                   }}
                 >
                   {section.label}
                 </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-                  {section.paragraphs.map((p, idx) => (
-                    <p
-                      key={idx}
-                      className={
-                        section.tone === 'reflection' ? 'font-serif-display' : 'font-sans-body'
-                      }
-                      style={{
-                        fontSize: section.tone === 'reflection' ? 17 : 15,
-                        lineHeight: section.tone === 'reflection' ? 1.9 : 2,
-                        fontWeight: 300,
-                        fontStyle: section.tone === 'reflection' ? 'italic' : 'normal',
-                        color:
-                          section.tone === 'reflection'
-                            ? 'rgba(255,255,255,0.85)'
-                            : 'rgba(255,255,255,0.82)',
-                        margin: 0,
-                        textShadow,
-                      }}
-                    >
-                      {p}
-                    </p>
-                  ))}
+              </div>
+              <div style={{ gridColumn: isMobile ? 'auto' : '4 / 10' }}>
+                {isMobile && (
+                  <div style={{ maxWidth: 300, marginBottom: 22 }}>
+                    <CaseFigure projectId={project.id} sectionIndex={i} />
+                  </div>
+                )}
+                {section.paragraphs.map((p, idx) => (
+                  <p
+                    key={idx}
+                    className="font-sans-body"
+                    style={{
+                      fontSize: 16,
+                      lineHeight: 2.05,
+                      fontWeight: 300,
+                      color: 'rgba(255,255,255,0.84)',
+                      margin: idx === 0 ? 0 : '1.6em 0 0',
+                      maxWidth: '62ch',
+                      textShadow,
+                    }}
+                  >
+                    {p}
+                  </p>
+                ))}
+              </div>
+              {!isMobile && (
+                <div style={{ gridColumn: '10 / 13', alignSelf: 'start' }}>
+                  <CaseFigure projectId={project.id} sectionIndex={i} />
                 </div>
-              </section>
-            ))}
-          </div>
-        </article>
-
-        {/* Right — image, sticky on desktop / static full-width on mobile */}
-        <div
-          style={{
-            position: isMobile ? 'relative' : 'sticky',
-            top: isMobile ? 0 : 120,
-            width: '100%',
-            maxWidth: isMobile ? '100%' : 420,
-            justifySelf: 'center',
-          }}
-        >
-          <div
-            style={{
-              width: '100%',
-              aspectRatio: '1024 / 1536',
-              overflow: 'hidden',
-            }}
-          >
-            <img
-              src={project.image}
-              alt={project.title}
-              style={{
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover',
-                display: 'block',
-              }}
-            />
-          </div>
-        </div>
+              )}
+            </section>
+          )
+        )}
       </div>
 
-      {/* Interactive demo — Manufacturing Copilot only */}
-      {project.id === 'manufacturing-copilot' && (
-        <div id="project-demo" style={{ padding: isMobile ? '0 6vw 12vh' : '0 5vw 14vh' }}>
-          <div
-            className="font-sans-body"
-            style={{
-              fontSize: 10,
-              letterSpacing: '0.3em',
-              color: 'rgba(255,255,255,0.6)',
-              textTransform: 'uppercase',
-              marginBottom: 20,
-              textShadow,
-            }}
-          >
-            {projectDetailConfig.demoLabel}
-          </div>
-          <div style={{ maxWidth: 1120 }}>
-            <CopilotDashboard mode="interactive" />
-          </div>
-        </div>
-      )}
-
-      {/* Interactive demo — HireNow cross-border hiring */}
-      {project.id === 'nora-hiring' && (
-        <div id="project-demo" style={{ padding: isMobile ? '0 6vw 12vh' : '0 5vw 14vh' }}>
-          <div
-            className="font-sans-body"
-            style={{
-              fontSize: 10,
-              letterSpacing: '0.3em',
-              color: 'rgba(255,255,255,0.6)',
-              textTransform: 'uppercase',
-              marginBottom: 20,
-              textShadow,
-            }}
-          >
-            {projectDetailConfig.koraDemoLabel}
-          </div>
-          <div style={{ maxWidth: 1120 }}>
-            <KoraInteractive />
-          </div>
-        </div>
-      )}
-
-      {/* Interactive demo — Briefing Agent */}
-      {project.id === 'briefing-agent' && (
-        <div id="project-demo" style={{ padding: isMobile ? '0 6vw 12vh' : '0 5vw 14vh' }}>
-          <div
-            className="font-sans-body"
-            style={{
-              fontSize: 10,
-              letterSpacing: '0.3em',
-              color: 'rgba(255,255,255,0.6)',
-              textTransform: 'uppercase',
-              marginBottom: 20,
-              textShadow,
-            }}
-          >
-            {projectDetailConfig.briefingDemoLabel}
-          </div>
-          <div style={{ maxWidth: 1120 }}>
-            <BriefingInteractive />
-          </div>
-        </div>
-      )}
-
-      {/* Design decisions — the why behind the demo */}
+      {/* ——— Design decisions: an editorial index, not a card grid ——— */}
       {project.decisions && project.decisions.length > 0 && (
-        <div style={{ padding: isMobile ? '0 6vw 12vh' : '0 5vw 14vh' }}>
+        <div style={{ padding: isMobile ? '12vh 6vw 0' : '14vh 5vw 0' }}>
           <div
             className="font-sans-body"
             style={{
               fontSize: 10,
               letterSpacing: '0.3em',
-              color: 'rgba(255,255,255,0.6)',
               textTransform: 'uppercase',
-              marginBottom: 20,
+              color: 'rgba(255,255,255,0.55)',
+              marginBottom: isMobile ? 30 : 40,
               textShadow,
             }}
           >
             {projectDetailConfig.decisionsLabel}
           </div>
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: isMobile ? '1fr' : 'repeat(2, 1fr)',
-              gap: 1,
-              maxWidth: 1120,
-              background: 'rgba(255,255,255,0.14)',
-              border: '1px solid rgba(255,255,255,0.14)',
-            }}
-          >
+          <div>
             {project.decisions.map((d, i) => (
-              <div key={d.title} style={{ background: 'rgba(5,10,15,0.72)', padding: '26px 26px 24px' }}>
+              <div
+                key={d.title}
+                className="pd-decision"
+                style={{
+                  ...grid12,
+                  rowGap: isMobile ? 10 : 0,
+                  padding: isMobile ? '26px 0' : '34px 0',
+                  borderTop: '1px solid rgba(255,255,255,0.12)',
+                  ...(i === project.decisions!.length - 1
+                    ? { borderBottom: '1px solid rgba(255,255,255,0.12)' }
+                    : {}),
+                }}
+              >
                 <div
-                  className="font-sans-body"
+                  className="font-serif-display pd-idx"
                   style={{
-                    fontSize: 10,
-                    letterSpacing: '0.25em',
-                    color: 'rgba(255,255,255,0.4)',
-                    marginBottom: 12,
-                    textShadow,
+                    gridColumn: isMobile ? 'auto' : '1 / 3',
+                    fontSize: 'clamp(26px, 2.6vw, 40px)',
+                    fontWeight: 300,
+                    lineHeight: 1.1,
+                    color: 'rgba(255,255,255,0.3)',
                   }}
                 >
                   {String(i + 1).padStart(2, '0')}
@@ -371,11 +556,13 @@ export default function ProjectDetail({ project, onBack }: Props) {
                 <div
                   className="font-serif-display"
                   style={{
-                    fontSize: 19,
+                    gridColumn: isMobile ? 'auto' : '3 / 7',
+                    fontSize: 20,
                     fontWeight: 300,
-                    letterSpacing: '0.04em',
+                    letterSpacing: '0.03em',
+                    lineHeight: 1.5,
                     color: '#ffffff',
-                    marginBottom: 10,
+                    paddingRight: isMobile ? 0 : 24,
                     textShadow,
                   }}
                 >
@@ -384,10 +571,11 @@ export default function ProjectDetail({ project, onBack }: Props) {
                 <p
                   className="font-sans-body"
                   style={{
-                    fontSize: 13,
-                    lineHeight: 1.9,
+                    gridColumn: isMobile ? 'auto' : '7 / 12',
+                    fontSize: 14,
+                    lineHeight: 1.95,
                     fontWeight: 300,
-                    color: 'rgba(255,255,255,0.72)',
+                    color: 'rgba(255,255,255,0.7)',
                     margin: 0,
                     textShadow,
                   }}
@@ -399,6 +587,72 @@ export default function ProjectDetail({ project, onBack }: Props) {
           </div>
         </div>
       )}
+
+      {/* ——— Coda: the next case, at bookend scale ——— */}
+      <div
+        style={{
+          borderTop: '1px solid rgba(255,255,255,0.12)',
+          marginTop: isMobile ? '12vh' : '15vh',
+          padding: isMobile ? '10vh 6vw 12vh' : '12vh 5vw 14vh',
+        }}
+      >
+        <div
+          className="font-sans-body"
+          style={{
+            fontSize: 10,
+            letterSpacing: '0.3em',
+            textTransform: 'uppercase',
+            color: 'rgba(255,255,255,0.5)',
+            marginBottom: '3.5vh',
+            textShadow,
+          }}
+        >
+          {projectDetailConfig.nextLabel} — {nextProject.year}
+        </div>
+        <button
+          onClick={openNext}
+          className="font-serif-display pd-next"
+          style={{
+            display: 'block',
+            background: 'none',
+            border: 'none',
+            padding: 0,
+            cursor: 'pointer',
+            textAlign: 'left',
+            fontSize: 'clamp(38px, 5.8vw, 84px)',
+            fontWeight: 300,
+            letterSpacing: '0.02em',
+            lineHeight: 1.12,
+            color: 'rgba(255,255,255,0.92)',
+            textShadow,
+          }}
+        >
+          {nextProject.title}
+          <span
+            className="pd-next-arrow"
+            style={{ marginLeft: '0.45em', fontSize: '0.72em', color: 'rgba(48,176,208,0.9)' }}
+          >
+            →
+          </span>
+        </button>
+        <button
+          onClick={onBack}
+          className="font-sans-body pd-back-link"
+          style={{
+            marginTop: '5vh',
+            background: 'none',
+            border: 'none',
+            padding: 0,
+            cursor: 'pointer',
+            fontSize: 12,
+            letterSpacing: '0.2em',
+            textTransform: 'uppercase',
+            color: 'rgba(255,255,255,0.55)',
+          }}
+        >
+          {projectDetailConfig.backLabel}
+        </button>
+      </div>
     </div>
   );
 }

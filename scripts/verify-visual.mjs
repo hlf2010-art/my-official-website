@@ -279,19 +279,34 @@ async function main() {
   await evalJs(
     'window.dispatchEvent(new CustomEvent("linfeng-open-project",{detail:"nora-hiring"}));'
   );
+  /* Detail demo uses a facade: poster first, live demo mounts on play */
+  const playUp = await waitFor(`(() => {
+    const b = document.querySelector('[data-demo-play]');
+    if (b) { b.click(); return true; }
+    return false;
+  })()`);
+  if (!playUp) throw new Error('detail play button (nora-hiring) did not appear');
   const boardUp = await waitFor(`[...document.querySelectorAll('.kora-grid div')]
     .some((d) => d.childElementCount === 0 && d.textContent.trim() === 'Lily Tang')`);
   if (!boardUp) throw new Error('interactive demo (nora-hiring) did not mount');
   await evalJs('document.querySelector(".kora-split")?.scrollIntoView({ block: "center" });');
   await sleep(1200);
 
+  /* a candidate name can also appear as a leaf in the chat/compare panel —
+     only accept the leaf whose near ancestors form a real card (has both
+     'View Profile' and 'Not a Fit' buttons); the bounded climb (6 levels,
+     card root is 3 above the name) can never reach a shared panel ancestor */
   const cardOf = (name) => `(() => {
-    const nameEl = [...document.querySelectorAll('.kora-grid div')]
-      .find((d) => d.childElementCount === 0 && d.textContent.trim() === '${name}');
-    if (!nameEl) return null;
-    let el = nameEl;
-    while (el && ![...el.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Not a Fit')) el = el.parentElement;
-    return el;
+    const leaves = [...document.querySelectorAll('.kora-grid div')]
+      .filter((d) => d.childElementCount === 0 && d.textContent.trim() === '${name}');
+    for (const nameEl of leaves) {
+      let el = nameEl;
+      for (let i = 0; i < 6 && el; i++, el = el.parentElement) {
+        const btns = [...el.querySelectorAll('button')].map((b) => b.textContent.trim());
+        if (btns.includes('View Profile') && btns.includes('Not a Fit')) return el;
+      }
+    }
+    return null;
   })()`;
 
   const rejectClicked = await evalJs(`(() => {
@@ -325,6 +340,13 @@ async function main() {
   await evalJs(
     'window.dispatchEvent(new CustomEvent("linfeng-open-project",{detail:"nora-hiring"}));'
   );
+  /* Detail demo uses a facade: poster first, live demo mounts on play */
+  const mobilePlayUp = await waitFor(`(() => {
+    const b = document.querySelector('[data-demo-play]');
+    if (b) { b.click(); return true; }
+    return false;
+  })()`);
+  if (!mobilePlayUp) throw new Error('detail play button (nora-hiring, mobile) did not appear');
   const mobileBoardUp = await waitFor(`[...document.querySelectorAll('.kora-grid div')]
     .some((d) => d.childElementCount === 0 && d.textContent.trim() === 'Lily Tang')`);
   if (!mobileBoardUp) throw new Error('interactive demo (nora-hiring, mobile) did not mount');

@@ -1,0 +1,827 @@
+/**
+ * CaseFigures — bespoke animated diagrams for project-detail sections.
+ *
+ * One figure per (project, section index), code-drawn SVG only — no text, so
+ * every figure works in both languages. Shared visual grammar: 1px hairline
+ * strokes, white at layered opacities, a single teal signal per figure,
+ * draw-on-enter choreography, then a slow idle loop. Reduced motion composes
+ * the final state statically (base style = final state).
+ *
+ * Mapping is index-based because zh/en configs reorder nothing — section i
+ * is the same stage in both languages. Reflection sections map to undefined.
+ */
+import { useEffect, useRef, useState } from 'react';
+import type { CSSProperties, ReactElement, ReactNode } from 'react';
+import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
+
+/* stroke palette */
+const S = 'rgba(255,255,255,0.72)';
+const S2 = 'rgba(255,255,255,0.28)';
+const S3 = 'rgba(255,255,255,0.14)';
+const T = '#30b0d0';
+
+interface FigProps {
+  active: boolean;
+  rm: boolean;
+}
+
+const fd = (d: number) => ({ '--fd': `${d}s` }) as CSSProperties;
+const place = (x: number, y: number, r = 0) =>
+  ({ '--ox': `${x}px`, '--oy': `${y}px`, '--or': `${r}deg` }) as CSSProperties;
+
+function Svg({ active, rm, children }: { active: boolean; rm: boolean; children: ReactNode }) {
+  return (
+    <svg
+      viewBox="0 0 240 160"
+      className={'fig' + (active ? ' fig-active' : '') + (rm ? ' fig-static' : '')}
+      style={{ display: 'block', width: '100%', height: 'auto' }}
+      fill="none"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {children}
+    </svg>
+  );
+}
+
+/* The signature move: one teal dot traveling its path, forever unhurried */
+function Traveler({
+  d,
+  dur,
+  begin = '0s',
+  active,
+  rm,
+  r = 3,
+}: {
+  d: string;
+  dur: string;
+  begin?: string;
+  active: boolean;
+  rm: boolean;
+  r?: number;
+}) {
+  if (!active || rm) return null;
+  return (
+    <circle r={r} fill={T} stroke="none">
+      <animateMotion dur={dur} begin={begin} repeatCount="indefinite" path={d} />
+    </circle>
+  );
+}
+
+/* Rotation via SMIL — exact (cx,cy) pivot, no CSS transform-origin quirks */
+function Spin({
+  cx,
+  cy,
+  dur,
+  active,
+  rm,
+  children,
+}: {
+  cx: number;
+  cy: number;
+  dur: string;
+  active: boolean;
+  rm: boolean;
+  children: ReactNode;
+}) {
+  if (!active || rm) return <g>{children}</g>;
+  return (
+    <g>
+      <animateTransform
+        attributeName="transform"
+        type="rotate"
+        from={`0 ${cx} ${cy}`}
+        to={`360 ${cx} ${cy}`}
+        dur={dur}
+        repeatCount="indefinite"
+      />
+      {children}
+    </g>
+  );
+}
+
+/* Gentle oscillation around a pivot (seesaw, sway) */
+function Sway({
+  cx,
+  cy,
+  deg,
+  dur,
+  active,
+  rm,
+  children,
+}: {
+  cx: number;
+  cy: number;
+  deg: number;
+  dur: string;
+  active: boolean;
+  rm: boolean;
+  children: ReactNode;
+}) {
+  if (!active || rm) return <g>{children}</g>;
+  return (
+    <g>
+      <animateTransform
+        attributeName="transform"
+        type="rotate"
+        values={`${-deg} ${cx} ${cy}; ${deg} ${cx} ${cy}; ${-deg} ${cx} ${cy}`}
+        keyTimes="0;0.5;1"
+        calcMode="spline"
+        keySplines="0.37 0 0.63 1;0.37 0 0.63 1"
+        dur={dur}
+        repeatCount="indefinite"
+      />
+      {children}
+    </g>
+  );
+}
+
+/* ————————————————————— Manufacturing Copilot ————————————————————— */
+
+/* 背景：产线在跑，经验在散 */
+function FigConveyor({ active, rm }: FigProps) {
+  return (
+    <Svg active={active} rm={rm}>
+      <path className="fd" pathLength={1} d="M20 104 H220" stroke={S} />
+      {[40, 90, 140, 190].map((x, i) => (
+        <g key={x} className="fp" style={fd(0.2 + i * 0.15)}>
+          <rect x={x} y={88} width={20} height={16} stroke={S2} />
+          <path d={`M${x + 5} 96 h10`} stroke={S3} />
+        </g>
+      ))}
+      <path
+        className="fpulse"
+        d="M150 78 q24 -26 52 -30"
+        stroke={S2}
+        strokeDasharray="3 4"
+        style={{ '--plo': 0.15, '--phi': 0.55 } as CSSProperties}
+      />
+      <Traveler d="M24 96 H216" dur="7s" active={active} rm={rm} />
+      <Traveler d="M24 96 H216" dur="7s" begin="-2.3s" active={active} rm={rm} />
+      <Traveler d="M24 96 H216" dur="7s" begin="-4.6s" active={active} rm={rm} />
+    </Svg>
+  );
+}
+
+/* 痛点：建议撞在信任之墙上 */
+function FigBarrier({ active, rm }: FigProps) {
+  return (
+    <Svg active={active} rm={rm}>
+      <circle className="fd" pathLength={1} cx="58" cy="80" r="20" stroke={S2} strokeDasharray="3 4" />
+      <circle className="fp" style={fd(0.3)} cx="58" cy="80" r="3" fill={S2} stroke="none" />
+      <path className="fd" style={fd(0.4)} pathLength={1} d="M82 80 H148" stroke={S} />
+      <path className="fd" style={fd(0.55)} pathLength={1} d="M140 73 l9 7 -9 7" stroke={S} />
+      <path className="fd" style={fd(0.7)} pathLength={1} d="M164 46 V114 M172 46 V114" stroke={S} strokeWidth={1.2} />
+      <g className="fpulse" style={{ '--plo': 0.2, '--phi': 0.9 } as CSSProperties}>
+        <path d="M153 75 l7 10 M160 75 l-7 10" stroke={T} />
+      </g>
+    </Svg>
+  );
+}
+
+/* 用户：三种视角，扫描同一片现场 */
+function FigLenses({ active, rm }: FigProps) {
+  return (
+    <Svg active={active} rm={rm}>
+      <path className="fd" pathLength={1} d="M120 22 V138" stroke={S3} />
+      {[
+        { y: 42, r: 14, dur: '9s' },
+        { y: 80, r: 11, dur: '12s' },
+        { y: 118, r: 8, dur: '15s' },
+      ].map((c, i) => (
+        <g key={c.y}>
+          <circle className="fp" style={fd(0.2 + i * 0.2)} cx="120" cy={c.y} r={c.r} stroke={S} />
+          <Spin cx={120} cy={c.y} dur={c.dur} active={active} rm={rm}>
+            <path d={`M120 ${c.y} L${120 + c.r * 0.85} ${c.y - c.r * 0.5}`} stroke={T} opacity={0.8} />
+          </Spin>
+        </g>
+      ))}
+    </Svg>
+  );
+}
+
+/* 理念：三维筛选，汇入一道人在场的闸门 */
+function FigFunnelGate({ active, rm }: FigProps) {
+  return (
+    <Svg active={active} rm={rm}>
+      {[40, 80, 120, 160, 200].map((x, i) => (
+        <circle key={x} className="fp" style={fd(0.1 + i * 0.08)} cx={x} cy="28" r="2.5" fill={S2} stroke="none" />
+      ))}
+      <path className="fd" style={fd(0.3)} pathLength={1} d="M40 38 L104 92" stroke={S2} />
+      <path className="fd" style={fd(0.4)} pathLength={1} d="M120 38 V92" stroke={S2} />
+      <path className="fd" style={fd(0.5)} pathLength={1} d="M200 38 L136 92" stroke={S2} />
+      <circle className="fd" style={fd(0.65)} pathLength={1} cx="120" cy="98" r="10" stroke={T} />
+      <path className="fd" style={fd(0.85)} pathLength={1} d="M114.5 98 l4 4.5 l7 -9" stroke={T} strokeWidth={1.4} />
+      {[106, 120, 134].map((x, i) => (
+        <circle key={x} className="fp" style={fd(1.05 + i * 0.12)} cx={x} cy="126" r="3" fill={S} stroke="none" />
+      ))}
+      <Traveler d="M120 38 V126" dur="5s" active={active} rm={rm} />
+    </Svg>
+  );
+}
+
+/* 成果：次品率曲线向目标线收敛 */
+function FigDecline({ active, rm }: FigProps) {
+  return (
+    <Svg active={active} rm={rm}>
+      <path className="fd" pathLength={1} d="M32 20 V128 H212" stroke={S2} />
+      <path className="fp" style={fd(0.3)} d="M32 100 H212" stroke={S3} strokeDasharray="3 4" />
+      <path d="M28 60 h8 M28 96 h8" stroke={S3} className="fp" style={fd(0.45)} />
+      <path className="fd" style={fd(0.5)} pathLength={1} d="M36 44 C82 58 126 86 208 104" stroke={T} strokeWidth={1.6} />
+      <circle className="fp" style={fd(1.9)} cx="208" cy="104" r="4" stroke={T} />
+      <Traveler d="M36 44 C82 58 126 86 208 104" dur="6s" begin="-1s" active={active} rm={rm} />
+    </Svg>
+  );
+}
+
+/* ————————————————————— DeckBuddy ————————————————————— */
+
+/* 背景：片子在返工里打转 */
+function FigShuffle({ active, rm }: FigProps) {
+  return (
+    <Svg active={active} rm={rm}>
+      <rect className="fp" style={fd(0.2)} x="82" y="52" width="76" height="50" rx="2" stroke={S3} transform="rotate(-7 120 77)" />
+      <rect className="fp" style={fd(0.35)} x="82" y="52" width="76" height="50" rx="2" stroke={S2} transform="rotate(6 120 77)" />
+      <Sway cx={120} cy={80} deg={4} dur="6s" active={active} rm={rm}>
+        <rect className="fd" style={fd(0.5)} pathLength={1} x="82" y="55" width="76" height="50" rx="2" stroke={S} />
+        <path d="M92 71 h40 M92 81 h56 M92 91 h30" stroke={S3} />
+      </Sway>
+      <Spin cx={120} cy={80} dur="18s" active={active} rm={rm}>
+        <path d="M120 22 a58 58 0 0 1 50 29" stroke={S2} strokeDasharray="3 5" />
+        <path d="M168 45 l5 11 -11 1" stroke={S2} />
+      </Spin>
+    </Svg>
+  );
+}
+
+/* 痛点：重复性工作一圈圈循环 */
+function FigCarousel({ active, rm }: FigProps) {
+  /* Cards are placed in final coordinates — no nested transform attributes,
+   * so the SMIL ring rotation is the only transform in play. */
+  const cards = [
+    { rect: 'M106 22 h28 v20 h-28 z', lines: 'M110 28 h20 M110 34 h14' },
+    { rect: 'M160 68 h20 v28 h-20 z', lines: 'M166 74 v14 M172 74 v9' },
+    { rect: 'M106 122 h28 v20 h-28 z', lines: 'M110 128 h20 M110 134 h14' },
+    { rect: 'M60 68 h20 v28 h-20 z', lines: 'M66 74 v14 M72 74 v9' },
+  ];
+  return (
+    <Svg active={active} rm={rm}>
+      <circle className="fp" cx="120" cy="82" r="50" stroke={S3} strokeDasharray="2 4" />
+      <Spin cx={120} cy={82} dur="16s" active={active} rm={rm}>
+        {cards.map((c, i) => (
+          <g key={i}>
+            <path className="fd" style={fd(0.2 + i * 0.15)} pathLength={1} d={c.rect} stroke={S} />
+            <path className="fd" style={fd(0.35 + i * 0.15)} pathLength={1} d={c.lines} stroke={S3} />
+          </g>
+        ))}
+      </Spin>
+      <circle className="fp" style={fd(0.8)} cx="120" cy="82" r="2.5" fill={T} stroke="none" />
+    </Svg>
+  );
+}
+
+/* 用户：三层角色，逐层点亮 */
+function FigTiers({ active, rm }: FigProps) {
+  return (
+    <Svg active={active} rm={rm}>
+      <rect className="fd" pathLength={1} x="50" y="106" width="140" height="28" stroke={S} />
+      <rect className="fd" style={fd(0.2)} pathLength={1} x="72" y="72" width="96" height="28" stroke={S} />
+      <rect className="fd" style={fd(0.4)} pathLength={1} x="94" y="38" width="52" height="28" stroke={S} />
+      {[62, 92, 122].map((x, i) => (
+        <rect key={x} className="fp" style={fd(0.5 + i * 0.1)} x={x} y="114" width="22" height="12" stroke={S3} />
+      ))}
+      <rect className="fp" style={fd(0.8)} x="84" y="80" width="30" height="12" stroke={S3} />
+      <rect className="fp" style={fd(0.9)} x="126" y="80" width="30" height="12" stroke={S3} />
+      <rect className="fp" style={fd(1.0)} x="108" y="46" width="24" height="12" stroke={S3} />
+      {[54, 76, 98].map((x, i) => (
+        <path key={x} className="fblink" style={fd(i * 0.9)} d={`M${x} ${i === 0 ? 120 : i === 1 ? 86 : 52} h6`} stroke={T} strokeWidth={2} />
+      ))}
+    </Svg>
+  );
+}
+
+/* 理念：简报 → 生成 → 人工确认，三段管线 */
+function FigPipeline({ active, rm }: FigProps) {
+  return (
+    <Svg active={active} rm={rm}>
+      <rect className="fd" pathLength={1} x="38" y="58" width="34" height="46" rx="2" stroke={S} />
+      <path className="fp" style={fd(0.3)} d="M45 70 h20 M45 78 h20 M45 86 h12" stroke={S3} />
+      <path className="fd" style={fd(0.5)} pathLength={1} d="M78 81 H99 M94 76 l6 5 -6 5" stroke={S2} />
+      <path className="fp" style={fd(0.7)} d="M118 67 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4 z" stroke={T} />
+      <circle className="fpulse" style={{ '--plo': 0.1, '--phi': 0.4 } as CSSProperties} cx="118" cy="81" r="16" stroke={T} />
+      <path className="fd" style={fd(0.9)} pathLength={1} d="M136 81 H157 M152 76 l6 5 -6 5" stroke={S2} />
+      <rect className="fd" style={fd(1.0)} pathLength={1} x="164" y="58" width="34" height="46" rx="2" stroke={S} />
+      <path className="fp" style={fd(1.15)} d="M171 70 h20 M171 78 h20" stroke={S3} />
+      <circle className="fd" style={fd(1.25)} pathLength={1} cx="198" cy="60" r="8" stroke={T} />
+      <path className="fd" style={fd(1.4)} pathLength={1} d="M194 60 l3 3 5 -6" stroke={T} />
+      <Traveler d="M55 52 C90 30 150 30 181 52" dur="6s" active={active} rm={rm} />
+    </Svg>
+  );
+}
+
+/* 成果：散落的版面归入同一套网格 */
+function FigAlign({ active, rm }: FigProps) {
+  return (
+    <Svg active={active} rm={rm}>
+      <g className="fpulse" style={{ '--plo': 0.12, '--phi': 0.35 } as CSSProperties}>
+        <path d="M30 52 H210 M30 112 H210" stroke={S3} />
+      </g>
+      {[
+        { x: 44, o: place(-34, -26, -10) },
+        { x: 98, o: place(0, 28, 8) },
+        { x: 152, o: place(34, -20, 10) },
+      ].map((r, i) => (
+        <g key={r.x} className="fplace" style={{ ...r.o, ...fd(0.3 + i * 0.25) }}>
+          <rect x={r.x} y="64" width="44" height="36" stroke={S} />
+          <path d={`M${r.x + 7} 76 h30 M${r.x + 7} 86 h20`} stroke={S3} />
+        </g>
+      ))}
+    </Svg>
+  );
+}
+
+/* ————————————————————— HireNow ————————————————————— */
+
+/* 背景：简历飞越重洋，石沉大海 */
+function FigSink({ active, rm }: FigProps) {
+  return (
+    <Svg active={active} rm={rm}>
+      <circle className="fd" pathLength={1} cx="52" cy="62" r="15" stroke={S} />
+      <circle className="fp" style={fd(0.2)} cx="52" cy="58" r="3" stroke={S2} />
+      <path className="fp" style={fd(0.25)} d="M46 70 q6 -6 12 0" stroke={S2} />
+      <circle className="fd" style={fd(0.3)} pathLength={1} cx="188" cy="62" r="15" stroke={S} />
+      <circle className="fp" style={fd(0.45)} cx="188" cy="58" r="3" stroke={S2} />
+      <path className="fp" style={fd(0.5)} d="M182 70 q6 -6 12 0" stroke={S2} />
+      <path className="fd" style={fd(0.6)} pathLength={1} d="M67 58 C96 24 144 24 173 58" stroke={S} />
+      <path className="fd" style={fd(0.8)} pathLength={1} d="M24 122 H216" stroke={S3} />
+      {[112, 120, 128].map((x, i) => (
+        <circle key={x} className="fsink" style={fd(i * 1.4)} cx={x} cy="64" r="2.5" fill={S2} stroke="none" />
+      ))}
+      <circle className="fp" style={fd(1.4)} cx="108" cy="136" r="2" fill={S3} stroke="none" />
+      <circle className="fp" style={fd(1.6)} cx="134" cy="140" r="2" fill={S3} stroke="none" />
+      <Traveler d="M67 58 C96 24 144 24 173 58" dur="4.5s" active={active} rm={rm} />
+    </Svg>
+  );
+}
+
+/* 痛点：一端失衡，另一端枯竭 */
+function FigBalance({ active, rm }: FigProps) {
+  return (
+    <Svg active={active} rm={rm}>
+      <path className="fd" pathLength={1} d="M112 112 L120 94 L128 112 Z" stroke={S} />
+      <Sway cx={120} cy={103} deg={7} dur="8s" active={active} rm={rm}>
+        <path className="fd" style={fd(0.2)} pathLength={1} d="M48 82 H192" stroke={S} />
+        <path className="fd" style={fd(0.4)} pathLength={1} d="M48 64 h18 v16 h-18 z" stroke={S} />
+        <path className="fd" style={fd(0.6)} pathLength={1} d="M174 64 h18 v16 h-18 z" stroke={T} />
+      </Sway>
+      {[52, 62, 72].map((x, i) => (
+        <circle key={x} className="fblink" style={fd(i * 0.7)} cx={x} cy="132" r="2.5" fill={S2} stroke="none" />
+      ))}
+      {[168, 178, 188].map((x, i) => (
+        <circle key={x} className="fp" style={fd(1.0 + i * 0.1)} cx={x} cy="132" r="2.5" fill={S} stroke="none" />
+      ))}
+    </Svg>
+  );
+}
+
+/* 用户：一端在筛，一端在等 */
+function FigTwoSides({ active, rm }: FigProps) {
+  return (
+    <Svg active={active} rm={rm}>
+      <rect className="fd" pathLength={1} x="22" y="42" width="88" height="78" stroke={S} />
+      <path className="fp" style={fd(0.3)} d="M32 56 h68 M32 68 h68 M32 80 h68 M32 92 h68 M32 104 h68" stroke={S3} />
+      <g className="fscan">
+        <circle cx="66" cy="56" r="9" stroke={T} />
+        <path d="M73 63 l7 7" stroke={T} />
+      </g>
+      <rect className="fd" style={fd(0.2)} pathLength={1} x="130" y="42" width="88" height="78" stroke={S} />
+      <circle className="fd" style={fd(0.5)} pathLength={1} cx="174" cy="74" r="14" stroke={S} />
+      <Spin cx={174} cy={74} dur="5s" active={active} rm={rm}>
+        <path d="M174 74 V62" stroke={T} />
+      </Spin>
+      <circle className="fblink" cx="174" cy="106" r="3" fill={S2} stroke="none" />
+    </Svg>
+  );
+}
+
+/* 理念：六维匹配，扫描不息 */
+function FigRadar({ active, rm }: FigProps) {
+  const cx = 120;
+  const cy = 82;
+  const bars = [
+    { a: 0, h: 34 },
+    { a: 60, h: 26 },
+    { a: 120, h: 40 },
+    { a: 180, h: 22 },
+    { a: 240, h: 31 },
+    { a: 300, h: 28 },
+  ];
+  return (
+    <Svg active={active} rm={rm}>
+      {[16, 32, 48].map((r, i) => (
+        <circle key={r} className="fd" style={fd(i * 0.15)} pathLength={1} cx={cx} cy={cy} r={r} stroke={S3} />
+      ))}
+      {bars.map((b) => (
+        <path
+          key={`ax${b.a}`}
+          className="fd"
+          style={fd(0.45)}
+          pathLength={1}
+          d={`M${cx} ${cy} L${cx + 48 * Math.sin((b.a * Math.PI) / 180)} ${cy - 48 * Math.cos((b.a * Math.PI) / 180)}`}
+          stroke={S3}
+        />
+      ))}
+      {bars.map((b, i) => {
+        const rad = (b.a * Math.PI) / 180;
+        const x2 = cx + Math.sin(rad) * b.h;
+        const y2 = cy - Math.cos(rad) * b.h;
+        /* grow/shrink via SMIL on endpoint coordinates — no CSS transforms */
+        const low = { x: cx + Math.sin(rad) * b.h * 0.55, y: cy - Math.cos(rad) * b.h * 0.55 };
+        return (
+          <line key={`bar${b.a}`} x1={cx} y1={cy} x2={x2} y2={y2} stroke={T} strokeWidth={3} opacity={0.7}>
+            {active && !rm && (
+              <>
+                <animate attributeName="x2" values={`${low.x};${x2};${low.x}`} keyTimes="0;0.5;1" calcMode="spline" keySplines="0.37 0 0.63 1;0.37 0 0.63 1" dur="6s" begin={`${i * 0.5}s`} repeatCount="indefinite" />
+                <animate attributeName="y2" values={`${low.y};${y2};${low.y}`} keyTimes="0;0.5;1" calcMode="spline" keySplines="0.37 0 0.63 1;0.37 0 0.63 1" dur="6s" begin={`${i * 0.5}s`} repeatCount="indefinite" />
+              </>
+            )}
+          </line>
+        );
+      })}
+      <Spin cx={cx} cy={cy} dur="9s" active={active} rm={rm}>
+        <path d={`M${cx} ${cy} L${cx} ${cy - 46} L${cx + 24} ${cy - 41} Z`} fill={T} stroke="none" opacity={0.12} />
+      </Spin>
+    </Svg>
+  );
+}
+
+/* 成果：两道弧合成一个环 */
+function FigRing({ active, rm }: FigProps) {
+  return (
+    <Svg active={active} rm={rm}>
+      <path className="fd" pathLength={1} d="M120 30 A50 50 0 0 0 120 130" stroke={S} />
+      <path className="fd" style={fd(0.35)} pathLength={1} d="M120 30 A50 50 0 0 1 120 130" stroke={T} />
+      <path className="fp" style={fd(1.2)} d="M113 130 l5 5 9 -10" stroke={T} strokeWidth={1.4} />
+      <circle className="fpulse" style={{ '--plo': 0.2, '--phi': 0.9 } as CSSProperties} cx="120" cy="30" r="4" stroke={T} />
+      <Traveler d="M120 30 A50 50 0 0 0 120 130" dur="7s" active={active} rm={rm} />
+      <Traveler d="M120 30 A50 50 0 0 1 120 130" dur="7s" begin="-3.5s" active={active} rm={rm} />
+    </Svg>
+  );
+}
+
+/* ————————————————————— UX Metrics ————————————————————— */
+
+/* 背景：四套口径，各自为政 */
+function FigDiscord({ active, rm }: FigProps) {
+  return (
+    <Svg active={active} rm={rm}>
+      <path className="fp" d="M120 30 V130 M40 80 H200" stroke={S3} opacity={0.5} />
+      <g className="fpulse" style={{ '--plo': 0.3, '--phi': 0.9 } as CSSProperties}>
+        <path d="M46 66 v-10 M54 66 v-18 M62 66 v-14" stroke={S2} strokeWidth={2.5} />
+      </g>
+      <path className="fpulse" style={{ '--plo': 0.3, '--phi': 0.9, ...fd(0.7) } as CSSProperties} d="M148 64 l12 -8 12 6 12 -10" stroke={S2} />
+      <g className="fpulse" style={{ '--plo': 0.3, '--phi': 0.9, ...fd(1.3) } as CSSProperties}>
+        <circle cx="58" cy="106" r="10" stroke={S2} />
+        <path d="M58 96 a10 10 0 0 1 9 13" stroke={S} />
+      </g>
+      <g className="fpulse" style={{ '--plo': 0.3, '--phi': 0.9, ...fd(1.9) } as CSSProperties}>
+        <circle cx="152" cy="100" r="2" fill={S2} stroke="none" />
+        <circle cx="164" cy="110" r="2" fill={S2} stroke="none" />
+        <circle cx="176" cy="102" r="2" fill={S2} stroke="none" />
+        <circle cx="186" cy="112" r="2" fill={S2} stroke="none" />
+      </g>
+    </Svg>
+  );
+}
+
+/* 性质：四周，走到提案为止 */
+function FigTimeline({ active, rm }: FigProps) {
+  return (
+    <Svg active={active} rm={rm}>
+      <path className="fd" pathLength={1} d="M30 92 H206" stroke={S} />
+      <path className="fp" style={fd(0.3)} d="M74 86 v12 M118 86 v12 M162 86 v12" stroke={S2} />
+      {[30, 74, 118, 162].map((x, i) => (
+        <circle key={x} className="fp" style={fd(0.2 + i * 0.2)} cx={x} cy="92" r="3.5" fill={S} stroke="none" />
+      ))}
+      <path className="fd" style={fd(1.0)} pathLength={1} d="M206 92 V54" stroke={S} />
+      <path className="fp" style={fd(1.2)} d="M206 54 l18 7 -18 7 z" stroke={T} strokeDasharray="2 3" />
+      <Traveler d="M30 92 H206" dur="5s" active={active} rm={rm} />
+    </Svg>
+  );
+}
+
+/* 挑战：四个难点，各占一格 */
+function FigQuadrants({ active, rm }: FigProps) {
+  return (
+    <Svg active={active} rm={rm}>
+      <rect className="fd" pathLength={1} x="44" y="24" width="152" height="112" stroke={S} />
+      <path className="fd" style={fd(0.3)} pathLength={1} d="M120 24 V136 M44 80 H196" stroke={S3} />
+      <g className="fp" style={fd(0.5)}>
+        <path d="M82 42 v20" stroke={S2} />
+        <path d="M68 48 h28" stroke={S2} />
+        <path d="M68 48 l-4 9 h8 z M96 48 l-4 9 h8 z" stroke={S2} />
+      </g>
+      <g className="fp" style={fd(0.7)}>
+        <path d="M156 42 h16 l-8 11 8 11 h-16 l8 -11 z" stroke={S2} />
+      </g>
+      <g className="fp" style={fd(0.9)}>
+        <rect x="66" y="94" width="10" height="10" stroke={S2} />
+        <rect x="80" y="94" width="10" height="10" stroke={S2} />
+        <rect x="66" y="108" width="10" height="10" stroke={S2} />
+        <rect x="80" y="108" width="10" height="10" stroke={S2} />
+      </g>
+      <g className="fp" style={fd(1.1)}>
+        <path d="M160 94 q10 -8 12 2" stroke={S2} />
+        <circle cx="166" cy="106" r="7" stroke={S2} />
+      </g>
+    </Svg>
+  );
+}
+
+/* 理念：双层框架，信号沿传导链下行 */
+function FigCascade({ active, rm }: FigProps) {
+  return (
+    <Svg active={active} rm={rm}>
+      <rect className="fd" pathLength={1} x="40" y="22" width="160" height="26" stroke={S} />
+      {[60, 100, 140, 180].map((x, i) => (
+        <circle key={x} className="fp" style={fd(0.3 + i * 0.08)} cx={x} cy="35" r="2.5" fill={S2} stroke="none" />
+      ))}
+      <rect className="fd" style={fd(0.6)} pathLength={1} x="40" y="112" width="160" height="26" stroke={S} />
+      {[52, 84, 116, 148, 180].map((x, i) => (
+        <circle key={x} className="fp" style={fd(0.8 + i * 0.08)} cx={x} cy="125" r="2.5" fill={S2} stroke="none" />
+      ))}
+      <rect className="fd" style={fd(0.9)} pathLength={1} x="104" y="66" width="32" height="22" stroke={T} />
+      <path className="fd" style={fd(1.05)} pathLength={1} d="M124 72 h-10 l7 5.5 -7 5.5 h10" stroke={T} />
+      <path className="fd" style={fd(1.2)} pathLength={1} d="M120 48 V66 M120 88 V112" stroke={S2} />
+      <path className="fd" style={fd(1.3)} pathLength={1} d="M70 48 C80 60 90 66 102 72" stroke={S3} />
+      <path className="fd" style={fd(1.4)} pathLength={1} d="M170 48 C160 60 150 66 138 72" stroke={S3} />
+      <circle className="fsink" cx="120" cy="52" r="2" fill={T} stroke="none" />
+      <circle className="fsink" style={fd(2.1)} cx="120" cy="52" r="2" fill={T} stroke="none" />
+    </Svg>
+  );
+}
+
+/* 成果：看板成形，未验证的一格留虚线 */
+function FigDashHonest({ active, rm }: FigProps) {
+  return (
+    <Svg active={active} rm={rm}>
+      <rect className="fd" pathLength={1} x="30" y="24" width="180" height="112" stroke={S} />
+      <path className="fd" style={fd(0.2)} pathLength={1} d="M30 40 H210" stroke={S3} />
+      <g className="fp" style={fd(0.4)}>
+        <rect x="42" y="50" width="48" height="24" stroke={S2} />
+        <path d="M48 58 h20 M48 66 h28" stroke={S3} />
+      </g>
+      <g className="fp" style={fd(0.55)}>
+        <rect x="96" y="50" width="48" height="24" stroke={S2} />
+        <path d="M102 58 h20 M102 66 h28" stroke={S3} />
+      </g>
+      <rect className="fp" style={fd(0.7)} x="150" y="50" width="48" height="24" stroke={S2} strokeDasharray="3 3" opacity={0.6} />
+      <path className="fd" style={fd(1.0)} pathLength={1} d="M42 118 C70 108 90 96 118 100 S170 84 198 80" stroke={T} />
+      <path className="fp" style={fd(1.2)} d="M42 126 h156" stroke={S3} />
+    </Svg>
+  );
+}
+
+/* ————————————————————— DG Portal ————————————————————— */
+
+/* 背景：散点归队成三个数据域 */
+function FigSwarm({ active, rm }: FigProps) {
+  const cols = [70, 120, 170];
+  const scatter = [
+    place(-38, -26), place(30, -34), place(-18, 30), place(44, 18), place(-46, 6), place(26, 40),
+    place(-30, 22), place(38, -14), place(-42, -18), place(22, 34), place(-26, -38), place(48, -28),
+    place(-36, 38), place(28, -8), place(-48, -8), place(36, 28), place(-20, -32), place(42, 42),
+  ];
+  const dots = cols.flatMap((x, c) =>
+    [40, 56, 72, 88, 104, 120].map((y, r) => ({ x, y, key: `${c}-${r}`, teal: r === 2 }))
+  );
+  return (
+    <Svg active={active} rm={rm}>
+      {dots.map((d, i) => (
+        <circle
+          key={d.key}
+          className="fplace"
+          style={{ ...scatter[i], ...fd(0.1 + i * 0.05) }}
+          cx={d.x}
+          cy={d.y}
+          r="3"
+          fill={d.teal ? T : S2}
+          stroke="none"
+        />
+      ))}
+      <path className="fp" style={fd(1.2)} d="M70 80 H170" stroke={S3} />
+      {[70, 120, 170].map((x, i) => (
+        <path key={x} className="fp" style={fd(1.0 + i * 0.1)} d={`M${x - 6} 30 h12`} stroke={S2} />
+      ))}
+    </Svg>
+  );
+}
+
+/* 用户：三条学习路径，各自向上 */
+function FigPaths({ active, rm }: FigProps) {
+  const paths = [
+    { d: 'M34 128 L82 128 L82 88 L130 88 L130 48 L206 48', s: S, dur: '6s' },
+    { d: 'M34 128 L62 128 L62 108 L96 108 L96 88 L130 88 L130 68 L164 68 L164 48 L206 48', s: S2, dur: '7.5s' },
+    { d: 'M34 128 L52 128 L52 116 L74 116 L74 104 L96 104 L96 92 L118 92 L118 80 L140 80 L140 68 L206 68', s: S3, dur: '9s' },
+  ];
+  return (
+    <Svg active={active} rm={rm}>
+      {paths.map((p, i) => (
+        <path key={p.d} className="fd" style={fd(0.2 + i * 0.25)} pathLength={1} d={p.d} stroke={p.s} />
+      ))}
+      {paths.map((p, i) => (
+        <Traveler key={`t${i}`} d={p.d} dur={p.dur} begin={`-${i * 2.2}s`} active={active} rm={rm} r={2.5} />
+      ))}
+      <circle className="fp" style={fd(1.2)} cx="34" cy="128" r="3.5" fill={S} stroke="none" />
+    </Svg>
+  );
+}
+
+/* 成果：8 小时到 4 小时 */
+function FigHalve({ active, rm }: FigProps) {
+  return (
+    <Svg active={active} rm={rm}>
+      <circle className="fd" pathLength={1} cx="86" cy="80" r="42" stroke={S3} />
+      <path className="fd" style={fd(0.4)} pathLength={1} d="M86 38 A42 42 0 0 1 86 122" stroke={T} strokeWidth={2} />
+      <path className="fd" style={fd(0.6)} pathLength={1} d="M146 128 H202" stroke={S2} />
+      <path className="fd" style={fd(0.8)} pathLength={1} d="M164 128 V56" stroke={S} strokeWidth={3} />
+      <path className="fd" style={fd(1.0)} pathLength={1} d="M188 128 V92" stroke={T} strokeWidth={3} />
+      <path className="fp" style={fd(1.2)} d="M156 92 h16" stroke={S3} />
+    </Svg>
+  );
+}
+
+/* ————————————————————— iCustomer ————————————————————— */
+
+/* 背景：系统留在桌上，人走在路上 */
+function FigDeskToPhone({ active, rm }: FigProps) {
+  return (
+    <Svg active={active} rm={rm}>
+      <rect className="fd" pathLength={1} x="26" y="44" width="92" height="58" rx="2" stroke={S} />
+      <path className="fd" style={fd(0.2)} pathLength={1} d="M66 102 v10 M52 112 h28" stroke={S} />
+      <path className="fp" style={fd(0.35)} d="M36 58 h72 M36 70 h72 M36 82 h72" stroke={S3} />
+      <path className="fp" style={fd(0.55)} d="M100 50 l10 10 M110 50 l-10 10" stroke={S2} />
+      <path className="fp" style={fd(0.7)} d="M124 84 C146 70 158 68 172 76" stroke={S2} strokeDasharray="2 4" />
+      <rect className="fd" style={fd(0.85)} pathLength={1} x="172" y="50" width="36" height="62" rx="6" stroke={T} />
+      <path className="fp" style={fd(1.0)} d="M180 62 h20 M180 70 h14" stroke={T} opacity={0.5} />
+      <path className="fp" style={fd(1.1)} d="M186 104 h8" stroke={T} />
+      <g className="fpulse" style={{ '--plo': 0.2, '--phi': 0.7 } as CSSProperties}>
+        <path d="M182 40 q8 -8 16 0 M176 32 q14 -14 28 0" stroke={T} />
+      </g>
+      <Traveler d="M124 84 C146 70 158 68 172 76" dur="5s" active={active} rm={rm} />
+    </Svg>
+  );
+}
+
+/* 用户：代表的一天 */
+function FigDayJourney({ active, rm }: FigProps) {
+  return (
+    <Svg active={active} rm={rm}>
+      <path className="fd" pathLength={1} d="M24 118 H216" stroke={S3} />
+      <path className="fd" style={fd(0.2)} pathLength={1} d="M48 118 A72 72 0 0 1 192 118" stroke={S2} />
+      <path className="fd" style={fd(0.4)} pathLength={1} d="M44 118 C84 56 156 56 196 118" stroke={S} />
+      <path className="fp" style={fd(0.7)} d="M38 118 l6 -7 6 7 M40 116 v6 h8 v-6" stroke={S} />
+      <path className="fp" style={fd(0.9)} d="M120 76 a6 6 0 0 1 6 6 c0 4 -6 10 -6 10 s-6 -6 -6 -10 a6 6 0 0 1 6 -6 z" stroke={T} />
+      <path className="fp" style={fd(1.1)} d="M190 116 l4 5 8 -9" stroke={T} />
+      <path className="fp" style={fd(1.25)} d="M64 118 v4 M96 118 v4 M128 118 v4 M160 118 v4" stroke={S3} />
+      <Traveler d="M44 118 C84 56 156 56 196 118" dur="8s" active={active} rm={rm} />
+    </Svg>
+  );
+}
+
+/* 成果：散落的应用收进一部手机 */
+function FigIntoPhone({ active, rm }: FigProps) {
+  const tiles = [
+    { x: 103, y: 50, o: place(-72, -32, -12) },
+    { x: 128, y: 50, o: place(62, -38, 10) },
+    { x: 103, y: 82, o: place(-86, 22, 8) },
+    { x: 128, y: 82, o: place(72, 28, -8) },
+    { x: 103, y: 114, o: place(-58, 46, -14) },
+    { x: 128, y: 114, o: place(68, 52, 12) },
+  ];
+  return (
+    <Svg active={active} rm={rm}>
+      <rect className="fd" pathLength={1} x="95" y="26" width="50" height="108" rx="8" stroke={S} />
+      <path className="fd" style={fd(0.2)} pathLength={1} d="M95 42 H145" stroke={S3} />
+      <path className="fp" style={fd(1.2)} d="M95 74 H145 M95 106 H145 M120 42 V134" stroke={S3} opacity={0.5} />
+      {tiles.map((t, i) => (
+        <rect key={i} className="fplace" style={{ ...t.o, ...fd(0.35 + i * 0.13) }} x={t.x} y={t.y} width="14" height="16" stroke={S2} />
+      ))}
+    </Svg>
+  );
+}
+
+/* ————————————————————— BK Ostore ————————————————————— */
+
+/* 背景：直线被堵，只能绕格子走 */
+function FigMaze({ active, rm }: FigProps) {
+  return (
+    <Svg active={active} rm={rm}>
+      <path
+        className="fd"
+        pathLength={1}
+        d="M60 30 H200 M60 60 H200 M60 90 H200 M60 120 H200 M60 30 V120 M95 30 V120 M130 30 V120 M165 30 V120 M200 30 V120"
+        stroke={S3}
+      />
+      <path className="fp" style={fd(0.5)} d="M88 68 l14 14 M102 68 l-14 14" stroke={S2} />
+      <path className="fp" style={fd(0.65)} d="M158 38 l14 14 M172 38 l-14 14" stroke={S2} />
+      <path
+        className="fd"
+        style={{ ...fd(0.8), animationDuration: '2.2s' }}
+        pathLength={1}
+        d="M32 45 H81 V101 H134 V73 H186 V101 H208"
+        stroke={T}
+        strokeWidth={1.6}
+      />
+      <circle className="fp" style={fd(0.75)} cx="32" cy="45" r="3.5" fill={S} stroke="none" />
+      <circle className="fp" style={fd(2.6)} cx="208" cy="101" r="3.5" fill={T} stroke="none" />
+    </Svg>
+  );
+}
+
+/* 用户：三条主线，各自通畅 */
+function FigLanes({ active, rm }: FigProps) {
+  return (
+    <Svg active={active} rm={rm}>
+      <path className="fd" pathLength={1} d="M24 50 H216 M24 82 H216 M24 114 H216" stroke={S2} />
+      <path className="fp" style={fd(0.3)} d="M80 44 v12 M80 76 v12 M80 108 v12 M160 44 v12 M160 76 v12 M160 108 v12" stroke={S3} />
+      {[80, 160].flatMap((x) => [50, 82, 114].map((y) => ({ x, y }))).map((n, i) => (
+        <circle key={i} className="fp" style={fd(0.4 + i * 0.08)} cx={n.x} cy={n.y} r="3" fill={S} stroke="none" />
+      ))}
+      <Traveler d="M24 50 H216" dur="5s" active={active} rm={rm} />
+      <Traveler d="M24 82 H216" dur="6.5s" begin="-2s" active={active} rm={rm} />
+      <Traveler d="M24 114 H216" dur="8s" begin="-4s" active={active} rm={rm} />
+    </Svg>
+  );
+}
+
+/* 成果：断点被接成一条实线 */
+function FigReconnect({ active, rm }: FigProps) {
+  return (
+    <Svg active={active} rm={rm}>
+      <path className="fp" d="M28 84 H92" stroke={S2} strokeDasharray="4 4" />
+      <path className="fp" style={fd(0.2)} d="M148 84 H212" stroke={S2} strokeDasharray="4 4" />
+      <circle className="fp" style={fd(0.3)} cx="28" cy="84" r="4" stroke={S} />
+      <circle className="fp" style={fd(0.4)} cx="212" cy="84" r="4" stroke={S} />
+      <path className="fp" style={fd(0.5)} d="M98 78 v12 M142 78 v12" stroke={S3} />
+      <path className="fd" style={fd(0.7)} pathLength={1} d="M92 84 H148" stroke={T} strokeWidth={2} />
+      <circle className="fpulse" style={{ '--plo': 0.2, '--phi': 0.9 } as CSSProperties} cx="120" cy="84" r="5" stroke={T} />
+      <Traveler d="M28 84 H212" dur="6s" active={active} rm={rm} />
+    </Svg>
+  );
+}
+
+/* ————————————————————— registry + host ————————————————————— */
+
+type FigComponent = (props: FigProps) => ReactElement;
+
+/* Indexed by section position — section i is the same stage in zh and en.
+ * Reflection sections intentionally map to undefined: they stay typographic. */
+const FIGURES: Record<string, (FigComponent | undefined)[]> = {
+  'manufacturing-copilot': [FigConveyor, FigBarrier, FigLenses, FigFunnelGate, FigDecline, undefined],
+  'briefing-agent': [FigShuffle, FigCarousel, FigTiers, FigPipeline, FigAlign, undefined],
+  'nora-hiring': [FigSink, FigBalance, FigTwoSides, FigRadar, FigRing, undefined],
+  'ux-metrics': [FigDiscord, FigTimeline, FigQuadrants, FigCascade, FigDashHonest, undefined],
+  'dg-portal': [FigSwarm, FigPaths, FigHalve, undefined],
+  icustomer: [FigDeskToPhone, FigDayJourney, FigIntoPhone, undefined],
+  'bk-ostore': [FigMaze, FigLanes, FigReconnect, undefined],
+};
+
+export default function CaseFigure({ projectId, sectionIndex }: { projectId: string; sectionIndex: number }) {
+  const Figure = FIGURES[projectId]?.[sectionIndex];
+  const rm = usePrefersReducedMotion();
+  const ref = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !Figure) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setActive(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.35 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [Figure]);
+
+  if (!Figure) return null;
+
+  return (
+    <div
+      ref={ref}
+      style={{
+        border: '1px solid rgba(255,255,255,0.1)',
+        background: 'rgba(255,255,255,0.02)',
+        padding: 8,
+      }}
+    >
+      <Figure active={active} rm={rm} />
+    </div>
+  );
+}

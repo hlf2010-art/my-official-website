@@ -604,3 +604,212 @@ html {
     cursor: none !important;
   }
 }
+
+/* ——— Project detail ——— */
+/* Hero entrance — staggered rise, each element lands with a silky settle */
+@keyframes pdRise {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.pd-rise {
+  animation: pdRise 0.95s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--d, 0s);
+}
+
+/* Decision rows — index number warms to teal on row hover */
+.pd-decision .pd-idx {
+  transition: color 0.35s ease;
+}
+.pd-decision:hover .pd-idx {
+  color: rgba(48, 176, 208, 0.8);
+}
+/* Next-project coda — arrow slides right on hover */
+.pd-next {
+  transition: opacity 0.35s ease;
+}
+.pd-next .pd-next-arrow {
+  display: inline-block;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pd-next:hover .pd-next-arrow {
+  transform: translateX(10px);
+}
+.pd-back-link {
+  transition: color 0.3s ease;
+}
+.pd-back-link:hover {
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+
+/* ——— Case figures: animated section diagrams ——— */
+/* Grammar: 1px hairline strokes, one teal signal per figure, draw-on-enter,
+   then a slow idle loop. Base style = final state; keyframes define the
+   approach, so reduced-motion (animation:none) lands on the composed figure. */
+.fig * {
+  transform-box: fill-box;
+}
+/* draw-on-enter stroke (requires pathLength={1} on the path) */
+.fig .fd {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.fig-active .fd {
+  animation: figDraw 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--fd, 0s);
+}
+@keyframes figDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+/* pop-in for nodes */
+.fig .fp {
+  opacity: 0;
+}
+.fig-active .fp {
+  animation: figPop 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--fd, 0s);
+}
+@keyframes figPop {
+  from {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+/* gentle infinite breathe */
+.fig-active .fpulse {
+  animation: figPulse 5.5s ease-in-out infinite;
+  animation-delay: var(--fd, 0s);
+  transform-origin: center;
+}
+@keyframes figPulse {
+  0%,
+  100% {
+    opacity: var(--plo, 0.35);
+  }
+  50% {
+    opacity: var(--phi, 1);
+  }
+}
+/* waiting / warning blink */
+.fig-active .fblink {
+  animation: figBlink 2.6s ease-in-out infinite;
+  animation-delay: var(--fd, 0s);
+}
+@keyframes figBlink {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+/* slow rotation / sway is SMIL-driven inside the figures (Spin/Sway helpers),
+   so no CSS rotation classes live here — CSS owns draw, pop, pulse, blink,
+   scan, sink, bar and place. */
+/* vertical scan sweep (magnifier over list rows) */
+.fig-active .fscan {
+  animation: figScanY 4.5s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+@keyframes figScanY {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(36px);
+  }
+}
+/* sinking dots (resumes lost at sea) */
+.fig-active .fsink {
+  animation: figSink 4.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  animation-delay: var(--fd, 0s);
+}
+@keyframes figSink {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.9;
+  }
+  75% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(62px);
+    opacity: 0;
+  }
+}
+/* scatter → place entrance (per-element --ox/--oy/--or start offsets) */
+.fig .fplace {
+  opacity: 0;
+}
+.fig-active .fplace {
+  animation: figPlace 1.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--fd, 0s);
+}
+@keyframes figPlace {
+  from {
+    opacity: 0;
+    transform: translate(var(--ox, 0px), var(--oy, 0px)) rotate(var(--or, 0deg));
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg);
+  }
+}
+/* reduced motion: composed final state, no loops */
+.fig-static .fd {
+  stroke-dashoffset: 0 !important;
+  animation: none !important;
+}
+.fig-static .fp,
+.fig-static .fplace {
+  opacity: 1 !important;
+  animation: none !important;
+  transform: none !important;
+}
+.fig-static .fpulse,
+.fig-static .fblink,
+.fig-static .fscan,
+.fig-static .fsink {
+  animation: none !important;
+}
+
+/* link state — ring breathes open, dot shrinks to a pinpoint */
+.cc-ring.cc-link {
+  transform: scale(1.45);
+  border-color: rgba(48, 176, 208, 0.75);
+  background-color: rgba(48, 176, 208, 0.08);
+}
+.cc-dot.cc-link {
+  transform: scale(0.4);
+}
+
+/* view state — ring becomes a labeled pill, dot disappears */
+.cc-ring.cc-view {
+  width: 74px;
+  height: 34px;
+  border-radius: 999px;
+  background: rgba(48, 176, 208, 0.92);
+  border-color: transparent;
+}
+.cc-ring.cc-view .cc-label {
+  opacity: 1;
+}
+.cc-dot.cc-view {
+  transform: scale(0);
+}
+

@@ -128,11 +128,16 @@ function App() {
         requestAnimationFrame(() => {
           lenisRef.current?.resize();
           const el = document.getElementById('project-demo');
-          if (el)
+          if (el) {
+            /* The demo now lives behind the hero facade — flip it open
+               before scrolling, so the visitor lands on a live stage */
+            const play = el.querySelector<HTMLElement>('[data-demo-play]');
+            play?.click();
             scrollToEl(el as HTMLElement, {
               offset: -32,
               onComplete: () => breatheHighlight(el as HTMLElement),
             });
+          }
         });
       });
       return;

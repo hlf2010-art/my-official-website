@@ -511,7 +511,10 @@ export const projectDetailConfig: ProjectDetailConfig = {
   demoLabel: "Interactive demo — click an alert or ask something",
   koraDemoLabel: "Interactive demo — open a candidate profile, or chat with HireNow",
   briefingDemoLabel: "Interactive demo — pick a role, brief it well, then let the AI draft",
+  playLabel: "Try it live",
+  collapseLabel: "Back to poster",
   decisionsLabel: "Design decisions — every detail has a reason",
+  nextLabel: "Next project",
 }
 
 export const copilotShowcaseConfig: CopilotShowcaseConfig = {
