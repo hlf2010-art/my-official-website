@@ -107,7 +107,7 @@ export const galleryConfig: GalleryConfig = {
         {
           label: "The Users",
           paragraphs: [
-            "The project had to convince three perspectives at once. Front-line crews needed recommendations that are understandable and overridable — every suggestion must show its reasoning, and people can overturn it at any time. The production, IT, data, and engineering teams needed clear boundaries — where AI steps in, where humans decide, no ambiguity. Management and executives needed a decision-ready narrative — what to invest, what improves, how it gets validated. Linfeng began with weeks on the factory floor and in back offices, mapping each perspective's demands one by one.",
+            "The project had to convince three perspectives at once. Front-line crews wanted recommendations they could read and overrule — every suggestion must show its reasoning, and people can overturn it at any time. The production, IT, data, and engineering teams wanted clear boundaries — where AI steps in, where humans decide, no ambiguity. Management and executives needed a decision-ready narrative — what to invest, what improves, how it gets validated. I began with weeks on the factory floor and in back offices, mapping each perspective's demands one by one.",
           ],
         },
         {
@@ -161,7 +161,7 @@ export const galleryConfig: GalleryConfig = {
         {
           label: "The Challenge",
           paragraphs: [
-            "Linfeng's internal interviews confirmed the deeper pattern: the real time sink in presentation production was never ideation — it was the repetitive work of briefing, layout adjustment, screenshot reconstruction, and quality checks.",
+            "I ran internal interviews and found the deeper pattern: the real time sink in presentation production was never ideation — it was the repetitive work of briefing, layout adjustment, screenshot reconstruction, and quality checks.",
           ],
         },
         {
@@ -181,7 +181,7 @@ export const galleryConfig: GalleryConfig = {
         {
           label: "Outcomes",
           paragraphs: [
-            "Linfeng led the product concept, service model, and proof-of-concept (PoC) roadmap end to end. Its value lies in repeatability — design throughput and delivery consistency no longer depend on any individual's form on the day.",
+            "I led the product concept, service model, and proof-of-concept (PoC) roadmap end to end. Its value lies in repeatability — design throughput and delivery consistency no longer depend on any individual's form on the day.",
           ],
         },
         {
@@ -235,7 +235,7 @@ export const galleryConfig: GalleryConfig = {
         {
           label: "Design Approach",
           paragraphs: [
-            "On the employer side, Linfeng designed around explainable matching: every candidate arrives with a match score and its reasoning. Employers can open a profile or reject with one tap — every rejection flows back to train the recommendation model. For the first time, the hiring funnel (invited / pending / not a fit) is visible in real time. On the seeker side, the goal was to make waiting transparent: a Skill Map radar shows people where they stand, HireNow auto-applies and tracks every application's state, and the career agent turns spray-and-pray into a directed conversation.",
+            "On the employer side, I designed around explainable matching: every candidate arrives with a match score and its reasoning. Employers can open a profile or reject with one tap — every rejection flows back to train the recommendation model. For the first time, the hiring funnel (invited / pending / not a fit) is visible in real time. On the seeker side, the goal was to make waiting transparent: a Skill Map radar shows people where they stand, HireNow auto-applies and tracks every application's state, and the career agent turns spray-and-pray into a directed conversation.",
             "Human judgment stays at the center of the system: the match score is the AI's confidence, not the AI's decision — every acceptance and rejection from employers defines the model's next round of recommendations.",
           ],
         },
@@ -584,7 +584,7 @@ export const copilotShowcaseConfig: CopilotShowcaseConfig = {
   caption: "Scroll to watch the AI triage alerts and draft explainable tuning advice — every recommendation shows its reasoning.",
   scenes: [
     "Alerts stream in and triage themselves by severity.",
-    "One tap on “Resolve” — the copilot starts investigating.",
+    "One tap on 'Resolve' — the copilot starts investigating.",
     "Process curves, similar cases, material windows — pulled at once.",
     "Every recommendation shows its evidence, scope, and risks.",
     "Operators can push back — and get a verifiable answer.",
@@ -630,9 +630,9 @@ export const koraShowcaseConfig: CopilotShowcaseConfig = {
 }
 
 export const interludeConfig: InterludeConfig = {
-  kicker: "Three products, one principle.",
-  lineA: "AI drafts.",
-  lineB: " Humans decide.",
+  kicker: "Three products, one principle",
+  lineA: "AI drafts. ",
+  lineB: "Humans decide.",
 }
 
 export const chatConfig: ChatConfig = {

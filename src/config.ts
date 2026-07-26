@@ -245,9 +245,9 @@ export const pathConfig: PathConfig = {
 }
 
 export const galleryConfig: GalleryConfig = {
-  sectionLabel: "FEATURED WORKS / 精选作品",
+  sectionLabel: "精选作品 · FEATURED WORKS",
   title: "作品",
-  archiveLabel: "MORE PROJECTS / 更多项目",
+  archiveLabel: "更多项目 · MORE PROJECTS",
   archiveTitle: "更多项目",
   projects: [
     {
@@ -622,7 +622,7 @@ export const galleryConfig: GalleryConfig = {
 }
 
 export const mediumsConfig: MediumsConfig = {
-  sectionLabel: "领域 PRACTICE",
+  sectionLabel: "领域 · PRACTICE",
   items: [
     {
       cn: "体验策略",
@@ -652,7 +652,7 @@ export const mediumsConfig: MediumsConfig = {
 }
 
 export const experienceConfig: ExperienceConfig = {
-  sectionLabel: "经历 EXPERIENCE",
+  sectionLabel: "经历 · EXPERIENCE",
   title: "经历",
   jobs: [
     {
@@ -816,7 +816,7 @@ export const chatConfig: ChatConfig = {
   placeholder: "问问他的经历、项目或理念…",
   suggestions: [
     { label: "他最擅长什么样的项目？", prompt: "他最擅长什么样的项目？" },
-    { label: "「智造 Copilot」是怎么落地的？", prompt: "详细讲讲智造 Copilot这个项目是怎么落地的？" },
+    { label: "「智造 Copilot」是怎么落地的？", prompt: "详细讲讲「智造 Copilot」这个项目是怎么落地的？" },
     { label: "他的设计理念是什么？", prompt: "临风的设计理念是什么？它如何体现在作品里？" },
   ],
   leadTitle: "想直接联系他本人？",
