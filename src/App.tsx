@@ -16,6 +16,7 @@ import MediumsGlossary from './sections/MediumsGlossary';
 import Experience from './sections/Experience';
 import Footer from './sections/Footer';
 import ProjectDetail from './pages/ProjectDetail';
+import AboutPage from './pages/about/AboutPage';
 import { useConfigs } from './i18n';
 import { usePrefersReducedMotion } from './hooks/usePrefersReducedMotion';
 
@@ -27,6 +28,7 @@ function App() {
   const [fluidActive, setFluidActive] = useState(true);
   const [revealed, setRevealed] = useState(false);
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
+  const [aboutOpen, setAboutOpen] = useState(false);
   const lenisRef = useRef<Lenis | null>(null);
   const savedScrollRef = useRef(0);
   const pendingScrollRef = useRef<number | null>(null);
@@ -50,6 +52,20 @@ function App() {
   const handleBack = () => {
     pendingScrollRef.current = savedScrollRef.current;
     setSelectedProjectId(null);
+  };
+
+  /* The standalone About page reuses the same view-switch mechanics as the
+   * project detail: save the home scroll position, land at the top, restore
+   * on the way back. */
+  const handleOpenAbout = () => {
+    savedScrollRef.current = window.scrollY;
+    pendingScrollRef.current = 0;
+    setAboutOpen(true);
+  };
+
+  const handleBackAbout = () => {
+    pendingScrollRef.current = savedScrollRef.current;
+    setAboutOpen(false);
   };
 
   /* Bridge for the AI twin's navigate actions: open a project detail page or
@@ -101,23 +117,39 @@ function App() {
       const id = (e as CustomEvent<string>).detail;
       if (getProjectById(id)) handleSelectProject(id);
     };
+    const onOpenAbout = () => {
+      if (selectedProjectId) {
+        pendingSectionRef.current = 'about';
+        handleBack();
+      } else if (!aboutOpen) {
+        handleOpenAbout();
+      }
+    };
     const onScrollSection = (e: Event) => {
       const id = (e as CustomEvent<string>).detail;
+      if (id === 'about') {
+        onOpenAbout();
+        return;
+      }
       if (selectedProjectId) {
         pendingSectionRef.current = id;
         handleBack();
+      } else if (aboutOpen) {
+        pendingSectionRef.current = id;
+        handleBackAbout();
       } else {
         scrollToSection(id);
       }
     };
     window.addEventListener('linfeng-open-project', onOpenProject);
+    window.addEventListener('linfeng-open-about', onOpenAbout);
     window.addEventListener('linfeng-scroll-section', onScrollSection);
     return () => {
       window.removeEventListener('linfeng-open-project', onOpenProject);
+      window.removeEventListener('linfeng-open-about', onOpenAbout);
       window.removeEventListener('linfeng-scroll-section', onScrollSection);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedProjectId, getProjectById]);
+  }, [selectedProjectId, aboutOpen, getProjectById]);
 
   useLayoutEffect(() => {
     /* Deep-link from a showcase finale: land directly on the interactive demo */
@@ -148,6 +180,10 @@ function App() {
       const section = pendingSectionRef.current;
       pendingSectionRef.current = null;
       pendingScrollRef.current = null;
+      if (section === 'about') {
+        handleOpenAbout();
+        return;
+      }
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
           lenisRef.current?.resize();
@@ -173,8 +209,7 @@ function App() {
         }
       });
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedProjectId]);
+  }, [selectedProjectId, aboutOpen]);
 
   /* Lenis smooth scrolling is skipped entirely under prefers-reduced-motion:
    * native scrolling keeps full control with the user. */
@@ -185,6 +220,9 @@ function App() {
     });
     lenisRef.current = lenis;
     lenisStore.current = lenis;
+    /* Dev-only test hook: external tooling (validation scripts) must scroll
+     * through Lenis itself — native scrollTo fights Lenis on touch devices. */
+    if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__lenis = lenisStore;
 
     lenis.on('scroll', ScrollTrigger.update);
 
@@ -201,7 +239,7 @@ function App() {
   }, [reducedMotion]);
 
   useEffect(() => {
-    if (selectedProject) return;
+    if (selectedProject || aboutOpen) return;
     const heroEl = document.getElementById('hero-section');
     const philEl = document.getElementById('philosophy');
     const galleryEl = document.getElementById('gallery');
@@ -228,13 +266,24 @@ function App() {
     observer.observe(galleryEl);
     if (demosEl) observer.observe(demosEl);
     return () => observer.disconnect();
-  }, [selectedProject]);
+  }, [selectedProject, aboutOpen]);
 
   if (selectedProject) {
     return (
       <div style={{ position: 'relative' }}>
         <FluidBackground isActive={true} />
         <ProjectDetail project={selectedProject} onBack={handleBack} />
+        <ChatWidget />
+        <Cursor />
+      </div>
+    );
+  }
+
+  if (aboutOpen) {
+    return (
+      <div style={{ position: 'relative' }}>
+        <FluidBackground isActive={true} />
+        <AboutPage onBack={handleBackAbout} />
         <ChatWidget />
         <Cursor />
       </div>

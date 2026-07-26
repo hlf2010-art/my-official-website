@@ -7,6 +7,7 @@ import type {
   GalleryConfig,
   MediumsConfig,
   ExperienceConfig,
+  AboutConfig,
   FooterConfig,
   ProjectDetailConfig,
   CopilotShowcaseConfig,
@@ -29,6 +30,7 @@ export const navigationConfig: NavigationConfig = {
     { label: "Works", targetId: "gallery" },
     { label: "Practice", targetId: "mediums" },
     { label: "Experience", targetId: "experience" },
+    { label: "About", targetId: "about" },
     { label: "Contact", targetId: "footer" },
   ],
 }
@@ -526,17 +528,80 @@ export const experienceConfig: ExperienceConfig = {
     { name: "Ant Group", industry: "Fintech" },
     { name: "AstraZeneca", industry: "Pharma & Healthcare" },
     { name: "IKEA", industry: "Retail" },
+    { name: "L'Oréal", industry: "Beauty & Personal Care" },
+    { name: "BMW", industry: "Automotive" },
     { name: "Hikvision", industry: "AIoT" },
-    { name: "UnionBank", industry: "Banking" },
+    { name: "Huawei", industry: "Telecom & Tech" },
     { name: "Hon Hai (Foxconn)", industry: "Manufacturing" },
   ],
   resumeLabel: "Download Full Résumé",
   resumePath: "resume-linfeng-hua.pdf",
 }
 
+export const aboutConfig: AboutConfig = {
+  backLabel: "Back",
+  eyebrow: "THE JOURNEY · 旅程",
+  heroTitle: "From the Qinhuai River to the Huangpu",
+  scrollHint: "Scroll — and travel the road once",
+  cities: [
+    {
+      id: "nanjing",
+      name: "Nanjing",
+      latin: "南京",
+      year: 1994,
+      caption: "The beginning. Where the story starts.",
+      coords: "32.06°N 118.80°E",
+    },
+    {
+      id: "raleigh",
+      name: "Raleigh",
+      latin: "罗利",
+      year: 2011,
+      caption: "The first long journey — landing on the American East Coast.",
+      coords: "35.78°N 78.64°W",
+    },
+    {
+      id: "sanfrancisco",
+      name: "San Francisco",
+      latin: "旧金山",
+      year: 2013,
+      caption: "Industrial design at CCA: systems thinking, rapid prototyping.",
+      coords: "37.77°N 122.42°W",
+    },
+    {
+      id: "shanghai",
+      name: "Shanghai",
+      latin: "上海",
+      year: 2018,
+      caption: "Home — bringing design into real business.",
+      coords: "31.23°N 121.47°E",
+    },
+  ],
+  presentLabel: "Present",
+  clusterLabel: "Origin & destination · ~300 km apart",
+  bioLabel: "ABOUT · 关于",
+  bioTitle: "Beyond the map",
+  bioParagraphs: [
+    "Linfeng Hua, experience designer. Born in Nanjing, educated on America's East and West coasts, and based in Shanghai since 2018. For eight years I have been doing one thing: turning complex systems into experiences people can understand, trust, and actually use.",
+    "Three chapters shaped my method: Nanjing gave me a starting point; Raleigh and San Francisco gave me systematic industrial-design training and a first taste of professional practice; Shanghai is where it all landed in real business. Today at BCG I focus on enterprise AI experience and workflow design — defining the boundary between models and people.",
+  ],
+  eduLabel: "EDUCATION · 教育",
+  eduItems: [
+    {
+      period: "2013 — 2018",
+      school: "California College of the Arts",
+      detail: "BFA Industrial Design · Minor in Interaction Design",
+    },
+  ],
+  contactCtaLabel: "Get in touch",
+  contactCtaHref: "mailto:hualinfeng2020@gmail.com",
+  teaserLine: "From Nanjing to Shanghai, via Raleigh and San Francisco — before the résumé, a transpacific journey.",
+  teaserCta: "Walk the journey",
+}
+
 export const footerConfig: FooterConfig = {
   visionText:
-    "Eight years in, the feedback I value most is never about being “beautiful” — it is the user's quiet “oh, of course.” If you are building products meant to be truly used, I would love to hear from you.",
+    "Eight years in, the feedback I value most is never about being 'beautiful' — it is the user's quiet 'oh, of course.' If you are building products meant to be truly used, I would love to hear from you.",
   brandName: "HUA LINFENG",
   columns: [
     {

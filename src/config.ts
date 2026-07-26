@@ -189,6 +189,7 @@ export const navigationConfig: NavigationConfig = {
     { label: "作品", targetId: "gallery" },
     { label: "领域", targetId: "mediums" },
     { label: "经历", targetId: "experience" },
+    { label: "关于", targetId: "about" },
     { label: "联系", targetId: "footer" },
   ],
 }
@@ -692,18 +693,118 @@ export const experienceConfig: ExperienceConfig = {
       logoPath: "images/logos/frog.svg",
     },
   ],
-  clientsLabel: "合作客户 SELECTED CLIENTS",
+  clientsLabel: "合作客户 · SELECTED CLIENTS",
   clientsTitle: "他们曾把项目交给我",
   clients: [
     { name: "蚂蚁集团", industry: "金融科技" },
     { name: "阿斯利康", industry: "医药健康" },
-    { name: "宜家 IKEA", industry: "消费零售" },
+    { name: "宜家家居", industry: "消费零售" },
+    { name: "欧莱雅", industry: "美妆个护" },
+    { name: "宝马", industry: "汽车出行" },
     { name: "海康威视", industry: "智能物联" },
-    { name: "UnionBank", industry: "银行金融" },
+    { name: "华为", industry: "通信科技" },
     { name: "鸿海集团", industry: "智能制造" },
   ],
   resumeLabel: "下载完整简历",
   resumePath: "resume-linfeng-hua.pdf",
+}
+
+/* 「关于」独立页 —— 开场是一张点阵世界地图：四座城市、三段跨太平洋的航线，
+ * 旁边一只机械滚动的年份。滚动即行走，年份随航线一起滚动。
+ * 城市 id 对应 src/data/journeyMap.ts（由 scripts/generate-journey-map.mjs 生成）。 */
+export interface JourneyCity {
+  id: string
+  name: string
+  latin: string
+  year: number
+  caption: string
+  coords: string
+}
+
+export interface AboutEduItem {
+  period: string
+  school: string
+  detail: string
+}
+
+export interface AboutConfig {
+  backLabel: string
+  eyebrow: string
+  heroTitle: string
+  scrollHint: string
+  cities: JourneyCity[]
+  presentLabel: string
+  clusterLabel: string
+  bioLabel: string
+  bioTitle: string
+  bioParagraphs: string[]
+  eduLabel: string
+  eduItems: AboutEduItem[]
+  contactCtaLabel: string
+  contactCtaHref: string
+  teaserLine: string
+  teaserCta: string
+}
+
+export const aboutConfig: AboutConfig = {
+  backLabel: "返回",
+  eyebrow: "旅程 · THE JOURNEY",
+  heroTitle: "从秦淮河边，到黄浦江畔",
+  scrollHint: "向下滚动，沿这条路走一遍",
+  cities: [
+    {
+      id: "nanjing",
+      name: "南京",
+      latin: "NANJING",
+      year: 1994,
+      caption: "起点。故事开始的地方。",
+      coords: "32.06°N 118.80°E",
+    },
+    {
+      id: "raleigh",
+      name: "罗利",
+      latin: "RALEIGH",
+      year: 2011,
+      caption: "第一次远行，落在美国东岸。",
+      coords: "35.78°N 78.64°W",
+    },
+    {
+      id: "sanfrancisco",
+      name: "旧金山",
+      latin: "SAN FRANCISCO",
+      year: 2013,
+      caption: "CCA 的工业设计训练：系统思考，快速原型。",
+      coords: "37.77°N 122.42°W",
+    },
+    {
+      id: "shanghai",
+      name: "上海",
+      latin: "SHANGHAI",
+      year: 2018,
+      caption: "回来，把设计带进真实的商业世界。",
+      coords: "31.23°N 121.47°E",
+    },
+  ],
+  presentLabel: "至今",
+  clusterLabel: "起点与终点 · 相距约 300 公里",
+  bioLabel: "关于 · ABOUT",
+  bioTitle: "地图之外",
+  bioParagraphs: [
+    "华临风，体验设计师。南京出生，在美国东岸与西海岸完成学业，2018 年回到上海。八年来一直在做同一件事：把复杂的系统，变成人能够理解、信任并真正使用的体验。",
+    "三座城市的训练塑造了我的方法：南京给了我起点；罗利与旧金山给了我工业设计的系统训练与第一次职业实践；上海让这一切在真实的商业世界里落地。如今我在 BCG 专注企业 AI 体验与工作流设计——定义模型与人之间的边界。",
+  ],
+  eduLabel: "教育 · EDUCATION",
+  eduItems: [
+    {
+      period: "2013 — 2018",
+      school: "CCA 加州艺术学院",
+      detail: "工业设计学士 · 辅修交互设计",
+    },
+  ],
+  contactCtaLabel: "与我联系",
+  contactCtaHref: "mailto:hualinfeng2020@gmail.com",
+  teaserLine: "从南京到上海，途经罗利与旧金山——职业履历之前，先有一段跨太平洋的旅程。",
+  teaserCta: "走进我的旅程",
 }
 
 export const footerConfig: FooterConfig = {
