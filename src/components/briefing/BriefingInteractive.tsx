@@ -3,11 +3,12 @@ import {
   Check, Download, FileText, Lock, Mic, Sparkles, Table2,
 } from 'lucide-react';
 import { MiniSlide } from './BriefingBoard';
+import DeckBuddyLogo from './DeckBuddyLogo';
 import { B, FONT, DECISION, HITL, PERSONAS, INTERACTIVE_OUTLINES } from './briefingData';
 import type { Persona } from './briefingData';
 
 /**
- * Interactive Briefing Agent — Claude-artifacts style split pane:
+ * Interactive DeckBuddy — Claude-artifacts style split pane:
  *   LEFT  · live workbench — the deliverable grows here: Brief card fills in
  *           as the user answers, outline rows stream in, the flagship page's
  *           layout is chosen and stamped, export unlocks.
@@ -138,8 +139,9 @@ export default function BriefingInteractive() {
         {['#E5484D', '#E8C35A', '#7BC47F'].map((c) => (
           <span key={c} style={{ width: 10, height: 10, borderRadius: 5, background: c, opacity: 0.85 }} />
         ))}
-        <span style={{ marginLeft: 10, fontSize: 11, color: B.textMid, letterSpacing: '0.08em', whiteSpace: 'nowrap' }}>
-          简报智能体 · 高管叙事工作台
+        <span style={{ marginLeft: 10, display: 'inline-flex', alignItems: 'center', gap: 7, whiteSpace: 'nowrap' }}>
+          <DeckBuddyLogo variant="dark" size={11.5} />
+          <span style={{ fontSize: 11, color: B.textMid, letterSpacing: '0.08em' }}>· 高管叙事工作台</span>
         </span>
         <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8 }}>
           <span className="brix-persona-cap" style={{ fontSize: 9.5, color: B.textLow, letterSpacing: '0.1em', whiteSpace: 'nowrap' }}>你的角色</span>

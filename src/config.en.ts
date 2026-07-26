@@ -140,7 +140,7 @@ export const galleryConfig: GalleryConfig = {
     },
     {
       id: "briefing-agent",
-      title: "Briefing Agent",
+      title: "DeckBuddy",
       location: "Shanghai",
       year: "2026",
       image: "images/project-4.jpg",
@@ -260,6 +260,67 @@ export const galleryConfig: GalleryConfig = {
         { title: "Never break the screening flow", rationale: "Inside the profile drawer, ← / → flips to the next candidate and Esc closes, with the order strictly following the live ranking. Screening is a high-frequency continuous act — every trip back to the list is a broken flow." },
         { title: "Decisions are relative", rationale: "Compare mode puts two candidates side by side: tornado bars make each dimension's winner obvious, and the overall leader is explicitly marked. Hiring decisions are rarely absolute — they are a trade-off between two people." },
         { title: "Density is a choice", rationale: "List and grid views: dense rows for scanning, full cards for reading closely. The tool should adapt to one's working rhythm, not the other way around." },
+      ],
+    },
+    {
+      id: "ux-metrics",
+      title: "UX Metrics System",
+      location: "Shanghai",
+      year: "2023",
+      image: "images/cases/ux-metrics.jpg",
+      subtitle: "Making the value of experience measurable.",
+      meta: [
+        { label: "Role", value: "Senior UX Strategy Consultant" },
+        { label: "Client", value: "A global digital tech company" },
+        { label: "Domain", value: "Experience Strategy · Measurement" },
+        { label: "Outcome", value: "Strategy proposal · unshipped" },
+      ],
+      sections: [
+        {
+          label: "Background",
+          paragraphs: [
+            "In 2023, the research arm of a global digital technology company set out to build a measurement system for a core product in strategic transition — one that could hold business goals and user experience in the same frame. Teams lacked a shared definition of good experience: metrics, data sources, and evaluation methods were all local. Leadership could not compare experience performance across teams, and product teams had no common evidence for spotting problems or validating redesigns.",
+          ],
+        },
+        {
+          label: "Scope & Status",
+          paragraphs: [
+            "This was a four-week strategic engagement: as senior UX strategy consultant, I led stakeholder interviews, research synthesis, the experience-metrics framework, and the pilot plan. The engagement ended at the proposal stage when the client's budget priorities shifted — so this case presents a complete strategic proposal and its reasoning, not a shipped system.",
+          ],
+        },
+        {
+          label: "The Challenge",
+          paragraphs: [
+            "Four difficulties had to be solved at once. Comparability: experience gains and costs must be converted into a single unit before any trade-off is legitimate. Long horizons: A/B tests and surveys only capture short-term behavior, while experience-driven churn unfolds quietly over months. Unity: one system must cover every business and cohort without collapsing under its own metric count. And difference: losing a high-value user and losing a dormant one cost very different things.",
+          ],
+        },
+        {
+          label: "Design Approach",
+          paragraphs: [
+            "The proposal was a two-layer UX measurement framework: universal metrics keep businesses comparable, contextual metrics preserve each business's specifics. The layers connect through a causal chain — product-level metrics as independent variables, driving short-term experience satisfaction, predicting long-term satisfaction, and finally converting into business value — with classic generalized linear models providing explainable relationships rather than a black-box score.",
+            "To ground the framework, we ran a sprint of desk research and expert interviews: decomposing benchmark products' core scenarios, metrics and tracking design, business models and internal decision flows — building a metric pool across business, satisfaction and product dimensions, then grading each entry as an outcome metric or a key lever. Red lines came before optimization: whatever the commercial goal, certain experience floors are non-negotiable and were written into the system.",
+          ],
+        },
+        {
+          label: "Outcomes",
+          paragraphs: [
+            "In four weeks we delivered the complete two-layer framework, the benchmark metric-pool analysis, key insights, and sample dashboards for both business-value and product dimensions (illustrative interfaces with anonymized data). The system was never validated against live data — that is the honest boundary of this case.",
+          ],
+        },
+        {
+          label: "Reflections",
+          tone: "reflection",
+          paragraphs: [
+            "This project lifted my design question one level up: from 'how do we design good experience' to 'how do we prove experience is worth investing in.' A metrics system is not really about measurement — it is translation: rendering experience into a language the business can hear, and fund. The proposal never shipped, but the lens stayed with me: on every design decision since, I first ask whether its cost and its return can be laid on the same table.",
+          ],
+        },
+      ],
+      decisions: [
+        { title: "One unit, or no trade-off", rationale: "Experience and business metrics may be many, but the model's final output must converge on a single unit — monetary value. Without a common scale, trading experience for revenue remains a slogan." },
+        { title: "Short-term signals, long-term churn", rationale: "Experience-driven churn is a slow drift over three to six months; by the time long-term metrics move, it is too late. The model reads short-term signals to predict long-term churn, moving the alarm to a moment when intervention still helps." },
+        { title: "One system, every business", rationale: "Every team with its own definitions means no cross-team comparison and no story for leadership. A single framework covers all businesses and cohorts, with the metric pool graded into outcome metrics and levers to keep complexity shippable." },
+        { title: "Same metric, different weights", rationale: "Losing a young high-value user and losing a dormant user cost very different amounts. The value model applies different value factors per cohort — egalitarian averaging here is not fairness, it is distortion." },
+        { title: "Red lines before optimization", rationale: "The system answers not only how to improve but what never to do: no homepage pop-ups, one consistent browsing surface, restrained marketing pushes. Experience floors are written into the system, not left to each release's conscience." },
       ],
     },
     {
@@ -536,7 +597,7 @@ export const copilotShowcaseConfig: CopilotShowcaseConfig = {
 
 export const briefingShowcaseConfig: CopilotShowcaseConfig = {
   sectionLabel: "AI Workflow · Presentation Production / Leading consultancy",
-  title: "Briefing Agent, drafting live",
+  title: "DeckBuddy, drafting live",
   caption: "Keep scrolling — watch a fuzzy ask get clarified and confirmed before it grows into an executive narrative.",
   scenes: [
     "The consultant pours in existing thinking and material — notes, sheets, screenshots, voice memos.",

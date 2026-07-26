@@ -21,7 +21,7 @@ const PAN_START = 0.66;
 const PAN_END = 0.86;
 
 /**
- * Scroll-driven three-act play of the Briefing Agent:
+ * Scroll-driven three-act play of DeckBuddy:
  * fragments → sorted → outline → human decision → export.
  */
 export default function BriefingShowcase({ onSelect, onSelectDemo }: { onSelect: (id: string) => void; onSelectDemo: (id: string) => void }) {

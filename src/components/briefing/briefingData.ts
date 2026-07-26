@@ -1,4 +1,4 @@
-/* Design tokens for the Briefing Agent showcase — BCG emerald identity
+/* Design tokens for the DeckBuddy showcase — BCG emerald identity
    (official brand green #147B58; dark-mode tints derived on one muted ladder —
    hue locked to the brand, saturation pulled down so accents glow on dark
    without the neon glare), deliberately distinct from the Copilot's cool teal */

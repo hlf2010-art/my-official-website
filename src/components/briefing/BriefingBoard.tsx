@@ -4,6 +4,7 @@ import {
 } from 'lucide-react';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { B, FONT, BSTEPS, FRAGS, OUTLINE, DECISION } from './briefingData';
+import DeckBuddyLogo from './DeckBuddyLogo';
 
 /* ---------- helpers ---------- */
 
@@ -468,8 +469,9 @@ export default function BriefingBoard({ progress = 1 }: { progress?: number }) {
         {['#E5484D', '#E8C35A', '#7BC47F'].map((c) => (
           <span key={c} style={{ width: 10, height: 10, borderRadius: 5, background: c, opacity: 0.85 }} />
         ))}
-        <span style={{ marginLeft: 10, fontSize: 11, color: B.textMid, letterSpacing: '0.08em' }}>
-          简报智能体 · 高管叙事工作台
+        <span style={{ marginLeft: 10, display: 'inline-flex', alignItems: 'center', gap: 7 }}>
+          <DeckBuddyLogo variant="dark" size={11.5} />
+          <span style={{ fontSize: 11, color: B.textMid, letterSpacing: '0.08em' }}>· 高管叙事工作台</span>
         </span>
         <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 10, color: B.textLow, letterSpacing: '0.08em' }}>
           <Sparkles size={11} color={B.accent} /> AI 工作流运行中
