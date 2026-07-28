@@ -4,6 +4,7 @@ import { lenisStore } from './lib/lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Navigation from './components/Navigation';
+import WorksIndex from './components/WorksIndex';
 import ChatWidget from './components/ChatWidget';
 import Cursor from './components/Cursor';
 import Loader from './components/Loader';
@@ -11,7 +12,6 @@ import HeroField from './sections/HeroField';
 import PhilosophyCarousel from './sections/PhilosophyCarousel';
 import PathConvergence from './sections/PathConvergence';
 import ImmersiveGallery from './sections/ImmersiveGallery';
-import MediumsGlossary from './sections/MediumsGlossary';
 import Experience from './sections/Experience';
 import Footer from './sections/Footer';
 import { useConfigs } from './i18n-hooks';
@@ -22,6 +22,7 @@ import { usePrefersReducedMotion } from './hooks/usePrefersReducedMotion';
 const FluidBackground = lazy(() => import('./components/FluidBackground'));
 const ProjectDetail = lazy(() => import('./pages/ProjectDetail'));
 const AboutPage = lazy(() => import('./pages/about/AboutPage'));
+const TokensPage = lazy(() => import('./pages/TokensPage'));
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -38,9 +39,9 @@ function StaticBackdrop() {
         zIndex: 0,
         pointerEvents: 'none',
         background:
-          'radial-gradient(120% 90% at 85% 0%, rgba(48,176,208,0.07), transparent 55%),' +
-          'radial-gradient(100% 80% at 8% 100%, rgba(47,212,167,0.05), transparent 60%),' +
-          '#050A0F',
+          'radial-gradient(120% 90% at 85% 0%, rgba(200,199,187,0.07), transparent 55%),' +
+          'radial-gradient(100% 80% at 8% 100%, rgba(200,199,187,0.05), transparent 60%),' +
+          '#1C1C1C',
       }}
     />
   );
@@ -292,6 +293,20 @@ function App() {
     return () => observer.disconnect();
   }, [selectedProject, aboutOpen]);
 
+  /* Hidden /tokens route — design-token spec sheet. Bypasses loader, fluid
+   * and home sections entirely; behaves like the other reading-first pages. */
+  if (window.location.pathname === '/tokens') {
+    return (
+      <div style={{ position: 'relative' }}>
+        <StaticBackdrop />
+        <Suspense fallback={null}>
+          <TokensPage />
+        </Suspense>
+        <Cursor />
+      </div>
+    );
+  }
+
   if (selectedProject) {
     return (
       <div style={{ position: 'relative' }}>
@@ -299,6 +314,7 @@ function App() {
         <Suspense fallback={null}>
           <ProjectDetail project={selectedProject} onBack={handleBack} />
         </Suspense>
+        <WorksIndex currentId={selectedProjectId} />
         <ChatWidget />
         <Cursor />
       </div>
@@ -312,6 +328,7 @@ function App() {
         <Suspense fallback={null}>
           <AboutPage onBack={handleBackAbout} />
         </Suspense>
+        <WorksIndex currentId={selectedProjectId} />
         <ChatWidget />
         <Cursor />
       </div>
@@ -324,6 +341,24 @@ function App() {
       <Suspense fallback={null}>
         <FluidBackground isActive={fluidActive} />
       </Suspense>
+      {/* Readability scrim — the "mask" over the current. Sits above the WebGL
+       * canvas (both zIndex 0, painted later) and below every content layer,
+       * so type stays legible where silk lanes bunch bright. Deepest at
+       * the top (nav zone) and along the left column (hero type); the center
+       * keeps just enough dim to hold white text without flattening the
+       * water. Tune the alpha stops here, not in the shader. */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'fixed',
+          inset: 0,
+          zIndex: 0,
+          pointerEvents: 'none',
+          background:
+            'linear-gradient(180deg, rgba(12,10,8,0.32) 0%, rgba(12,10,8,0.10) 16%, rgba(12,10,8,0.12) 42%, rgba(12,10,8,0.18) 78%, rgba(12,10,8,0.36) 100%),' +
+            'linear-gradient(100deg, rgba(12,10,8,0.22) 0%, rgba(12,10,8,0.10) 34%, transparent 60%)',
+        }}
+      />
       <Navigation />
 
       <div id="hero-section" style={{ position: 'relative', zIndex: 1 }}>
@@ -343,9 +378,6 @@ function App() {
       </div>
 
       <div style={{ position: 'relative', zIndex: 50 }}>
-        <div id="mediums">
-          <MediumsGlossary />
-        </div>
         <div id="experience">
           <Experience />
         </div>
@@ -353,6 +385,7 @@ function App() {
           <Footer />
         </div>
       </div>
+      <WorksIndex currentId={selectedProjectId} />
       <ChatWidget />
       <Cursor />
     </div>

@@ -10,9 +10,9 @@ function BrandLogo({ size }: { size: number }) {
   return (
     /* 个人 Logo「LF 风蚀字母」：L 的主干与脚落地，F 的两条横臂被风吹离 —— 风不在图里，风在断裂处 */
     <svg width={size} height={size} viewBox="0 0 48 48" fill="none">
-      <path d="M16 12 V 31.5 C 16 34.5, 17.5 35.5, 20 35.5" stroke="#EDE8E4" strokeWidth="3" strokeLinecap="round" />
-      <path className="logo-wind logo-wind-1" d="M25.5 18 C 30.5 18, 35.5 17.3, 41 16" stroke="#EDE8E4" strokeWidth="3" strokeLinecap="round" />
-      <path className="logo-wind logo-wind-2" d="M25.5 28.5 C 30.5 28.5, 35.5 27.8, 41 26.5" stroke="#EDE8E4" strokeWidth="3" strokeLinecap="round" />
+      <path d="M16 12 V 31.5 C 16 34.5, 17.5 35.5, 20 35.5" stroke="#F2EDE4" strokeWidth="3" strokeLinecap="round" />
+      <path className="logo-wind logo-wind-1" d="M25.5 18 C 30.5 18, 35.5 17.3, 41 16" stroke="#F2EDE4" strokeWidth="3" strokeLinecap="round" />
+      <path className="logo-wind logo-wind-2" d="M25.5 28.5 C 30.5 28.5, 35.5 27.8, 41 26.5" stroke="#F2EDE4" strokeWidth="3" strokeLinecap="round" />
     </svg>
   );
 }
@@ -43,7 +43,7 @@ function LangToggle({ compact }: { compact?: boolean }) {
             background: lang === l ? 'rgba(255,255,255,0.9)' : 'transparent',
             border: 'none',
             borderRadius: '14px',
-            color: lang === l ? '#050A0F' : '#FFFFFF',
+            color: lang === l ? '#1C1C1C' : '#FFFFFF',
             opacity: lang === l ? 1 : 0.55,
             fontSize: compact ? '10px' : '11px',
             letterSpacing: '0.08em',
@@ -86,9 +86,15 @@ export default function Navigation() {
 
   /* Route through the app's shared scroll channel: consistent Lenis easing,
    * native-instant fallback under reduced motion, and the landing breathe
-   * highlight — same behavior as the AI twin's guided navigation. */
+   * highlight — same behavior as the AI twin's guided navigation.
+   * Exception: "作品" opens the works index — a direct jump to any case,
+   * which the linear gallery scroll can't offer. */
   const handleNavClick = (id: string) => {
     setMenuOpen(false);
+    if (id === 'gallery') {
+      window.dispatchEvent(new CustomEvent('linfeng-open-works-index'));
+      return;
+    }
     window.dispatchEvent(new CustomEvent('linfeng-scroll-section', { detail: id }));
   };
 
@@ -120,7 +126,7 @@ export default function Navigation() {
           alignItems: 'center',
           justifyContent: 'space-between',
           transition: 'background-color 0.5s ease',
-          backgroundColor: scrolled || menuOpen ? 'rgba(5, 10, 15, 0.7)' : 'transparent',
+          backgroundColor: scrolled || menuOpen ? 'rgba(28, 28, 28, 0.7)' : 'transparent',
           backdropFilter: scrolled || menuOpen ? 'blur(8px)' : 'none',
           WebkitBackdropFilter: scrolled || menuOpen ? 'blur(8px)' : 'none',
         }}
@@ -191,7 +197,7 @@ export default function Navigation() {
                 border: 'none',
                 padding: '6px',
                 cursor: 'pointer',
-                color: '#EDE8E4',
+                color: '#F2EDE4',
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -211,7 +217,7 @@ export default function Navigation() {
             position: 'fixed',
             inset: 0,
             zIndex: 90,
-            background: 'rgba(5,10,15,0.92)',
+            background: 'rgba(28,28,28,0.92)',
             backdropFilter: 'blur(24px)',
             WebkitBackdropFilter: 'blur(24px)',
             display: 'flex',
@@ -235,7 +241,7 @@ export default function Navigation() {
                       ? 'none'
                       : '1px solid rgba(255,255,255,0.08)',
                   textAlign: 'left',
-                  color: '#EDE8E4',
+                  color: '#F2EDE4',
                   fontSize: 'clamp(30px, 8vw, 42px)',
                   fontWeight: 300,
                   letterSpacing: '0.06em',

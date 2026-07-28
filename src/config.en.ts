@@ -10,6 +10,7 @@ import type {
   AboutConfig,
   FooterConfig,
   ProjectDetailConfig,
+  WorksIndexConfig,
   CopilotShowcaseConfig,
   InterludeConfig,
   ChatConfig,
@@ -28,7 +29,6 @@ export const navigationConfig: NavigationConfig = {
   links: [
     { label: "Philosophy", targetId: "philosophy" },
     { label: "Works", targetId: "gallery" },
-    { label: "Practice", targetId: "mediums" },
     { label: "Experience", targetId: "experience" },
     { label: "About", targetId: "about" },
     { label: "Contact", targetId: "footer" },
@@ -682,6 +682,19 @@ export const projectDetailConfig: ProjectDetailConfig = {
   nextLabel: "Next project",
 }
 
+export const worksIndexConfig: WorksIndexConfig = {
+  indexLabel: "Works index",
+  indexAriaLabel: "Works index — open any case directly",
+  closeLabel: "Close",
+  currentLabel: "Reading now",
+  browseGalleryLabel: "Back to the gallery, in narrative order",
+  chaptersLabel: "Chapters",
+  overviewLabel: "Overview",
+  demoEntryLabel: "Live demo",
+  decisionsEntryLabel: "Decisions",
+  nextEntryLabel: "Next project",
+}
+
 export const copilotShowcaseConfig: CopilotShowcaseConfig = {
   sectionLabel: "Enterprise AI · Smart Manufacturing / Leading EMS manufacturer",
   title: "Manufacturing Copilot, running live",
@@ -734,9 +747,9 @@ export const koraShowcaseConfig: CopilotShowcaseConfig = {
 }
 
 export const interludeConfig: InterludeConfig = {
-  kicker: "Three products, one principle",
-  lineA: "AI drafts. ",
-  lineB: "Humans decide.",
+  kicker: "Three products, one thread",
+  lineA: "AI writes the draft. ",
+  lineB: "Humans make the call.",
 }
 
 export const chatConfig: ChatConfig = {

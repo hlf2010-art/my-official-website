@@ -138,6 +138,21 @@ export interface ProjectDetailConfig {
   nextLabel: string
 }
 
+export interface WorksIndexConfig {
+  /* 作品索引浮层 —— 全局快速导航 */
+  indexLabel: string
+  indexAriaLabel: string
+  closeLabel: string
+  currentLabel: string
+  browseGalleryLabel: string
+  /* 详情页章节导航 */
+  chaptersLabel: string
+  overviewLabel: string
+  demoEntryLabel: string
+  decisionsEntryLabel: string
+  nextEntryLabel: string
+}
+
 export interface CopilotShowcaseConfig {
   sectionLabel: string
   title: string
@@ -190,10 +205,9 @@ export const navigationConfig: NavigationConfig = {
   brandMark: "华",
   links: [
     { label: "理念", targetId: "philosophy" },
-    { label: "作品", targetId: "gallery" },
-    { label: "领域", targetId: "mediums" },
-    { label: "经历", targetId: "experience" },
-    { label: "关于", targetId: "about" },
+    { label: "项目", targetId: "gallery" },
+    { label: "履历", targetId: "experience" },
+    { label: "经历", targetId: "about" },
     { label: "联系", targetId: "footer" },
   ],
 }
@@ -206,7 +220,7 @@ export const heroConfig: HeroConfig = {
   titleLine3: "而无形，生于设计。",
   descriptionLine1: "八年企业级体验设计，专注 AI 与商业转型。",
   descriptionLine2: "让复杂的系统，最终以简单示人。",
-  ctaText: "进入作品",
+  ctaText: "查看项目",
   ctaTargetId: "gallery",
 }
 
@@ -251,8 +265,8 @@ export const pathConfig: PathConfig = {
 }
 
 export const galleryConfig: GalleryConfig = {
-  sectionLabel: "精选作品 · FEATURED WORKS",
-  title: "作品",
+  sectionLabel: "精选项目 · SELECTED PROJECTS",
+  title: "项目",
   archiveLabel: "更多项目 · MORE PROJECTS",
   archiveTitle: "更多项目",
   projects: [
@@ -896,6 +910,19 @@ export const projectDetailConfig: ProjectDetailConfig = {
   nextLabel: "下一项目",
 }
 
+export const worksIndexConfig: WorksIndexConfig = {
+  indexLabel: "作品索引",
+  indexAriaLabel: "作品索引 — 选择任意案例，直接打开",
+  closeLabel: "关闭",
+  currentLabel: "正在阅读",
+  browseGalleryLabel: "回到画廊，按叙事顺序浏览",
+  chaptersLabel: "章节",
+  overviewLabel: "概览",
+  demoEntryLabel: "现场 Demo",
+  decisionsEntryLabel: "设计决策",
+  nextEntryLabel: "下一项目",
+}
+
 export const copilotShowcaseConfig: CopilotShowcaseConfig = {
   sectionLabel: "企业 AI · 智能制造 / 某头部 EMS 制造商",
   title: "智造 Copilot，正在运转",
@@ -948,9 +975,9 @@ export const koraShowcaseConfig: CopilotShowcaseConfig = {
 }
 
 export const interludeConfig: InterludeConfig = {
-  kicker: "三个产品，同一条原则",
-  lineA: "AI 起草，",
-  lineB: "人做决策。",
+  kicker: "三个产品，一条线索",
+  lineA: "AI 出草稿，",
+  lineB: "人出答案。",
 }
 
 export const chatConfig: ChatConfig = {
@@ -958,12 +985,12 @@ export const chatConfig: ChatConfig = {
   panelTitle: "Ask Linfeng",
   panelSubtitle: "AI 分身 · 基于真实资料回答",
   greeting:
-    "你好，我是临风的 AI 分身。关于他的经历、项目与设计理念，都可以问我。",
+    "嗨，我是临风的 AI 分身。他的项目、经历、设计理念，随便问——答不上来的地方，我帮你喊他本人。",
   placeholder: "问问他的经历、项目或理念…",
   suggestions: [
     { label: "他最擅长什么样的项目？", prompt: "他最擅长什么样的项目？" },
     { label: "「智造 Copilot」是怎么落地的？", prompt: "详细讲讲「智造 Copilot」这个项目是怎么落地的？" },
-    { label: "他的设计理念是什么？", prompt: "临风的设计理念是什么？它如何体现在作品里？" },
+    { label: "他的设计理念是什么？", prompt: "临风的设计理念是什么？它如何体现在项目里？" },
   ],
   leadTitle: "想直接联系他本人？",
   leadBody: "招聘、合作或只是聊聊设计——临风通常会在一两天内回复。",

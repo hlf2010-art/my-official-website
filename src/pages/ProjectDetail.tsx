@@ -10,6 +10,8 @@ import KoraBoard from '../components/kora/KoraBoard';
 import BriefingInteractive from '../components/briefing/BriefingInteractive';
 import BriefingBoard from '../components/briefing/BriefingBoard';
 import CaseFigure from '../components/figures/CaseFigures';
+import ChapterNav from '../components/ChapterNav';
+import type { Chapter } from '../components/ChapterNav';
 
 interface Props {
   project: ProjectData;
@@ -20,7 +22,7 @@ interface Props {
 const rise = (d: number) => ({ '--d': `${d}s` }) as CSSProperties;
 
 export default function ProjectDetail({ project, onBack }: Props) {
-  const { projectDetailConfig, galleryConfig } = useConfigs();
+  const { projectDetailConfig, galleryConfig, worksIndexConfig } = useConfigs();
   const textShadow = '0 2px 24px rgba(0,0,0,0.45)';
   const isMobile = useIsMobile();
   const reducedMotion = usePrefersReducedMotion();
@@ -51,6 +53,22 @@ export default function ProjectDetail({ project, onBack }: Props) {
         : project.id === 'briefing-agent'
           ? { label: projectDetailConfig.briefingDemoLabel, node: <BriefingInteractive />, poster: <BriefingBoard progress={1} /> }
           : null;
+
+  /* Chapter anchors for the quick nav: hero → live demo (when staged) →
+   * each section → design decisions → the next-case coda. */
+  const chapters: Chapter[] = [
+    { id: 'pd-top', label: worksIndexConfig.overviewLabel },
+    ...(demo ? [{ id: 'project-demo', label: worksIndexConfig.demoEntryLabel }] : []),
+    ...project.sections.map((s, i) => ({ id: `pd-sec-${i}`, label: s.label })),
+    ...(project.decisions && project.decisions.length > 0
+      ? [{ id: 'pd-decisions', label: worksIndexConfig.decisionsEntryLabel }]
+      : []),
+    { id: 'pd-next', label: worksIndexConfig.nextEntryLabel },
+  ];
+
+  const openIndex = () => {
+    window.dispatchEvent(new CustomEvent('linfeng-open-works-index'));
+  };
 
   const swapFrame = (activate: boolean) => {
     const el = facadeRef.current;
@@ -114,27 +132,52 @@ export default function ProjectDetail({ project, onBack }: Props) {
           transition: 'background-color 0.5s ease',
           backdropFilter: scrolled ? 'blur(8px)' : 'none',
           WebkitBackdropFilter: scrolled ? 'blur(8px)' : 'none',
-          backgroundColor: scrolled ? 'rgba(5,10,15,0.7)' : 'transparent',
+          backgroundColor: scrolled ? 'rgba(28,28,28,0.7)' : 'transparent',
         }}
       >
-        <button
-          onClick={onBack}
-          className="font-sans-body"
-          style={{
-            background: 'transparent',
-            border: '1px solid rgba(255,255,255,0.4)',
-            color: '#ffffff',
-            fontSize: 11,
-            letterSpacing: '0.25em',
-            textTransform: 'uppercase',
-            padding: '10px 22px',
-            borderRadius: 30,
-            cursor: 'pointer',
-            textShadow,
-          }}
-        >
-          {projectDetailConfig.backLabel || '←'}
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 14 : 22 }}>
+          <button
+            onClick={onBack}
+            className="font-sans-body"
+            style={{
+              background: 'transparent',
+              border: '1px solid rgba(255,255,255,0.4)',
+              color: '#ffffff',
+              fontSize: 11,
+              letterSpacing: '0.25em',
+              textTransform: 'uppercase',
+              padding: '10px 22px',
+              borderRadius: 30,
+              cursor: 'pointer',
+              textShadow,
+            }}
+          >
+            {projectDetailConfig.backLabel || '←'}
+          </button>
+          {/* Works index — the quick jump to any other case, reachable
+              without going back home first */}
+          <button
+            onClick={openIndex}
+            className="font-sans-body"
+            style={{
+              background: 'none',
+              border: 'none',
+              padding: '6px 0',
+              color: '#ffffff',
+              opacity: 0.65,
+              fontSize: 11,
+              letterSpacing: '0.22em',
+              textTransform: 'uppercase',
+              cursor: 'pointer',
+              textShadow,
+              transition: 'opacity 0.35s ease',
+            }}
+            onMouseEnter={(e) => (e.currentTarget.style.opacity = '1')}
+            onMouseLeave={(e) => (e.currentTarget.style.opacity = '0.65')}
+          >
+            {worksIndexConfig.indexLabel}
+          </button>
+        </div>
         <div
           className="font-sans-body"
           style={{
@@ -149,8 +192,12 @@ export default function ProjectDetail({ project, onBack }: Props) {
         </div>
       </div>
 
+      {/* Chapter quick nav — tick rail on desktop, floating pill on mobile */}
+      <ChapterNav chapters={chapters} />
+
       {/* ——— Hero: an exhibition poster, not a document header ——— */}
       <section
+        id="pd-top"
         style={{
           minHeight: '100svh',
           display: 'flex',
@@ -271,7 +318,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
                   style={{
                     position: 'absolute', inset: 0,
                     display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14,
-                    background: 'linear-gradient(180deg, rgba(5,10,15,0.04), rgba(5,10,15,0.44))',
+                    background: 'linear-gradient(180deg, rgba(28,28,28,0.04), rgba(28,28,28,0.44))',
                   }}
                 >
                   <button
@@ -283,15 +330,15 @@ export default function ProjectDetail({ project, onBack }: Props) {
                       display: 'inline-flex', alignItems: 'center', gap: 9,
                       padding: '13px 30px', borderRadius: 999,
                       border: '1px solid rgba(255,255,255,0.2)',
-                      background: 'rgba(5,10,15,0.72)',
+                      background: 'rgba(28,28,28,0.72)',
                       backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)',
                       color: '#ffffff', fontSize: 13, letterSpacing: '0.14em',
                       cursor: 'pointer',
                       boxShadow: '0 4px 24px rgba(0,0,0,0.35)',
                       transition: 'transform 0.3s cubic-bezier(0.22,1,0.36,1), background-color 0.3s ease',
                     }}
-                    onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.05)'; e.currentTarget.style.background = 'rgba(48,176,208,0.85)'; }}
-                    onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1)'; e.currentTarget.style.background = 'rgba(5,10,15,0.72)'; }}
+                    onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.05)'; e.currentTarget.style.background = 'rgba(200,199,187,0.85)'; }}
+                    onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1)'; e.currentTarget.style.background = 'rgba(28,28,28,0.72)'; }}
                   >
                     <span style={{ fontSize: 11 }}>▶</span> {projectDetailConfig.playLabel}
                   </button>
@@ -326,7 +373,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
                     position: 'absolute', top: 10, right: 10, zIndex: 5,
                     padding: '7px 14px', borderRadius: 999,
                     border: '1px solid rgba(255,255,255,0.25)',
-                    background: 'rgba(5,10,15,0.55)',
+                    background: 'rgba(28,28,28,0.55)',
                     backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)',
                     color: 'rgba(255,255,255,0.85)', fontSize: 10.5, letterSpacing: '0.12em',
                     cursor: 'pointer',
@@ -372,7 +419,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
                   fontSize: 10,
                   letterSpacing: '0.28em',
                   textTransform: 'uppercase',
-                  color: 'rgba(255,255,255,0.42)',
+                  color: 'rgba(255,255,255,0.52)',
                 }}
               >
                 {m.label}
@@ -401,6 +448,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
             /* Pull-quote break — the rhythm shift that keeps long reads alive */
             <section
               key={section.label}
+              id={`pd-sec-${i}`}
               style={{
                 maxWidth: 860,
                 margin: isMobile ? '0 auto 10vh' : '0 auto 13vh',
@@ -411,7 +459,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
                 style={{
                   width: 40,
                   height: 1,
-                  background: 'rgba(48,176,208,0.55)',
+                  background: 'rgba(200,199,187,0.55)',
                   margin: '0 auto 26px',
                 }}
               />
@@ -450,6 +498,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
             /* Standard section — label column + reading column + animated figure */
             <section
               key={section.label}
+              id={`pd-sec-${i}`}
               style={{
                 ...grid12,
                 rowGap: isMobile ? 16 : 0,
@@ -466,7 +515,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
                   style={{
                     fontSize: 11,
                     letterSpacing: '0.2em',
-                    color: 'rgba(255,255,255,0.32)',
+                    color: 'rgba(255,255,255,0.52)',
                   }}
                 >
                   {String(i + 1).padStart(2, '0')}
@@ -505,7 +554,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
                       style={{
                         flex: '0 0 auto',
                         width: 2,
-                        background: 'rgba(48,176,208,0.6)',
+                        background: 'rgba(200,199,187,0.6)',
                         borderRadius: 1,
                         margin: '6px 0',
                       }}
@@ -556,7 +605,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
 
       {/* ——— Design decisions: an editorial index, not a card grid ——— */}
       {project.decisions && project.decisions.length > 0 && (
-        <div style={{ padding: isMobile ? '12vh 6vw 0' : '14vh 5vw 0' }}>
+        <div id="pd-decisions" style={{ padding: isMobile ? '12vh 6vw 0' : '14vh 5vw 0' }}>
           <div
             className="font-sans-body"
             style={{
@@ -592,7 +641,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
                     fontSize: 'clamp(26px, 2.6vw, 40px)',
                     fontWeight: 300,
                     lineHeight: 1.1,
-                    color: 'rgba(255,255,255,0.3)',
+                    color: 'rgba(255,255,255,0.35)',
                   }}
                 >
                   {String(i + 1).padStart(2, '0')}
@@ -634,6 +683,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
 
       {/* ——— Coda: the next case, at bookend scale ——— */}
       <div
+        id="pd-next"
         style={{
           borderTop: '1px solid rgba(255,255,255,0.12)',
           marginTop: isMobile ? '12vh' : '15vh',
@@ -674,7 +724,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
           {nextProject.title}
           <span
             className="pd-next-arrow"
-            style={{ marginLeft: '0.45em', fontSize: '0.72em', color: 'rgba(48,176,208,0.9)' }}
+            style={{ marginLeft: '0.45em', fontSize: '0.72em', color: 'rgba(200,199,187,0.9)' }}
           >
             →
           </span>
