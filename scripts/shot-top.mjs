@@ -74,13 +74,13 @@ async function main() {
   // desktop hero at absolute top
   await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
   await send('Page.navigate', { url: BASE });
-  await sleep(6500);
+  await sleep(11000); /* soft-rendered WebGL + loader reveal need the extra beat */
   await shot('00-hero-top');
 
   // mobile hero at absolute top
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await send('Page.navigate', { url: BASE });
-  await sleep(6500);
+  await sleep(11000);
   await shot('m0-hero-top');
 
   ws.close();
