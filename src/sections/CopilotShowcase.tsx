@@ -16,10 +16,12 @@ const ease = (t: number) => 1 - Math.pow(1 - t, 3);
 const SCENE_CENTERS = [0.13, 0.28, 0.5, 0.68, 0.85, 0.95];
 const SCENE_WIDTH = 0.07;
 
-/* Camera pan: as the conversation plays, the whole dashboard glides up so
-   the chat area enters the viewport (donut/cards exit top). */
-const PAN_START = 0.44;
-const PAN_END = 0.74;
+/* Story/pan split: the first STORY_END of the track plays the full story
+   (storyP 0→1) while the board stays put; the remaining tail is reserved
+   for the upward glide, so nothing moves until all content has played.
+   The track is lengthened by 1/STORY_END to keep the story's absolute
+   scroll pacing unchanged. */
+const STORY_END = 0.85;
 
 /**
  * Scroll-driven live demo of the Manufacturing Copilot.
@@ -87,11 +89,11 @@ export default function CopilotShowcase({ onSelect, onSelectDemo }: { onSelect: 
         const q = Math.round(smoothRef.current * 1000) / 1000;
         setProgress((prev) => (prev === q ? prev : q));
       }
-      /* camera pan follows the conversation — reads cached geometry only */
+      /* camera pan — only in the tail, after the story has fully played */
       const p = smoothRef.current;
       const { top, height } = sizeRef.current;
       const need = Math.max(0, top + height + 28 - window.innerHeight);
-      const nextShift = ease(clamp01((p - PAN_START) / (PAN_END - PAN_START))) * need;
+      const nextShift = ease(clamp01((p - STORY_END) / (1 - STORY_END))) * need;
       setShift((prev) => (Math.abs(prev - nextShift) > 0.5 ? nextShift : prev));
     };
     gsap.ticker.add(tick);
@@ -114,14 +116,18 @@ export default function CopilotShowcase({ onSelect, onSelectDemo }: { onSelect: 
 
   const textShadow = '0 2px 24px rgba(0,0,0,0.45)';
   const p = progress;
-  const introOp = clamp01(1 - Math.abs(p - 0.02) / SCENE_WIDTH);
+  /* story progress — reaches 1 at STORY_END, then holds while the board glides */
+  const storyP = clamp01(p / STORY_END);
+  const introOp = clamp01(1 - Math.abs(storyP - 0.02) / SCENE_WIDTH);
 
   return (
     <div
       ref={trackRef}
       style={{
         position: 'relative',
-        height: isMobile ? '640vh' : '660vh',
+        /* lengthened by 1/STORY_END so the story keeps its absolute scroll
+           pacing and the tail is a dedicated upward glide */
+        height: isMobile ? '753vh' : '776vh',
       }}
     >
       <div
@@ -164,7 +170,7 @@ export default function CopilotShowcase({ onSelect, onSelectDemo }: { onSelect: 
           <div
             className="font-sans-body"
             style={{
-              fontSize: 10,
+              fontSize: 'var(--fs-eyebrow)',
               letterSpacing: '0.3em',
               color: 'rgba(255,255,255,0.6)',
               textTransform: 'uppercase',
@@ -178,7 +184,7 @@ export default function CopilotShowcase({ onSelect, onSelectDemo }: { onSelect: 
             className="font-serif-display"
             style={{
               fontSize: isMobile ? 'clamp(26px, 6.4vw, 38px)' : 'clamp(34px, 3.8vw, 56px)',
-              fontWeight: 200,
+              fontWeight: 300,
               letterSpacing: '0.06em',
               lineHeight: 1.15,
               margin: 0,
@@ -221,7 +227,7 @@ export default function CopilotShowcase({ onSelect, onSelectDemo }: { onSelect: 
                   color: 'rgba(255,255,255,0.78)',
                   margin: 0,
                   textShadow,
-                  opacity: clamp01(1 - Math.abs(p - SCENE_CENTERS[i]) / SCENE_WIDTH),
+                  opacity: clamp01(1 - Math.abs(storyP - SCENE_CENTERS[i]) / SCENE_WIDTH),
                 }}
               >
                 {s}
@@ -230,7 +236,7 @@ export default function CopilotShowcase({ onSelect, onSelectDemo }: { onSelect: 
           </div>
         </div>
 
-        {/* dashboard — pans up as the conversation plays; CTA reveals with the finale */}
+        {/* dashboard — stays put until the story fully plays, then glides up */}
         <div
           ref={dashRef}
           style={{
@@ -241,10 +247,10 @@ export default function CopilotShowcase({ onSelect, onSelectDemo }: { onSelect: 
             willChange: 'transform',
           }}
         >
-          <CopilotDashboard mode="showcase" progress={p} />
+          <CopilotDashboard mode="showcase" progress={storyP} />
           <ShowcaseCTA
             label={copilotShowcaseConfig.ctaLabel}
-            progress={p}
+            progress={storyP}
             start={0.95}
             accent="#2FD4A7"
             onClick={() => onSelect('manufacturing-copilot')}

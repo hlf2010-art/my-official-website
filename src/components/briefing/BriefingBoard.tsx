@@ -82,11 +82,12 @@ function OutlineRowView({ index, p }: { index: number; p: number }) {
   const spotlight = row.flagship ? seg(p, 0.68, 0.74) * (1 - seg(p, 0.86, 0.9)) : 0;
   return (
     <div
+      className="briefing-outrow"
       style={{
         display: 'flex',
         alignItems: 'center',
-        gap: 14,
-        padding: '10px 14px',
+        gap: 12,
+        padding: '7px 12px',
         borderRadius: 10,
         background: spotlight > 0.2 || row.flagship ? B.bgCardHover : B.bgCard,
         border: `1px solid ${spotlight > 0.3 ? B.accent + 'AA' : row.flagship ? B.accent + '44' : B.borderSoft}`,
@@ -99,7 +100,7 @@ function OutlineRowView({ index, p }: { index: number; p: number }) {
       <span style={{ fontSize: 15, color: B.accent, fontFamily: `'Cormorant Garamond', serif`, fontWeight: 500, minWidth: 26 }}>
         {row.no}
       </span>
-      <span style={{ fontSize: 13, color: B.textHi, fontFamily: FONT, fontWeight: 500 }}>{row.title}</span>
+      <span className="briefing-outtitle" style={{ fontSize: 13, color: B.textHi, fontFamily: FONT, fontWeight: 500 }}>{row.title}</span>
       <span
         style={{
           fontSize: 9.5, fontFamily: FONT, padding: '2px 8px', borderRadius: 6,
@@ -125,6 +126,7 @@ function OutlineRowView({ index, p }: { index: number; p: number }) {
           {row.note}
         </span>
         <span
+          className="briefing-srcchip"
           style={{
             display: 'inline-flex', alignItems: 'center', gap: 4, flexShrink: 0,
             fontSize: 9, fontFamily: FONT, color: B.accent,
@@ -143,7 +145,7 @@ function OutlineRowView({ index, p }: { index: number; p: number }) {
 
 /* ---------- act 3: real slide thumbnails + simulated cursor ---------- */
 
-export function MiniSlide({ variant, dimmed }: { variant: 'A' | 'B'; dimmed: boolean }) {
+export function MiniSlide({ variant, dimmed, maxW = 360 }: { variant: 'A' | 'B'; dimmed: boolean; maxW?: number }) {
   return (
     <div
       style={{
@@ -151,7 +153,7 @@ export function MiniSlide({ variant, dimmed }: { variant: 'A' | 'B'; dimmed: boo
         /* bound the thumbnail so wide stages (detail facade) and the pinned
            showcase agree on one panel height — the decision zone below is
            reserved against this size */
-        maxWidth: 360,
+        maxWidth: maxW,
         margin: '0 auto',
         width: '100%',
         background: '#FAFAF7',
@@ -254,11 +256,11 @@ function DecisionPanel({ p }: { p: number }) {
   return (
     <div
       style={{
-        marginTop: 10,
+        marginTop: isMobile ? 6 : 8,
         background: B.bgCard,
         border: `1px solid ${stamped > 0.5 ? B.green + '66' : B.accent + '55'}`,
         borderRadius: 12,
-        padding: '12px 14px',
+        padding: isMobile ? '6px 12px' : '8px 12px',
         opacity: enter,
         transform: `translateY(${(1 - enter) * 20}px)`,
         transition: `border-color 0.4s ${EASE_EXPO}`,
@@ -267,7 +269,7 @@ function DecisionPanel({ p }: { p: number }) {
       }}
     >
       {/* panel header */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: isMobile ? 4 : 6 }}>
         <span style={{ fontSize: 11.5, color: B.textHi, fontFamily: FONT, fontWeight: 600 }}>第 03 页 · 决策页</span>
         <span style={{ fontSize: 10, color: B.textMid, fontFamily: FONT }}>推荐路径与代价</span>
         <span
@@ -281,7 +283,7 @@ function DecisionPanel({ p }: { p: number }) {
         </span>
       </div>
 
-      <div className="briefing-options" style={{ display: 'flex', gap: 10, alignItems: 'stretch' }}>
+      <div className="briefing-options" style={{ display: 'flex', gap: 8, alignItems: 'stretch' }}>
         {(['A', 'B'] as const).map((key) => {
           const active = key === 'A' && chosen;
           return (
@@ -289,6 +291,7 @@ function DecisionPanel({ p }: { p: number }) {
               key={key}
               style={{
                 flex: 1,
+                minWidth: 0,
                 position: 'relative',
                 border: `1.5px solid ${active ? B.accent : B.borderSoft}`,
                 background: active ? B.accentDim : 'rgba(0,0,0,0.2)',
@@ -298,9 +301,9 @@ function DecisionPanel({ p }: { p: number }) {
               }}
             >
               <div className="mslide-cap">
-                <MiniSlide variant={key} dimmed={key === 'B' && chosen} />
+                <MiniSlide variant={key} dimmed={key === 'B' && chosen} maxW={200} />
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 6 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4 }}>
                 <span
                   style={{
                     width: 11, height: 11, borderRadius: 6,
@@ -310,10 +313,10 @@ function DecisionPanel({ p }: { p: number }) {
                     flexShrink: 0,
                   }}
                 />
-                <span style={{ fontSize: 10, color: active ? B.textHi : B.textMid, fontFamily: FONT }}>
+                <span className="briefing-optlabel" style={{ fontSize: 10, color: active ? B.textHi : B.textMid, fontFamily: FONT }}>
                   {key} · {key === 'A' ? DECISION.optionA : DECISION.optionB}
                 </span>
-                <span style={{ marginLeft: 'auto', fontSize: 8.5, color: B.textLow, fontFamily: FONT, whiteSpace: 'nowrap' }}>
+                <span className="briefing-arc" style={{ marginLeft: 'auto', fontSize: 8.5, color: B.textLow, fontFamily: FONT, whiteSpace: 'nowrap' }}>
                   4:3 · v3
                 </span>
               </div>
@@ -373,11 +376,11 @@ function DecisionPanel({ p }: { p: number }) {
       <div
         style={{
           display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap',
-          marginTop: 10, paddingTop: 10, borderTop: `1px solid ${B.borderSoft}`,
+          marginTop: isMobile ? 4 : 6, paddingTop: isMobile ? 4 : 6, borderTop: `1px solid ${B.borderSoft}`,
           opacity: enter,
         }}
       >
-        <span style={{ fontSize: 9, color: B.textLow, fontFamily: FONT, letterSpacing: '0.1em' }}>本頁素材來源</span>
+        <span className="briefing-srclabel" style={{ fontSize: 9, color: B.textLow, fontFamily: FONT, letterSpacing: '0.1em' }}>本頁素材來源</span>
         {DECISION.sources.map((s, i) => {
           const SrcIcon = [FileText, Table2, Mic][i];
           return (
@@ -394,7 +397,7 @@ function DecisionPanel({ p }: { p: number }) {
             </span>
           );
         })}
-        <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 9, color: B.textMid, fontFamily: FONT, whiteSpace: 'nowrap' }}>
+        <span className="briefing-checked" style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 9, color: B.textMid, fontFamily: FONT, whiteSpace: 'nowrap' }}>
           <Check size={10} color={B.accent} /> {DECISION.checked}
         </span>
       </div>
@@ -525,26 +528,26 @@ export default function BriefingBoard({ progress = 1 }: { progress?: number }) {
         </div>
 
         {/* main stage */}
-        <div style={{ flex: 1, padding: '22px 22px 18px', display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-          <div style={{ opacity: seg(p, 0.04, 0.12), marginBottom: 14 }}>
+        <div style={{ flex: 1, padding: isMobile ? '12px 16px 12px' : '16px 20px 14px', display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+          <div style={{ opacity: seg(p, 0.04, 0.12), marginBottom: isMobile ? 8 : 10 }}>
             {/* fixed px per tier — a vw clamp would resize with the viewport
                 inside the fixed StageFrame canvas and break the locked AR */}
-            <div style={{ fontSize: isMobile ? 16 : 22, color: B.textHi, fontWeight: 600, letterSpacing: '0.02em' }}>
+            <div style={{ fontSize: isMobile ? 15 : 18, color: B.textHi, fontWeight: 600, letterSpacing: '0.02em' }}>
               把碎片素材给我，还你一份有逻辑的初稿
             </div>
-            <div style={{ fontSize: 12.5, color: B.textMid, marginTop: 6 }}>
+            <div style={{ fontSize: 12, color: B.textMid, marginTop: 4 }}>
               素材自动整理 · 大纲自动生成 · 高价值页面永远由人确认
             </div>
           </div>
 
           {/* act stage — fixed height, layers crossfade */}
-          <div style={{ position: 'relative', height: 300 }}>
+          <div style={{ position: 'relative', height: isMobile ? 150 : 172 }}>
             {/* act 1: fragments */}
             <div style={{ position: 'absolute', inset: 0, opacity: act1Out, pointerEvents: 'none' }}>
               <div style={{ fontSize: 10.5, color: B.textLow, fontFamily: FONT, letterSpacing: '0.1em', marginBottom: 6 }}>
                 {p < 0.24 ? '素材箱 · 未整理' : '素材箱 · 已归类'}
               </div>
-              <div style={{ position: 'relative', height: 268 }}>
+              <div style={{ position: 'relative', height: isMobile ? 124 : 146 }}>
                 {FRAGS.map((f, i) => (
                   <FragChip key={f.id} index={i} p={p} />
                 ))}
@@ -553,15 +556,16 @@ export default function BriefingBoard({ progress = 1 }: { progress?: number }) {
 
             {/* act 2+3: outline & decision */}
             <div
+              className="briefing-outline"
               style={{
                 position: 'absolute', inset: 0,
                 opacity: act2In,
                 transform: `translateY(${(1 - ease(act2In)) * 26}px)`,
-                display: 'flex', flexDirection: 'column', gap: 8,
+                display: 'flex', flexDirection: 'column', gap: 6,
                 pointerEvents: 'none',
               }}
             >
-              <div style={{ fontSize: 10.5, color: B.textLow, fontFamily: FONT, letterSpacing: '0.1em' }}>
+              <div className="briefing-outcap" style={{ fontSize: 10.5, color: B.textLow, fontFamily: FONT, letterSpacing: '0.1em' }}>
                 叙事大纲 · AI 生成
               </div>
               {OUTLINE.map((r, i) => (
@@ -572,23 +576,24 @@ export default function BriefingBoard({ progress = 1 }: { progress?: number }) {
 
           {/* decision + export — fixed-height zone; the board never grows mid-scroll.
               Sized to hold the 4:3 slide pair + stamp row + export bar, so nothing
-              spills past the board's bottom edge at the finale. */}
-          <div style={{ height: isMobile ? 411 : 476, marginTop: 10 }}>
+              spills past the board's bottom edge at the finale. Height budget is
+              tuned so the board's overall window ratio matches the Copilot board. */}
+          <div style={{ height: isMobile ? 340 : 342, marginTop: isMobile ? 6 : 8 }}>
             <DecisionPanel p={p} />
             {exportP > 0 && (
               <div
                 style={{
-                  marginTop: 10,
+                  marginTop: isMobile ? 6 : 8,
                   display: 'flex', alignItems: 'center', gap: 12,
                   background: B.accentDim,
                   border: `1px solid ${B.accent}55`,
                   borderRadius: 12,
-                  padding: '11px 16px',
+                  padding: isMobile ? '6px 12px' : '8px 14px',
                   opacity: exportP,
                   transform: `translateY(${(1 - exportP) * 16}px)`,
                 }}
               >
-                <span style={{ fontSize: 12, color: B.textHi, fontFamily: FONT }}>{DECISION.exportReady}</span>
+                <span style={{ fontSize: isMobile ? 11 : 12, color: B.textHi, fontFamily: FONT }}>{DECISION.exportReady}</span>
                 <span
                   style={{
                     marginLeft: 'auto',
@@ -619,8 +624,14 @@ export default function BriefingBoard({ progress = 1 }: { progress?: number }) {
              two stacked full-width 4:3 slides would push the pinned board
              far past one viewport on a phone */
           .briefing-options { flex-wrap: wrap; }
-          .briefing-confirm { min-height: 52px; width: 100%; }
+          .briefing-confirm { min-height: 40px; width: 100%; }
           .briefing-note { display: none; }
+          /* low-value labels drop out on the phone tier so the decision
+             zone keeps the Copilot board's window ratio */
+          .briefing-arc { display: none; }
+          .briefing-srclabel { display: none; }
+          .briefing-checked { display: none; }
+          .briefing-optlabel { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
         }
       `}</style>
     </div>

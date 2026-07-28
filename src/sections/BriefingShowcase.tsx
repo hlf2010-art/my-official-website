@@ -16,9 +16,12 @@ const ease = (t: number) => 1 - Math.pow(1 - t, 3);
 const SCENE_CENTERS = [0.15, 0.32, 0.53, 0.67, 0.81, 0.93];
 const SCENE_WIDTH = 0.07;
 
-/* Camera pan — same measured-follow technique as the Copilot showcase */
-const PAN_START = 0.66;
-const PAN_END = 0.86;
+/* Story/pan split: the first STORY_END of the track plays the full story
+   (storyP 0→1) while the board stays put; the remaining tail is reserved
+   for the upward glide, so nothing moves until all content has played.
+   The track is lengthened by 1/STORY_END to keep the story's absolute
+   scroll pacing unchanged. */
+const STORY_END = 0.85;
 
 /**
  * Scroll-driven three-act play of DeckBuddy:
@@ -82,7 +85,8 @@ export default function BriefingShowcase({ onSelect, onSelectDemo }: { onSelect:
       const p = smoothRef.current;
       const { top, height } = sizeRef.current;
       const need = Math.max(0, top + height + 28 - window.innerHeight);
-      const nextShift = ease(clamp01((p - PAN_START) / (PAN_END - PAN_START))) * need;
+      /* camera pan — only in the tail, after the story has fully played */
+      const nextShift = ease(clamp01((p - STORY_END) / (1 - STORY_END))) * need;
       setShift((prev) => (Math.abs(prev - nextShift) > 0.5 ? nextShift : prev));
     };
     gsap.ticker.add(tick);
@@ -105,14 +109,18 @@ export default function BriefingShowcase({ onSelect, onSelectDemo }: { onSelect:
 
   const textShadow = '0 2px 24px rgba(0,0,0,0.45)';
   const p = progress;
-  const introOp = clamp01(1 - Math.abs(p - 0.02) / SCENE_WIDTH);
+  /* story progress — reaches 1 at STORY_END, then holds while the board glides */
+  const storyP = clamp01(p / STORY_END);
+  const introOp = clamp01(1 - Math.abs(storyP - 0.02) / SCENE_WIDTH);
 
   return (
     <div
       ref={trackRef}
       style={{
         position: 'relative',
-        height: isMobile ? '560vh' : '560vh',
+        /* lengthened by 1/STORY_END: story keeps its absolute pacing,
+           the tail is a dedicated upward glide */
+        height: '659vh',
       }}
     >
       <div
@@ -155,7 +163,7 @@ export default function BriefingShowcase({ onSelect, onSelectDemo }: { onSelect:
           <div
             className="font-sans-body"
             style={{
-              fontSize: 10,
+              fontSize: 'var(--fs-eyebrow)',
               letterSpacing: '0.3em',
               color: 'rgba(255,255,255,0.6)',
               textTransform: 'uppercase',
@@ -169,7 +177,7 @@ export default function BriefingShowcase({ onSelect, onSelectDemo }: { onSelect:
             className="font-serif-display"
             style={{
               fontSize: isMobile ? 'clamp(26px, 6.4vw, 38px)' : 'clamp(34px, 3.8vw, 56px)',
-              fontWeight: 200,
+              fontWeight: 300,
               letterSpacing: '0.06em',
               lineHeight: 1.15,
               margin: 0,
@@ -200,7 +208,7 @@ export default function BriefingShowcase({ onSelect, onSelectDemo }: { onSelect:
                   position: 'absolute', inset: 0,
                   fontSize: isMobile ? 12.5 : 14.5, fontWeight: 300, lineHeight: 1.7,
                   color: 'rgba(255,255,255,0.78)', margin: 0, textShadow,
-                  opacity: clamp01(1 - Math.abs(p - SCENE_CENTERS[i]) / SCENE_WIDTH),
+                  opacity: clamp01(1 - Math.abs(storyP - SCENE_CENTERS[i]) / SCENE_WIDTH),
                 }}
               >
                 {s}
@@ -209,7 +217,7 @@ export default function BriefingShowcase({ onSelect, onSelectDemo }: { onSelect:
           </div>
         </div>
 
-        {/* board — pans up for the decision/export acts; CTA reveals with the finale */}
+        {/* board — stays put until the story fully plays, then glides up */}
         <div
           ref={boardRef}
           style={{
@@ -220,10 +228,10 @@ export default function BriefingShowcase({ onSelect, onSelectDemo }: { onSelect:
             willChange: 'transform',
           }}
         >
-          <BriefingBoard progress={p} />
+          <BriefingBoard progress={storyP} />
           <ShowcaseCTA
             label={briefingShowcaseConfig.ctaLabel}
-            progress={p}
+            progress={storyP}
             start={0.94}
             accent={B.accent}
             onClick={() => onSelect('briefing-agent')}
