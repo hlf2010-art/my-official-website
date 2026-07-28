@@ -708,7 +708,6 @@ export const copilotShowcaseConfig: CopilotShowcaseConfig = {
     "Accept or reject, every call is logged and fed back — the decision stays human.",
   ],
   ctaLabel: "View Full Case Study",
-  demoCtaLabel: "Try the Interactive Demo",
   skipLabel: "Skip demo",
 }
 
@@ -725,7 +724,6 @@ export const briefingShowcaseConfig: CopilotShowcaseConfig = {
     "Confirmed. Export a first draft that stays fully editable.",
   ],
   ctaLabel: "View Full Case Study",
-  demoCtaLabel: "Try the Interactive Demo",
   skipLabel: "Skip demo",
 }
 
@@ -742,7 +740,6 @@ export const koraShowcaseConfig: CopilotShowcaseConfig = {
     "The conversation continues — offers are on the way.",
   ],
   ctaLabel: "View Full Case Study",
-  demoCtaLabel: "Try the Interactive Demo",
   skipLabel: "Skip demo",
 }
 

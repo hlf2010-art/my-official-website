@@ -10,14 +10,13 @@ import KoraShowcase from './KoraShowcase';
 
 interface Props {
   onSelect: (id: string) => void;
-  onSelectDemo: (id: string) => void;
 }
 
 /* These three already have scroll-driven live demos with their own CTAs —
  * showing rectangular cards for them again would be redundant. */
 const LIVE_DEMO_IDS = ['manufacturing-copilot', 'briefing-agent', 'nora-hiring'];
 
-export default function ImmersiveGallery({ onSelect, onSelectDemo }: Props) {
+export default function ImmersiveGallery({ onSelect }: Props) {
   const { galleryConfig } = useConfigs();
   const textShadow = '0 2px 24px rgba(0,0,0,0.45)';
   const PROJECTS = galleryConfig.projects;
@@ -89,9 +88,9 @@ export default function ImmersiveGallery({ onSelect, onSelectDemo }: Props) {
 
       {/* Lead exhibits — scroll-driven live demos, closing on a shared-principle coda */}
       <div id="live-demos">
-        <CopilotShowcase onSelect={onSelect} onSelectDemo={onSelectDemo} />
-        <BriefingShowcase onSelect={onSelect} onSelectDemo={onSelectDemo} />
-        <KoraShowcase onSelect={onSelect} onSelectDemo={onSelectDemo} />
+        <CopilotShowcase onSelect={onSelect} />
+        <BriefingShowcase onSelect={onSelect} />
+        <KoraShowcase onSelect={onSelect} />
         <ShowcaseInterlude />
       </div>
 

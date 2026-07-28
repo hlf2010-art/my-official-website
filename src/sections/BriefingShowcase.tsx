@@ -27,7 +27,7 @@ const STORY_END = 0.85;
  * Scroll-driven three-act play of DeckBuddy:
  * fragments → sorted → outline → human decision → export.
  */
-export default function BriefingShowcase({ onSelect, onSelectDemo }: { onSelect: (id: string) => void; onSelectDemo: (id: string) => void }) {
+export default function BriefingShowcase({ onSelect }: { onSelect: (id: string) => void }) {
   const { briefingShowcaseConfig } = useConfigs();
   const isMobile = useIsMobile();
   const reduced = usePrefersReducedMotion();
@@ -235,8 +235,6 @@ export default function BriefingShowcase({ onSelect, onSelectDemo }: { onSelect:
             start={0.94}
             accent={B.accent}
             onClick={() => onSelect('briefing-agent')}
-            demoLabel={briefingShowcaseConfig.demoCtaLabel}
-            onDemoClick={() => onSelectDemo('briefing-agent')}
           />
         </div>
       </div>

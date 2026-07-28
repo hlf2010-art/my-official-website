@@ -58,19 +58,11 @@ function App() {
   const savedScrollRef = useRef(0);
   const pendingScrollRef = useRef<number | null>(null);
   const pendingSectionRef = useRef<string | null>(null);
-  const pendingDemoRef = useRef(false);
   const selectedProject = selectedProjectId ? getProjectById(selectedProjectId) : null;
 
   const handleSelectProject = (id: string) => {
     savedScrollRef.current = window.scrollY;
     pendingScrollRef.current = 0;
-    setSelectedProjectId(id);
-  };
-
-  /* showcase finale "try the demo" — open the case and land on the live demo */
-  const handleSelectProjectDemo = (id: string) => {
-    savedScrollRef.current = window.scrollY;
-    pendingDemoRef.current = true;
     setSelectedProjectId(id);
   };
 
@@ -177,28 +169,6 @@ function App() {
   }, [selectedProjectId, aboutOpen, getProjectById]);
 
   useLayoutEffect(() => {
-    /* Deep-link from a showcase finale: land directly on the interactive demo */
-    if (pendingDemoRef.current) {
-      pendingDemoRef.current = false;
-      pendingScrollRef.current = null;
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          lenisRef.current?.resize();
-          const el = document.getElementById('project-demo');
-          if (el) {
-            /* The demo now lives behind the hero facade — flip it open
-               before scrolling, so the visitor lands on a live stage */
-            const play = el.querySelector<HTMLElement>('[data-demo-play]');
-            play?.click();
-            scrollToEl(el as HTMLElement, {
-              offset: -32,
-              onComplete: () => breatheHighlight(el as HTMLElement),
-            });
-          }
-        });
-      });
-      return;
-    }
     /* Returning home to a specific section takes priority over restoring
      * the previously saved scroll position. */
     if (pendingSectionRef.current !== null) {
@@ -374,7 +344,7 @@ function App() {
       </div>
 
       <div id="gallery" style={{ position: 'relative', zIndex: 3 }}>
-        <ImmersiveGallery onSelect={handleSelectProject} onSelectDemo={handleSelectProjectDemo} />
+        <ImmersiveGallery onSelect={handleSelectProject} />
       </div>
 
       <div style={{ position: 'relative', zIndex: 50 }}>
