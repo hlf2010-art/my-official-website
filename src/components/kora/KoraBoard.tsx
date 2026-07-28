@@ -2,8 +2,9 @@ import {
   Search, Users, Briefcase, BarChart3, Radar as RadarIcon, FileUp, MessageSquare,
   Sparkles, Check, MousePointer2, ChevronRight, FileText, X, SendHorizonal, Mic,
 } from 'lucide-react';
-import { useRef } from 'react';
+import { useState } from 'react';
 import { useIsMobile } from '../../hooks/useIsMobile';
+import StageFrame from '../StageFrame';
 import {
   K, FONT, SEARCH_TEXT, CANDIDATES, REPLACEMENT, PROFILE, TOAST,
   RADAR, FILES, BANNER, TRACKER, CHAT, MATCHES, EMPLOYER_NAV, SEEKER_NAV,
@@ -592,16 +593,20 @@ export default function KoraBoard({ progress = 1 }: { progress?: number }) {
   /* cursor with inertia — trails its target and leans into the direction
      of travel, like a real hand moving a mouse */
   const curTarget = cursorAt(p);
-  const curRef = useRef(curTarget);
+  const [cur, setCur] = useState(curTarget);
   {
-    const c = curRef.current;
-    curRef.current = {
-      x: c.x + (curTarget.x - c.x) * 0.3,
-      y: c.y + (curTarget.y - c.y) * 0.3,
-      o: curTarget.o,
-    };
+    /* converge 30% of the remaining distance per render, then snap — this
+     * terminates once the gap drops below the threshold */
+    const dx = curTarget.x - cur.x;
+    const dy = curTarget.y - cur.y;
+    if (Math.abs(dx) > 0.05 || Math.abs(dy) > 0.05 || cur.o !== curTarget.o) {
+      setCur(
+        Math.abs(dx) <= 0.05 && Math.abs(dy) <= 0.05
+          ? curTarget
+          : { x: cur.x + dx * 0.3, y: cur.y + dy * 0.3, o: curTarget.o }
+      );
+    }
   }
-  const cur = curRef.current;
   const curTilt = Math.max(-12, Math.min(12, (curTarget.x - cur.x) * 1.4));
   const click1 = p >= 0.435 && p < 0.465;
   const click2 = p >= 0.565 && p < 0.59;
@@ -610,6 +615,7 @@ export default function KoraBoard({ progress = 1 }: { progress?: number }) {
   const seekerIcons = [RadarIcon, FileUp, MessageSquare];
 
   return (
+    <StageFrame>
     <div
       style={{
         position: 'relative',
@@ -892,7 +898,9 @@ export default function KoraBoard({ progress = 1 }: { progress?: number }) {
           display: inline-block;
           animation: kora-caret-blink 0.9s step-end infinite;
         }
-        @media (max-width: 720px) {
+        /* tier switch matches useIsMobile (768) so the StageFrame canvas,
+           JS branches, and CSS rules always agree on the layout mode */
+        @media (max-width: 767px) {
           .kora-nav { display: none; }
           .kora-grid { grid-template-columns: 1fr !important; gap: 8px !important; }
           .kora-summary { display: none; }
@@ -905,5 +913,6 @@ export default function KoraBoard({ progress = 1 }: { progress?: number }) {
         }
       `}</style>
     </div>
+    </StageFrame>
   );
 }

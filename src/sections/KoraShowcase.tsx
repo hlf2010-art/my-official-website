@@ -4,7 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import KoraBoard from '../components/kora/KoraBoard';
 import ShowcaseCTA from './ShowcaseCTA';
 import ShowcaseControls from './ShowcaseControls';
-import { useConfigs } from '../i18n';
+import { useConfigs } from '../i18n-hooks';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { lenisStore } from '../lib/lenis';

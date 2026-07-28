@@ -1,4 +1,4 @@
-import { useLang } from '../i18n';
+import { useLang } from '../i18n-hooks';
 import { useIsMobile } from '../hooks/useIsMobile';
 
 interface Props {

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
-import { useLang } from '../i18n';
+import { useLang } from '../i18n-hooks';
 
 type CursorState = 'default' | 'link' | 'view';
 

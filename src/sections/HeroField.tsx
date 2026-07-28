@@ -1,11 +1,11 @@
 import { Fragment, useLayoutEffect, useMemo, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useConfigs } from '../i18n';
+import { useConfigs } from '../i18n-hooks';
 import { ArrowDown, ChevronDown, Sparkles } from 'lucide-react';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
-import { openLinfengChat } from '../components/ChatWidget';
+import { openLinfengChat } from '../lib/chatEvents';
 import Magnetic from '../components/Magnetic';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -252,7 +252,6 @@ export default function HeroField({ revealed = true }: { revealed?: boolean }) {
       cleanupWind();
       ctx.revert();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     heroConfig.wordmarkText,
     heroConfig.titleLine1,

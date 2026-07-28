@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Menu, X } from 'lucide-react';
-import { useConfigs, useLang } from '../i18n';
-import type { Lang } from '../i18n';
+import { useConfigs, useLang } from '../i18n-hooks';
+import type { Lang } from '../i18n-hooks';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { lenisStore } from '../lib/lenis';
 import Magnetic from './Magnetic';

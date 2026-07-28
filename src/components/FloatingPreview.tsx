@@ -41,22 +41,26 @@ export default function FloatingPreview({ project }: Props) {
   }, [reduced]);
 
   /* Show on hover; on leave, keep the card alive just long enough for the
-   * exit wipe before unmounting it. */
-  useEffect(() => {
+   * exit wipe before unmounting it. State is adjusted during render when the
+   * hovered project changes; the exit timer lives in its own effect. */
+  const [lastId, setLastId] = useState<string | null>(null);
+  if ((project?.id ?? null) !== lastId) {
+    setLastId(project?.id ?? null);
     if (project) {
       setShown(project);
       setLeaving(false);
-      return;
+    } else if (shown) {
+      setLeaving(true);
     }
-    if (!shown) return;
-    setLeaving(true);
+  }
+  useEffect(() => {
+    if (!leaving) return;
     const t = setTimeout(() => {
       setShown(null);
       setLeaving(false);
     }, EXIT_MS);
     return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [project?.id]);
+  }, [leaving]);
 
   /* Inertia follow: the card chases the cursor and leans into its
    * horizontal velocity. Writes straight to the DOM — no re-renders. */

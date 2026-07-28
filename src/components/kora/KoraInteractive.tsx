@@ -422,6 +422,7 @@ export default function KoraInteractive() {
   const empTimerRef = useRef<number | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const toastTimer = useRef<number | null>(null);
+  const flashTimer = useRef<number | null>(null);
   /* visible training loop — live scores, in-flight re-weights, learning note */
   const [scores, setScores] = useState<Record<string, number>>(() => {
     const m: Record<string, number> = {};
@@ -496,6 +497,12 @@ export default function KoraInteractive() {
   const comparePair = compare
     .map((id) => [...CANDIDATES, REPLACEMENT].find((x) => x.id === id))
     .filter((x): x is Candidate => Boolean(x));
+  /* compare-drawer head-to-head pair, hoisted so the drawer JSX can stay a
+   * plain expression (no render-scope IIFE) */
+  const cmpA = comparePair[0];
+  const cmpB = comparePair[1];
+  const cmpSa = cmpA ? (scores[cmpA.id] ?? cmpA.score) : 0;
+  const cmpSb = cmpB ? (scores[cmpB.id] ?? cmpB.score) : 0;
 
   const showToast = (text: string) => {
     setToastText(text);
@@ -510,7 +517,6 @@ export default function KoraInteractive() {
    *   board:tracker  → seeker view, scroll to + flash the application tracker
    *   board:matches  → seeker view, scroll to + flash the match cards in chat */
   const [flash, setFlash] = useState<string | null>(null);
-  const flashTimer = useRef<number | null>(null);
   const skillMapRef = useRef<HTMLDivElement>(null);
   const trackerRef = useRef<HTMLDivElement>(null);
   const matchesRef = useRef<HTMLDivElement>(null);
@@ -1169,12 +1175,7 @@ export default function KoraInteractive() {
           )}
 
           {/* compare drawer — two profiles, one decision */}
-          {comparePair.length === 2 && (() => {
-            const a = comparePair[0];
-            const b = comparePair[1];
-            const sa = scores[a.id] ?? a.score;
-            const sb = scores[b.id] ?? b.score;
-            return (
+          {comparePair.length === 2 && cmpA && cmpB && (
               <div
                 className="kora-drawer"
                 data-lenis-prevent
@@ -1214,9 +1215,9 @@ export default function KoraInteractive() {
 
                 {/* identity — two columns, leader called out */}
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
-                  {[a, b].map((c, idx) => {
-                    const sc = idx === 0 ? sa : sb;
-                    const leads = (idx === 0) === sa >= sb;
+                  {[cmpA, cmpB].map((c, idx) => {
+                    const sc = idx === 0 ? cmpSa : cmpSb;
+                    const leads = (idx === 0) === cmpSa >= cmpSb;
                     const inv = invitedIds.has(c.id);
                     return (
                       <div key={c.id} style={{ padding: '12px 14px', borderLeft: idx === 1 ? `1px solid ${K.border}` : 'none' }}>
@@ -1231,15 +1232,17 @@ export default function KoraInteractive() {
                           <span style={{ fontSize: 24, fontWeight: 700, color: leads ? K.indigo : K.textMid, fontFamily: FONT, lineHeight: 1 }}>
                             {sc}<span style={{ fontSize: 11, fontWeight: 600, color: K.textLow }}>%</span>
                           </span>
-                          {leads && sa !== sb && (
+                          {leads && cmpSa !== cmpSb && (
                             <span style={{ fontSize: 8.5, fontWeight: 700, color: K.green, fontFamily: FONT, letterSpacing: '0.06em' }}>
-                              LEADS BY {Math.abs(sa - sb)} PTS
+                              LEADS BY {Math.abs(cmpSa - cmpSb)} PTS
                             </span>
                           )}
                         </div>
                         <button
                           className="kora-press"
-                          onClick={() => !inv && handleInvite(c)}
+                          onClick={() => {
+                            if (!inv) handleInvite(c);
+                          }}
                           style={{
                             marginTop: 9, width: '100%',
                             fontSize: 10, fontFamily: FONT, fontWeight: 600,
@@ -1263,8 +1266,8 @@ export default function KoraInteractive() {
                   <div style={{ fontSize: 8, color: K.textLow, fontFamily: FONT, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 8 }}>
                     Match Breakdown · Head to Head
                   </div>
-                  {adjustedBreakdown(a, model).map((ba, i) => {
-                    const bb = adjustedBreakdown(b, model)[i];
+                  {adjustedBreakdown(cmpA, model).map((ba, i) => {
+                    const bb = adjustedBreakdown(cmpB, model)[i];
                     if (!bb) return null;
                     const aWins = ba.v >= bb.v;
                     return (
@@ -1294,10 +1297,10 @@ export default function KoraInteractive() {
                     Cross-border Facts
                   </div>
                   {([
-                    ['Timezone', `GMT+8 · ${a.overlap}`, `GMT+8 · ${b.overlap}`, K.textHi, K.textHi],
-                    ['Visa', a.visa, b.visa, a.visa.startsWith('No') ? K.green : K.textHi, b.visa.startsWith('No') ? K.green : K.textHi],
+                    ['Timezone', `GMT+8 · ${cmpA.overlap}`, `GMT+8 · ${cmpB.overlap}`, K.textHi, K.textHi],
+                    ['Visa', cmpA.visa, cmpB.visa, cmpA.visa.startsWith('No') ? K.green : K.textHi, cmpB.visa.startsWith('No') ? K.green : K.textHi],
                     ['Availability', 'In 2 weeks', 'In 2 weeks', K.textHi, K.textHi],
-                    ['Location', a.loc, b.loc, K.textHi, K.textHi],
+                    ['Location', cmpA.loc, cmpB.loc, K.textHi, K.textHi],
                   ] as const).map(([label, va, vb, ta, tb]) => (
                     <div key={label} style={{ display: 'grid', gridTemplateColumns: '1fr 92px 1fr', gap: 6, padding: '5px 0' }}>
                       <span style={{ fontSize: 10, color: ta, fontWeight: 600, textAlign: 'right', fontFamily: FONT }}>{va}</span>
@@ -1313,7 +1316,7 @@ export default function KoraInteractive() {
                     Skill Overlap
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-                    {[a, b].map((c) => (
+                    {[cmpA, cmpB].map((c) => (
                       <div key={c.id} style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
                         {c.tags.map((t) => (
                           <span key={t} style={{ fontSize: 9, fontFamily: FONT, color: K.indigoDeep, background: 'rgba(79,70,229,0.07)', border: '1px solid rgba(79,70,229,0.3)', borderRadius: 8, padding: '2px 8px' }}>
@@ -1329,8 +1332,7 @@ export default function KoraInteractive() {
                   Confidence, not a decision — HireNow explains, you decide
                 </div>
               </div>
-            );
-          })()}
+          )}
         </div>
 
         {/* ===== right: agent pane — task status + HireNow conversation ===== */}

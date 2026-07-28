@@ -4,7 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import CopilotDashboard from '../components/copilot/CopilotDashboard';
 import ShowcaseCTA from './ShowcaseCTA';
 import ShowcaseControls from './ShowcaseControls';
-import { useConfigs } from '../i18n';
+import { useConfigs } from '../i18n-hooks';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { lenisStore } from '../lib/lenis';

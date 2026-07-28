@@ -262,6 +262,19 @@ async function main() {
   await shot('a8-mobile-mid-pacific.png');
   console.log('mobile p=0.19 actual=' + ap + ' city:', await cityText());
 
+  /* Corridor-crop checks: cluster at origin, SF hold, finale */
+  ap = await goProgress(0.0);
+  await shot('a9-mobile-nanjing.png');
+  console.log('mobile p=0.00 actual=' + ap + ' city:', await cityText());
+
+  ap = await goProgress(0.61);
+  await shot('a10-mobile-sanfrancisco.png');
+  console.log('mobile p=0.61 actual=' + ap + ' city:', await cityText());
+
+  ap = await goProgress(0.97);
+  await shot('a11-mobile-shanghai.png');
+  console.log('mobile p=0.97 actual=' + ap + ' city:', await cityText());
+
   ws.close();
   console.log('about verification complete');
 }

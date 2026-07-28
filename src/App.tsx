@@ -1,9 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, lazy, Suspense } from 'react';
 import Lenis from 'lenis';
 import { lenisStore } from './lib/lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import FluidBackground from './components/FluidBackground';
 import Navigation from './components/Navigation';
 import ChatWidget from './components/ChatWidget';
 import Cursor from './components/Cursor';
@@ -15,10 +14,14 @@ import ImmersiveGallery from './sections/ImmersiveGallery';
 import MediumsGlossary from './sections/MediumsGlossary';
 import Experience from './sections/Experience';
 import Footer from './sections/Footer';
-import ProjectDetail from './pages/ProjectDetail';
-import AboutPage from './pages/about/AboutPage';
-import { useConfigs } from './i18n';
+import { useConfigs } from './i18n-hooks';
 import { usePrefersReducedMotion } from './hooks/usePrefersReducedMotion';
+
+/* Code-split: three.js (WebGL fluid) and the two secondary views leave the
+ * entry chunk — the home page paints before they finish streaming. */
+const FluidBackground = lazy(() => import('./components/FluidBackground'));
+const ProjectDetail = lazy(() => import('./pages/ProjectDetail'));
+const AboutPage = lazy(() => import('./pages/about/AboutPage'));
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -271,8 +274,10 @@ function App() {
   if (selectedProject) {
     return (
       <div style={{ position: 'relative' }}>
-        <FluidBackground isActive={true} />
-        <ProjectDetail project={selectedProject} onBack={handleBack} />
+        <Suspense fallback={null}>
+          <FluidBackground isActive={true} />
+          <ProjectDetail project={selectedProject} onBack={handleBack} />
+        </Suspense>
         <ChatWidget />
         <Cursor />
       </div>
@@ -282,8 +287,10 @@ function App() {
   if (aboutOpen) {
     return (
       <div style={{ position: 'relative' }}>
-        <FluidBackground isActive={true} />
-        <AboutPage onBack={handleBackAbout} />
+        <Suspense fallback={null}>
+          <FluidBackground isActive={true} />
+          <AboutPage onBack={handleBackAbout} />
+        </Suspense>
         <ChatWidget />
         <Cursor />
       </div>
@@ -293,7 +300,9 @@ function App() {
   return (
     <div style={{ position: 'relative' }}>
       <Loader onReveal={() => setRevealed(true)} />
-      <FluidBackground isActive={fluidActive} />
+      <Suspense fallback={null}>
+        <FluidBackground isActive={fluidActive} />
+      </Suspense>
       <Navigation />
 
       <div id="hero-section" style={{ position: 'relative', zIndex: 1 }}>

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { X, Send, Sparkles, Copy, Check, Mail, Phone, Maximize2, Minimize2, FileText, Download, ArrowUpRight } from 'lucide-react';
-import { useConfigs, useLang } from '../i18n';
+import { useConfigs, useLang } from '../i18n-hooks';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { lenisStore } from '../lib/lenis';
 import { Markdown } from '../lib/markdown';
+import { OPEN_EVENT, SCROLL_SECTION_EVENT, openProjectById } from '../lib/chatEvents';
 import WeChatIcon from './icons/WeChatIcon';
 
 type ChatAction =
@@ -18,20 +19,8 @@ interface Msg {
   actions?: ChatAction[];
 }
 
-const OPEN_PROJECT_EVENT = 'linfeng-open-project';
-const SCROLL_SECTION_EVENT = 'linfeng-scroll-section';
-
-export function openProjectById(id: string) {
-  window.dispatchEvent(new CustomEvent(OPEN_PROJECT_EVENT, { detail: id }));
-}
-
-const OPEN_EVENT = 'open-linfeng-chat';
 const LEAD_INTENT =
   /(联系|邮箱|微信|电话|招聘|合作|机会|共事|contact|email|e-mail|hire|hiring|collaborat|opportunit|wechat|phone|reach)/i;
-
-export function openLinfengChat() {
-  window.dispatchEvent(new Event(OPEN_EVENT));
-}
 
 /* Circular portrait for the AI twin — same photo as the philosophy section. */
 function AiAvatar({ size = 26, path }: { size?: number; path: string }) {

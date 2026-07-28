@@ -1,9 +1,9 @@
-import { useConfigs, useLang } from '../i18n';
+import { useConfigs, useLang } from '../i18n-hooks';
 import { Mail, Phone, Linkedin, Dribbble, ArrowUpRight, ArrowUp, Sparkles } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import WeChatIcon from '../components/icons/WeChatIcon';
 import { useIsMobile } from '../hooks/useIsMobile';
-import { openLinfengChat } from '../components/ChatWidget';
+import { openLinfengChat } from '../lib/chatEvents';
 import { lenisStore } from '../lib/lenis';
 
 function pickEntryIcon(text: string, href?: string): LucideIcon | typeof WeChatIcon | null {

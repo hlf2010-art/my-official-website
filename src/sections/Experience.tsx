@@ -1,5 +1,5 @@
 import { ArrowRight } from 'lucide-react';
-import { useConfigs } from '../i18n';
+import { useConfigs } from '../i18n-hooks';
 import { useIsMobile } from '../hooks/useIsMobile';
 
 /* Home teaser for the standalone About page: the résumé moved there; what

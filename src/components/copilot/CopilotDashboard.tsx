@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SendHorizonal, ChevronRight, Check, MousePointer2, Package, History, ScanSearch, ClipboardList } from 'lucide-react';
 import { useIsMobile } from '../../hooks/useIsMobile';
+import StageFrame from '../StageFrame';
 import { C, FONT, ALERTS, STEPS, FLOWS, SUGGESTIONS, SHOWCASE, REJECT_REASON_CHIPS } from './copilotData';
 import type { ChatMsg, RiskAlert } from './copilotData';
 
@@ -16,14 +17,14 @@ const EASE_EXPO = 'cubic-bezier(0.22, 1, 0.36, 1)';
 /* simulated cursor — glides to 「去解決」 then to 「採納建議」, with clicks */
 const CURSOR_KEYS = [
   { p: 0.3, x: 88, y: 96, o: 0 },
-  { p: 0.345, x: 77, y: 74, o: 1 },
-  { p: 0.4, x: 68.5, y: 58, o: 1 },
-  { p: 0.43, x: 68.5, y: 58, o: 1 },
+  { p: 0.345, x: 82, y: 70, o: 1 },
+  { p: 0.4, x: 93, y: 42, o: 1 },
+  { p: 0.43, x: 93, y: 42, o: 1 },
   { p: 0.48, x: 82, y: 82, o: 0 },
   { p: 0.895, x: 82, y: 82, o: 0 },
   { p: 0.912, x: 36, y: 82, o: 1 },
-  { p: 0.938, x: 21, y: 84, o: 1 },
-  { p: 0.96, x: 21, y: 84, o: 1 },
+  { p: 0.938, x: 22, y: 84, o: 1 },
+  { p: 0.96, x: 22, y: 84, o: 1 },
   { p: 0.99, x: 42, y: 68, o: 0 },
   { p: 1.01, x: 42, y: 68, o: 0 },
 ];
@@ -44,23 +45,34 @@ function levelColor(l: string) {
   return l === '高' ? C.danger : l === '中' ? C.warn : C.teal;
 }
 
-/* ---------- donut ---------- */
-
-function Donut({ progress, size = 132 }: { progress: number; size?: number }) {
+/* ---------- alert status strip ----------
+   Full-width instrument read: compact ring + title + level chips, with a
+   micro distribution bar along the bottom edge. Kept out of the alert grid
+   so its height never gets stretched by the cards beside it. */
+function StatusStrip({ progress }: { progress: number }) {
   const total = 18;
   const counts = [
-    { v: 1, color: C.danger, label: '高風險預警' },
-    { v: 5, color: C.warn, label: '中風險預警' },
-    { v: 12, color: C.teal, label: '低風險預警' },
+    { v: 1, color: C.danger, label: '高風險' },
+    { v: 5, color: C.warn, label: '中風險' },
+    { v: 12, color: C.teal, label: '低風險' },
   ];
   const r = 54;
   const circ = 2 * Math.PI * r;
   let acc = 0;
   const shown = Math.round(total * ease(progress));
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-      <svg width={size} height={size} viewBox="0 0 140 140" style={{ flexShrink: 0 }}>
-        <circle cx="70" cy="70" r={r} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="13" />
+    <div
+      className="copilot-status-strip"
+      style={{
+        position: 'relative', overflow: 'hidden',
+        background: C.bgCard, border: `1px solid ${C.borderSoft}`, borderRadius: 12,
+        padding: '12px 16px 16px',
+        display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', rowGap: 10,
+        boxShadow: '0 1px 2px rgba(0,0,0,0.22), 0 6px 16px rgba(0,0,0,0.16)',
+      }}
+    >
+      <svg width={52} height={52} viewBox="0 0 140 140" style={{ flexShrink: 0 }}>
+        <circle cx="70" cy="70" r={r} fill="none" stroke="rgba(255,255,255,0.07)" strokeWidth="15" />
         {counts.map((s, i) => {
           const start = acc / total;
           acc += s.v;
@@ -70,41 +82,154 @@ function Donut({ progress, size = 132 }: { progress: number; size?: number }) {
             <circle
               key={i}
               cx="70" cy="70" r={r} fill="none"
-              stroke={s.color} strokeWidth="13" strokeLinecap="round"
+              stroke={s.color} strokeWidth="15" strokeLinecap="round"
               strokeDasharray={`${Math.max(0, len - 3)} ${circ}`}
               strokeDashoffset={offset}
               transform="rotate(-90 70 70)"
             />
           );
         })}
-        <text x="70" y="66" textAnchor="middle" fill={C.textHi} fontSize="30" fontWeight="600" fontFamily={FONT}>
+        <text x="70" y="80" textAnchor="middle" fill={C.textHi} fontSize="36" fontWeight="600" fontFamily={FONT}>
           {shown}
         </text>
-        <text x="70" y="88" textAnchor="middle" fill={C.textMid} fontSize="11" fontFamily={FONT}>
-          個預警
-        </text>
       </svg>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+        <span style={{ fontSize: 13, color: C.textHi, fontWeight: 600, whiteSpace: 'nowrap' }}>系統預警狀態中心</span>
+        <span style={{ fontSize: 10.5, color: C.textLow, whiteSpace: 'nowrap' }}>2023-12-22 15:22 更新</span>
+      </div>
+
+      <div style={{ display: 'flex', gap: 8, marginLeft: 'auto', flexWrap: 'wrap' }}>
         {counts.map((s) => (
-          <div key={s.label} style={{ display: 'flex', alignItems: 'center', gap: 8, opacity: seg(progress, 0.6, 0.95) }}>
-            <span style={{ width: 8, height: 8, borderRadius: 4, background: s.color }} />
-            <span style={{ fontSize: 11, color: C.textMid, fontFamily: FONT, whiteSpace: 'nowrap' }}>{s.label}</span>
-            <span style={{ fontSize: 11, color: C.textHi, fontFamily: FONT, marginLeft: 'auto', paddingLeft: 12 }}>
+          <div
+            key={s.label}
+            style={{
+              display: 'flex', alignItems: 'center', gap: 8,
+              background: 'rgba(0,0,0,0.26)', borderRadius: 8, padding: '7px 12px',
+              opacity: seg(progress, 0.55, 0.95),
+            }}
+          >
+            <span style={{ width: 6, height: 6, borderRadius: 3, background: s.color, flexShrink: 0 }} />
+            <span style={{ fontSize: 10.5, color: C.textMid, fontFamily: FONT, whiteSpace: 'nowrap' }}>{s.label}</span>
+            <span style={{ fontSize: 13.5, color: s.color, fontFamily: FONT, fontWeight: 600 }}>
               {Math.round(s.v * ease(progress))}
             </span>
           </div>
+        ))}
+      </div>
+
+      {/* andon micro-bar — level mix readable at a glance along the edge */}
+      <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 3, display: 'flex', gap: 2 }}>
+        {counts.map((s) => (
+          <span
+            key={s.label}
+            style={{ width: `${((s.v / total) * 100 * ease(progress)).toFixed(2)}%`, background: s.color, opacity: 0.85 }}
+          />
         ))}
       </div>
     </div>
   );
 }
 
-/* ---------- risk card ---------- */
+/* ---------- alert queue header ---------- */
 
-function RiskCard({
-  alert, appear, interactive, onSolve, spotlight = 0,
+type LevelFilter = '全部' | '高' | '中' | '低';
+
+const FILTER_CHIPS: { key: LevelFilter; color?: string }[] = [
+  { key: '全部' },
+  { key: '高', color: C.danger },
+  { key: '中', color: C.warn },
+  { key: '低', color: C.teal },
+];
+
+function QueueHead({
+  opacity = 1, filter = '全部', onFilter, pending,
 }: {
-  alert: RiskAlert; appear: number; interactive: boolean; onSolve?: (a: RiskAlert) => void; spotlight?: number;
+  opacity?: number;
+  filter?: LevelFilter;
+  onFilter?: (f: LevelFilter) => void;
+  pending?: number; // live 「待處理」count; falls back to total alerts
+}) {
+  const counts: Record<LevelFilter, number> = {
+    '全部': ALERTS.length,
+    '高': ALERTS.filter((a) => a.level === '高').length,
+    '中': ALERTS.filter((a) => a.level === '中').length,
+    '低': ALERTS.filter((a) => a.level === '低').length,
+  };
+  return (
+    <div
+      className="copilot-queue-head"
+      style={{
+        display: 'flex', alignItems: 'center', gap: 10, rowGap: 8, flexWrap: 'wrap',
+        opacity, padding: '0 2px', minWidth: 0,
+      }}
+    >
+      <span
+        style={{
+          display: 'inline-flex', alignItems: 'center', gap: 7, flexShrink: 0,
+          fontFamily: "'SFMono-Regular', Menlo, Consolas, monospace",
+          fontSize: 9.5, letterSpacing: '0.12em', color: C.warn, whiteSpace: 'nowrap',
+        }}
+      >
+        <span style={{ width: 6, height: 6, background: C.warn, flexShrink: 0 }} />
+        優先預警 · {pending ?? counts['全部']} 條待處理
+      </span>
+
+      {/* level filter — functional in the live demo, presentational in showcase */}
+      <span
+        style={{
+          marginLeft: 'auto', display: 'inline-flex', gap: 2, flexShrink: 0,
+          background: 'rgba(0,0,0,0.28)', border: `1px solid ${C.borderSoft}`,
+          borderRadius: 8, padding: 2,
+        }}
+      >
+        {FILTER_CHIPS.map((chip) => {
+          const active = filter === chip.key;
+          const tone = chip.color ?? C.textHi;
+          const style: React.CSSProperties = {
+            fontSize: 10.5, fontFamily: FONT, whiteSpace: 'nowrap',
+            padding: '4px 10px', borderRadius: 6, border: 'none',
+            color: active ? tone : C.textMid,
+            background: active ? (chip.color ? `${chip.color}24` : 'rgba(255,255,255,0.10)') : 'transparent',
+            fontWeight: active ? 600 : 400,
+            cursor: onFilter ? 'pointer' : 'default',
+            transition: `color 0.25s ${EASE_EXPO}, background-color 0.25s ${EASE_EXPO}`,
+          };
+          const label = (
+            <>
+              {chip.key}
+              <span style={{ marginLeft: 5, opacity: active ? 0.9 : 0.55 }}>{counts[chip.key]}</span>
+            </>
+          );
+          return onFilter ? (
+            <button
+              key={chip.key}
+              onClick={() => onFilter(chip.key)}
+              style={style}
+              onMouseEnter={(e) => { if (!active) e.currentTarget.style.color = C.textHi; }}
+              onMouseLeave={(e) => { if (!active) e.currentTarget.style.color = C.textMid; }}
+            >
+              {label}
+            </button>
+          ) : (
+            <span key={chip.key} style={style}>{label}</span>
+          );
+        })}
+      </span>
+    </div>
+  );
+}
+
+/* ---------- alert list ----------
+   The queue as scannable rows inside one container — level chip, issue,
+   meta, action. No per-item charts: evidence belongs to the drill-down,
+   not the queue. */
+
+function AlertRow({
+  alert, appear, interactive, solved = false, onSolve, spotlight = 0, className,
+}: {
+  alert: RiskAlert; appear: number; interactive: boolean; solved?: boolean;
+  onSolve?: (a: RiskAlert) => void; spotlight?: number; className?: string;
 }) {
   const [hover, setHover] = useState(false);
   const lc = levelColor(alert.level);
@@ -112,94 +237,80 @@ function RiskCard({
   const sp = spotlight;
   return (
     <div
+      className={className}
       onMouseEnter={() => interactive && setHover(true)}
       onMouseLeave={() => setHover(false)}
       style={{
-        position: 'relative',
-        zIndex: sp > 0.3 ? 2 : 0,
-        background: hover || sp > 0.3 ? C.bgCardHover : C.bgCard,
-        border: `1px solid ${sp > 0.3 ? C.teal + 'AA' : hover ? C.border : C.borderSoft}`,
-        boxShadow: sp > 0.05
-          ? `0 2px 6px rgba(0,0,0,0.28), 0 14px 44px rgba(47,212,167,${(0.14 * sp).toFixed(3)})`
-          : '0 1px 2px rgba(0,0,0,0.22), 0 6px 16px rgba(0,0,0,0.16)',
-        borderRadius: 12,
-        padding: '14px 16px',
+        display: 'flex', alignItems: 'center', gap: 12,
+        padding: '10px 14px',
+        background: sp > 0.3 ? 'rgba(47,212,167,0.07)' : hover ? C.bgCardHover : 'transparent',
+        boxShadow: sp > 0.05 ? `inset 2px 0 0 ${C.teal}` : 'none',
         opacity: t,
-        transform: `translateY(${(1 - t) * 26}px) scale(${(1 + sp * 0.025).toFixed(4)})`,
-        transition: `background 0.3s ${EASE_EXPO}, border-color 0.3s ${EASE_EXPO}, box-shadow 0.35s ${EASE_EXPO}`,
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 8,
+        transform: `translateY(${(1 - t) * 14}px)`,
+        transition: `background 0.3s ${EASE_EXPO}, box-shadow 0.35s ${EASE_EXPO}`,
       }}
     >
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <span style={{ fontSize: 12, color: C.warn, fontFamily: FONT, letterSpacing: '0.04em' }}>
-          風險預警&nbsp;&nbsp;{alert.date}
+      <span style={{
+        width: 22, height: 22, borderRadius: 6, flexShrink: 0,
+        display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+        fontSize: 11, fontWeight: 600, fontFamily: FONT,
+        color: lc, background: `${lc}1F`, border: `1px solid ${lc}55`,
+      }}>
+        {alert.level}
+      </span>
+
+      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
+        <span style={{
+          fontSize: 12.5, color: C.textHi, fontFamily: FONT,
+          whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+        }}>
+          {alert.issue}
         </span>
         <span style={{
-          fontSize: 10, fontFamily: FONT, padding: '2px 8px', borderRadius: 6,
-          color: lc, background: `${lc}22`, border: `1px solid ${lc}55`, whiteSpace: 'nowrap',
+          fontSize: 10.5, color: C.textLow, fontFamily: FONT,
+          whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
         }}>
-          風險級別&nbsp;{alert.level}
+          {alert.date}&nbsp;·&nbsp;{alert.kind}&nbsp;·&nbsp;上報人&nbsp;{alert.reporter}
         </span>
       </div>
-      <div style={{ fontSize: 12.5, color: C.textHi, fontFamily: FONT, lineHeight: 1.6 }}>{alert.issue}</div>
-      {alert.chart === 'trend' && (
-        <svg width="100%" height="46" viewBox="0 0 260 46" preserveAspectRatio="none" style={{ margin: '2px 0' }}>
-          <line x1="0" y1="10" x2="260" y2="10" stroke={C.danger} strokeWidth="1" strokeDasharray="4 4" opacity="0.6" />
-          <line x1="0" y1="38" x2="260" y2="38" stroke={C.warn} strokeWidth="1" strokeDasharray="4 4" opacity="0.6" />
-          <polyline
-            points="0,16 40,15 80,18 120,17 160,22 200,27 230,31 260,34"
-            fill="none" stroke={C.teal} strokeWidth="2"
-          />
-          <rect x="196" y="18" width="34" height="18" fill={C.warn} opacity="0.18" rx="3" />
-        </svg>
+
+      {solved && (
+        <span style={{
+          fontSize: 10, color: C.teal, background: C.tealDim, flexShrink: 0,
+          padding: '2px 8px', borderRadius: 6, border: `1px solid ${C.teal}44`,
+        }}>已處理</span>
       )}
-      {alert.chart === 'bars' && (
-        <svg width="100%" height="46" viewBox="0 0 260 46" preserveAspectRatio="none" style={{ margin: '2px 0' }}>
-          {/* 警告閾值：單週期 ≥2 件 */}
-          <line x1="0" y1="28.8" x2="260" y2="28.8" stroke={C.warn} strokeWidth="1" strokeDasharray="4 4" opacity="0.6" />
-          {[0, 1, 0, 1, 5].map((v, i) => {
-            const x = 16 + i * 50;
-            const h = v * 5.6;
-            const last = i === 4;
-            return (
-              <g key={i}>
-                <rect
-                  x={x} y={40 - h} width="30" height={Math.max(h, 1.5)} rx="2"
-                  fill={last ? C.danger : C.teal} opacity={last ? 0.95 : 0.5}
-                />
-                {last && (
-                  <text x={x + 15} y={40 - h - 5} textAnchor="middle" fill={C.danger} fontSize="10" fontWeight="600" fontFamily={FONT}>
-                    5 件
-                  </text>
-                )}
-              </g>
-            );
-          })}
-          <line x1="0" y1="40" x2="260" y2="40" stroke={C.borderSoft} strokeWidth="1" />
-        </svg>
-      )}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: 'auto' }}>
-        <div style={{ fontSize: 11, color: C.textLow, fontFamily: FONT, lineHeight: 1.7 }}>
-          類型&nbsp;&nbsp;{alert.kind}<br />上報人&nbsp;&nbsp;{alert.reporter}
-        </div>
-        <button
-          onClick={() => interactive && onSolve?.(alert)}
-          style={{
-            fontSize: 11, fontFamily: FONT, color: C.danger,
-            background: C.dangerDim, border: `1px solid ${C.danger}55`,
-            borderRadius: 8, padding: '5px 14px',
-            cursor: interactive ? 'pointer' : 'default',
-            display: 'inline-flex', alignItems: 'center', gap: 4,
-            transition: `transform 0.25s ${EASE_EXPO}, background-color 0.25s ${EASE_EXPO}`,
-            transform: hover ? 'translateX(2px)' : 'none',
-            animation: sp > 0.4 ? 'copilot-pulse 0.9s ease-in-out infinite' : 'none',
-          }}
-        >
-          去解決 <ChevronRight size={12} />
-        </button>
-      </div>
+
+      <button
+        onClick={() => interactive && onSolve?.(alert)}
+        style={{
+          fontSize: 11, fontFamily: FONT, color: C.danger, flexShrink: 0,
+          background: C.dangerDim, border: `1px solid ${C.danger}55`,
+          borderRadius: 8, padding: '5px 14px',
+          cursor: interactive ? 'pointer' : 'default',
+          display: 'inline-flex', alignItems: 'center', gap: 4,
+          transition: `transform 0.25s ${EASE_EXPO}, background-color 0.25s ${EASE_EXPO}`,
+          transform: hover ? 'translateX(2px)' : 'none',
+          animation: sp > 0.4 ? 'copilot-pulse 0.9s ease-in-out infinite' : 'none',
+        }}
+      >
+        去解決 <ChevronRight size={12} />
+      </button>
+    </div>
+  );
+}
+
+function AlertList({ children, opacity = 1 }: { children: React.ReactNode; opacity?: number }) {
+  return (
+    <div
+      className="copilot-alert-list"
+      style={{
+        background: C.bgCard, border: `1px solid ${C.borderSoft}`, borderRadius: 12,
+        overflow: 'hidden', opacity, minWidth: 0,
+        boxShadow: '0 1px 2px rgba(0,0,0,0.22), 0 6px 16px rgba(0,0,0,0.16)',
+      }}
+    >
+      {children}
     </div>
   );
 }
@@ -541,6 +652,7 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
   }
 
   return (
+    <StageFrame>
     <div
       style={{
         position: 'relative',
@@ -609,7 +721,9 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
         {/* main */}
         <div style={{ flex: 1, padding: '22px 22px 18px', display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0 }}>
           <div style={{ opacity: interactive ? 1 : seg(p, 0.04, 0.12) }}>
-            <div style={{ fontSize: 'clamp(17px, 1.9vw, 23px)', color: C.textHi, fontWeight: 600, letterSpacing: '0.02em' }}>
+            {/* fixed px per tier — a vw clamp would resize with the viewport
+                inside the fixed StageFrame canvas and break the locked AR */}
+            <div style={{ fontSize: isMobile ? 17 : 23, color: C.textHi, fontWeight: 600, letterSpacing: '0.02em' }}>
               您好，我是成型智能調參 AI 助手
             </div>
             <div style={{ fontSize: 12.5, color: C.textMid, marginTop: 6 }}>
@@ -617,37 +731,24 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
             </div>
           </div>
 
-          {/* alert row */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: 12 }}>
-            <div className="copilot-donut" style={{
-              background: C.bgCard, border: `1px solid ${C.borderSoft}`, borderRadius: 12,
-              padding: '14px 16px', gridRow: 'span 2', display: 'flex', flexDirection: 'column', gap: 12,
-            }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontSize: 13, color: C.textHi, fontWeight: 600 }}>系統預警狀態中心</span>
-              </div>
-              <div style={{ fontSize: 10.5, color: C.textLow }}>系統時間：2023-12-22, 15:22</div>
-              <Donut progress={interactive ? 1 : donutP} />
-              <div style={{ fontSize: 10.5, color: C.textLow, marginTop: 'auto' }}>*請點擊右側預警卡片進行檢查</div>
-            </div>
-            {ALERTS.map((a, i) => (
-              <div key={a.id} className={i >= 2 ? 'copilot-alert-opt' : undefined} style={{ position: 'relative' }}>
-                {((interactive && solved.has(a.id)) || (!interactive && a.id === 'a1' && doneP > 0.25)) && (
-                  <span style={{
-                    position: 'absolute', top: 8, right: 8, zIndex: 2,
-                    fontSize: 10, color: C.teal, background: C.tealDim,
-                    padding: '2px 8px', borderRadius: 6, border: `1px solid ${C.teal}44`,
-                  }}>已處理</span>
-                )}
-                <RiskCard
+          {/* alert zone — status strip + priority queue, two distinct levels */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }}>
+            <StatusStrip progress={interactive ? 1 : donutP} />
+            <QueueHead opacity={interactive ? 1 : seg(p, 0.16, 0.24)} />
+            <AlertList opacity={interactive ? 1 : seg(p, 0.2, 0.26)}>
+              {ALERTS.map((a, i) => (
+                <AlertRow
+                  key={a.id}
+                  className={i >= 2 ? 'copilot-alert-opt' : undefined}
                   alert={a}
                   appear={interactive ? 1 : cardP(i)}
                   interactive={interactive}
+                  solved={(interactive && solved.has(a.id)) || (!interactive && a.id === 'a1' && doneP > 0.25)}
                   spotlight={!interactive && a.id === 'a1' ? spotP : 0}
                   onSolve={(al) => { setSolved((s) => new Set(s).add(al.id)); handleSolve(al); }}
                 />
-              </div>
-            ))}
+              ))}
+            </AlertList>
           </div>
 
           {/* conversation — fixed-height zone, scrolls internally as the story plays */}
@@ -746,8 +847,8 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
           where the stacked layout makes absolute positions unreliable */}
       {!interactive && !isMobile &&
         [
-          { r: seg(p, 0.405, 0.448), x: 68.5, y: 58 },
-          { r: seg(p, 0.938, 0.98), x: 21, y: 84 },
+          { r: seg(p, 0.405, 0.448), x: 93, y: 42 },
+          { r: seg(p, 0.938, 0.98), x: 22, y: 84 },
         ].map(
           (rip, i) =>
             rip.r > 0 &&
@@ -803,13 +904,17 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
           0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(229,72,77,0.5); }
           50% { transform: scale(1.07); box-shadow: 0 0 0 7px rgba(229,72,77,0); }
         }
-        @media (max-width: 720px) {
+        .copilot-alert-list > * + * { border-top: 1px solid rgba(255,255,255,0.06); }
+        /* tier switch matches useIsMobile (768) so the StageFrame canvas,
+           JS branches, and CSS rules always agree on the layout mode */
+        @media (max-width: 767px) {
           .copilot-rail { display: none; }
-          .copilot-donut { display: none; }
+          .copilot-status-strip, .copilot-queue-head { display: none; }
           .copilot-alert-opt { display: none; }
         }
       `}</style>
     </div>
+    </StageFrame>
   );
 }
 
@@ -866,6 +971,9 @@ function InteractiveCopilot({
 }) {
   const stepIdx = wbStepIndex(wb.status);
   const investigating = wb.status === 'investigating';
+  const [filter, setFilter] = useState<LevelFilter>('全部');
+  const visibleAlerts = filter === '全部' ? ALERTS : ALERTS.filter((a) => a.level === filter);
+  const pendingCount = visibleAlerts.filter((a) => !solved.has(a.id)).length;
   const stamp =
     wb.status === 'accepted' ? { t: '已採納', c: C.teal }
     : wb.status === 'rejected' ? { t: `已否決${wb.reason ? ` · ${wb.reason}` : ''}`, c: C.danger }
@@ -913,40 +1021,38 @@ function InteractiveCopilot({
             overflowY: 'auto',
           }}
         >
-          {/* alert overview */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 12 }}>
-            <div style={{
-              background: C.bgCard, border: `1px solid ${C.borderSoft}`, borderRadius: 12,
-              padding: '14px 16px', gridRow: 'span 2', display: 'flex', flexDirection: 'column', gap: 10,
-            }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                <span style={{ fontSize: 13, color: C.textHi, fontWeight: 600 }}>系統預警狀態中心</span>
-                <span style={{ fontSize: 10, color: C.textLow, whiteSpace: 'nowrap' }}>15:22</span>
-              </div>
-              <Donut progress={1} size={92} />
-              <div style={{ fontSize: 10.5, color: C.textLow, marginTop: 'auto' }}>*點擊預警卡片「去解決」開始排查</div>
-            </div>
-            {ALERTS.map((a) => {
-              const activeCard = wb.alert?.id === a.id && (investigating || wb.status === 'proposed');
-              return (
-                <div key={a.id} style={{ position: 'relative' }}>
-                  {solved.has(a.id) && (
-                    <span style={{
-                      position: 'absolute', top: 8, right: 8, zIndex: 2,
-                      fontSize: 10, color: C.teal, background: C.tealDim,
-                      padding: '2px 8px', borderRadius: 6, border: `1px solid ${C.teal}44`,
-                    }}>已處理</span>
-                  )}
-                  <RiskCard
-                    alert={a}
-                    appear={1}
-                    interactive
-                    spotlight={activeCard ? 0.35 : 0}
-                    onSolve={onSolve}
-                  />
+          {/* alert zone — status strip + priority queue, two distinct levels */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }}>
+            <StatusStrip progress={1} />
+            <QueueHead filter={filter} onFilter={setFilter} pending={pendingCount} />
+            <AlertList>
+              {visibleAlerts.length === 0 ? (
+                <div
+                  style={{
+                    padding: '16px 14px', textAlign: 'center',
+                    fontSize: 11, color: C.textLow, fontFamily: FONT,
+                    animation: `copilot-msg-in 0.4s ${EASE_EXPO} both`,
+                  }}
+                >
+                  該級別暫無待處理預警 · 系統持續監控中
                 </div>
-              );
-            })}
+              ) : (
+                visibleAlerts.map((a) => {
+                  const activeCard = wb.alert?.id === a.id && (investigating || wb.status === 'proposed');
+                  return (
+                    <AlertRow
+                      key={a.id}
+                      alert={a}
+                      appear={1}
+                      interactive
+                      solved={solved.has(a.id)}
+                      spotlight={activeCard ? 0.35 : 0}
+                      onSolve={onSolve}
+                    />
+                  );
+                })
+              )}
+            </AlertList>
           </div>
 
           {/* investigation artifact */}
@@ -1210,7 +1316,7 @@ function InteractiveCopilot({
                     您好，我是成型智能調參 AI 助手
                   </div>
                   <div style={{ fontSize: 12, color: C.textMid, marginTop: 8, lineHeight: 1.8 }}>
-                    描述調參需求，或點擊左側預警卡片的「去解決」——我會排查並給出可解釋的調參方案，最終決策權始終在您手上。
+                    描述調參需求，或點擊左側預警消息的「去解決」——我會排查並給出可解釋的調參方案，最終決策權始終在您手上。
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -1255,7 +1361,7 @@ function InteractiveCopilot({
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && onSend()}
-                placeholder="描述調參需求，或點擊左側預警卡片…"
+                placeholder="描述調參需求，或點擊左側預警消息…"
                 style={{
                   flex: 1, background: 'transparent', border: 'none', outline: 'none',
                   color: C.textHi, fontSize: 12.5, fontFamily: FONT, minWidth: 0,
@@ -1300,6 +1406,7 @@ function InteractiveCopilot({
           50% { opacity: 0.35; transform: scale(0.72); }
         }
         .copilot-wb, .copilot-agent-scroll { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+        .copilot-alert-list > * + * { border-top: 1px solid rgba(255,255,255,0.06); }
         @media (max-width: 860px) {
           .copilot-split { flex-direction: column; height: auto !important; }
           .copilot-agent {

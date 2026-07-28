@@ -91,44 +91,50 @@ export const galleryConfig: GalleryConfig = {
         { label: "Role", value: "UX Lead" },
         { label: "Client", value: "Leading EMS manufacturer" },
         { label: "Domain", value: "Enterprise AI · Smart Manufacturing" },
-        { label: "Outcome", value: "Defect rate -30% · Maintenance cost -15% (proj.)" },
+        { label: "Outcome", value: "Five priority scenarios · PoC validated" },
       ],
       sections: [
         {
           label: "Background",
           paragraphs: [
-            "The client was a leading global EMS manufacturer, where scheduling, process tuning, and on-floor problem-solving ran on the tacit knowledge of senior staff — knowledge that resists capture, let alone scale.",
+            "The client was a leading global EMS manufacturer. In early 2024 they arrived with a very broad question: \"Where can GenAI improve production?\" It named no user, no task, no data, and no responsibility for the AI — a question design could not begin from directly.",
+            "As UX Lead, the first move I helped make was turning a technology-centered question into a task-centered one: which role, completing which task, is slowed by which gap in information or judgment — and is AI the right answer to that gap?",
           ],
         },
         {
-          label: "The Challenge",
+          label: "Research Findings",
           paragraphs: [
-            "But the resistance to AI was just as real: a factory has its own order, and a recommendation the front line doesn't trust will never land, however accurate it may be.",
+            "Weeks of field research covered front-line operators, engineers, production managers, and maintenance crews. The conclusion was clear: scheduling, process tuning, and on-floor problem-solving ran on the tacit knowledge of senior staff, while the relevant information was scattered across systems, documents, and people — and incident handling crossed roles, with information degrading at every handoff.",
+            "The real problem was not the absence of a Q&A bot. It was that people making production judgments could not quickly assemble a complete, trustworthy task context. The front line also cannot afford steep learning curves — any new tool must embed itself inside existing tasks, not add another process on top.",
           ],
         },
         {
-          label: "The Users",
+          label: "Scenario Selection",
           paragraphs: [
-            "The project had to convince three perspectives at once. Front-line crews wanted recommendations they could read and overrule — every suggestion must show its reasoning, and people can overturn it at any time. The production, IT, data, and engineering teams wanted clear boundaries — where AI steps in, where humans decide, no ambiguity. Management and executives needed a decision-ready narrative — what to invest, what improves, how it gets validated. I began with weeks on the factory floor and in back offices, mapping each perspective's demands one by one.",
+            "Candidate scenarios were never ranked by technical novelty. They were assessed through a four-dimensional framework: user task value (frequency, current inefficiency, reliance on experience), business value (downtime and rework reduction, reuse across lines), data maturity (accessible, usable, linkable to real production context), and technical & risk feasibility (containable error cost, human-reviewable output). Final priorities were confirmed jointly by business, technology, and project teams.",
+            "The framework converged on a two-scenario pilot. Production scheduling is a classic multi-constraint coordination task — orders, equipment, materials, changeovers, and deadlines keep shifting; the AI gathers context, flags conflicts, generates candidate plans, and explains the trade-offs. Process tuning is a knowledge task that depends heavily on expert experience scattered across historical cases and personal judgment; the AI retrieves similar cases and proposes parameter ranges with their evidence. One validates a plan-recommendation Copilot, the other a knowledge-assistance Copilot — together answering the larger question of whether a production Copilot can extend to more tasks.",
+            "We deliberately did not choose automatic line-stops or direct equipment control. A PoC is not about maximum automation; it is about whether AI can offer advice that is credible, reviewable, and embedded in the existing workflow.",
           ],
         },
         {
-          label: "Design Approach",
+          label: "Workflow Design",
           paragraphs: [
-            "The design proceeded in two moves. First, scenarios were screened through a three-dimensional framework — user value × business impact × data readiness — prioritizing among process tuning, scheduling, equipment diagnostics, and knowledge reuse. Then, with all four teams, he charted the end-to-end human–machine decision flow. One principle held throughout: every AI recommendation must be explainable, traceable, and overridable.",
+            "Take equipment fault diagnosis. Traditionally, one anomaly travels a long chain — describe the problem, reach an engineer, pull equipment documentation, hunt for historical cases, check machine state, propose candidate causes, decide the repair. The redesigned Copilot workflow splits that chain cleanly in two: the AI aggregates machine and task context, retrieves documents and past cases, generates candidate causes with a troubleshooting order, and shows its evidence and sources; the human verifies conditions on the floor, judges whether the advice applies, approves any repair or parameter change, and owns the final production decision.",
+            "Conversation is the entry point, not the product. The interface also carries task context, source citations, risk warnings, blast radius, human confirmation steps, and decision records — every acceptance and rejection, with its reason, flows back into the knowledge base as reusable organizational experience. Anything less would be a clever-looking chat window that cannot carry a production task.",
           ],
         },
         {
           label: "Outcomes",
           paragraphs: [
-            "Five priority proof-of-concept (PoC) scenarios — new-model tuning, mass-production tuning, scheduling, fault diagnosis, and a production app hub — became interactive prototypes and a story executives could understand and act on directly. The pilot was approved, with validation projecting a 30% defect-rate reduction and 15% lower maintenance costs.",
+            "This was a proof of concept, and what it validated was not business numbers but three things: front-line users understood and accepted the \"AI advises, humans decide\" collaboration model; the core workflow held up in near-real tasks; and the team mapped what scaling would require — data quality, context completeness, system integration, permission governance, and continuous evaluation.",
+            "The final deliverable was a product blueprint of five priority scenarios — new-model tuning, mass-production tuning, production scheduling, equipment fault diagnosis, and a production app hub — together with a potential-value estimate built from business interviews and scenario assumptions. That estimate exists to compare opportunity priorities; it is a projection, not post-launch performance.",
           ],
         },
         {
           label: "Reflections",
           tone: "reflection",
           paragraphs: [
-            "Beyond the numbers, the project distilled one conviction: the key to enterprise AI design is not making AI smarter, but making the human–machine relationship clean, predictable, and never out of control.",
+            "The project left me with one conviction: the hardest part of enterprise AI is not generating a plausible answer — it is answering four questions. Does the AI have the context the task requires? Can the user understand and verify its evidence? Which decisions must stay with people? And how does the system turn every use into reusable organizational knowledge?",
           ],
         },
       ],

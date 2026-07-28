@@ -5,7 +5,7 @@ import BriefingBoard from '../components/briefing/BriefingBoard';
 import { B } from '../components/briefing/briefingData';
 import ShowcaseCTA from './ShowcaseCTA';
 import ShowcaseControls from './ShowcaseControls';
-import { useConfigs } from '../i18n';
+import { useConfigs } from '../i18n-hooks';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { lenisStore } from '../lib/lenis';

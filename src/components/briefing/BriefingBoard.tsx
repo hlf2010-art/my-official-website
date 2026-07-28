@@ -3,6 +3,7 @@ import {
   Check, Download, Sparkles, MousePointer2,
 } from 'lucide-react';
 import { useIsMobile } from '../../hooks/useIsMobile';
+import StageFrame from '../StageFrame';
 import { B, FONT, BSTEPS, FRAGS, OUTLINE, DECISION } from './briefingData';
 import DeckBuddyLogo from './DeckBuddyLogo';
 
@@ -453,6 +454,7 @@ export default function BriefingBoard({ progress = 1 }: { progress?: number }) {
   const demoStep = p > 0.88 ? 3 : p > 0.7 ? 2 : p > 0.42 ? 1 : 0;
 
   return (
+    <StageFrame>
     <div
       style={{
         fontFamily: FONT,
@@ -525,7 +527,9 @@ export default function BriefingBoard({ progress = 1 }: { progress?: number }) {
         {/* main stage */}
         <div style={{ flex: 1, padding: '22px 22px 18px', display: 'flex', flexDirection: 'column', minWidth: 0 }}>
           <div style={{ opacity: seg(p, 0.04, 0.12), marginBottom: 14 }}>
-            <div style={{ fontSize: 'clamp(16px, 1.8vw, 22px)', color: B.textHi, fontWeight: 600, letterSpacing: '0.02em' }}>
+            {/* fixed px per tier — a vw clamp would resize with the viewport
+                inside the fixed StageFrame canvas and break the locked AR */}
+            <div style={{ fontSize: isMobile ? 16 : 22, color: B.textHi, fontWeight: 600, letterSpacing: '0.02em' }}>
               把碎片素材给我，还你一份有逻辑的初稿
             </div>
             <div style={{ fontSize: 12.5, color: B.textMid, marginTop: 6 }}>
@@ -607,7 +611,9 @@ export default function BriefingBoard({ progress = 1 }: { progress?: number }) {
           0%, 100% { opacity: 1; }
           50% { opacity: 0.55; }
         }
-        @media (max-width: 720px) {
+        /* tier switch matches useIsMobile (768) so the StageFrame canvas,
+           JS branches, and CSS rules always agree on the layout mode */
+        @media (max-width: 767px) {
           .briefing-rail { display: none; }
           /* 4:3 thumbs stay side-by-side (smaller) instead of stacking —
              two stacked full-width 4:3 slides would push the pinned board
@@ -618,5 +624,6 @@ export default function BriefingBoard({ progress = 1 }: { progress?: number }) {
         }
       `}</style>
     </div>
+    </StageFrame>
   );
 }

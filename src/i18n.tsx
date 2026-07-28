@@ -1,19 +1,11 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import * as zh from './config';
 import * as en from './config.en';
+import { LangContext } from './i18n-hooks';
+import type { Lang } from './i18n-hooks';
 
-export type Lang = 'zh' | 'en';
-
-interface LangContextValue {
-  lang: Lang;
-  setLang: (l: Lang) => void;
-}
-
-const LangContext = createContext<LangContextValue>({
-  lang: 'zh',
-  setLang: () => {},
-});
+export type { Lang } from './i18n-hooks';
 
 const STORAGE_KEY = 'site-lang';
 
@@ -49,13 +41,4 @@ export function LangProvider({ children }: { children: ReactNode }) {
   }, [lang]);
 
   return <LangContext.Provider value={{ lang, setLang }}>{children}</LangContext.Provider>;
-}
-
-export function useLang(): LangContextValue {
-  return useContext(LangContext);
-}
-
-export function useConfigs(): typeof zh {
-  const { lang } = useLang();
-  return lang === 'en' ? en : zh;
 }

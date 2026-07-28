@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Download } from 'lucide-react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useConfigs } from '../../i18n';
+import { useConfigs } from '../../i18n-hooks';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import { lenisStore } from '../../lib/lenis';

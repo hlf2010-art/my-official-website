@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { ProjectData } from '../config';
-import { useConfigs } from '../i18n';
+import { useConfigs } from '../i18n-hooks';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import CopilotDashboard from '../components/copilot/CopilotDashboard';
@@ -224,6 +224,9 @@ export default function ProjectDetail({ project, onBack }: Props) {
               ...rise(0.42),
               gridColumn: isMobile ? 'auto' : '1 / 13',
               marginTop: isMobile ? '5vh' : '6vh',
+              /* let the grid track clamp the demo — nowrap rows inside the
+                 alert list must not blow the track out past the viewport */
+              minWidth: 0,
             }}
           >
             <div

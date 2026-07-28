@@ -236,7 +236,7 @@ float fbm(vec2 p) {
 void main() {
   vec2 p = (v_uv * 2.0 - 1.0) * vec2(uAspect, 1.0);
   float t = u_time * 0.2;
-  vec2 drift = vec2(t * 0.10, -t * 0.06);
+  vec2 drift = vec2(t * 0.055, -t * 0.033);
 
   float e = 0.012;
   float n1 = fbm((p + vec2(0.0, e)) * 0.75 + drift);
@@ -291,8 +291,9 @@ void main() {
 
   /* one Euler step per frame (~60 fps): parcels in fast lanes travel
    * visibly faster — real advection, no fake motion. Step size is kept
-   * below the deposit dot size so threads stay continuous. */
-  pos += f.rg * 0.24;
+   * well below the deposit dot size so threads stay continuous, and the
+   * whole field moves at "deep water" pace — felt, not watched. */
+  pos += f.rg * 0.14;
 
   if (age > life || abs(pos.x) > uAspect || abs(pos.y) > 1.0) {
     float epoch = cell.x * 0.13 + cell.y * 0.29 + floor(age / max(life, 0.001)) * 7.31;
@@ -318,7 +319,9 @@ varying vec2 v_uv;
 
 void main() {
   vec3 t = texture2D(uTrailTex, v_uv).rgb;
-  gl_FragColor = vec4(t * 0.94, 1.0);
+  /* long persistence: deposits overlap frame-over-frame into unbroken
+   * silk threads ~2–3 s long, not dashed segments */
+  gl_FragColor = vec4(t * 0.968, 1.0);
 }
 `;
 
@@ -344,7 +347,10 @@ void main() {
 
   vec2 fuv = clamp(pos / vec2(uAspect, 1.0) * 0.5 + 0.5, 0.001, 0.999);
   float speed = texture2D(u_flowTex, fuv).b;
-  v_alpha = smoothstep(0.0035, 0.013, speed) * 0.12;
+  /* balanced gate: about half the parcels (the genuine fast lanes)
+   * deposit continuously, so threads stay unbroken while ~40–50% of
+   * the frame remains open calm water */
+  v_alpha = smoothstep(0.0060, 0.0145, speed) * 0.050;
 
   gl_Position = vec4(pos.x / uAspect, pos.y, 0.0, 1.0);
   gl_PointSize = uPointScale;
@@ -435,13 +441,14 @@ void main() {
   /* local current speed — measured at potential scale 0.75:
    * p25=0.0059, p50=0.0100, p75=0.0147, p90=0.0202 */
   float speed = flowAt(c, aspect).b;
-  float speedGlow = smoothstep(0.005, 0.018, speed);
+  float speedGlow = smoothstep(0.006, 0.020, speed);
 
-  /* deposited trails, filmic soft tone map */
+  /* deposited trails, filmic soft tone map (deposit alpha is halved in
+   * the calm profile, so the gain rises to keep mid-tone variation) */
   vec2 fuv = clamp(c / vec2(aspect, 1.0) * 0.5 + 0.5, 0.001, 0.999);
   float trail = texture2D(u_trailTex, fuv).r;
-  float v = 1.0 - exp(-trail * 3.2);
-  float streaks = smoothstep(0.04, 0.70, v);
+  float v = 1.0 - exp(-trail * 4.0);
+  float streaks = smoothstep(0.05, 0.75, v);
   streaks *= 0.35 + 0.65 * speedGlow;
 
   /* the pointer's wake glows faintly */
@@ -453,9 +460,12 @@ void main() {
   float haze = fbm(uv * 1.05 + warp * 0.6);
   haze = smoothstep(0.0, 1.0, haze);
 
+  /* "deep undercurrent" profile: crest at 0.36 — well below the smoke's
+   * 0.59, because crisp moving edges read brighter than soft clouds at
+   * equal luminance */
   vec3 deep  = vec3(0.026, 0.026, 0.026);
   vec3 mid   = vec3(0.085, 0.085, 0.085);
-  vec3 crest = vec3(0.620, 0.620, 0.620);
+  vec3 crest = vec3(0.320, 0.320, 0.320);
 
   vec3 col = mix(deep, mid, haze * 0.5 + speedGlow * 0.08);
   col = mix(col, crest, streaks * 0.92);
@@ -615,7 +625,7 @@ export default function FluidBackground({ isActive = true }: FluidBackgroundProp
         uPosTex: { value: posA.texture },
         u_flowTex: { value: flowRT.texture },
         uAspect: { value: w / h },
-        uPointScale: { value: 1.6 },
+        uPointScale: { value: 2.8 },
       },
       transparent: true,
       blending: THREE.AdditiveBlending,

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useConfigs } from '../i18n';
+import { useConfigs } from '../i18n-hooks';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 
 type Phase = 'loading' | 'lifting' | 'done';
@@ -30,7 +30,9 @@ export default function Loader({ onReveal }: Props) {
   const numRef = useRef<HTMLSpanElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const onRevealRef = useRef(onReveal);
-  onRevealRef.current = onReveal;
+  useEffect(() => {
+    onRevealRef.current = onReveal;
+  });
 
   /* Reduced motion: no curtain — reveal the page straight away. */
   useEffect(() => {

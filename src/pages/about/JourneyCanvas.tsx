@@ -38,6 +38,17 @@ const LABEL_ANCHORS: Record<string, { side: 'left' | 'right'; dy: number }> = {
   sanfrancisco: { side: 'left', dy: 0 },
 };
 
+/* Corridor-mode slots (narrow screens): at corridor scale a three-line label
+ * runs ~240 map units wide, but the two US dots sit only ~200 units apart,
+ * so side-fanning makes their blocks interleave. Instead both US labels
+ * right-align to a shared callout column over the Atlantic at staggered
+ * heights — the classic dense-coast solution. Values are [tx, cy] in map
+ * units (block's right edge / vertical center). */
+const CORRIDOR_SLOTS: Record<string, [number, number]> = {
+  sanfrancisco: [1470, 310],
+  raleigh: [1470, 480],
+};
+
 const TEAL = '48,176,208';
 const INK = '237,232,228';
 const MONO = `'SF Mono', 'Cascadia Mono', Consolas, 'Courier New', monospace`;
@@ -73,7 +84,7 @@ const JourneyCanvas = forwardRef<JourneyCanvasHandle, Props>(function JourneyCan
   const breathRef = useRef(0);
   const orbitRef = useRef(0);
   /* Fit transform: map units -> css px */
-  const fitRef = useRef({ scale: 1, ox: 0, oy: 0, labels: true });
+  const fitRef = useRef({ scale: 1, ox: 0, oy: 0, labels: true, corridor: false });
   const dotsRef = useRef<Float32Array | null>(null);
 
   if (!dotsRef.current) {
@@ -125,10 +136,16 @@ const JourneyCanvas = forwardRef<JourneyCanvasHandle, Props>(function JourneyCan
           ctx.font = `${8 * SU}px ${MONO}`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'alphabetic';
-          /* nudged left of the ring's six o'clock so it clears Shanghai's
-           * coordinate line on the right */
           ctx.fillStyle = `rgba(${TEAL},${0.8 * ringAlpha})`;
-          ctx.fillText(clusterLabel, mx - 10 * SU, my + r + 14 * SU);
+          if (fitRef.current.corridor) {
+            /* Below the whole cluster: at corridor scale Shanghai's fan
+             * occupies the ring's immediate six o'clock. */
+            ctx.fillText(clusterLabel, mx, 500);
+          } else {
+            /* nudged left of the ring's six o'clock so it clears Shanghai's
+             * coordinate line on the right */
+            ctx.fillText(clusterLabel, mx - 10 * SU, my + r + 14 * SU);
+          }
         }
       }
 
@@ -253,22 +270,31 @@ const JourneyCanvas = forwardRef<JourneyCanvasHandle, Props>(function JourneyCan
 
         /* ——— annotation: leader line + name / latin / coordinates ——— */
         if (!fitRef.current.labels) return;
+        const slot = fitRef.current.corridor ? CORRIDOR_SLOTS[city.id] : undefined;
         const anchor = LABEL_ANCHORS[city.id] ?? { side: 'right' as const, dy: 0 };
-        const side = anchor.side;
+        const side = slot ? ('left' as const) : anchor.side; /* slots right-align their glyphs at tx */
         const dy = anchor.dy * SU;
         const dir = side === 'left' ? -1 : 1;
         const alpha = isActive ? 0.95 : arrived ? 0.78 : 0.32;
 
+        const tx = slot ? slot[0] : x + dir * 17 * SU;
+        const cy = slot ? slot[1] : y + dy;
+
         /* leader from the dot's edge toward the text block (diagonal when
          * the block is offset, as in the Nanjing/Shanghai pair) */
         ctx.beginPath();
-        ctx.moveTo(x + dir * 5 * SU, y + dy * 0.15);
-        ctx.lineTo(x + dir * 13 * SU, y + dy * 0.55);
+        if (slot) {
+          const ldir = Math.sign(tx - x) || 1;
+          ctx.moveTo(x + ldir * 5 * SU, y);
+          ctx.lineTo(tx + 1.5 * SU, cy - 6 * SU);
+        } else {
+          ctx.moveTo(x + dir * 5 * SU, y + dy * 0.15);
+          ctx.lineTo(x + dir * 13 * SU, y + dy * 0.55);
+        }
         ctx.strokeStyle = `rgba(${INK},${Math.max(0.18, alpha - 0.35)})`;
         ctx.lineWidth = 0.8 * SU;
         ctx.stroke();
 
-        const tx = x + dir * 17 * SU;
         const namePx = 15 * SU;
         const latinPx = 8.5 * SU;
         const coordPx = 7.5 * SU;
@@ -277,18 +303,21 @@ const JourneyCanvas = forwardRef<JourneyCanvasHandle, Props>(function JourneyCan
         ctx.textAlign = side === 'left' ? 'right' : 'left';
         ctx.textBaseline = 'alphabetic';
         ctx.fillStyle = `rgba(${INK},${alpha})`;
-        ctx.fillText(city.name, tx, y + dy - 4 * SU);
+        ctx.fillText(city.name, tx, cy - 4 * SU);
 
         ctx.font = `${latinPx}px Inter, 'Noto Sans SC', sans-serif`;
         ctx.fillStyle = isActive
           ? `rgba(${TEAL},0.95)`
           : `rgba(${INK},${Math.max(0.24, alpha - 0.3)})`;
-        drawSpacedText(ctx, city.latin, tx, y + dy + latinPx + 2 * SU, 1.6 * SU, side);
+        /* side describes which side of the dot the block sits on; the spaced
+         * latin needs the opposite text alignment (left-side blocks are
+         * right-aligned at tx and vice versa). */
+        drawSpacedText(ctx, city.latin, tx, cy + latinPx + 2 * SU, 1.6 * SU, side === 'left' ? 'right' : 'left');
 
         ctx.font = `${coordPx}px ${MONO}`;
         ctx.fillStyle = `rgba(${INK},${Math.max(0.2, alpha - 0.45)})`;
         ctx.textAlign = side === 'left' ? 'right' : 'left';
-        ctx.fillText(city.coords, tx, y + dy + latinPx + coordPx + 7 * SU);
+        ctx.fillText(city.coords, tx, cy + latinPx + coordPx + 7 * SU);
       });
     },
     [cities, clusterLabel]
@@ -319,6 +348,13 @@ const JourneyCanvas = forwardRef<JourneyCanvasHandle, Props>(function JourneyCan
     const wrap = wrapRef.current;
     const canvas = canvasRef.current;
     if (!wrap || !canvas) return;
+    /* Journey corridor (map units): East Asia → Pacific → North America,
+     * tall enough for the arc apex (y≈25) and the stacked label column
+     * (Raleigh slot bottom ≈ 560). Narrow screens fit this crop instead of
+     * the whole world, so the route and its annotations stay legible — and
+     * labels stay ON, which is the point of the crop. Full-map labels need
+     * ~208 units between the US anchors, i.e. width ≥ ~760 css px. */
+    const CORRIDOR = { x: 440, y: 0, w: 1140, h: 580 };
     const resize = () => {
       const rect = wrap.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
@@ -327,17 +363,19 @@ const JourneyCanvas = forwardRef<JourneyCanvasHandle, Props>(function JourneyCan
       canvas.style.width = `${rect.width}px`;
       canvas.style.height = `${rect.height}px`;
       const pad = 12;
+      const corridor = rect.width < 760;
+      const fw = corridor ? CORRIDOR.w : journeyMap.width;
+      const fh = corridor ? CORRIDOR.h : journeyMap.height;
       const scale = Math.min(
-        (rect.width - pad * 2) / journeyMap.width,
-        (rect.height - pad * 2) / journeyMap.height
+        (rect.width - pad * 2) / fw,
+        (rect.height - pad * 2) / fh
       );
       fitRef.current = {
         scale,
-        ox: (rect.width - journeyMap.width * scale) / 2,
-        oy: (rect.height - journeyMap.height * scale) / 2,
-        /* Narrow canvases (mobile) drop canvas labels — the side column
-         * already names the active chapter. */
-        labels: rect.width >= 620,
+        ox: (rect.width - fw * scale) / 2 - (corridor ? CORRIDOR.x * scale : 0),
+        oy: (rect.height - fh * scale) / 2 - (corridor ? CORRIDOR.y * scale : 0),
+        labels: true,
+        corridor,
       };
       if (stateRef.current) draw(stateRef.current);
     };
