@@ -52,8 +52,8 @@ await sleep(6000);
 await evalJs(`window.dispatchEvent(new CustomEvent("linfeng-open-project",{detail:"manufacturing-copilot"}));`);
 await sleep(2500);
 /* scroll so the Outcomes section (05) sits in view */
-const y = await evalJs(`(() => {
-  const labels = [...document.querySelectorAll('section div')].filter(d => d.textContent.trim() === '项目成果');
+const y = process.argv[3] ? Number(process.argv[3]) : await evalJs(`(() => {
+  const labels = [...document.querySelectorAll('section div')].filter(d => d.textContent.trim() === (process.argv[2] || '项目成果'));
   if (!labels.length) return 3400;
   const sec = labels[0].closest('section');
   return sec.getBoundingClientRect().top + window.scrollY - 140;
@@ -63,7 +63,7 @@ for (let i = 0; i < 8; i++) {
   await sleep(350);
 }
 const shot = await send('Page.captureScreenshot', { format: 'png' });
-writeFileSync(join(OUT, 'pd-outcomes-reflection.png'), Buffer.from(shot.result.data, 'base64'));
-console.log('saved validation-shots/pd-outcomes-reflection.png');
+writeFileSync(join(OUT, 'fig-target.png'), Buffer.from(shot.result.data, 'base64'));
+console.log('saved validation-shots/fig-target.png');
 ws.close();
 process.exit(0);

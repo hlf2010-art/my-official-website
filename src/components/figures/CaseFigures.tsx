@@ -180,23 +180,50 @@ function FigBarrier({ active, rm }: FigProps) {
   );
 }
 
-/* 用户：三种视角，扫描同一片现场 */
-function FigLenses({ active, rm }: FigProps) {
+/* 筛选：四道评估闸门，唯二场景穿过（排产 · 调参） */
+function FigScreen({ active, rm }: FigProps) {
+  /* the four dimensions as vertical gates; gaps only at the two pass lanes */
+  const gates = [64, 100, 136, 172];
+  const lanes = [62, 98]; /* 排产 / 调参 — the two survivors */
+  /* candidates that stop at a gate: lane y → resting x */
+  const stops = [
+    { y: 34, x: 64 },
+    { y: 46, x: 100 },
+    { y: 80, x: 64 },
+    { y: 114, x: 136 },
+    { y: 128, x: 100 },
+    { y: 132, x: 64 },
+  ];
   return (
     <Svg active={active} rm={rm}>
-      <path className="fd" pathLength={1} d="M120 22 V138" stroke={S3} />
-      {[
-        { y: 42, r: 14, dur: '9s' },
-        { y: 80, r: 11, dur: '12s' },
-        { y: 118, r: 8, dur: '15s' },
-      ].map((c, i) => (
-        <g key={c.y}>
-          <circle className="fp" style={fd(0.2 + i * 0.2)} cx="120" cy={c.y} r={c.r} stroke={S} />
-          <Spin cx={120} cy={c.y} dur={c.dur} active={active} rm={rm}>
-            <path d={`M120 ${c.y} L${120 + c.r * 0.85} ${c.y - c.r * 0.5}`} stroke={T} opacity={0.8} />
-          </Spin>
+      {gates.map((x, i) => (
+        <g key={x}>
+          <path
+            className="fd"
+            style={fd(0.1 + i * 0.12)}
+            pathLength={1}
+            d={`M${x} 24 V${lanes[0] - 5} M${x} ${lanes[0] + 5} V${lanes[1] - 5} M${x} ${lanes[1] + 5} V136`}
+            stroke={S2}
+          />
+          <path className="fp" style={fd(0.5 + i * 0.08)} d={`M${x - 4} 19 h8`} stroke={S3} />
         </g>
       ))}
+      {stops.map((s, i) => (
+        <g key={`${s.y}-${s.x}`}>
+          <path className="fd" style={fd(0.3 + i * 0.07)} pathLength={1} d={`M26 ${s.y} H${s.x - 5}`} stroke={S3} />
+          <circle className="fp" style={fd(0.62 + i * 0.07)} cx={s.x} cy={s.y} r={2.6} stroke={S3} />
+        </g>
+      ))}
+      {lanes.map((y, i) => (
+        <g key={y}>
+          <path className="fd" style={fd(0.75 + i * 0.18)} pathLength={1} d={`M26 ${y} H196`} stroke={S} />
+          <circle className="fd" style={fd(1.05 + i * 0.18)} pathLength={1} cx="206" cy={y} r="8" stroke={T} />
+          <circle className="fp" style={fd(1.25 + i * 0.18)} cx="206" cy={y} r="2.2" fill={T} stroke="none" />
+        </g>
+      ))}
+      {/* idle: candidates keep arriving; two lanes keep clearing the screen */}
+      <Traveler d={`M26 ${lanes[0]} H206`} dur="6s" active={active} rm={rm} r={2.4} />
+      <Traveler d={`M26 ${lanes[1]} H206`} dur="6s" begin="-3s" active={active} rm={rm} r={2.4} />
     </Svg>
   );
 }
@@ -779,7 +806,7 @@ type FigComponent = (props: FigProps) => ReactElement;
 /* Indexed by section position — section i is the same stage in zh and en.
  * Reflection sections intentionally map to undefined: they stay typographic. */
 const FIGURES: Record<string, (FigComponent | undefined)[]> = {
-  'manufacturing-copilot': [FigConveyor, FigBarrier, FigLenses, FigFunnelGate, FigDecline, undefined],
+  'manufacturing-copilot': [FigConveyor, FigBarrier, FigScreen, FigFunnelGate, FigDecline, undefined],
   'briefing-agent': [FigShuffle, FigCarousel, FigTiers, FigPipeline, FigAlign, undefined],
   'nora-hiring': [FigSink, FigBalance, FigTwoSides, FigRadar, FigRing, undefined],
   'ux-metrics': [FigDiscord, FigTimeline, FigQuadrants, FigCascade, FigDashHonest, undefined],
