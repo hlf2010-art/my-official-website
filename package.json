@@ -8,7 +8,8 @@
     "verify:visual": "node scripts/verify-visual.mjs",
     "verify:stage-ar": "node scripts/verify-stage-ar.mjs",
     "verify:about": "node scripts/verify-about.mjs",
-    "verify:all": "npm run verify:visual && npm run verify:about && npm run verify:stage-ar",
+    "verify:copilot": "node scripts/verify-copilot.mjs",
+    "verify:all": "npm run verify:visual && npm run verify:about && npm run verify:stage-ar && npm run verify:copilot",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview"
