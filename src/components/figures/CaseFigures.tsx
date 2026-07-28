@@ -140,27 +140,42 @@ function Sway({
 
 /* ————————————————————— Manufacturing Copilot ————————————————————— */
 
-/* 背景：产线在跑，经验在散 */
-function FigConveyor({ active, rm }: FigProps) {
+/* 背景：一句宽泛的命题，被拆解成四个具体的任务节点 */
+function FigDecompose({ active, rm }: FigProps) {
+  const { lang } = useLang();
+  const L =
+    lang === 'en'
+      ? { tasks: ['query', 'assess', 'adjust', 'sync'], stepSize: 6.2 }
+      : { tasks: ['查询', '判断', '调整', '协调'], stepSize: 7 };
+  const ys = [42, 68, 94, 120];
   return (
     <Svg active={active} rm={rm}>
-      <path className="fd" pathLength={1} d="M20 104 H220" stroke={S} />
-      {[40, 90, 140, 190].map((x, i) => (
-        <g key={x} className="fp" style={fd(0.2 + i * 0.15)}>
-          <rect x={x} y={88} width={20} height={16} stroke={S2} />
-          <path d={`M${x + 5} 96 h10`} stroke={S3} />
+      {/* the broad ask — a dashed, unsettled circle, slowly turning */}
+      <Spin cx={52} cy={82} dur="36s" active={active} rm={rm}>
+        <circle className="fd" pathLength={1} cx="52" cy="82" r="28" stroke={S2} strokeDasharray="4 5" />
+      </Spin>
+      <text className="fp" style={fd(0.25)} x="52" y="87" fontSize={14} fill={S2} textAnchor="middle">
+        ?
+      </text>
+      {/* fan out into concrete task lanes */}
+      {ys.map((y, i) => (
+        <g key={y}>
+          <path
+            className="fd"
+            style={fd(0.35 + i * 0.12)}
+            pathLength={1}
+            d={`M74 82 C112 82 118 ${y} 164 ${y}`}
+            stroke={S2}
+          />
+          <rect className="fp" style={fd(0.5 + i * 0.12)} x="164" y={y - 4.5} width="9" height="9" stroke={S} />
+          <text className="fp" style={fd(0.58 + i * 0.12)} x="182" y={y + 2.5} fontSize={L.stepSize} letterSpacing={1} fill={S2}>
+            {L.tasks[i]}
+          </text>
         </g>
       ))}
-      <path
-        className="fpulse"
-        d="M150 78 q24 -26 52 -30"
-        stroke={S2}
-        strokeDasharray="3 4"
-        style={{ '--plo': 0.15, '--phi': 0.55 } as CSSProperties}
-      />
-      <Traveler d="M24 96 H216" dur="7s" active={active} rm={rm} />
-      <Traveler d="M24 96 H216" dur="7s" begin="-2.3s" active={active} rm={rm} />
-      <Traveler d="M24 96 H216" dur="7s" begin="-4.6s" active={active} rm={rm} />
+      {/* idle: the question keeps decomposing, node after node */}
+      <Traveler d={`M74 82 C112 82 118 ${ys[0]} 164 ${ys[0]}`} dur="5s" active={active} rm={rm} r={2.2} />
+      <Traveler d={`M74 82 C112 82 118 ${ys[2]} 164 ${ys[2]}`} dur="6s" begin="-2.5s" active={active} rm={rm} r={2.2} />
     </Svg>
   );
 }
@@ -939,7 +954,7 @@ type FigComponent = (props: FigProps) => ReactElement;
 /* Indexed by section position — section i is the same stage in zh and en.
  * Reflection sections intentionally map to undefined: they stay typographic. */
 const FIGURES: Record<string, (FigComponent | undefined)[]> = {
-  'manufacturing-copilot': [FigConveyor, FigBarrier, FigScreen, FigDivision, FigBlueprint, undefined],
+  'manufacturing-copilot': [FigDecompose, FigBarrier, FigScreen, FigDivision, FigBlueprint, undefined],
   'briefing-agent': [FigShuffle, FigCarousel, FigTiers, FigPipeline, FigAlign, undefined],
   'nora-hiring': [FigSink, FigBalance, FigTwoSides, FigRadar, FigRing, undefined],
   'ux-metrics': [FigDiscord, FigTimeline, FigQuadrants, FigCascade, FigDashHonest, undefined],
