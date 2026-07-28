@@ -133,6 +133,7 @@ export const galleryConfig: GalleryConfig = {
           paragraphs: [
             "The validation converges on three points: front-line users understood and accepted the \"AI advises, humans decide\" collaboration model; the core workflow held up in near-real tasks; and the prerequisites for scaling — data quality, context completeness, system integration, permission governance, and continuous evaluation — were mapped one by one.",
             "The deliverable was a product blueprint of five priority scenarios — new-model tuning, mass-production tuning, production scheduling, equipment fault diagnosis, and a production app hub — together with a potential-value estimate built from business interviews and scenario assumptions. That estimate exists to compare opportunity priorities: it is a projection, not post-launch performance.",
+            "The final answer came from the client: the PoC passed validation and the project was formally greenlit into MVP. What the three-month pilot established was not a chat tool, but a human–AI collaboration model that can be scaled.",
           ],
         },
         {
