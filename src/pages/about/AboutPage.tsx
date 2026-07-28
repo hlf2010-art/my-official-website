@@ -110,11 +110,14 @@ export default function AboutPage({ onBack }: Props) {
     <div style={{ position: 'relative', zIndex: 10, minHeight: '100vh', color: '#F2EDE4' }}>
       {/* Top bar — same grammar as the project detail */}
       <div
+        className="pd-topbar"
         style={{
           position: 'sticky',
           top: 0,
           zIndex: 20,
-          padding: isMobile ? '10px 5vw' : '12px 4vw',
+          paddingLeft: isMobile ? '5vw' : '4vw',
+          paddingRight: isMobile ? '5vw' : '4vw',
+          paddingBottom: isMobile ? 10 : 12,
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
@@ -126,20 +129,13 @@ export default function AboutPage({ onBack }: Props) {
       >
         <button
           onClick={onBack}
-          className="font-sans-body pd-back-link"
+          className="font-sans-body back-pill"
           style={{
-            background: 'transparent',
-            border: '1px solid rgba(255,255,255,0.4)',
             color: 'rgba(255,255,255,0.85)',
-            fontSize: 11,
-            letterSpacing: '0.25em',
+            fontSize: isMobile ? 12 : 11,
+            letterSpacing: isMobile ? '0.22em' : '0.25em',
             textTransform: 'uppercase',
-            padding: '9px 18px',
-            borderRadius: 30,
-            cursor: 'pointer',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 8,
+            padding: isMobile ? '0 20px' : '9px 18px',
           }}
         >
           <ArrowLeft size={13} strokeWidth={1.5} />
@@ -756,6 +752,7 @@ export default function AboutPage({ onBack }: Props) {
               display: 'inline-flex',
               alignItems: 'center',
               gap: 10,
+              minHeight: isMobile ? 44 : undefined,
               padding: '13px 30px',
               borderRadius: 40,
               border: '1px solid rgba(255,255,255,0.35)',
@@ -785,6 +782,7 @@ export default function AboutPage({ onBack }: Props) {
               display: 'inline-flex',
               alignItems: 'center',
               gap: 10,
+              minHeight: isMobile ? 44 : undefined,
               padding: '13px 30px',
               borderRadius: 40,
               border: '1px solid rgba(200,199,187,0.5)',

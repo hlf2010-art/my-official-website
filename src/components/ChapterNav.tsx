@@ -100,13 +100,15 @@ export default function ChapterNav({ chapters }: Props) {
           aria-label={worksIndexConfig.chaptersLabel}
           style={{
             position: 'fixed',
-            right: 18,
-            bottom: 20,
+            /* bottom-left — the chat launcher owns bottom-right */
+            left: 18,
+            bottom: 'calc(20px + env(safe-area-inset-bottom, 0px))',
             zIndex: 26,
             display: 'inline-flex',
             alignItems: 'center',
             gap: 8,
-            padding: '11px 18px',
+            minHeight: 44,
+            padding: '0 18px',
             borderRadius: 999,
             border: '1px solid rgba(255,255,255,0.22)',
             background: 'rgba(20,19,18,0.78)',
@@ -156,7 +158,7 @@ export default function ChapterNav({ chapters }: Props) {
                 background: '#161513',
                 borderTop: '1px solid rgba(255,255,255,0.12)',
                 borderRadius: '18px 18px 0 0',
-                padding: '10px 6vw 30px',
+                padding: '10px 6vw calc(30px + env(safe-area-inset-bottom, 0px))',
                 transform: sheetIn ? 'translateY(0)' : 'translateY(100%)',
                 transition: reducedMotion ? 'none' : `transform 0.42s ${EASE_IN}`,
               }}

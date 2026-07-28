@@ -45,18 +45,32 @@ export default function WorksIndex({ currentId }: Props) {
   }, []);
 
   /* Entrance: let the closed state paint one frame, then flip to entered so
-   * the row transitions actually play. */
+   * the row transitions actually play. (rAF for reduced motion too — the
+   * transition there is a bare 0.15s opacity, the choreography cost is nil.) */
   useEffect(() => {
     if (!open) return;
-    if (reducedMotion) {
-      setEntered(true);
-      return;
-    }
     const raf = requestAnimationFrame(() =>
       requestAnimationFrame(() => setEntered(true))
     );
     return () => cancelAnimationFrame(raf);
-  }, [open, reducedMotion]);
+  }, [open]);
+
+  function close() {
+    if (closing) return;
+    if (reducedMotion) {
+      setOpen(false);
+      setEntered(false);
+      restoreFocusRef.current?.focus?.();
+      return;
+    }
+    setClosing(true);
+    setEntered(false);
+    window.setTimeout(() => {
+      setOpen(false);
+      setClosing(false);
+      restoreFocusRef.current?.focus?.();
+    }, 320);
+  }
 
   /* Scroll lock + Esc + initial focus while the index owns the screen */
   useEffect(() => {
@@ -74,23 +88,6 @@ export default function WorksIndex({ currentId }: Props) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
-
-  const close = () => {
-    if (closing) return;
-    if (reducedMotion) {
-      setOpen(false);
-      setEntered(false);
-      restoreFocusRef.current?.focus?.();
-      return;
-    }
-    setClosing(true);
-    setEntered(false);
-    window.setTimeout(() => {
-      setOpen(false);
-      setClosing(false);
-      restoreFocusRef.current?.focus?.();
-    }, 320);
-  };
 
   const openProject = (id: string) => {
     if (id !== currentId) {
@@ -144,7 +141,10 @@ export default function WorksIndex({ currentId }: Props) {
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          padding: isMobile ? '18px 5vw' : '24px 4vw',
+          paddingTop: isMobile ? 'calc(18px + env(safe-area-inset-top, 0px))' : 24,
+          paddingLeft: isMobile ? '5vw' : '4vw',
+          paddingRight: isMobile ? '5vw' : '4vw',
+          paddingBottom: isMobile ? 18 : 24,
           borderBottom: '1px solid rgba(255,255,255,0.10)',
           flexShrink: 0,
         }}
@@ -168,10 +168,11 @@ export default function WorksIndex({ currentId }: Props) {
             display: 'inline-flex',
             alignItems: 'center',
             gap: 8,
+            minHeight: isMobile ? 44 : undefined,
             background: 'none',
             border: '1px solid rgba(255,255,255,0.25)',
             borderRadius: 999,
-            padding: '8px 18px',
+            padding: isMobile ? '0 18px' : '8px 18px',
             color: 'rgba(255,255,255,0.85)',
             fontSize: 11,
             letterSpacing: '0.2em',
@@ -213,7 +214,7 @@ export default function WorksIndex({ currentId }: Props) {
                 background: 'none',
                 border: 'none',
                 borderTop: '1px solid rgba(255,255,255,0.10)',
-                padding: isMobile ? '22px 0' : '3.4vh 0',
+                padding: isMobile ? '20px 0' : '2.9vh 0',
                 cursor: 'pointer',
                 textAlign: 'left',
                 ...rowMotion(i),
@@ -227,6 +228,8 @@ export default function WorksIndex({ currentId }: Props) {
                   letterSpacing: '0.08em',
                   color: hovered ? 'rgba(200,199,187,0.95)' : 'rgba(255,255,255,0.42)',
                   transition: 'color 0.4s ease',
+                  alignSelf: 'start',
+                  paddingTop: isMobile ? 6 : 10,
                 }}
               >
                 ({String(i + 1).padStart(2, '0')})
@@ -237,7 +240,7 @@ export default function WorksIndex({ currentId }: Props) {
                   className="font-serif-display"
                   style={{
                     display: 'inline-block',
-                    fontSize: isMobile ? 'clamp(24px, 6.6vw, 32px)' : 'clamp(30px, 4.4vw, 56px)',
+                    fontSize: isMobile ? 'clamp(24px, 6.6vw, 32px)' : 'clamp(28px, 4vw, 50px)',
                     fontWeight: 300,
                     letterSpacing: '0.02em',
                     lineHeight: 1.15,
@@ -248,13 +251,31 @@ export default function WorksIndex({ currentId }: Props) {
                 >
                   {p.title}
                 </span>
+                {/* one-line thesis — what the case is really about; the detail
+                    page opens with the same sentence */}
+                <span
+                  className="font-serif-display"
+                  style={{
+                    display: 'block',
+                    marginTop: isMobile ? 7 : 9,
+                    fontSize: isMobile ? 12.5 : 14,
+                    fontWeight: 300,
+                    lineHeight: 1.6,
+                    letterSpacing: '0.02em',
+                    color: hovered ? 'rgba(200,199,187,0.85)' : 'rgba(255,255,255,0.5)',
+                    maxWidth: '52ch',
+                    transition: 'color 0.4s ease',
+                  }}
+                >
+                  {p.subtitle}
+                </span>
                 {/* underline sweep on hover — drawn, not bordered */}
                 <span
                   aria-hidden="true"
                   style={{
                     display: 'block',
                     height: 1,
-                    marginTop: 6,
+                    marginTop: 8,
                     background: 'rgba(200,199,187,0.7)',
                     transform: hovered ? 'scaleX(1)' : 'scaleX(0)',
                     transformOrigin: 'left center',

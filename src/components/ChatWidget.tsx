@@ -203,7 +203,7 @@ function ResumeCard() {
           color: '#C8C7BB',
           border: '1px solid rgba(200,199,187,0.4)',
           borderRadius: '999px',
-          padding: '5px 12px',
+          padding: '8px 14px',
         }}
       >
         <Download size={11} strokeWidth={1.8} />
@@ -420,11 +420,12 @@ export default function ChatWidget() {
           style={{
             position: 'fixed',
             right: isMobile ? '5vw' : '32px',
-            bottom: '28px',
+            bottom: isMobile ? 'calc(20px + env(safe-area-inset-bottom, 0px))' : '28px',
             zIndex: 200,
             display: 'inline-flex',
             alignItems: 'center',
             gap: '8px',
+            minHeight: isMobile ? 44 : undefined,
             padding: '12px 22px',
             borderRadius: '40px',
             border: '1px solid rgba(255,255,255,0.25)',
@@ -493,7 +494,9 @@ export default function ChatWidget() {
                 display: 'flex',
                 alignItems: 'flex-start',
                 justifyContent: 'space-between',
-                padding: '22px 22px 16px',
+                padding: isMobile
+                  ? 'calc(22px + env(safe-area-inset-top, 0px)) 22px 16px'
+                  : '22px 22px 16px',
                 borderBottom: '1px solid rgba(255,255,255,0.08)',
               }}
             >
@@ -560,7 +563,7 @@ export default function ChatWidget() {
                   border: 'none',
                   color: 'rgba(242,237,228,0.6)',
                   cursor: 'pointer',
-                  padding: '4px',
+                  padding: isMobile ? '10px' : '4px',
                 }}
               >
                 <X size={18} strokeWidth={1.5} />
@@ -750,7 +753,7 @@ export default function ChatWidget() {
                               gap: 5,
                               background: 'none',
                               border: 'none',
-                              padding: '2px 4px',
+                              padding: '6px 8px',
                               marginLeft: -4,
                               cursor: 'pointer',
                             }}
@@ -788,7 +791,7 @@ export default function ChatWidget() {
                         background: 'rgba(255,255,255,0.04)',
                         border: '1px solid rgba(255,255,255,0.16)',
                         borderRadius: '999px',
-                        padding: '7px 14px',
+                        padding: isMobile ? '10px 16px' : '7px 14px',
                         fontSize: '12px',
                         fontWeight: 300,
                         letterSpacing: '0.04em',

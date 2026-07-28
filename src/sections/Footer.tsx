@@ -92,6 +92,7 @@ export default function Footer() {
                 padding: 0,
                 display: 'inline-flex',
                 alignItems: 'center',
+                minHeight: isMobile ? 44 : undefined,
                 gap: '8px',
                 color: 'rgba(242,237,228,0.6)',
                 fontSize: '13px',
@@ -121,7 +122,7 @@ export default function Footer() {
                 : 'repeat(auto-fit, minmax(200px, 1fr))',
               gap: isMobile ? '36px' : '48px',
               paddingBottom: '60px',
-              borderBottom: '1px solid rgba(255,255,255,0.06)',
+              borderBottom: '1px solid rgba(242,237,228,0.06)',
             }}
           >
             {footerConfig.columns.map((col) => (
@@ -138,7 +139,7 @@ export default function Footer() {
                 >
                   {col.heading}
                 </p>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: isMobile ? '14px' : '8px' }}>
                   {col.entries.map((entry, idx) => {
                     const EntryIcon = pickEntryIcon(entry.text, entry.href);
                     const isMultiLine = entry.text.includes('\n');
@@ -218,7 +219,7 @@ export default function Footer() {
               style={{
                 fontSize: '16px',
                 letterSpacing: '0.15em',
-                color: 'rgba(242,237,228,0.5)',
+                color: 'rgba(242,237,228,0.52)',
               }}
             >
               {footerConfig.brandName}
@@ -249,9 +250,9 @@ export default function Footer() {
               width: '44px',
               height: '44px',
               borderRadius: '50%',
-              border: '1px solid rgba(255,255,255,0.25)',
+              border: '1px solid rgba(242,237,228,0.25)',
               background: 'transparent',
-              color: 'rgba(242,237,228,0.7)',
+              color: 'rgba(242,237,228,0.8)',
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',

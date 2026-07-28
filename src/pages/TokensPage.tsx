@@ -67,6 +67,9 @@ const CSS = `
   color: rgba(242,237,228,0.6); text-decoration: none; transition: color 0.25s ease;
 }
 .tk-root .back:hover { color: #C8C7BB; }
+@media (max-width: 767px) {
+  .tk-root .back { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 32px; }
+}
 `;
 
 export default function TokensPage() {

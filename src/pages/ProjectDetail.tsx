@@ -74,6 +74,9 @@ export default function ProjectDetail({ project, onBack }: Props) {
     const el = facadeRef.current;
     if (el) setFrameHeight(el.offsetHeight);
     if (activate) setEverActivated(true);
+    /* drop any frozen parallax offset so the poster never re-enters
+       mid-drift when the demo collapses back to the still frame */
+    if (heroImgRef.current) heroImgRef.current.style.transform = '';
     setDemoActive(activate);
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
@@ -121,11 +124,14 @@ export default function ProjectDetail({ project, onBack }: Props) {
     >
       {/* Top bar */}
       <div
+        className="pd-topbar"
         style={{
           position: 'sticky',
           top: 0,
           zIndex: 20,
-          padding: isMobile ? '10px 5vw' : '12px 4vw',
+          paddingLeft: isMobile ? '5vw' : '4vw',
+          paddingRight: isMobile ? '5vw' : '4vw',
+          paddingBottom: isMobile ? 10 : 12,
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
@@ -138,17 +144,13 @@ export default function ProjectDetail({ project, onBack }: Props) {
         <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 14 : 22 }}>
           <button
             onClick={onBack}
-            className="font-sans-body"
+            className="font-sans-body back-pill"
             style={{
-              background: 'transparent',
-              border: '1px solid rgba(255,255,255,0.4)',
               color: '#ffffff',
-              fontSize: 11,
-              letterSpacing: '0.25em',
+              fontSize: isMobile ? 12 : 11,
+              letterSpacing: isMobile ? '0.22em' : '0.25em',
               textTransform: 'uppercase',
-              padding: '10px 22px',
-              borderRadius: 30,
-              cursor: 'pointer',
+              padding: isMobile ? '0 20px' : '10px 22px',
               textShadow,
             }}
           >
@@ -163,6 +165,9 @@ export default function ProjectDetail({ project, onBack }: Props) {
               background: 'none',
               border: 'none',
               padding: '6px 0',
+              display: 'inline-flex',
+              alignItems: 'center',
+              minHeight: isMobile ? 44 : undefined,
               color: '#ffffff',
               opacity: 0.65,
               fontSize: 11,
@@ -178,18 +183,22 @@ export default function ProjectDetail({ project, onBack }: Props) {
             {worksIndexConfig.indexLabel}
           </button>
         </div>
-        <div
-          className="font-sans-body"
-          style={{
-            fontSize: 10,
-            letterSpacing: '0.3em',
-            color: 'rgba(255,255,255,0.65)',
-            textTransform: 'uppercase',
-            textShadow,
-          }}
-        >
-          {project.id} / {project.year}
-        </div>
+        {/* Case index / year — desktop only; on mobile the space belongs
+            to the back control and the works index */}
+        {!isMobile && (
+          <div
+            className="font-sans-body"
+            style={{
+              fontSize: 10,
+              letterSpacing: '0.3em',
+              color: 'rgba(255,255,255,0.65)',
+              textTransform: 'uppercase',
+              textShadow,
+            }}
+          >
+            {project.id} / {project.year}
+          </div>
+        )}
       </div>
 
       {/* Chapter quick nav — tick rail on desktop, floating pill on mobile */}
@@ -281,10 +290,12 @@ export default function ProjectDetail({ project, onBack }: Props) {
               ref={facadeRef}
               style={{
                 position: 'relative',
-                overflow: frameHeight !== undefined ? 'hidden' : 'visible',
+                /* always clip: the poster's scroll parallax shifts it up to
+                   140px down inside the frame — without clipping it spills
+                   over the placard meta below */
+                overflow: 'hidden',
                 height: frameHeight,
                 transition: reducedMotion ? 'none' : 'height 0.55s cubic-bezier(0.22, 1, 0.36, 1)',
-                border: '1px solid rgba(255,255,255,0.14)',
                 boxShadow: 'var(--shd-3)',
                 background: 'rgba(255,255,255,0.02)',
               }}
@@ -328,6 +339,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
                     className="font-sans-body"
                     style={{
                       display: 'inline-flex', alignItems: 'center', gap: 9,
+                      minHeight: 44,
                       padding: '13px 30px', borderRadius: 999,
                       border: '1px solid rgba(255,255,255,0.2)',
                       background: 'rgba(28,28,28,0.72)',
@@ -371,7 +383,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
                   className="font-sans-body"
                   style={{
                     position: 'absolute', top: 10, right: 10, zIndex: 5,
-                    padding: '7px 14px', borderRadius: 999,
+                    padding: isMobile ? '10px 16px' : '7px 14px', borderRadius: 999,
                     border: '1px solid rgba(255,255,255,0.25)',
                     background: 'rgba(28,28,28,0.55)',
                     backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)',
@@ -736,7 +748,8 @@ export default function ProjectDetail({ project, onBack }: Props) {
             marginTop: '5vh',
             background: 'none',
             border: 'none',
-            padding: 0,
+            /* mobile tap target comes from the .pd-back-link media rule */
+            padding: isMobile ? undefined : 0,
             cursor: 'pointer',
             fontSize: 12,
             letterSpacing: '0.2em',

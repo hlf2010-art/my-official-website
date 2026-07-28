@@ -35,11 +35,24 @@ export default function ShowcaseControls({ progress, accent, skipLabel, onSkip }
         bottom: isMobile ? 14 : 18,
         display: 'flex',
         alignItems: 'center',
-        gap: 16,
+        gap: isMobile ? 12 : 16,
         zIndex: 20,
         opacity: visible ? 1 : 0,
         pointerEvents: visible ? 'auto' : 'none',
         transition: 'opacity 0.4s ease',
+        /* on phones the board fills the viewport, so the bare text used to
+           collide with the board's own input row — give the controls a
+           floating-chip backdrop so the overlap reads as layering */
+        ...(isMobile
+          ? {
+              background: 'rgba(10,8,6,0.55)',
+              backdropFilter: 'blur(12px)',
+              WebkitBackdropFilter: 'blur(12px)',
+              border: '1px solid rgba(255,255,255,0.10)',
+              borderRadius: 999,
+              padding: '11px 16px',
+            }
+          : {}),
       }}
     >
       <div
@@ -88,7 +101,7 @@ export default function ShowcaseControls({ progress, accent, skipLabel, onSkip }
           background: 'none',
           border: 'none',
           borderBottom: '1px solid rgba(255,255,255,0.25)',
-          padding: '0 0 2px',
+          padding: '10px 6px 4px 0',
           fontSize: 11.5,
           letterSpacing: '0.12em',
           color: 'rgba(255,255,255,0.6)',

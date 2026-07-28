@@ -45,9 +45,14 @@ function LangToggle({ compact }: { compact?: boolean }) {
             borderRadius: '14px',
             color: lang === l ? '#1C1C1C' : '#FFFFFF',
             opacity: lang === l ? 1 : 0.55,
-            fontSize: compact ? '10px' : '11px',
+            fontSize: compact ? '11px' : '11px',
             letterSpacing: '0.08em',
-            padding: compact ? '3px 8px' : '4px 10px',
+            padding: compact ? '0 12px' : '4px 10px',
+            /* compact (mobile) segments grow to a real touch target */
+            minHeight: compact ? 36 : undefined,
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
             cursor: 'pointer',
             transition: 'background-color 0.3s cubic-bezier(0.22,1,0.36,1), color 0.3s cubic-bezier(0.22,1,0.36,1), opacity 0.3s cubic-bezier(0.22,1,0.36,1)',
           }}
@@ -115,13 +120,16 @@ export default function Navigation() {
     <>
       <nav
         ref={navRef}
+        className="pd-topbar"
         style={{
           position: 'fixed',
           top: 0,
           left: 0,
           width: '100%',
           zIndex: 100,
-          padding: isMobile ? '10px 5vw' : '12px 4vw',
+          paddingLeft: isMobile ? '5vw' : '4vw',
+          paddingRight: isMobile ? '5vw' : '4vw',
+          paddingBottom: isMobile ? 10 : 12,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -139,7 +147,7 @@ export default function Navigation() {
             style={{
               background: 'none',
               border: 'none',
-              padding: '6px',
+              padding: isMobile ? '7px' : '6px',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
@@ -195,7 +203,7 @@ export default function Navigation() {
               style={{
                 background: 'none',
                 border: 'none',
-                padding: '6px',
+                padding: '11px',
                 cursor: 'pointer',
                 color: '#F2EDE4',
                 display: 'flex',

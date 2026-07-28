@@ -2,7 +2,7 @@ import { Fragment, useLayoutEffect, useMemo, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useConfigs } from '../i18n-hooks';
-import { ArrowDown, ChevronDown, Sparkles } from 'lucide-react';
+import { ArrowDown, Sparkles } from 'lucide-react';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { openLinfengChat } from '../lib/chatEvents';
@@ -168,7 +168,6 @@ export default function HeroField({ revealed = true }: { revealed?: boolean }) {
   const descRef = useRef<HTMLDivElement>(null);
   const ctaWrapRef = useRef<HTMLDivElement>(null);
   const chatWrapRef = useRef<HTMLDivElement>(null);
-  const hintInnerRef = useRef<HTMLDivElement>(null);
 
   /* Split through React (not imperative DOM) so language switches re-render
    * cleanly. Chars animate individually, but they are grouped into word
@@ -211,9 +210,6 @@ export default function HeroField({ revealed = true }: { revealed?: boolean }) {
           1.5
         );
       }
-      if (hintInnerRef.current) {
-        tl.from(hintInnerRef.current, { opacity: 0, duration: 1.0, ease: 'power2.out' }, 1.9);
-      }
 
       /* ——— Exit: as the hero scrolls away, the two columns split at
        * different rates and dissolve instead of sliding off as one sheet. */
@@ -231,16 +227,6 @@ export default function HeroField({ revealed = true }: { revealed?: boolean }) {
           opacity: 0,
           ease: 'none',
           scrollTrigger: { trigger: section, start: 'top top', end: '85% top', scrub: true },
-        });
-      }
-      /* Scroll hint lives outside the columns — fade it on its own wrapper so
-       * the entrance tween and the scrub never fight over one element. */
-      const hintWrap = q('.scroll-hint-wrap')[0];
-      if (hintWrap) {
-        gsap.to(hintWrap, {
-          opacity: 0,
-          ease: 'none',
-          scrollTrigger: { trigger: section, start: 'top top', end: '18% top', scrub: true },
         });
       }
 
@@ -501,6 +487,7 @@ export default function HeroField({ revealed = true }: { revealed?: boolean }) {
                     marginTop: '24px',
                     display: 'inline-flex',
                     alignItems: 'center',
+                    minHeight: isMobile ? 44 : undefined,
                     gap: '8px',
                     color: 'rgba(242,237,228,0.6)',
                     fontSize: '13px',
@@ -522,43 +509,6 @@ export default function HeroField({ revealed = true }: { revealed?: boolean }) {
               </Magnetic>
             </div>
           )}
-        </div>
-      </div>
-
-      {/* Scroll hint */}
-      <div
-        aria-hidden
-        className="scroll-hint-wrap"
-        style={{
-          position: 'absolute',
-          bottom: '36px',
-          left: '50%',
-          transform: 'translateX(-50%)',
-        }}
-      >
-        <div
-          ref={hintInnerRef}
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            gap: '6px',
-          }}
-        >
-          <div
-            className="scroll-hint-line"
-            style={{
-              width: '1px',
-              height: '44px',
-              background: 'rgba(242,237,228,0.6)',
-            }}
-          />
-          <ChevronDown
-            size={14}
-            strokeWidth={1.5}
-            color="rgba(242,237,228,0.6)"
-            className="scroll-hint-chevron"
-          />
         </div>
       </div>
     </section>

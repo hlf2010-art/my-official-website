@@ -567,6 +567,66 @@ html {
   color: rgba(255, 255, 255, 0.9) !important;
 }
 
+/* ——— Back control: shared grammar for the detail / about top bars ——— */
+/* One pill, three states: rest, touch-active, keyboard focus. Hover is
+   desktop-only feedback; touch gets :active and a 44px tap target. */
+.back-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    transform 0.16s ease;
+}
+.back-pill:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+.back-pill:active {
+  background-color: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.65);
+  transform: scale(0.96);
+}
+.back-pill:focus-visible {
+  outline: 1px solid rgba(255, 255, 255, 0.85);
+  outline-offset: 3px;
+}
+/* Touch defaults: kill the grey tap flash and the double-tap zoom delay;
+   interactive elements manage their own :active feedback */
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* Sticky top bars clear the notch / status bar on edge-to-edge viewports */
+.pd-topbar {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 12px);
+}
+@media (hover: none), (max-width: 767px) {
+  .back-pill {
+    min-height: 44px;
+  }
+  /* text back links get a real tap target on touch */
+  .pd-back-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 6px;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .pd-back-link:active {
+    color: rgba(255, 255, 255, 0.9) !important;
+  }
+}
+
 /* ——— Case figures: animated section diagrams ——— */
 /* Grammar: 1px hairline strokes, one teal signal per figure, draw-on-enter,
    then a slow idle loop. Base style = final state; keyframes define the
