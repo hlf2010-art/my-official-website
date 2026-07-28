@@ -746,7 +746,9 @@ export default function BriefingInteractive() {
           transform: scale(0.96);
           transition-duration: 0.07s;
         }
-        .brix-wb, .brix-agent-scroll { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+        /* no overscroll-behavior:contain — inner panes scroll while they can,
+           then hand the gesture back to the page instead of trapping it */
+        .brix-wb, .brix-agent-scroll { -webkit-overflow-scrolling: touch; }
         @media (max-width: 860px) {
           .brix-split { flex-direction: column; height: auto !important; }
           .brix-agent {

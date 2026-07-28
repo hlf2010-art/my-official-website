@@ -1646,7 +1646,9 @@ export default function KoraInteractive() {
           transform: scale(0.96);
           transition-duration: 0.07s;
         }
-        .kora-wb-scroll, .kora-agent-scroll { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+        /* no overscroll-behavior:contain — inner panes scroll while they can,
+           then hand the gesture back to the page instead of trapping it */
+        .kora-wb-scroll, .kora-agent-scroll { -webkit-overflow-scrolling: touch; }
         @media (max-width: 960px) {
           .kora-split { flex-direction: column; height: auto !important; }
           .kora-agent {

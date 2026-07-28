@@ -1535,7 +1535,9 @@ function InteractiveCopilot({
           0%, 100% { opacity: 1; transform: scale(1); }
           50% { opacity: 0.35; transform: scale(0.72); }
         }
-        .copilot-wb, .copilot-agent-scroll { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+        /* no overscroll-behavior:contain — inner panes scroll while they can,
+           then hand the gesture back to the page instead of trapping it */
+        .copilot-wb, .copilot-agent-scroll { -webkit-overflow-scrolling: touch; }
         .copilot-alert-list > * + * { border-top: 1px solid rgba(255,255,255,0.06); }
         @media (max-width: 860px) {
           .copilot-split { flex-direction: column; height: auto !important; }
