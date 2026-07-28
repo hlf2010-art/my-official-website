@@ -1,10 +1,8 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
-import { useBackgroundMode } from './backgroundMode';
-import BackgroundModeToggle from './BackgroundModeToggle';
 
-const fluidVertexShader = `
+const quadVertexShader = `
 varying vec2 v_uv;
 void main() {
   v_uv = uv;
@@ -12,191 +10,16 @@ void main() {
 }
 `;
 
-const fluidFragmentShader = `
-precision highp float;
-
-uniform sampler2D uFluidTex;
-uniform vec2 uResolution;
-uniform vec4 iMouse;
-uniform float uBrushSize;
-uniform float uBrushStrength;
-uniform float uFluidDecay;
-uniform float uTrailLength;
-uniform float uStopDecay;
-
-varying vec2 v_uv;
-
-vec3 encodeFluid(vec3 state) {
-  return state / 0.8 + 0.5;
-}
-
-vec3 decodeFluid(vec3 raw) {
-  return (raw - 0.5) * 0.8;
-}
-
-float lineDistance(vec2 p, vec2 a, vec2 b) {
-  vec2 ab = b - a;
-  float t = clamp(dot(p - a, ab) / max(dot(ab, ab), 1e-6), 0.0, 1.0);
-  return length(p - (a + t * ab));
-}
-
-void main() {
-  vec2 pixel = v_uv * uResolution;
-  vec2 texel = 1.0 / uResolution;
-
-  vec3 prev = decodeFluid(texture2D(uFluidTex, v_uv).rgb);
-  vec2 vel = prev.rg;
-  float ink = prev.b;
-
-  vec3 left = decodeFluid(texture2D(uFluidTex, v_uv + vec2(-texel.x, 0.0)).rgb);
-  vec3 right = decodeFluid(texture2D(uFluidTex, v_uv + vec2(texel.x, 0.0)).rgb);
-  vec3 up = decodeFluid(texture2D(uFluidTex, v_uv + vec2(0.0, texel.y)).rgb);
-  vec3 down = decodeFluid(texture2D(uFluidTex, v_uv + vec2(0.0, -texel.y)).rgb);
-
-  vec2 avgVel = (left.rg + right.rg + up.rg + down.rg) * 0.25;
-  float avgInk = (left.b + right.b + up.b + down.b) * 0.25;
-  vel = mix(vel, avgVel, 0.28);
-  ink = mix(ink, avgInk, 0.28);
-
-  vec2 advUV = v_uv - vel * texel * 1.2;
-  vec3 advected = decodeFluid(texture2D(uFluidTex, advUV).rgb);
-  vel = mix(vel, advected.rg, 0.45);
-  ink = mix(ink, advected.b, 0.45);
-
-  vec2 mousePos = iMouse.xy;
-  vec2 mousePrev = iMouse.zw;
-  vec2 motionVec = mousePos - mousePrev;
-  float motionLen = length(motionVec);
-  if (motionLen > 6.0) {
-    motionVec = motionVec / motionLen * 6.0;
-  }
-
-  bool hasMotion = length(iMouse.xy) > 0.0;
-
-  if (hasMotion) {
-    float qLine = lineDistance(pixel, mousePos, mousePrev);
-    float qPoint = distance(pixel, mousePos);
-    float q = mix(qLine, qPoint, 0.4);
-
-    float brushSizeFactor = 2.2e-4 / uBrushSize;
-    float strengthFactor = 0.03 * uBrushStrength;
-    float brushMask = exp(-q * q * brushSizeFactor);
-
-    vel += motionVec * brushMask * strengthFactor;
-    ink += brushMask * strengthFactor * 3.0;
-  }
-
-  vel *= uFluidDecay;
-  ink *= uTrailLength;
-
-  if (hasMotion && motionLen < 0.5) {
-    float cursorDist = distance(pixel, mousePos);
-    float nearCursor = exp(-cursorDist * cursorDist * 1e-5);
-    vel *= mix(1.0, uStopDecay, nearCursor);
-    ink *= mix(1.0, uStopDecay, nearCursor);
-  }
-
-  vel = clamp(vel, vec2(-0.4), vec2(0.4));
-  ink = clamp(ink, -0.4, 0.4);
-
-  gl_FragColor = vec4(encodeFluid(vec3(vel, ink)), 1.0);
-}
-`;
-
-const displayVertexShader = `
-varying vec2 v_uv;
-void main() {
-  v_uv = uv;
-  gl_Position = vec4(position, 1.0);
-}
-`;
-
-/* White smoke (default) — domain-warped fbm fog */
-const displayFragmentShader = `
-precision highp float;
-
-uniform float u_time;
-uniform vec2 u_mouse;
-uniform vec2 u_resolution;
-uniform sampler2D u_fluid;
-uniform sampler2D u_flowTex;
-uniform sampler2D u_trailTex;
-
-varying vec2 v_uv;
-
-float rand(vec2 n) {
-  return fract(sin(dot(n, vec2(12.9898, 4.1414))) * 43758.5453);
-}
-
-float noise(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  f = f * f * (3.0 - 2.0 * f);
-  float a = rand(i);
-  float b = rand(i + vec2(1.0, 0.0));
-  float c = rand(i + vec2(0.0, 1.0));
-  float d = rand(i + vec2(1.0, 1.0));
-  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
-}
-
-float fbm(vec2 p) {
-  float sum = 0.0;
-  float amp = 0.5;
-  float freq = 1.0;
-  for (int i = 0; i < 6; i++) {
-    sum += noise(p * freq) * amp;
-    amp *= 0.5;
-    freq *= 2.0;
-  }
-  return sum;
-}
-
-vec3 sampleFluidState(vec2 uv) {
-  vec3 raw = texture2D(u_fluid, uv).rgb;
-  return (raw - 0.5) * 0.8;
-}
-
-void main() {
-  vec2 uv = v_uv;
-
-  vec3 fluidState = sampleFluidState(v_uv);
-  vec2 fluidVel = fluidState.rg;
-  float fluidInk = fluidState.b;
-
-  uv += fluidVel * (0.038 + 0.18 * fluidInk);
-
-  uv = uv * 2.0 - 1.0;
-
-  vec2 aspect = vec2(u_resolution.x / u_resolution.y, 1.0);
-  uv *= aspect;
-
-  float t = u_time * 0.2;
-
-  vec2 movement;
-  movement.x = fbm(uv * 0.5 + t);
-  movement.y = fbm(uv * 0.5 + t + 2.0);
-
-  float pattern = fbm(uv + movement);
-  pattern = smoothstep(0.0, 1.0, pattern);
-
-  /* White smoke: same perceived-luminance ramp as the original blue
-   * (0.037 / 0.136 / 0.59), so legibility and structure are unchanged. */
-  vec3 color1 = vec3(0.037, 0.037, 0.037);
-  vec3 color2 = vec3(0.136, 0.136, 0.136);
-  vec3 color3 = vec3(0.590, 0.590, 0.590);
-
-  vec3 finalColor = mix(mix(color1, color2, pattern), color3, pattern * pattern);
-
-  gl_FragColor = vec4(finalColor, 1.0);
-}
-`;
-
-/* Flow-field pre-pass for the ocean-current mode.
+/* Flow-field pre-pass — streamfunction ψ, velocity = curl ψ (divergence-free:
+ * the water is incompressible, vortices conserve).
  *
- * Streamfunction ψ: a slow fbm potential carried by a prevailing drift.
- * Velocity = curl ψ = (∂ψ/∂y, −∂ψ/∂x), divergence-free by construction:
- * the water is incompressible — no sources, no sinks, vortices conserve.
- * Fast lanes appear naturally where ψ contours bunch (continuity).
+ * What makes it feel like water rather than a sliding texture:
+ *  1. The potential domain is itself warped by a slower fbm — the riverbed
+ *     breathes, so currents meander and reorganize instead of translating
+ *     rigidly across the screen.
+ *  2. The prevailing drift slowly veers (rotating drift vector) — tidal,
+ *     not conveyor-belt.
+ *  3. A finer second potential adds the small eddies real streams have.
  * Output: RG = velocity (unnormalized), B = speed. */
 const flowFragmentShader = `
 precision highp float;
@@ -233,29 +56,48 @@ float fbm(vec2 p) {
   return sum;
 }
 
+float psi(vec2 p, float t) {
+  vec2 warp = vec2(
+    fbm(p * 0.33 + vec2(t * 0.10, -t * 0.07)),
+    fbm(p * 0.33 + vec2(-t * 0.06, t * 0.09) + 5.2)
+  );
+  vec2 q = p + (warp - 0.5) * 1.35;
+
+  float veer = t * 0.06;
+  vec2 drift = vec2(cos(veer), -sin(veer)) * t * 0.16;
+
+  float body = fbm(q * 0.75 + drift);
+  float eddies = fbm(q * 1.9 - drift * 1.6 + 11.3);
+  return body + eddies * 0.35;
+}
+
 void main() {
   vec2 p = (v_uv * 2.0 - 1.0) * vec2(uAspect, 1.0);
   float t = u_time * 0.2;
-  vec2 drift = vec2(t * 0.055, -t * 0.033);
 
   float e = 0.012;
-  float n1 = fbm((p + vec2(0.0, e)) * 0.75 + drift);
-  float n2 = fbm((p - vec2(0.0, e)) * 0.75 + drift);
-  float n3 = fbm((p + vec2(e, 0.0)) * 0.75 + drift);
-  float n4 = fbm((p - vec2(e, 0.0)) * 0.75 + drift);
+  float n1 = psi(p + vec2(0.0, e), t);
+  float n2 = psi(p - vec2(0.0, e), t);
+  float n3 = psi(p + vec2(e, 0.0), t);
+  float n4 = psi(p - vec2(e, 0.0), t);
 
-  vec2 field = vec2(n1 - n2, n4 - n3);
+  vec2 field = vec2(n1 - n2, n4 - n3) * 0.7;
   float speed = length(field);
 
   gl_FragColor = vec4(field, speed, 1.0);
 }
 `;
 
-/* Particle update — 64×64 texels = 4096 water parcels.
- * Lagrangian advection: each parcel rides the Eulerian curl field.
- * Parcels older than their lifetime (or swept out of frame) respawn at a
- * hashed position, so the population and coverage stay statistically
- * steady. RG = position in centered flow coords, B = age, A = lifetime. */
+/* Particle update — 64×64 texels = 4096 passive tracers.
+ *
+ * Two changes from plain Euler advection, both about honesty of motion:
+ *  1. RK2 midpoint integration: tracers follow curved streamlines without
+ *     the Euler spiral-out, so paths bend the way water bends.
+ *  2. The pointer injects real momentum: parcels near the hand are dragged
+ *     along its (smoothed, clamped) velocity with a Gaussian falloff, so
+ *     silk threads visibly part and curl around a moving cursor instead of
+ *     the image merely warping.
+ * RG = position in centered flow coords, B = age, A = lifetime. */
 const particleUpdateShader = `
 precision highp float;
 
@@ -263,6 +105,8 @@ uniform sampler2D uPosTex;
 uniform sampler2D u_flowTex;
 uniform float uFirst;
 uniform float uAspect;
+uniform float uDt;
+uniform vec4 uPointer; /* xy: pos (flow coords), zw: velocity (flow units/s) */
 
 varying vec2 v_uv;
 
@@ -270,11 +114,16 @@ float hash(vec2 n) {
   return fract(sin(dot(n, vec2(12.9898, 4.1414))) * 43758.5453);
 }
 
+vec2 flowVec(vec2 pos) {
+  vec2 fuv = clamp(pos / vec2(uAspect, 1.0) * 0.5 + 0.5, 0.001, 0.999);
+  return texture2D(u_flowTex, fuv).rg;
+}
+
 void main() {
   vec2 cell = floor(v_uv * 64.0);
   vec4 prev = texture2D(uPosTex, v_uv);
   vec2 pos = prev.rg;
-  float age = prev.b + 0.016;
+  float age = prev.b + uDt;
   float life = prev.a;
 
   if (uFirst > 0.5) {
@@ -286,14 +135,17 @@ void main() {
     life = 4.0 + hash(cell + 5.1) * 7.0;
   }
 
-  vec2 fuv = clamp(pos / vec2(uAspect, 1.0) * 0.5 + 0.5, 0.001, 0.999);
-  vec3 f = texture2D(u_flowTex, fuv).rgb;
+  /* RK2 midpoint — step scale 6.5/s: stately "deep water" pace */
+  float step = 6.5 * uDt;
+  vec2 v1 = flowVec(pos);
+  vec2 mid = pos + v1 * step * 0.5;
+  vec2 v2 = flowVec(mid);
+  pos += v2 * step;
 
-  /* one Euler step per frame (~60 fps): parcels in fast lanes travel
-   * visibly faster — real advection, no fake motion. Step size is kept
-   * well below the deposit dot size so threads stay continuous, and the
-   * whole field moves at "deep water" pace — felt, not watched. */
-  pos += f.rg * 0.14;
+  /* the hand in the water */
+  vec2 pd = pos - uPointer.xy;
+  float fall = exp(-dot(pd, pd) * 2.6);
+  pos += uPointer.zw * fall * uDt * 1.4;
 
   if (age > life || abs(pos.x) > uAspect || abs(pos.y) > 1.0) {
     float epoch = cell.x * 0.13 + cell.y * 0.29 + floor(age / max(life, 0.001)) * 7.31;
@@ -309,26 +161,33 @@ void main() {
 }
 `;
 
-/* Trail fade — previous frame's trails decay exponentially */
+/* Trail fade — exponential decay plus a bare whisper of dispersion: just
+ * enough to age threads like dye, never enough to blur them. */
 const trailFadeShader = `
 precision highp float;
 
 uniform sampler2D uTrailTex;
+uniform vec2 uTexel;
 
 varying vec2 v_uv;
 
 void main() {
-  vec3 t = texture2D(uTrailTex, v_uv).rgb;
-  /* long persistence: deposits overlap frame-over-frame into unbroken
-   * silk threads ~2–3 s long, not dashed segments */
-  gl_FragColor = vec4(t * 0.968, 1.0);
+  vec3 c = texture2D(uTrailTex, v_uv).rgb * 0.86;
+  vec3 s = texture2D(uTrailTex, v_uv + vec2(uTexel.x, 0.0)).rgb
+         + texture2D(uTrailTex, v_uv - vec2(uTexel.x, 0.0)).rgb
+         + texture2D(uTrailTex, v_uv + vec2(0.0, uTexel.y)).rgb
+         + texture2D(uTrailTex, v_uv - vec2(0.0, uTexel.y)).rgb;
+  vec3 t = c + s * 0.03;
+  /* long persistence: deposits overlap into unbroken silk ~2–3 s long */
+  gl_FragColor = vec4(t * 0.976, 1.0);
 }
 `;
 
 /* Parcel deposition — soft round dots drawn additively into the trail
- * buffer; consecutive frames overlap into continuous silky threads.
- * Deposit is gated by local water speed: still parcels paint nothing,
- * so calm water stays truly calm and only live current shows silk. */
+ * buffer. Width and weight vary per parcel (hashed), so threads read as
+ * many strands of slightly different gauge, not one uniform pen. Deposit
+ * is gated by local water speed: still parcels paint nothing, calm water
+ * stays truly calm. */
 const pointsVertexShader = `
 precision highp float;
 
@@ -347,13 +206,16 @@ void main() {
 
   vec2 fuv = clamp(pos / vec2(uAspect, 1.0) * 0.5 + 0.5, 0.001, 0.999);
   float speed = texture2D(u_flowTex, fuv).b;
-  /* balanced gate: about half the parcels (the genuine fast lanes)
-   * deposit continuously, so threads stay unbroken while ~40–50% of
-   * the frame remains open calm water */
-  v_alpha = smoothstep(0.0060, 0.0145, speed) * 0.050;
+
+  float gauge = fract(sin(aIndex * 12.9898) * 43758.5453);
+  /* only the genuine fast cores paint — after the field rescale the
+   * distribution sits higher, so the gate moves up with it and calm water
+   * (the majority of the frame) stays truly calm. Alpha carries the
+   * tighter, finer dot: small footprint needs more ink per stamp. */
+  v_alpha = smoothstep(0.008, 0.022, speed) * 0.15 * (0.55 + 0.45 * gauge);
 
   gl_Position = vec4(pos.x / uAspect, pos.y, 0.0, 1.0);
-  gl_PointSize = uPointScale;
+  gl_PointSize = uPointScale * (0.75 + 0.5 * gauge);
 }
 `;
 
@@ -364,25 +226,32 @@ varying float v_alpha;
 
 void main() {
   vec2 d = gl_PointCoord - 0.5;
-  float a = smoothstep(0.25, 0.02, dot(d, d));
+  /* tight core, quick falloff — crisp silk strands, not soft blobs */
+  float a = smoothstep(0.12, 0.01, dot(d, d));
   gl_FragColor = vec4(vec3(a * v_alpha), 1.0);
 }
 `;
 
-/* Ocean current (prototype) — GPU particle trails over deep water.
- * 4096 water parcels ride a divergence-free curl field and deposit fading
+/* Display — 4096 water parcels ride the curl field and deposit fading
  * trails: clean continuous silk threads, denser and brighter where the
- * current runs fast, open calm water elsewhere. Pointer input stirs the
- * whole body. Monochrome, quiet, physically honest. */
+ * current runs fast, open calm water elsewhere. The pointer bends the body
+ * of water locally and leaves a faint wake, both computed from its own
+ * smoothed motion.
+ *
+ * The palette is what makes it read as WATER rather than ink: a deep
+ * blue-black body (dark absorbs, so open water stays nearly black), a cold
+ * desaturated cyan on the threads (light carried by moving current), and a
+ * sparse high-frequency glint riding only the live lanes — moonlight on a
+ * night sea, not fog. The body shading is deliberately low-contrast: cloudy
+ * fbm murk is what made the old version look dirty. */
 const currentFragmentShader = `
 precision highp float;
 
 uniform float u_time;
-uniform vec2 u_mouse;
 uniform vec2 u_resolution;
-uniform sampler2D u_fluid;
 uniform sampler2D u_flowTex;
 uniform sampler2D u_trailTex;
+uniform vec4 uPointer; /* xy: pos (flow coords), zw: velocity (flow units/s) */
 
 varying vec2 v_uv;
 
@@ -413,11 +282,6 @@ float fbm(vec2 p) {
   return sum;
 }
 
-vec3 sampleFluidState(vec2 uv) {
-  vec3 raw = texture2D(u_fluid, uv).rgb;
-  return (raw - 0.5) * 0.8;
-}
-
 vec3 flowAt(vec2 c, float aspect) {
   vec2 fuv = clamp(c / vec2(aspect, 1.0) * 0.5 + 0.5, 0.001, 0.999);
   return texture2D(u_flowTex, fuv).rgb;
@@ -425,50 +289,61 @@ vec3 flowAt(vec2 c, float aspect) {
 
 void main() {
   vec2 uv = v_uv;
-
-  vec3 fluidState = sampleFluidState(v_uv);
-  vec2 fluidVel = fluidState.rg;
-  float fluidInk = fluidState.b;
-
-  /* the pointer's wake bends the whole body of water */
-  uv += fluidVel * (0.05 + 0.22 * fluidInk);
-
   float aspect = u_resolution.x / u_resolution.y;
+
+  /* the hand bends the body of water locally, proportional to its speed */
+  vec2 c0 = (uv * 2.0 - 1.0) * vec2(aspect, 1.0);
+  vec2 pd = c0 - uPointer.xy;
+  float pfall = exp(-dot(pd, pd) * 2.2);
+  float pspeed = min(length(uPointer.zw), 6.0);
+  uv += uPointer.zw * pfall * 0.018;
+
   vec2 c = (uv * 2.0 - 1.0) * vec2(aspect, 1.0);
 
   float t = u_time * 0.2;
 
-  /* local current speed — measured at potential scale 0.75:
-   * p25=0.0059, p50=0.0100, p75=0.0147, p90=0.0202 */
+  /* local current speed — thresholds track the rescaled field (fast cores
+   * sit ~0.02–0.035; calm water below ~0.008) */
   float speed = flowAt(c, aspect).b;
-  float speedGlow = smoothstep(0.006, 0.020, speed);
+  float speedGlow = smoothstep(0.008, 0.028, speed);
 
-  /* deposited trails, filmic soft tone map (deposit alpha is halved in
-   * the calm profile, so the gain rises to keep mid-tone variation) */
+  /* deposited trails, filmic soft tone map */
   vec2 fuv = clamp(c / vec2(aspect, 1.0) * 0.5 + 0.5, 0.001, 0.999);
   float trail = texture2D(u_trailTex, fuv).r;
-  float v = 1.0 - exp(-trail * 4.0);
-  float streaks = smoothstep(0.05, 0.75, v);
+  float v = 1.0 - exp(-trail * 3.8);
+  float streaks = smoothstep(0.10, 0.70, v);
   streaks *= 0.35 + 0.65 * speedGlow;
 
-  /* the pointer's wake glows faintly */
-  float wake = max(fluidInk, 0.0);
-  streaks = clamp(streaks + wake * 0.08 + wake * 0.4 * streaks, 0.0, 1.0);
+  /* the hand's wake glows faintly */
+  float wake = pfall * (pspeed / 6.0);
+  streaks = clamp(streaks + wake * 0.14 + wake * 0.35 * streaks, 0.0, 1.0);
 
-  /* deep-water body: very dim domain-warped shading */
+  /* deep-water body: gentle large-scale depth variation, compressed hard —
+   * open water should read as clean dark depth, not cloudy murk */
   vec2 warp = vec2(fbm(uv * 0.5 + t), fbm(uv * 0.5 + t + 2.0));
   float haze = fbm(uv * 1.05 + warp * 0.6);
-  haze = smoothstep(0.0, 1.0, haze);
+  haze = smoothstep(0.15, 0.95, haze);
 
-  /* "deep undercurrent" profile: crest at 0.36 — well below the smoke's
-   * 0.59, because crisp moving edges read brighter than soft clouds at
-   * equal luminance */
-  vec3 deep  = vec3(0.026, 0.026, 0.026);
-  vec3 mid   = vec3(0.085, 0.085, 0.085);
-  vec3 crest = vec3(0.320, 0.320, 0.320);
+  /* night-water palette: blue-black depth → clear cold teal → chromatic
+   * cyan crest. Chroma carries the "water" read — gray reads as ink */
+  vec3 deep  = vec3(0.010, 0.020, 0.034);
+  vec3 mid   = vec3(0.024, 0.058, 0.082);
+  vec3 crest = vec3(0.165, 0.335, 0.410);
 
-  vec3 col = mix(deep, mid, haze * 0.5 + speedGlow * 0.08);
+  vec3 col = mix(deep, mid, haze * 0.35 + speedGlow * 0.10);
+
+  /* depth vignette — the body darkens toward the edges like a real basin;
+   * applied before the crest so threads keep their light */
+  float vig = smoothstep(1.9, 0.6, length(c0));
+  col *= 0.72 + 0.28 * vig;
+
   col = mix(col, crest, streaks * 0.92);
+
+  /* glint: sparse sparkles riding only the live lanes — light catching
+   * moving water. High-frequency, slow-drifting, tightly gated */
+  float glint = noise(uv * 90.0 + vec2(t * 3.0, -t * 2.0));
+  glint = smoothstep(0.90, 0.99, glint) * speedGlow * streaks;
+  col += glint * vec3(0.10, 0.17, 0.20);
 
   gl_FragColor = vec4(col, 1.0);
 }
@@ -482,22 +357,20 @@ export default function FluidBackground({ isActive = true }: FluidBackgroundProp
   const containerRef = useRef<HTMLDivElement>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const animFrameRef = useRef<number>(0);
-  const mouseRef = useRef({ x: 0, y: 0, px: 0, py: 0 });
-  const mouseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isActiveRef = useRef(isActive);
   const restartRef = useRef<() => void>(() => {});
   const reducedMotion = usePrefersReducedMotion();
   const reducedRef = useRef(reducedMotion);
-  const bgMode = useBackgroundMode();
-  const bgModeRef = useRef(bgMode);
+
+  /* Pointer state in centered flow coords. Raw events set the target
+   * position and an instantaneous velocity; both are exponentially smoothed
+   * per frame, and the target velocity decays between events — the water
+   * feels the hand's intent, not its jitter. */
+  const pointerRef = useRef({ x: 0, y: 0, tx: 0, ty: 0, vx: 0, vy: 0, lastT: 0 });
 
   useEffect(() => {
     isActiveRef.current = isActive;
   }, [isActive]);
-
-  useEffect(() => {
-    bgModeRef.current = bgMode;
-  }, [bgMode]);
 
   useEffect(() => {
     reducedRef.current = reducedMotion;
@@ -528,6 +401,11 @@ export default function FluidBackground({ isActive = true }: FluidBackgroundProp
 
     const simW = Math.floor(w * 0.5);
     const simH = Math.floor(h * 0.5);
+    /* trail buffers run finer than the flow sim — thread sharpness is set
+     * here, and half-res trails were the main source of the soft, blurry
+     * read */
+    const trailW = Math.floor(w * 0.75);
+    const trailH = Math.floor(h * 0.75);
 
     const rtOptions: THREE.RenderTargetOptions = {
       minFilter: THREE.LinearFilter,
@@ -536,8 +414,6 @@ export default function FluidBackground({ isActive = true }: FluidBackgroundProp
       type: THREE.FloatType,
     };
 
-    let fluidA = new THREE.WebGLRenderTarget(simW, simH, rtOptions);
-    let fluidB = new THREE.WebGLRenderTarget(simW, simH, rtOptions);
     /* flow field texture: curl ψ + speed, refreshed every frame */
     const flowRT = new THREE.WebGLRenderTarget(simW, simH, rtOptions);
 
@@ -553,8 +429,8 @@ export default function FluidBackground({ isActive = true }: FluidBackgroundProp
     let posB = new THREE.WebGLRenderTarget(64, 64, posOptions);
 
     /* trail accumulation, ping-pong */
-    let trailA = new THREE.WebGLRenderTarget(simW, simH, rtOptions);
-    let trailB = new THREE.WebGLRenderTarget(simW, simH, rtOptions);
+    let trailA = new THREE.WebGLRenderTarget(trailW, trailH, rtOptions);
+    let trailB = new THREE.WebGLRenderTarget(trailW, trailH, rtOptions);
 
     const quadGeo = new THREE.PlaneGeometry(2, 2);
     const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -563,25 +439,10 @@ export default function FluidBackground({ isActive = true }: FluidBackgroundProp
       renderer.setRenderTarget(rt);
       renderer.clear(true, false, false);
     };
-    [fluidA, fluidB, flowRT, trailA, trailB].forEach(clearTarget);
-
-    const fluidMat = new THREE.ShaderMaterial({
-      vertexShader: fluidVertexShader,
-      fragmentShader: fluidFragmentShader,
-      uniforms: {
-        uFluidTex: { value: fluidA.texture },
-        uResolution: { value: new THREE.Vector2(simW, simH) },
-        iMouse: { value: new THREE.Vector4(0, 0, 0, 0) },
-        uBrushSize: { value: 1.0 },
-        uBrushStrength: { value: 1.0 },
-        uFluidDecay: { value: 0.985 },
-        uTrailLength: { value: 0.97 },
-        uStopDecay: { value: 0.92 },
-      },
-    });
+    [flowRT, trailA, trailB].forEach(clearTarget);
 
     const flowMat = new THREE.ShaderMaterial({
-      vertexShader: fluidVertexShader,
+      vertexShader: quadVertexShader,
       fragmentShader: flowFragmentShader,
       uniforms: {
         u_time: { value: 0 },
@@ -590,25 +451,28 @@ export default function FluidBackground({ isActive = true }: FluidBackgroundProp
     });
 
     const particleMat = new THREE.ShaderMaterial({
-      vertexShader: fluidVertexShader,
+      vertexShader: quadVertexShader,
       fragmentShader: particleUpdateShader,
       uniforms: {
         uPosTex: { value: posA.texture },
         u_flowTex: { value: flowRT.texture },
         uFirst: { value: 1 },
         uAspect: { value: w / h },
+        uDt: { value: 1 / 60 },
+        uPointer: { value: new THREE.Vector4(0, 0, 0, 0) },
       },
     });
 
     const trailFadeMat = new THREE.ShaderMaterial({
-      vertexShader: fluidVertexShader,
+      vertexShader: quadVertexShader,
       fragmentShader: trailFadeShader,
       uniforms: {
         uTrailTex: { value: trailA.texture },
+        uTexel: { value: new THREE.Vector2(1 / trailW, 1 / trailH) },
       },
     });
 
-    /* 4096 parcels as points; positions live in posRT, fetched in the
+    /* 4096 tracers as points; positions live in posRT, fetched in the
      * vertex shader by index (WebGL2 vertex texture fetch) */
     const parcelCount = 64 * 64;
     const pointsGeo = new THREE.BufferGeometry();
@@ -625,7 +489,7 @@ export default function FluidBackground({ isActive = true }: FluidBackgroundProp
         uPosTex: { value: posA.texture },
         u_flowTex: { value: flowRT.texture },
         uAspect: { value: w / h },
-        uPointScale: { value: 2.8 },
+        uPointScale: { value: 2.6 },
       },
       transparent: true,
       blending: THREE.AdditiveBlending,
@@ -637,32 +501,17 @@ export default function FluidBackground({ isActive = true }: FluidBackgroundProp
     const pointsScene = new THREE.Scene();
     pointsScene.add(points);
 
-    /* Shared uniform objects — one update per frame feeds both display
-     * materials; the mode toggle only swaps which one is on the quad. */
-    const sharedUniforms = {
-      u_time: { value: 0 },
-      u_mouse: { value: new THREE.Vector2(-10, -10) },
-      u_resolution: { value: new THREE.Vector2(w, h) },
-      u_fluid: { value: fluidA.texture as THREE.Texture },
-      u_flowTex: { value: flowRT.texture as THREE.Texture },
-      u_trailTex: { value: trailA.texture as THREE.Texture },
-    };
-
-    const smokeMat = new THREE.ShaderMaterial({
-      vertexShader: displayVertexShader,
-      fragmentShader: displayFragmentShader,
-      uniforms: sharedUniforms,
-    });
-
-    const currentMat = new THREE.ShaderMaterial({
-      vertexShader: displayVertexShader,
+    const displayMat = new THREE.ShaderMaterial({
+      vertexShader: quadVertexShader,
       fragmentShader: currentFragmentShader,
-      uniforms: sharedUniforms,
+      uniforms: {
+        u_time: { value: 0 },
+        u_resolution: { value: new THREE.Vector2(w, h) },
+        u_flowTex: { value: flowRT.texture },
+        u_trailTex: { value: trailA.texture as THREE.Texture },
+        uPointer: { value: new THREE.Vector4(0, 0, 0, 0) },
+      },
     });
-
-    const fluidScene = new THREE.Scene();
-    const fluidQuad = new THREE.Mesh(quadGeo, fluidMat);
-    fluidScene.add(fluidQuad);
 
     const flowScene = new THREE.Scene();
     const flowQuad = new THREE.Mesh(quadGeo, flowMat);
@@ -677,25 +526,46 @@ export default function FluidBackground({ isActive = true }: FluidBackgroundProp
     trailFadeScene.add(trailFadeQuad);
 
     const displayScene = new THREE.Scene();
-    const displayQuad = new THREE.Mesh(quadGeo, smokeMat);
+    const displayQuad = new THREE.Mesh(quadGeo, displayMat);
     displayScene.add(displayQuad);
 
     const startTime = performance.now();
     let firstFrame = true;
+    let lastT = startTime;
 
-    const pickMaterial = () => {
-      displayQuad.material = bgModeRef.current === 'current' ? currentMat : smokeMat;
-    };
-
-    /* Reduced-motion path: freeze the ambient drift at one static frame,
-       no fluid sim, no pointer brush, no animation loop. */
+    /* Reduced-motion path: freeze the field at one moment, then pre-run the
+     * tracer sim so the still frame still shows settled silk threads rather
+     * than bare water. One burst of compute, no animation loop. */
     const renderStaticFrame = () => {
       flowMat.uniforms.u_time.value = 8;
       renderer.setRenderTarget(flowRT);
       renderer.render(flowScene, camera);
 
-      sharedUniforms.u_time.value = 8;
-      pickMaterial();
+      particleMat.uniforms.uDt.value = 1 / 60;
+      particleMat.uniforms.uPointer.value.set(0, 0, 0, 0);
+      for (let i = 0; i < 200; i++) {
+        particleMat.uniforms.uPosTex.value = posA.texture;
+        particleMat.uniforms.uFirst.value = firstFrame ? 1 : 0;
+        firstFrame = false;
+        renderer.setRenderTarget(posB);
+        renderer.render(particleScene, camera);
+        const tp = posA;
+        posA = posB;
+        posB = tp;
+
+        trailFadeMat.uniforms.uTrailTex.value = trailA.texture;
+        pointsMat.uniforms.uPosTex.value = posA.texture;
+        renderer.setRenderTarget(trailB);
+        renderer.render(trailFadeScene, camera);
+        renderer.render(pointsScene, camera);
+        const tt = trailA;
+        trailA = trailB;
+        trailB = tt;
+      }
+
+      displayMat.uniforms.u_time.value = 8;
+      displayMat.uniforms.u_trailTex.value = trailA.texture;
+      displayMat.uniforms.uPointer.value.set(0, 0, 0, 0);
       renderer.setRenderTarget(null);
       renderer.clear(true, true, false);
       renderer.render(displayScene, camera);
@@ -710,58 +580,52 @@ export default function FluidBackground({ isActive = true }: FluidBackgroundProp
 
       if (!isActiveRef.current) return;
 
-      const elapsed = (performance.now() - startTime) / 1000;
+      const now = performance.now();
+      const dt = Math.min((now - lastT) / 1000, 0.05);
+      lastT = now;
+      const elapsed = (now - startTime) / 1000;
 
-      // 1. Pointer-fluid pass: read A -> write B
-      fluidMat.uniforms.uFluidTex.value = fluidA.texture;
-      const mx = mouseRef.current;
-      fluidMat.uniforms.iMouse.value.set(
-        mx.x * simW / w,
-        (1 - mx.y / h) * simH,
-        mx.px * simW / w,
-        (1 - mx.py / h) * simH
-      );
-      renderer.setRenderTarget(fluidB);
-      renderer.render(fluidScene, camera);
-      const tf = fluidA;
-      fluidA = fluidB;
-      fluidB = tf;
+      /* pointer: ease position toward target, ease velocity toward the
+       * event-injected target, decay the target between events */
+      const p = pointerRef.current;
+      p.x += (p.tx - p.x) * 0.28;
+      p.y += (p.ty - p.y) * 0.28;
+      const svx = displayMat.uniforms.uPointer.value.z + (p.vx - displayMat.uniforms.uPointer.value.z) * 0.16;
+      const svy = displayMat.uniforms.uPointer.value.w + (p.vy - displayMat.uniforms.uPointer.value.w) * 0.16;
+      p.vx *= 0.86;
+      p.vy *= 0.86;
+      displayMat.uniforms.uPointer.value.set(p.x, p.y, svx, svy);
+      particleMat.uniforms.uPointer.value.set(p.x, p.y, svx, svy);
+      particleMat.uniforms.uDt.value = dt;
 
-      /* the ocean-current pipeline (flow field, parcels, trails) only
-       * runs while that mode is on screen */
-      const isCurrent = bgModeRef.current === 'current';
-      if (isCurrent) {
-        // 2. Flow pass: curl ψ + speed -> flowRT
-        flowMat.uniforms.u_time.value = elapsed;
-        renderer.setRenderTarget(flowRT);
-        renderer.render(flowScene, camera);
+      // 1. Flow pass: curl ψ + speed -> flowRT
+      flowMat.uniforms.u_time.value = elapsed;
+      renderer.setRenderTarget(flowRT);
+      renderer.render(flowScene, camera);
 
-        // 3. Parcels advect: posA -> posB
-        particleMat.uniforms.uPosTex.value = posA.texture;
-        particleMat.uniforms.uFirst.value = firstFrame ? 1 : 0;
-        renderer.setRenderTarget(posB);
-        renderer.render(particleScene, camera);
-        const tp = posA;
-        posA = posB;
-        posB = tp;
-        firstFrame = false;
+      // 2. Tracers advect (RK2 + pointer impulse): posA -> posB
+      particleMat.uniforms.uPosTex.value = posA.texture;
+      particleMat.uniforms.uFirst.value = firstFrame ? 1 : 0;
+      renderer.setRenderTarget(posB);
+      renderer.render(particleScene, camera);
+      const tp = posA;
+      posA = posB;
+      posB = tp;
+      firstFrame = false;
 
-        // 4. Trails: fade previous (trailA -> trailB), deposit parcels on top
-        trailFadeMat.uniforms.uTrailTex.value = trailA.texture;
-        pointsMat.uniforms.uPosTex.value = posA.texture;
-        renderer.setRenderTarget(trailB);
-        renderer.render(trailFadeScene, camera);
-        renderer.render(pointsScene, camera);
-        const tt = trailA;
-        trailA = trailB;
-        trailB = tt;
-      }
+      // 3. Trails: fade + disperse previous (trailA -> trailB), deposit on top
+      trailFadeMat.uniforms.uTrailTex.value = trailA.texture;
+      pointsMat.uniforms.uPosTex.value = posA.texture;
+      renderer.setRenderTarget(trailB);
+      renderer.render(trailFadeScene, camera);
+      renderer.render(pointsScene, camera);
+      const tt = trailA;
+      trailA = trailB;
+      trailB = tt;
 
-      // 5. Display pass
-      sharedUniforms.u_time.value = elapsed;
-      sharedUniforms.u_fluid.value = fluidA.texture;
-      sharedUniforms.u_trailTex.value = trailA.texture;
-      pickMaterial();
+      // 4. Display pass
+      displayMat.uniforms.u_time.value = elapsed;
+      displayMat.uniforms.u_trailTex.value = trailA.texture;
       renderer.setRenderTarget(null);
       renderer.clear(true, true, false);
       renderer.render(displayScene, camera);
@@ -771,40 +635,50 @@ export default function FluidBackground({ isActive = true }: FluidBackgroundProp
     /* allow the reduced-motion toggle to restart the loop */
     restartRef.current = () => {
       cancelAnimationFrame(animFrameRef.current);
+      lastT = performance.now();
       animFrameRef.current = requestAnimationFrame(animate);
     };
 
     const onPointerMove = (e: PointerEvent) => {
-      mouseRef.current.px = mouseRef.current.x;
-      mouseRef.current.py = mouseRef.current.y;
-      mouseRef.current.x = e.clientX;
-      mouseRef.current.y = e.clientY;
-
-      if (mouseTimerRef.current) clearTimeout(mouseTimerRef.current);
-      mouseTimerRef.current = setTimeout(() => {
-        mouseRef.current.x = 0;
-        mouseRef.current.y = 0;
-        mouseRef.current.px = 0;
-        mouseRef.current.py = 0;
-      }, 100);
+      const cw = window.innerWidth;
+      const ch = window.innerHeight;
+      const fx = ((e.clientX / cw) * 2 - 1) * (cw / ch);
+      const fy = 1 - (e.clientY / ch) * 2;
+      const p = pointerRef.current;
+      const now = performance.now();
+      if (p.lastT) {
+        const dtm = Math.max((now - p.lastT) / 1000, 0.008);
+        let ivx = (fx - p.tx) / dtm;
+        let ivy = (fy - p.ty) / dtm;
+        const sp = Math.hypot(ivx, ivy);
+        if (sp > 6) {
+          ivx = (ivx / sp) * 6;
+          ivy = (ivy / sp) * 6;
+        }
+        p.vx = ivx;
+        p.vy = ivy;
+      }
+      p.tx = fx;
+      p.ty = fy;
+      p.lastT = now;
     };
 
     const onResize = () => {
       const nw = window.innerWidth;
       const nh = window.innerHeight;
       renderer.setSize(nw, nh);
-      sharedUniforms.u_resolution.value.set(nw, nh);
+      displayMat.uniforms.u_resolution.value.set(nw, nh);
 
       const nsw = Math.floor(nw * 0.5);
       const nsh = Math.floor(nh * 0.5);
-      fluidA.setSize(nsw, nsh);
-      fluidB.setSize(nsw, nsh);
+      const ntw = Math.floor(nw * 0.75);
+      const nth = Math.floor(nh * 0.75);
       flowRT.setSize(nsw, nsh);
-      trailA.setSize(nsw, nsh);
-      trailB.setSize(nsw, nsh);
+      trailA.setSize(ntw, nth);
+      trailB.setSize(ntw, nth);
       clearTarget(trailA);
       clearTarget(trailB);
-      fluidMat.uniforms.uResolution.value.set(nsw, nsh);
+      trailFadeMat.uniforms.uTexel.value.set(1 / ntw, 1 / nth);
       flowMat.uniforms.uAspect.value = nw / nh;
       particleMat.uniforms.uAspect.value = nw / nh;
       pointsMat.uniforms.uAspect.value = nw / nh;
@@ -820,22 +694,17 @@ export default function FluidBackground({ isActive = true }: FluidBackgroundProp
       cancelAnimationFrame(animFrameRef.current);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('resize', onResize);
-      if (mouseTimerRef.current) clearTimeout(mouseTimerRef.current);
-      fluidA.dispose();
-      fluidB.dispose();
       flowRT.dispose();
       posA.dispose();
       posB.dispose();
       trailA.dispose();
       trailB.dispose();
-      fluidMat.dispose();
       flowMat.dispose();
       particleMat.dispose();
       trailFadeMat.dispose();
       pointsMat.dispose();
       pointsGeo.dispose();
-      smokeMat.dispose();
-      currentMat.dispose();
+      displayMat.dispose();
       quadGeo.dispose();
       renderer.dispose();
       if (container.contains(renderer.domElement)) {
@@ -845,19 +714,16 @@ export default function FluidBackground({ isActive = true }: FluidBackgroundProp
   }, []);
 
   return (
-    <>
-      <div
-        ref={containerRef}
-        style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          width: '100%',
-          height: '100%',
-          zIndex: 0,
-        }}
-      />
-      <BackgroundModeToggle />
-    </>
+    <div
+      ref={containerRef}
+      style={{
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        width: '100%',
+        height: '100%',
+        zIndex: 0,
+      }}
+    />
   );
 }
