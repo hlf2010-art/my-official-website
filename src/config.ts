@@ -265,8 +265,8 @@ export const galleryConfig: GalleryConfig = {
         { label: "角色", value: "UX Lead" },
         { label: "客户", value: "某头部 EMS 制造商" },
         { label: "领域", value: "企业 AI · 智能制造" },
-        { label: "周期", value: "2024.01–03 · 三个月 PoC" },
-        { label: "成果", value: "五类优先场景 · PoC 通过验证" },
+        { label: "周期", value: "3 个月" },
+        { label: "成果", value: "PoC 通过客户验证并被正式立项" },
       ],
       sections: [
         {

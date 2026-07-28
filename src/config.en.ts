@@ -91,8 +91,8 @@ export const galleryConfig: GalleryConfig = {
         { label: "Role", value: "UX Lead" },
         { label: "Client", value: "Leading EMS manufacturer" },
         { label: "Domain", value: "Enterprise AI · Smart Manufacturing" },
-        { label: "Duration", value: "Jan–Mar 2024 · 3-month PoC" },
-        { label: "Outcome", value: "Five priority scenarios · PoC validated" },
+        { label: "Duration", value: "3 months" },
+        { label: "Outcome", value: "PoC validated by the client and formally greenlit" },
       ],
       sections: [
         {
