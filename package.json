@@ -9,7 +9,10 @@
     "verify:stage-ar": "node scripts/verify-stage-ar.mjs",
     "verify:about": "node scripts/verify-about.mjs",
     "verify:copilot": "node scripts/verify-copilot.mjs",
-    "verify:all": "npm run verify:visual && npm run verify:about && npm run verify:stage-ar && npm run verify:copilot",
+    "verify:copilot-shots": "node scripts/shot-copilot.mjs",
+    "verify:touch": "node scripts/audit-touch-mobile.mjs",
+    "verify:prod": "node scripts/probe-prod-back.mjs",
+    "verify:all": "npm run verify:visual && npm run verify:about && npm run verify:stage-ar && npm run verify:copilot && npm run verify:copilot-shots",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview"
