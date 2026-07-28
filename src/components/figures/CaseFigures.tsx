@@ -336,16 +336,61 @@ function FigDivision({ active, rm }: FigProps) {
   );
 }
 
-/* 成果：次品率曲线向目标线收敛 */
-function FigDecline({ active, rm }: FigProps) {
+/* 成果：PoC 验证三件事，虚线之右是蓝图与预估——验证过的不说多，没验证的不说满 */
+function FigBlueprint({ active, rm }: FigProps) {
+  const { lang } = useLang();
+  const L =
+    lang === 'en'
+      ? { validated: 'VALIDATED', projected: 'PROJECTED', checks: ['adopted', 'feasible', 'mapped'], blueprint: 'blueprint', stepSize: 6.2 }
+      : { validated: '已验证', projected: '预估', checks: ['协作认可', '流程可行', '条件明确'], blueprint: '蓝图', stepSize: 6.8 };
+  const checks = [58, 81, 104];
+  const tiles = [0, 1, 2, 3, 4].map((i) => 120 + i * 22);
+  const pilots = new Set([0, 2]); /* 调参 · 调度 — the two validated pilots */
   return (
     <Svg active={active} rm={rm}>
-      <path className="fd" pathLength={1} d="M32 20 V128 H212" stroke={S2} />
-      <path className="fp" style={fd(0.3)} d="M32 100 H212" stroke={S3} strokeDasharray="3 4" />
-      <path d="M28 60 h8 M28 96 h8" stroke={S3} className="fp" style={fd(0.45)} />
-      <path className="fd" style={fd(0.5)} pathLength={1} d="M36 44 C82 58 126 86 208 104" stroke={T} strokeWidth={1.6} />
-      <circle className="fp" style={fd(1.9)} cx="208" cy="104" r="4" stroke={T} />
-      <Traveler d="M36 44 C82 58 126 86 208 104" dur="6s" begin="-1s" active={active} rm={rm} />
+      {/* the red line, literally: validated left, projected right */}
+      <path className="fd" style={fd(0.15)} pathLength={1} d="M110 34 V142" stroke={S3} strokeDasharray="3 4" />
+      <text className="fp" style={fd(0.1)} x="20" y="28" fontSize={6.4} letterSpacing={1.2} fill={S}>
+        {L.validated}
+      </text>
+      <text className="fp" style={fd(0.2)} x="120" y="28" fontSize={6.4} letterSpacing={1.2} fill={S2}>
+        {L.projected}
+      </text>
+      {/* PoC — three things it actually proved */}
+      <text className="fp" style={fd(0.25)} x="20" y="46" fontSize={7.5} letterSpacing={1.5} fill={S}>
+        PoC
+      </text>
+      {checks.map((y, i) => (
+        <g key={y}>
+          <circle className="fd" style={fd(0.3 + i * 0.12)} pathLength={1} cx="27" cy={y} r="4.5" stroke={T} />
+          <path className="fd" style={fd(0.38 + i * 0.12)} pathLength={1} d={`M${27 - 1.8} ${y} l1.4 1.5 l2.7 -3`} stroke={T} strokeWidth={1.1} />
+          <text className="fp" style={fd(0.44 + i * 0.12)} x="38" y={y + 2.5} fontSize={L.stepSize} letterSpacing={1} fill={S2}>
+            {L.checks[i]}
+          </text>
+        </g>
+      ))}
+      {/* hand-off into the blueprint */}
+      <path className="fd" style={fd(0.72)} pathLength={1} d="M76 81 H114" stroke={S2} />
+      <path className="fd" style={fd(0.8)} pathLength={1} d="M110 77 l6 4 -6 4" stroke={S2} />
+      {/* five scenario tiles — solid teal = validated pilots, dashed = blueprint */}
+      {tiles.map((x, i) => (
+        <rect
+          key={x}
+          className="fp"
+          style={fd(0.85 + i * 0.08)}
+          x={x}
+          y="60"
+          width="17"
+          height="26"
+          stroke={pilots.has(i) ? T : S2}
+          strokeDasharray={pilots.has(i) ? undefined : '3 3'}
+        />
+      ))}
+      <path className="fp" style={fd(1.3)} d="M118 96 H232" stroke={S3} />
+      <text className="fp" style={fd(1.35)} x="175" y="110" fontSize={L.stepSize} letterSpacing={1} fill={S3} textAnchor="middle">
+        {L.blueprint}
+      </text>
+      <Traveler d="M76 81 H112" dur="4s" active={active} rm={rm} r={2.2} />
     </Svg>
   );
 }
@@ -894,7 +939,7 @@ type FigComponent = (props: FigProps) => ReactElement;
 /* Indexed by section position — section i is the same stage in zh and en.
  * Reflection sections intentionally map to undefined: they stay typographic. */
 const FIGURES: Record<string, (FigComponent | undefined)[]> = {
-  'manufacturing-copilot': [FigConveyor, FigBarrier, FigScreen, FigDivision, FigDecline, undefined],
+  'manufacturing-copilot': [FigConveyor, FigBarrier, FigScreen, FigDivision, FigBlueprint, undefined],
   'briefing-agent': [FigShuffle, FigCarousel, FigTiers, FigPipeline, FigAlign, undefined],
   'nora-hiring': [FigSink, FigBalance, FigTwoSides, FigRadar, FigRing, undefined],
   'ux-metrics': [FigDiscord, FigTimeline, FigQuadrants, FigCascade, FigDashHonest, undefined],
