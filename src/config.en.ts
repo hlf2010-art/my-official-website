@@ -303,24 +303,28 @@ export const galleryConfig: GalleryConfig = {
       sections: [
         {
           label: "Background",
+          statement: "Without a shared definition of good experience, leadership could not compare and teams had no common evidence.",
           paragraphs: [
             "In 2023, the research arm of a global digital technology company set out to build a measurement system for a core product in strategic transition — one that could hold business goals and user experience in the same frame. Teams lacked a shared definition of good experience: metrics, data sources, and evaluation methods were all local. Leadership could not compare experience performance across teams, and product teams had no common evidence for spotting problems or validating redesigns.",
           ],
         },
         {
           label: "Scope & Status",
+          statement: "This case presents a complete strategic proposal, not a shipped system — the boundary is stated first.",
           paragraphs: [
             "This was a four-week strategic engagement: as senior UX strategy consultant, I led stakeholder interviews, research synthesis, the experience-metrics framework, and the pilot plan. The engagement ended at the proposal stage when the client's budget priorities shifted — so this case presents a complete strategic proposal and its reasoning, not a shipped system.",
           ],
         },
         {
           label: "The Challenge",
+          statement: "Four difficulties had to hold at once: comparability, long horizons, unity, and difference.",
           paragraphs: [
             "Four difficulties had to be solved at once. Comparability: experience gains and costs must be converted into a single unit before any trade-off is legitimate. Long horizons: A/B tests and surveys only capture short-term behavior, while experience-driven churn unfolds quietly over months. Unity: one system must cover every business and cohort without collapsing under its own metric count. And difference: losing a high-value user and losing a dormant one cost very different things.",
           ],
         },
         {
           label: "Design Approach",
+          statement: "A two-layer framework and one causal chain translate experience into business value.",
           paragraphs: [
             "The proposal was a two-layer UX measurement framework: universal metrics keep businesses comparable, contextual metrics preserve each business's specifics. The layers connect through a causal chain — product-level metrics as independent variables, driving short-term experience satisfaction, predicting long-term satisfaction, and finally converting into business value — with classic generalized linear models providing explainable relationships rather than a black-box score.",
             "To ground the framework, we ran a sprint of desk research and expert interviews: decomposing benchmark products' core scenarios, metrics and tracking design, business models and internal decision flows — building a metric pool across business, satisfaction and product dimensions, then grading each entry as an outcome metric or a key lever. Red lines came before optimization: whatever the commercial goal, certain experience floors are non-negotiable and were written into the system.",
@@ -328,8 +332,9 @@ export const galleryConfig: GalleryConfig = {
         },
         {
           label: "Outcomes",
+          statement: "Four weeks delivered the full framework and sample dashboards — unvalidated against live data, and that is the honest boundary.",
           paragraphs: [
-            "In four weeks we delivered the complete two-layer framework, the benchmark metric-pool analysis, key insights, and sample dashboards for both business-value and product dimensions (illustrative interfaces with anonymized data). The system was never validated against live data — that is the honest boundary of this case.",
+            "In four weeks we delivered the complete two-layer framework, the benchmark metric-pool analysis, key insights, and sample dashboards for both business-value and product dimensions (illustrative interfaces with anonymized data). The system was never validated against live data.",
           ],
         },
         {
@@ -364,18 +369,21 @@ export const galleryConfig: GalleryConfig = {
       sections: [
         {
           label: "Background & Challenge",
+          statement: "Data lived across 56 sources — employees spent their time collecting and reconciling, not deciding.",
           paragraphs: [
             "L'ORÉAL's enterprise data lived across 56 sources and 20+ datasets with inconsistent business logic — employees spent hours every month collecting, cleaning, and reconciling. The mandate was clear: build on a Shared Domain Data Set (SDDS) and get employees across the company to actually use data in their daily work.",
           ],
         },
         {
           label: "Design & Users",
+          statement: "Data literacy is not an afterthought — the training system was built into the product itself.",
           paragraphs: [
-            "I segmented users into three groups — data users, power users, and data talents — and designed personalized upskilling roadmaps embedded directly into the platform's Learning Center. Data literacy became part of the product, not an afterthought.",
+            "I segmented users into three groups — business users, power users, and data specialists — and designed personalized learning paths embedded directly into the platform's Learning Center. Data literacy became part of the product, not an afterthought.",
           ],
         },
         {
           label: "Outcomes",
+          statement: "One portal later, monthly data-handling time per person was cut in half.",
           paragraphs: [
             "The result was one portal across 18 data domains, built on three core functions: Learning Center, Data Catalog, and Data Quality. Monthly data-handling time dropped from 8 to 4 hours per person — savings of up to 50%.",
           ],
@@ -405,20 +413,23 @@ export const galleryConfig: GalleryConfig = {
       sections: [
         {
           label: "Background & Challenge",
+          statement: "The rep's core work happened away from the desk — exactly where the PC-only system could not follow.",
           paragraphs: [
             "In 2021, AstraZeneca Shanghai engaged our team to build a mobile CRM for medical sales reps. The existing system ran on a PC-based Salesforce architecture — reps couldn't check client information on the road, schedules were opaque, and approvals vanished into a black box. The rep's core work scenario was precisely nowhere near a desk.",
           ],
         },
         {
           label: "Design & Users",
+          statement: "The design orbits a rep's real day, not the system's feature list.",
           paragraphs: [
             "We ran a full design audit of the legacy system, distilled four core pain points, then designed complete journeys and flows for 14 user types across 5 business units — validating and iterating with stakeholders through multiple rounds. The final design orbits a rep's day: a home page aggregating KPIs and frequent actions, client management with pinning and potential grading, and two-way transparent approvals — plus a help center built for a high-turnover team.",
           ],
         },
         {
           label: "Outcomes",
+          statement: "For the first time, a rep's core work could be done from a phone.",
           paragraphs: [
-            "AstraZeneca gained its first unified mobile business platform — and for the first time, a rep's core work could be done from a phone.",
+            "AstraZeneca gained its first unified mobile business platform.",
           ],
         },
         {
@@ -446,20 +457,23 @@ export const galleryConfig: GalleryConfig = {
       sections: [
         {
           label: "Background & Challenge",
+          statement: "The system was built for control — salespeople were forced to adapt, and breakpoints were daily routine.",
           paragraphs: [
             "HIKVISION's store sales ran on an SAP system designed for operators and administrators — control-first, with salespeople forced to adapt. Breakpoints and rework were simply part of every day.",
           ],
         },
         {
           label: "Design & Users",
+          statement: "A re-layered architecture, rebuilt around the three flows that matter: quotation, ordering, and fulfillment.",
           paragraphs: [
             "Starting from a gap analysis, we re-layered the architecture — front-end sales scenarios, a central data platform, and the SAP/WMS back end — then mapped end-to-end journeys and information architecture along the three main flows: quotation, ordering, and fulfillment. Four principles governed the design: minimalism, efficiency, readability, and modularity — only what matters on each screen, everything readable at a glance.",
           ],
         },
         {
           label: "Outcomes",
+          statement: "For the first time, the sales flow worked to help salespeople close, not to keep them in check.",
           paragraphs: [
-            "For the first time, the end-to-end sales flow worked to help salespeople close, not to keep them in check — breakpoints and rework were no longer part of every day.",
+            "Breakpoints and rework were no longer part of every day.",
           ],
         },
         {
@@ -514,7 +528,7 @@ export const experienceConfig: ExperienceConfig = {
       role: "Senior Experience Designer",
       location: "Shanghai",
       summary:
-        "Enterprise AI and digital transformation for Fortune 500 clients across manufacturing, finance, and insurance. In the past two years focused on AI workflows, while also building and optimizing AI-powered creative workflows — owning experience strategy and product design from opportunity discovery to PoC validation.",
+        "Enterprise AI and digital transformation for Fortune 500 clients across manufacturing, finance, and insurance. The last two years have centered on two things: experience design for enterprise AI workflows, and building and optimizing AI-powered creative workflows — owning experience strategy and product design from opportunity discovery to PoC validation.",
       logoPath: "images/logos/bcg.svg",
     },
     {
