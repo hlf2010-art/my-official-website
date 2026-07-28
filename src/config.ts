@@ -208,7 +208,7 @@ export const heroConfig: HeroConfig = {
 export const philosophyConfig: PhilosophyConfig = {
   eyebrow: "PHILOSOPHY",
   title: "少则得",
-  body: "我的训练始于 CCA 的工业设计，如今在 BCG 从事体验策略。八年过去，关心的问题始终如一：人究竟需要什么样的体验。好的界面近乎隐形，使用者不会察觉它的存在，只觉得一切顺理成章。",
+  body: "我的训练始于 CCA 的工业设计，如今在 BCG 从事体验策略。八年过去，关心的问题始终如一：人究竟需要什么样的体验。AI 时代的答案没有变，只是多了一条边界——AI 给出建议，人保留决定。好的协作近乎隐形，使用者不觉得在和机器周旋，只觉得一切顺理成章。",
   rollingWords: ["EMPATHY", "CLARITY", "RHYTHM", "SYSTEM", "DELIGHT"],
   avatarPath: "images/avatar.jpg",
 }
@@ -257,7 +257,7 @@ export const galleryConfig: GalleryConfig = {
       location: "上海",
       year: "2024",
       image: "images/cases/factory-ai-copilot.jpg",
-      subtitle: "让 AI 的建议，经得起一线经验的审视。",
+      subtitle: "两个问题，验证一种人机分工。",
       meta: [
         { label: "角色", value: "UX Lead" },
         { label: "客户", value: "某头部 EMS 制造商" },
@@ -860,14 +860,14 @@ export const projectDetailConfig: ProjectDetailConfig = {
 export const copilotShowcaseConfig: CopilotShowcaseConfig = {
   sectionLabel: "企业 AI · 智能制造 / 某头部 EMS 制造商",
   title: "智造 Copilot，正在运转",
-  caption: "向下滚动，看 AI 如何排查预警、给出可解释的调参建议。",
+  caption: "向下滚动，看一个宽泛的命题，如何落成一次可信的人机协作。",
   scenes: [
-    "预警实时汇聚，按风险自动分级。",
-    "一线点下「去解决」，AI 开始排查。",
+    "客户的命题很宽泛：GenAI 能改善哪些生产场景？",
+    "四维框架筛出试点——调参，是经验最密集的一环。",
     "调取工艺曲线、检索历史案例、比对工艺窗口。",
     "建议附带依据——命中率、影响范围、风险提示。",
     "一线可以追问，AI 必须给出可验证的回答。",
-    "采纳与否，永远由人决定。",
+    "采纳与否决都留痕回流——决定，永远在人手上。",
   ],
   ctaLabel: "查看完整案例",
   demoCtaLabel: "上手试玩 · 交互 Demo",

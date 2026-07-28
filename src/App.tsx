@@ -25,6 +25,27 @@ const AboutPage = lazy(() => import('./pages/about/AboutPage'));
 
 gsap.registerPlugin(ScrollTrigger);
 
+/* Reading-first backdrop: text-dense pages (project detail, about) skip the
+   WebGL fluid entirely — a still gradient in the same palette, zero motion,
+   no GPU cost while scrolling long copy. */
+function StaticBackdrop() {
+  return (
+    <div
+      aria-hidden="true"
+      style={{
+        position: 'fixed',
+        inset: 0,
+        zIndex: 0,
+        pointerEvents: 'none',
+        background:
+          'radial-gradient(120% 90% at 85% 0%, rgba(48,176,208,0.07), transparent 55%),' +
+          'radial-gradient(100% 80% at 8% 100%, rgba(47,212,167,0.05), transparent 60%),' +
+          '#050A0F',
+      }}
+    />
+  );
+}
+
 function App() {
   const { getProjectById } = useConfigs();
   const reducedMotion = usePrefersReducedMotion();
@@ -274,8 +295,8 @@ function App() {
   if (selectedProject) {
     return (
       <div style={{ position: 'relative' }}>
+        <StaticBackdrop />
         <Suspense fallback={null}>
-          <FluidBackground isActive={true} />
           <ProjectDetail project={selectedProject} onBack={handleBack} />
         </Suspense>
         <ChatWidget />
@@ -287,8 +308,8 @@ function App() {
   if (aboutOpen) {
     return (
       <div style={{ position: 'relative' }}>
+        <StaticBackdrop />
         <Suspense fallback={null}>
-          <FluidBackground isActive={true} />
           <AboutPage onBack={handleBackAbout} />
         </Suspense>
         <ChatWidget />

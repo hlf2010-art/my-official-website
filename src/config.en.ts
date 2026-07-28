@@ -49,7 +49,7 @@ export const heroConfig: HeroConfig = {
 export const philosophyConfig: PhilosophyConfig = {
   eyebrow: "PHILOSOPHY",
   title: "Less is more.",
-  body: "My training began in industrial design at CCA; today I practice experience strategy at BCG. Eight years on, the question remains the same: what do people truly need from an experience? A good interface is nearly invisible — unnoticed, because everything simply falls into place.",
+  body: "My training began in industrial design at CCA; today I practice experience strategy at BCG. Eight years on, the question remains the same: what do people truly need from an experience? In the age of AI the answer holds — with one added boundary: AI proposes, people decide. Good collaboration is nearly invisible — no wrestling with the machine, everything simply falls into place.",
   rollingWords: ["EMPATHY", "CLARITY", "RHYTHM", "SYSTEM", "DELIGHT"],
   avatarPath: "images/avatar.jpg",
 }
@@ -86,7 +86,7 @@ export const galleryConfig: GalleryConfig = {
       location: "Shanghai",
       year: "2024",
       image: "images/cases/factory-ai-copilot.jpg",
-      subtitle: "AI recommendations that stand up to front-line scrutiny.",
+      subtitle: "Two problems, one human–machine contract.",
       meta: [
         { label: "Role", value: "UX Lead" },
         { label: "Client", value: "Leading EMS manufacturer" },
@@ -652,14 +652,14 @@ export const projectDetailConfig: ProjectDetailConfig = {
 export const copilotShowcaseConfig: CopilotShowcaseConfig = {
   sectionLabel: "Enterprise AI · Smart Manufacturing / Leading EMS manufacturer",
   title: "Manufacturing Copilot, running live",
-  caption: "Scroll to watch the AI triage alerts and draft explainable tuning advice — every recommendation shows its reasoning.",
+  caption: "Scroll to watch a vague question become a trustworthy human–machine collaboration.",
   scenes: [
-    "Alerts stream in and triage themselves by severity.",
-    "One tap on 'Resolve' — the copilot starts investigating.",
+    "The client's brief was wide open: where can GenAI help production?",
+    "A four-dimension screen picked the pilots — tuning, the most experience-dense task.",
     "Process curves, similar cases, material windows — pulled at once.",
     "Every recommendation shows its evidence, scope, and risks.",
     "Operators can push back — and get a verifiable answer.",
-    "The final call always stays with the operator.",
+    "Accept or reject, every call is logged and fed back — the decision stays human.",
   ],
   ctaLabel: "View Full Case Study",
   demoCtaLabel: "Try the Interactive Demo",
