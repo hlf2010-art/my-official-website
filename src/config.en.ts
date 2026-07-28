@@ -168,24 +168,28 @@ export const galleryConfig: GalleryConfig = {
       sections: [
         {
           label: "Background",
+          statement: "Rework's root cause was not execution — it was that requirements were never made clear.",
           paragraphs: [
             "The project grew out of a real pain point inside the internal production team: consultants' requests for slide reformatting, polishing, and rebuilding were often communicated unclearly — designers reworked decks again and again, and complaints followed.",
           ],
         },
         {
           label: "The Challenge",
+          statement: "Where the time went revealed the answer: the sink was never ideation, but repetitive execution.",
           paragraphs: [
             "I ran internal interviews and found the deeper pattern: the real time sink in presentation production was never ideation — it was the repetitive work of briefing, layout adjustment, screenshot reconstruction, and quality checks.",
           ],
         },
         {
           label: "The Users",
+          statement: "One tool must serve three audiences whose expectations of the same AI diverge by nature.",
           paragraphs: [
             "The research also surfaced the tool's real difficulty: it must serve three audiences with fundamentally different needs. Junior Associates simply want to polish a slide — whose direction and rough framing the PL has already set — into presentable quality, since hands-on slide writing and beautification are their daily work. Seasoned Consultants care about turning their own insights into a structured page quickly — which template for the page, which data-visualization form, how pages connect logically — to earn the PL's approval. And senior PLs (project leaders) and Principals, carrying revenue targets and resource-allocation power, weigh whether the narrative and angle are persuasive enough to win the client's buy-in and repeat business, answering to the partners' expectations. The three groups think from different altitudes, so their expectations of the same AI diverge by nature — the design must address each group's needs on its own terms, not hand down an averaged answer that serves no one well.",
           ],
         },
         {
           label: "Design Approach",
+          statement: "The AI takes on communication and execution; people keep judgment and the final call.",
           paragraphs: [
             "The first layer of AI intervention is the briefing itself: consultants simply pour in their existing thoughts and materials, and the AI proactively clarifies what is missing — who is this page for, what argument should it support, where is the data — turning a vague request into a structured brief both sides confirm. Unclear communication is the root of rework, so clarity happens before any work begins.",
             "Once the brief is confirmed, generation begins: the AI organizes the narrative argument-first, expanding the consultants' existing insights into a page that is clearly structured, logically rigorous, and content-rich — layout automatically aligned to the corporate template library, fully editable throughout. It doesn't finish the work for people; it lets them refine from an 80-point draft. Each group's needs are met here: for Associates, the AI takes over the foundational polish of layout and language; for Consultants, it recommends suitable single-page templates and data-visualization forms while untangling cross-page logic; for PLs and Principals, it lays out a clear narrative skeleton for them to sharpen the angle and persuasiveness.",
@@ -194,6 +198,7 @@ export const galleryConfig: GalleryConfig = {
         },
         {
           label: "Outcomes",
+          statement: "What shipped was not a tool, but a repeatable production capability.",
           paragraphs: [
             "I led the product concept, service model, and proof-of-concept (PoC) roadmap end to end. Its value lies in repeatability — design throughput and delivery consistency no longer depend on any individual's form on the day.",
           ],
@@ -230,24 +235,28 @@ export const galleryConfig: GalleryConfig = {
       sections: [
         {
           label: "Background",
+          statement: "The matching gap was two-sided: employers could not reach the talent, and seekers never heard back.",
           paragraphs: [
             "HireNow set out to fix matching efficiency in overseas tech hiring: employers abroad struggled to reach the right Chinese tech talent, and seekers' résumés vanished into silence.",
           ],
         },
         {
           label: "The Challenge",
+          statement: "A two-sided experience must hold on both ends at once — imbalance on one side starves the other.",
           paragraphs: [
             "A two-sided platform connects employers on one side and job seekers on the other. The hard part is that both experiences must hold at once — imbalance on one side starves the other of supply.",
           ],
         },
         {
           label: "The Users",
+          statement: "The two sides' anxieties are entirely different: employers don't need more résumés, and seekers don't need another channel.",
           paragraphs: [
             "The two sides carry entirely different anxieties. On the employer side are overseas hiring teams: screening is expensive, and candidates from China sit behind a natural layer of distance — they don't need more résumés, they need recommendations whose reasoning they can read. On the seeker side are Chinese tech professionals: applications vanish without a word, they don't know where they fall short, and the waiting has no echo — they don't need another channel, they need transparency and a sense of direction. The design must convince both sides at once.",
           ],
         },
         {
           label: "Design Approach",
+          statement: "Explainability buys the employer's trust; transparency buys the seeker's patience.",
           paragraphs: [
             "On the employer side, I designed around explainable matching: every candidate arrives with a match score and its reasoning. Employers can open a profile or reject with one tap — every rejection flows back to train the recommendation model. For the first time, the hiring funnel (invited / pending / not a fit) is visible in real time. On the seeker side, the goal was to make waiting transparent: a Skill Map radar shows people where they stand, HireNow auto-applies and tracks every application's state, and the career agent turns spray-and-pray into a directed conversation.",
             "Human judgment stays at the center of the system: the match score is the AI's confidence, not the AI's decision — every acceptance and rejection from employers defines the model's next round of recommendations.",
@@ -255,8 +264,9 @@ export const galleryConfig: GalleryConfig = {
         },
         {
           label: "Outcomes",
+          statement: "A two-sided experience built 0→1: employers dare to trust, seekers dare to wait.",
           paragraphs: [
-            "The core two-sided experience went from 0 to 1 on that foundation: employers could read the reasoning behind every recommendation, seekers could see the status of every application — employers dare to trust, seekers dare to wait.",
+            "The core two-sided experience went from 0 to 1 on that foundation: employers could read the reasoning behind every recommendation, seekers could see the status of every application.",
           ],
         },
         {
