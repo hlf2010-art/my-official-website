@@ -707,7 +707,7 @@ export default function BriefingInteractive() {
             display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10,
           }}>
             <div style={{ fontSize: 9, color: B.textLow, lineHeight: 1.7, letterSpacing: '0.06em' }}>
-              AI 起草 · 人做判断——回答澄清问题，在左侧确认关键页面<br />
+              AI 起草 · 人定稿——回答澄清问题，在左侧确认关键页面<br />
               高价值页面未经确认不会导出
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>

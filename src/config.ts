@@ -976,8 +976,8 @@ export const koraShowcaseConfig: CopilotShowcaseConfig = {
 
 export const interludeConfig: InterludeConfig = {
   kicker: "三个产品，一条线索",
-  lineA: "AI 出草稿，",
-  lineB: "人出答案。",
+  lineA: "AI 起草，",
+  lineB: "人定稿。",
 }
 
 export const chatConfig: ChatConfig = {

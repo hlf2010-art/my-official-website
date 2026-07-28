@@ -748,8 +748,8 @@ export const koraShowcaseConfig: CopilotShowcaseConfig = {
 
 export const interludeConfig: InterludeConfig = {
   kicker: "Three products, one thread",
-  lineA: "AI writes the draft. ",
-  lineB: "Humans make the call.",
+  lineA: "AI drafts. ",
+  lineB: "Humans finalize.",
 }
 
 export const chatConfig: ChatConfig = {
