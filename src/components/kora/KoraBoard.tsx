@@ -28,15 +28,17 @@ const easeBack = (t: number) => {
 };
 
 /* simulated cursor — glides to 「View Profile」 on card 1, clicks; then to
-   「Not a Fit」 on card 4, clicks; fades out before the seeker half */
+   「Not a Fit」 on card 4, clicks; fades out before the seeker half.
+   Positions are % of the board frame and track the card layout — cards are
+   stretched to equal rows and pin their actions to the bottom edge */
 const CURSOR_KEYS = [
   { p: 0.36, x: 90, y: 90, o: 0 },
-  { p: 0.4, x: 56, y: 56, o: 1 },
-  { p: 0.435, x: 40, y: 46, o: 1 },
-  { p: 0.47, x: 40, y: 46, o: 1 },
-  { p: 0.53, x: 62, y: 60, o: 1 },
-  { p: 0.565, x: 84, y: 76, o: 1 },
-  { p: 0.6, x: 84, y: 76, o: 1 },
+  { p: 0.4, x: 48, y: 60, o: 1 },
+  { p: 0.435, x: 24, y: 52, o: 1 },
+  { p: 0.47, x: 24, y: 52, o: 1 },
+  { p: 0.53, x: 52, y: 74, o: 1 },
+  { p: 0.565, x: 74, y: 93, o: 1 },
+  { p: 0.6, x: 74, y: 93, o: 1 },
   { p: 0.67, x: 70, y: 45, o: 0 },
   { p: 1.01, x: 70, y: 45, o: 0 },
 ];
@@ -139,9 +141,9 @@ export function MatchCard({ j, enter = 1 }: { j: MatchJob; enter?: number }) {
 /* ---------- candidate card ---------- */
 
 function CandidateCard({
-  c, index, p, pressed, swap,
+  c, index, p, pressed, swap, className,
 }: {
-  c: Candidate; index: number; p: number; pressed?: 'view' | 'reject'; swap?: boolean;
+  c: Candidate; index: number; p: number; pressed?: 'view' | 'reject'; swap?: boolean; className?: string;
 }) {
   /* swap cards enter on the replacement timeline instead of the opening stagger */
   const enterRaw = swap ? seg(p, 0.63, 0.7) : seg(p, 0.16 + index * 0.035, 0.25 + index * 0.035);
@@ -154,36 +156,37 @@ function CandidateCard({
   const score = Math.round(c.score * scoreP);
   return (
     <div
+      className={className ? `kora-cand-card ${className}` : 'kora-cand-card'}
       style={{
         ...glassLight,
         borderRadius: 14,
-        padding: '12px 14px',
+        padding: '15px 16px',
         opacity,
         transform: `translateY(${(1 - enterB) * 26}px) scale(${1 - rejected * 0.06})`,
         display: 'flex',
         flexDirection: 'column',
-        gap: 7,
+        gap: 9,
         minWidth: 0,
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        <Avatar photo={c.photo} initials={c.initials} tint={c.tint} size={34} />
+        <Avatar photo={c.photo} initials={c.initials} tint={c.tint} size={40} />
         <div style={{ minWidth: 0 }}>
-          <div style={{ fontSize: 13, fontWeight: 600, color: K.textHi, fontFamily: FONT, whiteSpace: 'nowrap' }}>{c.name}</div>
-          <div style={{ fontSize: 10, color: K.textLow, fontFamily: FONT }}>{c.loc} · Exp {c.exp}</div>
+          <div style={{ fontSize: 14, fontWeight: 600, color: K.textHi, fontFamily: FONT, whiteSpace: 'nowrap' }}>{c.name}</div>
+          <div style={{ fontSize: 11, color: K.textLow, fontFamily: FONT }}>{c.loc} · Exp {c.exp}</div>
         </div>
         <div style={{ marginLeft: 'auto', textAlign: 'right' }}>
-          <div style={{ fontSize: 21, fontWeight: 700, color: K.indigo, fontFamily: FONT, lineHeight: 1 }}>{score}%</div>
-          <div style={{ fontSize: 8, color: K.textLow, fontFamily: FONT, letterSpacing: '0.08em', marginTop: 2 }}>MATCH</div>
+          <div style={{ fontSize: 24, fontWeight: 700, color: K.indigo, fontFamily: FONT, lineHeight: 1 }}>{score}%</div>
+          <div style={{ fontSize: 8.5, color: K.textLow, fontFamily: FONT, letterSpacing: '0.08em', marginTop: 2 }}>MATCH</div>
         </div>
       </div>
-      <div className="kora-summary" style={{ fontSize: 10.5, color: K.textMid, fontFamily: FONT, lineHeight: 1.5 }}>{c.summary}</div>
+      <div className="kora-summary" style={{ fontSize: 11.5, color: K.textMid, fontFamily: FONT, lineHeight: 1.5 }}>{c.summary}</div>
       <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
         {c.tags.map((t) => (
           <span
             key={t}
             style={{
-              fontSize: 9, fontFamily: FONT, padding: '2px 8px', borderRadius: 8,
+              fontSize: 10, fontFamily: FONT, padding: '3px 9px', borderRadius: 8,
               color: K.indigoDeep, background: K.indigoDim, border: `1px solid rgba(79,70,229,0.16)`,
               whiteSpace: 'nowrap',
             }}
@@ -195,9 +198,9 @@ function CandidateCard({
       <div style={{ display: 'flex', gap: 8, marginTop: 'auto' }}>
         <span
           style={{
-            fontSize: 10.5, fontFamily: FONT, fontWeight: 600,
+            fontSize: 11.5, fontFamily: FONT, fontWeight: 600,
             color: '#FFFFFF', background: K.indigo,
-            borderRadius: 8, padding: '6px 12px',
+            borderRadius: 8, padding: '7px 14px',
             display: 'inline-flex', alignItems: 'center', gap: 4,
             transform: pressed === 'view' ? 'scale(0.96)' : 'scale(1)',
             filter: pressed === 'view' ? 'brightness(1.12)' : 'none',
@@ -209,9 +212,9 @@ function CandidateCard({
         </span>
         <span
           style={{
-            fontSize: 10.5, fontFamily: FONT,
+            fontSize: 11.5, fontFamily: FONT,
             color: K.textMid, background: 'transparent',
-            border: `1px solid ${K.border}`, borderRadius: 8, padding: '6px 12px',
+            border: `1px solid ${K.border}`, borderRadius: 8, padding: '7px 14px',
             transform: pressed === 'reject' ? 'scale(0.96)' : 'scale(1)',
             transition: `transform 0.24s ${EASE_EXPO}`,
             whiteSpace: 'nowrap',
@@ -333,7 +336,7 @@ export function RadarCard({ p }: { p: number }) {
 
       {/* body — radar shape left, precise axis values right */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: 1 }}>
-        <svg width="148" height="128" viewBox="0 0 200 170" style={{ flexShrink: 0 }}>
+        <svg className="kora-radar-viz" width="148" height="128" viewBox="0 0 200 170" style={{ flexShrink: 0 }}>
           {[1, 0.66, 0.33].map((f) => (
             <polygon key={f} points={ring(f)} fill="none" stroke={K.border} strokeWidth="1" />
           ))}
@@ -387,6 +390,9 @@ export function UploadCard({ p }: { p: number }) {
         background: K.card, border: `1px solid ${K.border}`, borderRadius: 14,
         padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 8,
         boxShadow: SH.two, minWidth: 0,
+        /* the card stretches with the seeker row — spread the drop zone and
+           file list instead of leaving a dead band at the bottom */
+        justifyContent: 'space-between',
       }}
     >
       <div style={{ fontSize: 11, color: K.textMid, fontFamily: FONT }}>Resume & Portfolio</div>
@@ -590,6 +596,7 @@ export default function KoraBoard({ progress = 1 }: { progress?: number }) {
   const screenB = seg(p, 0.72, 0.78);
   const toastP = seg(p, 0.63, 0.67) * (1 - seg(p, 0.7, 0.74));
   const bannerP = ease(seg(p, 0.835, 0.875));
+  const trackerP = ease(seg(p, 0.855, 0.895));
   /* cursor with inertia — trails its target and leans into the direction
      of travel, like a real hand moving a mouse */
   const curTarget = cursorAt(p);
@@ -610,7 +617,11 @@ export default function KoraBoard({ progress = 1 }: { progress?: number }) {
   const curTilt = Math.max(-12, Math.min(12, (curTarget.x - cur.x) * 1.4));
   const click1 = p >= 0.435 && p < 0.465;
   const click2 = p >= 0.565 && p < 0.59;
-  const stageH = isMobile ? 590 : 470;
+  /* stage height drives the board's total canvas height (windowbar 45 +
+     vertical padding 30 + border 2), which locks the StageFrame aspect ratio:
+     590/575 → 1120×667 desktop, 360×652 mobile — identical to the Copilot
+     and Briefing boards, so all three demos read as one family */
+  const stageH = isMobile ? 575 : 590;
   const navIcons = [Users, Briefcase, BarChart3];
   const seekerIcons = [RadarIcon, FileUp, MessageSquare];
 
@@ -647,7 +658,7 @@ export default function KoraBoard({ progress = 1 }: { progress?: number }) {
             HireNow · Job Seeker Dashboard
           </span>
         </span>
-        <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 10, color: K.textLow, letterSpacing: '0.08em' }}>
+        <span className="kora-live-badge" style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 10, color: K.textLow, letterSpacing: '0.08em' }}>
           <Sparkles size={11} color={K.indigo} /> AI Matching · Live
         </span>
       </div>
@@ -660,7 +671,10 @@ export default function KoraBoard({ progress = 1 }: { progress?: number }) {
             width: 168, flexShrink: 0, padding: '20px 14px',
             background: `linear-gradient(180deg, ${K.nav}, ${K.navDeep})`,
             display: 'flex', flexDirection: 'column',
-            minHeight: stageH + 60,
+            /* matches the main stage column's padded height exactly — the
+               taller +60 legacy value used to set the board's height and
+               leave a dead band below the stage */
+            minHeight: stageH + 30,
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', marginBottom: 26 }}>
@@ -753,23 +767,29 @@ export default function KoraBoard({ progress = 1 }: { progress?: number }) {
                 </div>
               </div>
 
-              {/* candidate grid */}
+              {/* candidate grid — flexes to fill the stage; rows share the
+                  height equally and cards pin their actions to the bottom,
+                  so the layout stays balanced at any stage height */}
               <div
                 className="kora-grid"
                 style={{
                   display: 'grid',
                   gridTemplateColumns: 'repeat(2, 1fr)',
+                  gridTemplateRows: 'repeat(2, 1fr)',
                   gap: 12,
+                  flex: 1,
+                  minHeight: 0,
                 }}
               >
                 {CANDIDATES.map((c, i) =>
                   c.id === 'c4' ? (
-                    /* c4 and its replacement share one grid area — crossfade, no height jump */
-                    <div key="c4" style={{ display: 'grid' }}>
-                      <div style={{ gridArea: '1 / 1' }}>
+                    /* c4 and its replacement share one grid area — crossfade, no height jump.
+                       1fr track: the stacked area fills the row like every other card */
+                    <div key="c4" style={{ display: 'grid', gridTemplateRows: '1fr' }}>
+                      <div style={{ gridArea: '1 / 1', display: 'grid' }}>
                         <CandidateCard c={c} index={i} p={p} pressed={click2 ? 'reject' : undefined} />
                       </div>
-                      <div style={{ gridArea: '1 / 1' }}>
+                      <div style={{ gridArea: '1 / 1', display: 'grid' }}>
                         <CandidateCard c={REPLACEMENT} index={i} p={p} swap />
                       </div>
                     </div>
@@ -780,6 +800,7 @@ export default function KoraBoard({ progress = 1 }: { progress?: number }) {
                       index={i}
                       p={p}
                       pressed={c.id === 'c1' && click1 ? 'view' : undefined}
+                      className={c.id === 'c3' ? 'kora-cand-opt' : undefined}
                     />
                   )
                 )}
@@ -817,30 +838,43 @@ export default function KoraBoard({ progress = 1 }: { progress?: number }) {
                 display: 'flex', flexDirection: 'column', gap: 10,
               }}
             >
-              <div className="kora-seeker-row" style={{ display: 'flex', gap: 12 }}>
+              {/* seeker row flexes to absorb the stage's slack, so the
+                  Skill Map never leaves a void before the banner and
+                  tracker rows join */}
+              <div className="kora-seeker-row" style={{ display: 'flex', gap: 12, flex: 1, minHeight: 0 }}>
                 <RadarCard p={p} />
                 <UploadCard p={p} />
               </div>
 
-              {bannerP > 0.001 && (
+              {/* desktop: both blocks collapse to a 0-height grid track until
+                  their beat — the fractional fr track self-sizes to the content
+                  and follows the eased progress frame-by-frame, so the seeker
+                  row owns the wide stage until they enter (no dead band below
+                  the cards, no mount-time jump mid-choreography).
+                  mobile: keep them mounted — the single hero card fills well on
+                  its own, and stretching it vertically read as sparse */}
+              <div aria-hidden={bannerP <= 0.001} style={{ display: 'grid', gridTemplateRows: isMobile ? '1fr' : `${Math.max(bannerP, 0.001)}fr` }}>
                 <div
                   style={{
+                    minHeight: 0, overflow: 'hidden',
                     display: 'flex', alignItems: 'center', gap: 10,
                     background: `linear-gradient(90deg, ${K.indigo}, ${K.purple})`,
                     borderRadius: 12, padding: '10px 14px',
-                    opacity: bannerP, transform: `translateY(${(1 - bannerP) * 16}px)`,
+                    opacity: bannerP,
                     boxShadow: SH.indigo,
                   }}
                 >
                   <Sparkles size={14} color="#fff" style={{ flexShrink: 0 }} />
                   <span style={{ fontSize: 11.5, fontWeight: 600, color: '#fff', fontFamily: FONT }}>{BANNER}</span>
                 </div>
-              )}
+              </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                {TRACKER.map((r, i) => (
-                  <TrackerRow key={r.title} r={r} enter={ease(seg(p, 0.86 + i * 0.03, 0.9 + i * 0.03))} />
-                ))}
+              <div style={{ display: 'grid', gridTemplateRows: isMobile ? '1fr' : `${Math.max(trackerP, 0.001)}fr` }}>
+                <div style={{ minHeight: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  {TRACKER.map((r, i) => (
+                    <TrackerRow key={r.title} r={r} enter={ease(seg(p, 0.86 + i * 0.03, 0.9 + i * 0.03))} />
+                  ))}
+                </div>
               </div>
 
               <ChatSheet p={p} />
@@ -852,8 +886,8 @@ export default function KoraBoard({ progress = 1 }: { progress?: number }) {
       {/* click ripples — desktop only */}
       {!isMobile &&
         [
-          { r: seg(p, 0.435, 0.48), x: 40, y: 46 },
-          { r: seg(p, 0.565, 0.61), x: 84, y: 76 },
+          { r: seg(p, 0.435, 0.48), x: 24, y: 52 },
+          { r: seg(p, 0.565, 0.61), x: 74, y: 93 },
         ].map(
           (rip, i) =>
             rip.r > 0 &&
@@ -901,15 +935,28 @@ export default function KoraBoard({ progress = 1 }: { progress?: number }) {
         /* tier switch matches useIsMobile (768) so the StageFrame canvas,
            JS branches, and CSS rules always agree on the layout mode */
         @media (max-width: 767px) {
-          .kora-nav { display: none; }
-          .kora-grid { grid-template-columns: 1fr !important; gap: 8px !important; }
+          /* !important required: the sidebar carries inline display:flex,
+             which silently defeats a plain CSS display:none on phones */
+          .kora-nav { display: none !important; }
+          .kora-grid { grid-template-columns: 1fr !important; grid-template-rows: repeat(3, 1fr) !important; gap: 8px !important; }
+          /* the third card bows out on phones (mirrors the Copilot board
+             hiding secondary alerts) — four full-height cards overflowed
+             the stage and clipped the reject/replace beat entirely */
+          .kora-cand-opt { display: none !important; }
+          .kora-cand-card { padding: 10px 12px !important; gap: 5px !important; }
           .kora-summary { display: none; }
           .kora-topbar { flex-direction: column; align-items: stretch !important; gap: 8px !important; }
           .kora-topbar > div:last-child { margin-left: 0 !important; min-width: 0 !important; }
           .kora-seeker-row { flex-direction: column; }
           .kora-upload-card { display: none !important; }
+          /* upload card bows out on phones, so the radar becomes the hero —
+             scale the viz up to hold the bigger card (scoped class: a bare
+             svg selector would also inflate the header's Sparkles icon) */
+          .kora-radar-viz { width: 178px !important; height: 152px !important; }
           .kora-drawer { width: 78% !important; }
           .kora-track-time { display: none; }
+          /* the longer "Job Seeker Dashboard" title would collide with this badge */
+          .kora-live-badge { display: none !important; }
         }
       `}</style>
     </div>

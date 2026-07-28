@@ -409,25 +409,45 @@ export default function HeroField({ revealed = true }: { revealed?: boolean }) {
                 >
                   <span
                     style={{
-                      letterSpacing: '0.22em',
-                      color: 'rgba(242,237,228,0.42)',
+                      fontSize: '0.82em',
+                      letterSpacing: '0.24em',
+                      color: 'rgba(242,237,228,0.38)',
                       textTransform: 'uppercase',
                     }}
                   >
                     {heroConfig.credsLabel}
                   </span>
-                  <span aria-hidden style={{ margin: '0 10px', color: 'rgba(242,237,228,0.28)' }}>
+                  <span aria-hidden style={{ margin: '0 10px', color: 'rgba(242,237,228,0.24)' }}>
                     ·
                   </span>
-                  {/* names wrap as one unit — never break a cert name mid-line */}
-                  <span style={{ display: 'inline-block' }}>{heroConfig.creds.join(' / ')}</span>
+                  {/* names wrap as one unit — never break a cert name mid-line.
+                      Weight 400 keeps small eyebrow text legible; names sit a
+                      step brighter than the label so the hierarchy reads:
+                      muted label → readable evidence. */}
+                  <span
+                    style={{
+                      display: 'inline-block',
+                      fontWeight: 400,
+                      letterSpacing: '0.05em',
+                      color: 'rgba(242,237,228,0.8)',
+                    }}
+                  >
+                    {heroConfig.creds.join(' / ')}
+                  </span>
                 </p>
               )}
             </div>
           )}
 
           {heroConfig.ctaText && (
-            <div ref={ctaWrapRef} style={{ marginLeft: isMobile ? 0 : '60px' }}>
+            /* Mobile: with the scroll hint gone, the action cluster anchors
+             * the lower third — a beat of air after the credentials, and the
+             * buttons land in the thumb zone. Desktop keeps its centered
+             * rhythm untouched. */
+            <div
+              ref={ctaWrapRef}
+              style={{ marginLeft: isMobile ? 0 : '60px', marginTop: isMobile ? '3.5vh' : 0 }}
+            >
               <Magnetic strength={9} radius={80}>
                 <button
                   className="font-sans-body cta-btn"

@@ -18,7 +18,7 @@ const LIVE_DEMO_IDS = ['manufacturing-copilot', 'briefing-agent', 'nora-hiring']
 
 export default function ImmersiveGallery({ onSelect }: Props) {
   const { galleryConfig } = useConfigs();
-  const textShadow = '0 2px 24px rgba(0,0,0,0.45)';
+  const textShadow = '0 2px 24px rgba(14,11,8,0.5)';
   const PROJECTS = galleryConfig.projects;
   const archiveProjects = PROJECTS.filter((p) => !LIVE_DEMO_IDS.includes(p.id));
   const [hoveredId, setHoveredId] = useState<string | null>(null);
@@ -62,7 +62,7 @@ export default function ImmersiveGallery({ onSelect }: Props) {
           style={{
             fontSize: 'var(--fs-eyebrow)',
             letterSpacing: '0.25em',
-            color: 'rgba(255,255,255,0.55)',
+            color: 'rgba(242,237,228,0.6)',
             textTransform: 'uppercase',
             marginBottom: 16,
             textShadow,
@@ -75,8 +75,8 @@ export default function ImmersiveGallery({ onSelect }: Props) {
           style={{
             fontSize: 'clamp(28px, 4vw, 48px)',
             fontWeight: 300,
-            color: '#ffffff',
-            letterSpacing: '0.05em',
+            color: '#F2EDE4',
+            letterSpacing: '0.015em',
             lineHeight: 1.2,
             margin: 0,
             textShadow,
@@ -109,7 +109,7 @@ export default function ImmersiveGallery({ onSelect }: Props) {
             style={{
               fontSize: 'var(--fs-eyebrow)',
               letterSpacing: '0.25em',
-              color: 'rgba(255,255,255,0.55)',
+              color: 'rgba(242,237,228,0.6)',
               textTransform: 'uppercase',
               marginBottom: 14,
               textShadow,
@@ -122,8 +122,8 @@ export default function ImmersiveGallery({ onSelect }: Props) {
             style={{
               fontSize: 'clamp(22px, 3vw, 36px)',
               fontWeight: 300,
-              color: '#ffffff',
-              letterSpacing: '0.05em',
+              color: '#F2EDE4',
+              letterSpacing: '0.015em',
               lineHeight: 1.2,
               margin: 0,
               textShadow,
@@ -153,10 +153,10 @@ export default function ImmersiveGallery({ onSelect }: Props) {
                   justifyContent: 'space-between',
                   gap: isMobile ? 6 : 24,
                   padding: isMobile ? '18px 0' : '26px 0',
-                  borderTop: i === 0 ? '1px solid rgba(255,255,255,0.14)' : 'none',
-                  borderBottom: '1px solid rgba(255,255,255,0.14)',
+                  borderTop: i === 0 ? '1px solid rgba(242,237,228,0.14)' : 'none',
+                  borderBottom: '1px solid rgba(242,237,228,0.14)',
                   cursor: 'pointer',
-                  background: hovered ? 'rgba(255,255,255,0.03)' : 'transparent',
+                  background: hovered ? 'rgba(242,237,228,0.05)' : 'transparent',
                   transition: 'background 0.4s cubic-bezier(0.22,1,0.36,1)',
                 }}
               >
@@ -166,8 +166,8 @@ export default function ImmersiveGallery({ onSelect }: Props) {
                     style={{
                       fontSize: isMobile ? 18 : 22,
                       fontWeight: 300,
-                      color: '#ffffff',
-                      letterSpacing: '0.06em',
+                      color: '#F2EDE4',
+                      letterSpacing: '0.015em',
                       margin: 0,
                       textShadow,
                       transform: hovered ? 'translateX(6px)' : 'translateX(0)',
@@ -181,7 +181,7 @@ export default function ImmersiveGallery({ onSelect }: Props) {
                     style={{
                       fontSize: 12,
                       fontWeight: 300,
-                      color: 'rgba(255,255,255,0.72)',
+                      color: 'rgba(242,237,228,0.8)',
                       letterSpacing: '0.04em',
                       textShadow,
                     }}
@@ -202,7 +202,7 @@ export default function ImmersiveGallery({ onSelect }: Props) {
                     style={{
                       fontSize: 11,
                       fontWeight: 300,
-                      color: 'rgba(255,255,255,0.5)',
+                      color: 'rgba(242,237,228,0.52)',
                       letterSpacing: '0.08em',
                       textShadow,
                     }}

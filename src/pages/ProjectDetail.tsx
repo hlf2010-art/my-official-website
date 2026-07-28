@@ -9,6 +9,8 @@ import KoraInteractive from '../components/kora/KoraInteractive';
 import KoraBoard from '../components/kora/KoraBoard';
 import BriefingInteractive from '../components/briefing/BriefingInteractive';
 import BriefingBoard from '../components/briefing/BriefingBoard';
+import DramaInteractive from '../components/drama/DramaInteractive';
+import DramaBoard from '../components/drama/DramaBoard';
 import CaseFigure from '../components/figures/CaseFigures';
 import ChapterNav from '../components/ChapterNav';
 import type { Chapter } from '../components/ChapterNav';
@@ -52,7 +54,9 @@ export default function ProjectDetail({ project, onBack }: Props) {
         ? { label: projectDetailConfig.koraDemoLabel, node: <KoraInteractive />, poster: <KoraBoard progress={1} /> }
         : project.id === 'briefing-agent'
           ? { label: projectDetailConfig.briefingDemoLabel, node: <BriefingInteractive />, poster: <BriefingBoard progress={1} /> }
-          : null;
+          : project.id === 'ai-short-drama'
+            ? { label: projectDetailConfig.dramaDemoLabel, node: <DramaInteractive />, poster: <DramaBoard progress={1} /> }
+            : null;
 
   /* Chapter anchors for the quick nav: hero → live demo (when staged) →
    * each section → design decisions → the next-case coda. */
@@ -589,13 +593,8 @@ export default function ProjectDetail({ project, onBack }: Props) {
                 </div>
               </div>
               <div style={{ gridColumn: isMobile ? 'auto' : '4 / 10' }}>
-                {isMobile && (
-                  <div style={{ maxWidth: 300, marginBottom: 22 }}>
-                    <CaseFigure projectId={project.id} sectionIndex={i} caption={section.label} />
-                  </div>
-                )}
                 {section.statement && (
-                  <div style={{ display: 'flex', gap: 14, marginBottom: '2em', maxWidth: '58ch' }}>
+                  <div style={{ display: 'flex', gap: 14, maxWidth: '58ch' }}>
                     <div
                       aria-hidden="true"
                       style={{
@@ -622,6 +621,21 @@ export default function ProjectDetail({ project, onBack }: Props) {
                     </p>
                   </div>
                 )}
+              </div>
+              {/* Animated figure — between the statement and the body copy,
+                  spanning wider than the reading column so it reads as a
+                  stage, not a sidebar ornament */}
+              <div
+                style={{
+                  gridColumn: isMobile ? 'auto' : '4 / 13',
+                  marginTop: isMobile ? 26 : '3.4vh',
+                  marginBottom: isMobile ? 26 : '3.4vh',
+                  maxWidth: isMobile ? 340 : undefined,
+                }}
+              >
+                <CaseFigure projectId={project.id} sectionIndex={i} caption={section.label} />
+              </div>
+              <div style={{ gridColumn: isMobile ? 'auto' : '4 / 10' }}>
                 {section.paragraphs.map((p, idx) => (
                   <p
                     key={idx}
@@ -640,11 +654,6 @@ export default function ProjectDetail({ project, onBack }: Props) {
                   </p>
                 ))}
               </div>
-              {!isMobile && (
-                <div style={{ gridColumn: '10 / 13', alignSelf: 'start' }}>
-                  <CaseFigure projectId={project.id} sectionIndex={i} caption={section.label} />
-                </div>
-              )}
             </section>
           )
         )}

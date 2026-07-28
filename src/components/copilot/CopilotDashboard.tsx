@@ -30,13 +30,23 @@ const CURSOR_KEYS = [
   { p: 1.01, x: 78, y: 68, o: 0 },
 ];
 
-function cursorAt(p: number) {
+/* first-click target — measured from the real 「去解決」 button at runtime
+   (percentages alone drift with layout); this is only the pre-measure fallback */
+const SOLVE_FALLBACK = { x: 56, y: 36 };
+
+function cursorAt(p: number, anchor?: { x: number; y: number } | null) {
+  const tgt = anchor ?? SOLVE_FALLBACK;
   for (let i = 0; i < CURSOR_KEYS.length - 1; i++) {
     const a = CURSOR_KEYS[i];
     const b = CURSOR_KEYS[i + 1];
+    /* click point on 「去解決」 tracks the measured button, not the keyframe */
+    const ax = a.x === 58 && a.y === 55 ? tgt.x : a.x;
+    const ay = a.x === 58 && a.y === 55 ? tgt.y : a.y;
+    const bx = b.x === 58 && b.y === 55 ? tgt.x : b.x;
+    const by = b.x === 58 && b.y === 55 ? tgt.y : b.y;
     if (p <= b.p) {
       const t = ease(clamp01((p - a.p) / (b.p - a.p)));
-      return { x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), o: lerp(a.o, b.o, t) };
+      return { x: lerp(ax, bx, t), y: lerp(ay, by, t), o: lerp(a.o, b.o, t) };
     }
   }
   return CURSOR_KEYS[CURSOR_KEYS.length - 1];
@@ -227,10 +237,12 @@ function QueueHead({
    not the queue. */
 
 function AlertRow({
-  alert, appear, interactive, solved = false, onSolve, spotlight = 0, className,
+  alert, appear, interactive, solved = false, onSolve, spotlight = 0, className, actionRef,
 }: {
   alert: RiskAlert; appear: number; interactive: boolean; solved?: boolean;
   onSolve?: (a: RiskAlert) => void; spotlight?: number; className?: string;
+  /* lets the showcase measure the real 「去解決」 position for the cursor */
+  actionRef?: React.Ref<HTMLButtonElement>;
 }) {
   const [hover, setHover] = useState(false);
   const lc = levelColor(alert.level);
@@ -295,6 +307,7 @@ function AlertRow({
         }}
       >
         <button
+          ref={actionRef}
           onClick={() => interactive && onSolve?.(alert)}
           style={{
             fontSize: 11, fontFamily: FONT, color: C.danger, flexShrink: 0,
@@ -565,6 +578,36 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
   const timerRef = useRef<number | null>(null);
   const thinkTimerRef = useRef<number | null>(null);
 
+  /* showcase cursor target — measure the real first 「去解決」 button so the
+     simulated click lands on row 1 regardless of layout/window size */
+  const boardRef = useRef<HTMLDivElement>(null);
+  const firstSolveRef = useRef<HTMLButtonElement>(null);
+  const [solveAnchor, setSolveAnchor] = useState<{ x: number; y: number } | null>(null);
+
+  useEffect(() => {
+    if (interactive) return;
+    const measure = () => {
+      const btn = firstSolveRef.current;
+      const board = boardRef.current;
+      if (!btn || !board) return;
+      const b = btn.getBoundingClientRect();
+      const c = board.getBoundingClientRect();
+      if (c.width === 0 || c.height === 0) return;
+      setSolveAnchor({
+        x: ((b.left + b.width / 2 - c.left) / c.width) * 100,
+        y: ((b.top + b.height / 2 - c.top) / c.height) * 100,
+      });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    if (boardRef.current) ro.observe(boardRef.current);
+    window.addEventListener('resize', measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [interactive]);
+
   /* scripted conversation choreography — full multi-round resolution story:
      spotlight → user asks → analysis steps tick off → diagnosis → params
      stagger → evidence → operator pushback (typed + sent, just like the
@@ -779,6 +822,7 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
   return (
     <StageFrame>
     <div
+      ref={boardRef}
       style={{
         position: 'relative',
         fontFamily: FONT,
@@ -801,10 +845,10 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
         {['#E5484D', '#E8C35A', '#2FD4A7'].map((c) => (
           <span key={c} style={{ width: 10, height: 10, borderRadius: 5, background: c, opacity: 0.85 }} />
         ))}
-        <span style={{ marginLeft: 10, fontSize: 11, color: C.textMid, letterSpacing: '0.08em' }}>
-          成型智能調參 AI Copilot · 量產調參工作台
+        <span className="copilot-brand" style={{ marginLeft: 10, fontSize: 11, color: C.textMid, letterSpacing: '0.08em' }}>
+          成型智能調參 AI Copilot<span className="copilot-brand-cap"> · 量產調參工作台</span>
         </span>
-        <span style={{ marginLeft: 'auto', fontSize: 10, color: C.textLow, letterSpacing: '0.08em' }}>
+        <span className="copilot-systime-board" style={{ marginLeft: 'auto', fontSize: 10, color: C.textLow, letterSpacing: '0.08em' }}>
           系統時間：2023-12-22, 15:22
         </span>
       </div>
@@ -865,6 +909,7 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
                 interactive={false}
                 solved={a.id === 'a1' && doneP > 0.25}
                 spotlight={a.id === 'a1' ? spotP : 0}
+                actionRef={i === 0 ? firstSolveRef : undefined}
               />
             ))}
           </AlertList>
@@ -961,7 +1006,7 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
           where the stacked layout makes absolute positions unreliable */}
       {!interactive && !isMobile &&
         [
-          { r: seg(p, 0.405, 0.448), x: 58, y: 55 },
+          { r: seg(p, 0.405, 0.448), ...(solveAnchor ?? SOLVE_FALLBACK) },
           { r: seg(p, 0.952, 0.99), x: 70, y: 84 },
         ].map(
           (rip, i) =>
@@ -982,7 +1027,7 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
         )}
       {!interactive && !isMobile &&
         (() => {
-          const cur = cursorAt(p);
+          const cur = cursorAt(p, solveAnchor);
           const clicking = (p >= 0.405 && p < 0.43) || (p >= 0.952 && p < 0.964);
           return cur.o > 0.01 ? (
             <div
@@ -1036,6 +1081,10 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
             border-top: 1px solid rgba(255,255,255,0.07);
             height: 430px;
           }
+          /* narrow canvases: drop the bar's suffix + clock so the brand
+             never clips against the frame edge */
+          .copilot-brand-cap { display: none; }
+          .copilot-systime-board { display: none; }
         }
       `}</style>
     </div>
@@ -1071,7 +1120,7 @@ function wbStepIndex(status: WbState['status']) {
 
 function wbTaskText(wb: WbState) {
   switch (wb.status) {
-    case 'idle': return '從左側選擇一條預警，開始排查';
+    case 'idle': return '選擇一條預警，開始排查';
     case 'investigating': return `排查中 · 機臺 ${wb.alert?.machine ?? ''}`;
     case 'proposed': return '方案已生成 · 等待您的決策';
     case 'accepted': return '已採納 · 進入發送記錄';
@@ -1128,8 +1177,8 @@ function InteractiveCopilot({
         {['#E5484D', '#E8C35A', '#2FD4A7'].map((c) => (
           <span key={c} style={{ width: 10, height: 10, borderRadius: 5, background: c, opacity: 0.85 }} />
         ))}
-        <span style={{ marginLeft: 10, fontSize: 11, color: C.textMid, letterSpacing: '0.08em' }}>
-          成型智能調參 AI Copilot · 量產調參工作台
+        <span className="copilot-brand" style={{ marginLeft: 10, fontSize: 11, color: C.textMid, letterSpacing: '0.08em' }}>
+          成型智能調參 AI Copilot<span className="copilot-brand-cap"> · 量產調參工作台</span>
         </span>
         <span className="copilot-systime" style={{ marginLeft: 'auto', fontSize: 10, color: C.textLow, letterSpacing: '0.08em' }}>
           系統時間：2023-12-22, 15:22
@@ -1442,7 +1491,7 @@ function InteractiveCopilot({
                     您好，我是成型智能調參 AI 助手
                   </div>
                   <div style={{ fontSize: 12, color: C.textMid, marginTop: 8, lineHeight: 1.8 }}>
-                    描述調參需求，或點擊左側預警消息的「去解決」——我會排查並給出可解釋的調參方案，最終決策權始終在您手上。
+                    描述調參需求，或點擊預警消息的「去解決」——我會排查並給出可解釋的調參方案，最終決策權始終在您手上。
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -1485,7 +1534,7 @@ function InteractiveCopilot({
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && onSend()}
-                placeholder="描述調參需求，或點擊左側預警消息…"
+                placeholder="描述調參需求，或點擊預警消息…"
                 style={{
                   flex: 1, background: 'transparent', border: 'none', outline: 'none',
                   color: C.textHi, fontSize: 12.5, fontFamily: FONT, minWidth: 0,
@@ -1549,6 +1598,20 @@ function InteractiveCopilot({
           .copilot-agent-scroll { max-height: 46vh; }
           .copilot-wb { order: 2; max-height: 58vh !important; }
           .copilot-systime { display: none; }
+        }
+        /* reserve clearance for the detail page's floating collapse pill
+           (absolute, top:10 right:10, ~95px CN / ~135px EN) so the clock
+           is never covered */
+        @media (min-width: 861px) {
+          .copilot-systime { margin-right: 148px; }
+        }
+        @media (max-width: 767px) {
+          .copilot-brand-cap { display: none; }
+        }
+        @media (max-width: 520px) {
+          /* leave the bar to the traffic lights so nothing slides under
+             the floating collapse pill */
+          .copilot-brand { display: none; }
         }
       `}</style>
     </div>

@@ -130,8 +130,8 @@ export default function PhilosophyCarousel() {
                   height: isMobile ? '64px' : '80px',
                   borderRadius: '50%',
                   objectFit: 'cover',
-                  border: '1px solid rgba(255,255,255,0.35)',
-                  boxShadow: '0 4px 24px rgba(0,0,0,0.45)',
+                  border: '1px solid rgba(242,237,228,0.35)',
+                  boxShadow: '0 4px 24px rgba(14,11,8,0.5)',
                   marginBottom: '28px',
                 }}
               />
@@ -142,10 +142,10 @@ export default function PhilosophyCarousel() {
                 style={{
                   fontSize: 'var(--fs-eyebrow)',
                   letterSpacing: '0.25em',
-                  color: 'rgba(255,255,255,0.7)',
+                  color: 'rgba(242,237,228,0.8)',
                   textTransform: 'uppercase',
                   marginBottom: '24px',
-                  textShadow: '0 2px 24px rgba(0,0,0,0.45)',
+                  textShadow: '0 2px 24px rgba(14,11,8,0.5)',
                 }}
               >
                 {philosophyConfig.eyebrow}
@@ -157,10 +157,11 @@ export default function PhilosophyCarousel() {
                 style={{
                   fontSize: 'clamp(28px, 2.5vw, 42px)',
                   fontWeight: 300,
-                  lineHeight: 1.35,
-                  color: '#ffffff',
+                  lineHeight: 1.24,
+                  letterSpacing: '0.015em',
+                  color: '#F2EDE4',
                   marginBottom: '28px',
-                  textShadow: '0 2px 24px rgba(0,0,0,0.45)',
+                  textShadow: '0 2px 24px rgba(14,11,8,0.5)',
                 }}
               >
                 {philosophyConfig.title}
@@ -172,9 +173,9 @@ export default function PhilosophyCarousel() {
                 style={{
                   fontSize: 'var(--fs-body)',
                   lineHeight: 2,
-                  color: 'rgba(255,255,255,0.85)',
+                  color: 'rgba(242,237,228,0.8)',
                   fontWeight: 400,
-                  textShadow: '0 2px 24px rgba(0,0,0,0.45)',
+                  textShadow: '0 2px 24px rgba(14,11,8,0.5)',
                 }}
               >
                 {philosophyConfig.body}
@@ -237,11 +238,11 @@ export default function PhilosophyCarousel() {
                         fontFamily: "'Cormorant Garamond', 'Noto Serif SC', Georgia, serif",
                         fontSize: 'clamp(42px, 8vw, 100px)',
                         fontWeight: 300,
-                        color: '#ffffff',
+                        color: '#F2EDE4',
                         letterSpacing: '0.06em',
                         lineHeight: 1.1,
                         willChange: 'transform',
-                        textShadow: '0 2px 30px rgba(0,0,0,0.55)',
+                        textShadow: '0 2px 30px rgba(14,11,8,0.55)',
                       }}
                     >
                       {word}

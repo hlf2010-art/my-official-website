@@ -125,17 +125,26 @@ export default function Footer() {
               borderBottom: '1px solid rgba(242,237,228,0.06)',
             }}
           >
-            {footerConfig.columns.map((col) => (
+            {footerConfig.columns.map((col) => {
+              /* certification column follows the hero creds hierarchy:
+                 muted eyebrow heading → slightly brighter, letter-spaced
+                 names. Other columns keep the default footer rhythm. */
+              const isCertCol = /认证|certificat/i.test(col.heading);
+              const headingStyle: React.CSSProperties = {
+                fontSize: '11px',
+                letterSpacing: '0.25em',
+                color: isCertCol ? 'rgba(242,237,228,0.38)' : 'rgba(242,237,228,0.52)',
+                textTransform: 'uppercase',
+                marginBottom: '16px',
+              };
+              const entryStyle: React.CSSProperties = isCertCol
+                ? { fontSize: '14px', fontWeight: 400, letterSpacing: '0.05em', opacity: 0.75 }
+                : { fontSize: '15px', opacity: 0.6 };
+              return (
               <div key={col.heading}>
                 <p
                   className="font-sans-body"
-                  style={{
-                    fontSize: '11px',
-                    letterSpacing: '0.25em',
-                    color: 'rgba(242,237,228,0.52)',
-                    textTransform: 'uppercase',
-                    marginBottom: '16px',
-                  }}
+                  style={headingStyle}
                 >
                   {col.heading}
                 </p>
@@ -150,20 +159,19 @@ export default function Footer() {
                         className="footer-entry"
                         style={{
                           color: '#F2EDE4',
-                          opacity: 0.6,
-                          fontSize: '15px',
                           textDecoration: 'none',
                           lineHeight: 1.8,
                           transition: 'opacity 0.4s',
                           display: 'inline-flex',
                           alignItems: 'center',
                           gap: '9px',
+                          ...entryStyle,
                         }}
                         onMouseEnter={(e) => {
                           (e.currentTarget as HTMLElement).style.opacity = '1';
                         }}
                         onMouseLeave={(e) => {
-                          (e.currentTarget as HTMLElement).style.opacity = '0.6';
+                          (e.currentTarget as HTMLElement).style.opacity = String(entryStyle.opacity ?? 0.6);
                         }}
                       >
                         {EntryIcon && (
@@ -177,13 +185,12 @@ export default function Footer() {
                         className="footer-entry"
                         style={{
                           color: '#F2EDE4',
-                          opacity: 0.6,
-                          fontSize: '15px',
                           lineHeight: 1.8,
                           whiteSpace: 'pre-line',
                           display: isMultiLine ? 'block' : 'inline-flex',
                           alignItems: 'center',
                           gap: '9px',
+                          ...entryStyle,
                         }}
                       >
                         {EntryIcon && !isMultiLine && (
@@ -199,7 +206,8 @@ export default function Footer() {
                   })}
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         )}
 

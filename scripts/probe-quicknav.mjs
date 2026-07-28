@@ -106,6 +106,23 @@ async function main() {
   const r2 = await send('Page.captureScreenshot', { format: 'png' });
   writeFileSync(join(OUT, 'probe-detail.png'), Buffer.from(r2.result.data, 'base64'));
   console.log('saved probe-detail.png');
+
+  /* ——— Mobile emulation: open the nora-hiring case directly ——— */
+  await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+  await send('Page.navigate', { url: BASE });
+  await sleep(9500);
+  await evalJs(`window.__errs = [];
+    window.addEventListener('error', (e) => __errs.push('ERR: ' + e.message));
+    window.addEventListener('unhandledrejection', (e) => __errs.push('REJ: ' + String(e.reason && e.reason.stack || e.reason).slice(0,400)));
+    'hooked'`);
+  await evalJs(`window.dispatchEvent(new CustomEvent("linfeng-open-project",{detail:"nora-hiring"}));`);
+  await sleep(5000);
+  console.log('mobile errors:', await evalJs(`window.__errs.join('\\n') || 'none'`));
+  console.log('mobile pd-top:', await evalJs(`!!document.getElementById('pd-top')`));
+  console.log('mobile pill:', await evalJs(`[...document.querySelectorAll('button')].filter(b=>/章节|Chapters/.test(b.textContent||'')).length`));
+  const r3 = await send('Page.captureScreenshot', { format: 'png' });
+  writeFileSync(join(OUT, 'probe-mobile-detail.png'), Buffer.from(r3.result.data, 'base64'));
+  console.log('saved probe-mobile-detail.png');
   ws.close();
 }
 

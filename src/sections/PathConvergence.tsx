@@ -56,7 +56,7 @@ export default function PathConvergence() {
     return () => ctx.revert();
   }, [reduced]);
 
-  const textShadow = '0 2px 24px rgba(0,0,0,0.45)';
+  const textShadow = '0 2px 24px rgba(14,11,8,0.5)';
   const indentStep = isMobile ? 0 : 56;
 
   return (
@@ -78,7 +78,7 @@ export default function PathConvergence() {
             style={{
               fontSize: 'var(--fs-eyebrow)',
               letterSpacing: '0.2em',
-              color: 'rgba(255,255,255,0.6)',
+              color: 'rgba(242,237,228,0.6)',
               textTransform: 'uppercase',
               margin: 0,
               marginBottom: 22,
@@ -92,9 +92,9 @@ export default function PathConvergence() {
             style={{
               fontSize: 'clamp(30px, 3.4vw, 48px)',
               fontWeight: 300,
-              letterSpacing: '0.05em',
+              letterSpacing: '0.015em',
               lineHeight: 1.25,
-              color: '#ffffff',
+              color: '#F2EDE4',
               margin: 0,
               marginBottom: 26,
               textShadow,
@@ -108,7 +108,7 @@ export default function PathConvergence() {
               fontSize: 15,
               lineHeight: 2,
               fontWeight: 300,
-              color: 'rgba(255,255,255,0.8)',
+              color: 'rgba(242,237,228,0.8)',
               margin: 0,
               maxWidth: 640,
               textShadow,
@@ -131,7 +131,7 @@ export default function PathConvergence() {
                   display: 'flex',
                   gap: isMobile ? 16 : 26,
                   padding: isMobile ? '20px 0' : '24px 0',
-                  borderTop: i === 0 ? 'none' : '1px solid rgba(255,255,255,0.08)',
+                  borderTop: i === 0 ? 'none' : '1px solid rgba(242,237,228,0.08)',
                   alignItems: 'flex-start',
                 }}
               >
@@ -151,7 +151,7 @@ export default function PathConvergence() {
                     style={{
                       fontSize: 20,
                       fontWeight: 400,
-                      color: last ? ACCENT : 'rgba(255,255,255,0.4)',
+                      color: last ? ACCENT : 'rgba(242,237,228,0.52)',
                       lineHeight: 1,
                       paddingTop: 2,
                     }}
@@ -165,7 +165,7 @@ export default function PathConvergence() {
                         flex: 1,
                         width: 1,
                         marginTop: 10,
-                        background: 'linear-gradient(180deg, rgba(255,255,255,0.22), rgba(255,255,255,0.05))',
+                        background: 'linear-gradient(180deg, rgba(242,237,228,0.22), rgba(242,237,228,0.05))',
                         transformOrigin: 'top',
                       }}
                     />
@@ -181,7 +181,7 @@ export default function PathConvergence() {
                         fontSize: last ? 'clamp(19px, 2vw, 25px)' : 'clamp(17px, 1.7vw, 22px)',
                         fontWeight: last ? 400 : 300,
                         letterSpacing: '0.04em',
-                        color: last ? '#ffffff' : 'rgba(255,255,255,0.85)',
+                        color: last ? '#F2EDE4' : 'rgba(242,237,228,0.8)',
                         textShadow,
                       }}
                     >
@@ -210,7 +210,7 @@ export default function PathConvergence() {
                     style={{
                       fontSize: 11.5,
                       letterSpacing: '0.12em',
-                      color: 'rgba(255,255,255,0.5)',
+                      color: 'rgba(242,237,228,0.52)',
                       marginTop: 7,
                       textTransform: 'uppercase',
                       textShadow,
@@ -225,10 +225,10 @@ export default function PathConvergence() {
                         fontSize: 12.5,
                         lineHeight: 1.8,
                         fontWeight: 300,
-                        color: last ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.6)',
+                        color: last ? 'rgba(242,237,228,0.8)' : 'rgba(242,237,228,0.6)',
                         marginTop: 8,
                         paddingLeft: 10,
-                        borderLeft: `1px solid ${last ? ACCENT + '66' : 'rgba(255,255,255,0.1)'}`,
+                        borderLeft: `1px solid ${last ? ACCENT + '66' : 'rgba(242,237,228,0.1)'}`,
                         textShadow,
                       }}
                     >
@@ -245,10 +245,10 @@ export default function PathConvergence() {
                     fontSize: 13,
                     lineHeight: 1.9,
                     fontWeight: 300,
-                    color: last ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.6)',
+                    color: last ? 'rgba(242,237,228,0.8)' : 'rgba(242,237,228,0.6)',
                     marginTop: isMobile ? 4 : 3,
                     paddingLeft: isMobile ? 0 : 12,
-                    borderLeft: isMobile ? 'none' : `1px solid ${last ? ACCENT + '66' : 'rgba(255,255,255,0.1)'}`,
+                    borderLeft: isMobile ? 'none' : `1px solid ${last ? ACCENT + '66' : 'rgba(242,237,228,0.1)'}`,
                     textShadow,
                     display: isMobile ? 'none' : 'block',
                   }}
@@ -271,7 +271,7 @@ export default function PathConvergence() {
                 fontSize: 15,
                 lineHeight: 2,
                 fontWeight: 300,
-                color: 'rgba(255,255,255,0.8)',
+                color: 'rgba(242,237,228,0.8)',
                 margin: 0,
                 textShadow,
               }}

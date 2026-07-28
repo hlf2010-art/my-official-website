@@ -65,6 +65,9 @@ export const DECISION = {
   badge: '需人工确认',
   optionA: '左右分栏 · 观点 + 证据',
   optionB: '全宽图表 · 数据先行',
+  /* why the AI proposes each layout — a real copilot argues its candidates */
+  reasonA: '观点先行：先给判断再上证据，适合指导委员会的快节奏场合',
+  reasonB: '数据先行：收益曲线自己说话，适合 CFO 逐格追问的场景',
   confirm: '确认版式',
   stamped: '已应用 · 人工确认',
   sources: ['访谈纪要.docx', '市场数据.xlsx', "语音备忘 2'31''"],
@@ -72,6 +75,13 @@ export const DECISION = {
   exportReady: '初稿已就绪 —— 18 页，全部可继续编辑',
   exportCta: '导出 PPTX',
 };
+
+/* drafting pipeline — narrated step by step while the outline streams in */
+export const GEN_STEPS = [
+  '解析 5 份素材，抽取论点与数据点…',
+  '按「结论先行」组织叙事骨架…',
+  '套用品牌模板 v3，重建图表与版式…',
+];
 
 /* ==================================================================
    Interactive demo (project detail page)
@@ -91,12 +101,17 @@ export interface Persona {
   request: string;
   askIntro: string;
   questions: BriefQuestion[];
+  /* short acknowledgement after each answer — the interview feels two-way */
+  bridges: string[];
   confirmCta: string;
   outlineTitle: string;
   outlineNote: string;
   decisionLine: string;
   exportLine: string;
+  exportCta: string;
   exportDone: string;
+  /* exported deck — a real file lands in downloads */
+  fileName?: string;
 }
 
 export const PERSONAS: Persona[] = [
@@ -108,11 +123,13 @@ export const PERSONAS: Persona[] = [
     questions: [
       { id: 'frame', q: '框架沿用 PL 已定版本？', options: ['沿用，只优化表达', '微调局部结构'] },
     ],
+    bridges: ['好——框架锁定，我只在表达层动刀。'],
     confirmCta: '开始精修',
     outlineTitle: '精修清单 · AI 已按 PL 框架完成',
     outlineNote: '表达升级，方向不动——每一处修改都可追溯：',
     decisionLine: '关键页的版式仍由你确认：AI 排版，人做判断。',
-    exportLine: '精修完成 —— 已同步至项目共享盘，PL 可直接审阅',
+    exportLine: '精修完成 —— 同步至项目共享盘，PL 可直接审阅',
+    exportCta: '同步至共享盘',
     exportDone: '已同步 · PL 收到审阅提醒',
   },
   {
@@ -125,12 +142,19 @@ export const PERSONAS: Persona[] = [
       { id: 'argument', q: '核心论点是什么？', options: ['先压毛利换份额', '稳毛利守存量'] },
       { id: 'data', q: '数据在哪里？', options: ['市场数据.xlsx + 访谈纪要', '还在收集，先用占位'] },
     ],
+    bridges: [
+      '明白——措辞与图表都按 CFO 的阅读顺序来。',
+      '收到，这会成为第 03 页的核心判断。',
+      '好，素材够了。引用会逐页标注来源。',
+    ],
     confirmCta: '生成初稿',
     outlineTitle: '叙事大纲 · AI 生成',
     outlineNote: '按「结论先行」组织——每页都挂着自己的素材来源：',
     decisionLine: '第 03 页是客户的决策页，版式由你定：',
     exportLine: '初稿已就绪 —— 18 页，全部可继续编辑',
+    exportCta: '导出 PPTX',
     exportDone: '已导出 · 18 页均可继续编辑',
+    fileName: '客户进展汇报-初稿-v3.pptx',
   },
   {
     id: 'partner',
@@ -141,12 +165,18 @@ export const PERSONAS: Persona[] = [
       { id: 'objection', q: '客户最大的反对点是什么？', options: ['价格与短期回报', '组织变革风险'] },
       { id: 'venue', q: '汇报的场合？', options: ['指导委员会 · 20 分钟', '董事会 · 5 分钟'] },
     ],
+    bridges: [
+      '收到——反对点会被写成章节，化质疑为议程。',
+      '好，节奏按这个场合掐：每一页都要挣到下一张的时间。',
+    ],
     confirmCta: '生成叙事策略',
     outlineTitle: '叙事策略 · 双版本对照',
     outlineNote: '两种切入——A 开门见山先给答案，B 层层递进制造共识：',
     decisionLine: '说服路径由你判断：AI 提供选项，不替你下注。',
     exportLine: '终版叙事已锁定 —— 附 12 条反对点应答',
+    exportCta: '导出 PPTX + 应答附录',
     exportDone: '已导出 · 应答附录随附',
+    fileName: '签单叙事-终版-v3.pptx',
   },
 ];
 

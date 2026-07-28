@@ -243,6 +243,11 @@ function FigDecompose({ active, rm }: FigProps) {
 
 /* 痛点：建议撞在信任之墙上 */
 function FigBarrier({ active, rm }: FigProps) {
+  const { lang } = useLang();
+  const L =
+    lang === 'en'
+      ? { suggestion: 'the suggestion', wall: 'wall of trust', stepSize: 6.5 }
+      : { suggestion: 'AI 建议', wall: '信任之墙', stepSize: 7.5 };
   return (
     <Svg active={active} rm={rm}>
       {/* ground line anchors the scene */}
@@ -250,11 +255,17 @@ function FigBarrier({ active, rm }: FigProps) {
       {/* the suggestion, still looking for trust */}
       <circle className="fd" pathLength={1} cx="56" cy="80" r="18" stroke={S2} strokeDasharray="3 4" />
       <circle className="fp" style={fd(0.3)} cx="56" cy="80" r="2.5" fill={S2} stroke="none" />
+      <text className="fp" style={fd(0.35)} x="56" y="48" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S2} textAnchor="middle">
+        {L.suggestion}
+      </text>
       <path className="fd" style={fd(0.4)} pathLength={1} d="M78 80 H146" stroke={S} strokeWidth={1.4} />
       <path className="fd" style={fd(0.55)} pathLength={1} d="M138 73 l9 7 -9 7" stroke={S} strokeWidth={1.4} />
       {/* the wall — hatched, planted on the ground */}
       <path className="fd" style={fd(0.7)} pathLength={1} d="M162 46 V114 M172 46 V114" stroke={S} strokeWidth={1.3} />
       <path className="fp" style={fd(0.85)} d="M162 62 h10 M162 80 h10 M162 98 h10" stroke={S3} />
+      <text className="fp" style={fd(0.95)} x="167" y="132" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S2} textAnchor="middle">
+        {L.wall}
+      </text>
       {/* where it stops */}
       <g className="fpulse" style={{ '--plo': 0.55, '--phi': 1 } as CSSProperties}>
         <path d="M154 73 l12 14 M166 73 l-12 14" stroke={T} strokeWidth={1.4} />
@@ -266,6 +277,21 @@ function FigBarrier({ active, rm }: FigProps) {
 
 /* 筛选：四道评估闸门，唯二场景穿过（排产 · 调参） */
 function FigScreen({ active, rm }: FigProps) {
+  const { lang } = useLang();
+  const L =
+    lang === 'en'
+      ? {
+          gates: ['task value', 'business', 'data maturity', 'feasibility'],
+          lanes: ['scheduling', 'tuning'],
+          gateSize: 5.4,
+          laneSize: 6,
+        }
+      : {
+          gates: ['任务价值', '业务价值', '数据成熟度', '技术与风险'],
+          lanes: ['排产', '调参'],
+          gateSize: 6.4,
+          laneSize: 7,
+        };
   const gates = [64, 100, 136, 172];
   const lanes = [62, 98]; /* 排产 / 调参 — the two survivors */
   const stops = [
@@ -288,6 +314,20 @@ function FigScreen({ active, rm }: FigProps) {
             stroke={S2}
           />
           <path className="fp" style={fd(0.5 + i * 0.08)} d={`M${x - 4} 19 h8`} stroke={S2} />
+          {/* the dimension this gate tests */}
+          <text
+            className="fp"
+            style={fd(0.55 + i * 0.08)}
+            x={x}
+            y={13}
+            fontSize={L.gateSize}
+            fontFamily={lang === 'en' ? MONO : undefined}
+            letterSpacing={lang === 'en' ? 0.4 : 0.8}
+            fill={S2}
+            textAnchor="middle"
+          >
+            {L.gates[i]}
+          </text>
         </g>
       ))}
       {stops.map((s, i) => (
@@ -301,6 +341,21 @@ function FigScreen({ active, rm }: FigProps) {
           <path className="fd" style={fd(0.75 + i * 0.18)} pathLength={1} d={`M26 ${y} H196`} stroke={S} strokeWidth={1.3} />
           <circle className="fd" style={fd(1.05 + i * 0.18)} pathLength={1} cx="206" cy={y} r="8" stroke={T} fill={TF} />
           <SignalDot cx={206} cy={y} r={2.2} delay={1.25 + i * 0.18} />
+          {/* the scenario that made it through */}
+          <text
+            className="fp"
+            style={fd(1.2 + i * 0.18)}
+            x="206"
+            y={y - 13}
+            fontSize={L.laneSize}
+            fontFamily={lang === 'en' ? MONO : undefined}
+            letterSpacing={lang === 'en' ? 0.5 : 1.5}
+            fill={T}
+            opacity={0.9}
+            textAnchor="middle"
+          >
+            {L.lanes[i]}
+          </text>
         </g>
       ))}
       {/* idle: candidates keep arriving; two lanes keep clearing the screen */}
@@ -424,8 +479,8 @@ function FigBlueprint({ active, rm }: FigProps) {
   const { lang } = useLang();
   const L =
     lang === 'en'
-      ? { validated: 'VALIDATED', projected: 'PROJECTED', checks: ['adopted', 'feasible', 'mapped'], blueprint: 'blueprint', stepSize: 7 }
-      : { validated: '已验证', projected: '预估', checks: ['协作认可', '流程可行', '条件明确'], blueprint: '蓝图', stepSize: 8 };
+      ? { validated: 'VALIDATED', projected: 'PROJECTED', checks: ['adopted', 'feasible', 'mapped'], blueprint: 'blueprint', pilots: ['tuning', 'scheduling'], stepSize: 7 }
+      : { validated: '已验证', projected: '预估', checks: ['协作认可', '流程可行', '条件明确'], blueprint: '蓝图', pilots: ['调参', '调度'], stepSize: 8 };
   const checks = [62, 84, 106];
   const tiles = [0, 1, 2, 3, 4].map((i) => 120 + i * 22);
   const pilots = new Set([0, 2]); /* 调参 · 调度 — the two validated pilots */
@@ -455,20 +510,41 @@ function FigBlueprint({ active, rm }: FigProps) {
       {/* hand-off into the blueprint */}
       <path className="fd" style={fd(0.72)} pathLength={1} d="M76 84 H106" stroke={S2} />
       <path className="fd" style={fd(0.8)} pathLength={1} d="M102 80 l6 4 -6 4" stroke={S2} />
-      {/* five scenario tiles — solid signal = validated pilots, dashed = blueprint */}
+      {/* five scenario tiles — solid signal = validated pilots, dashed = blueprint.
+          Each tile carries its index; the two pilots are named above their tile. */}
       {tiles.map((x, i) => (
-        <rect
-          key={x}
-          className="fp"
-          style={fd(0.85 + i * 0.08)}
-          x={x}
-          y="64"
-          width="17"
-          height="26"
-          stroke={pilots.has(i) ? T : S2}
-          fill={pilots.has(i) ? TF : F}
-          strokeDasharray={pilots.has(i) ? undefined : '3 3'}
-        />
+        <g key={x}>
+          <rect
+            className="fp"
+            style={fd(0.85 + i * 0.08)}
+            x={x}
+            y="64"
+            width="17"
+            height="26"
+            stroke={pilots.has(i) ? T : S2}
+            fill={pilots.has(i) ? TF : F}
+            strokeDasharray={pilots.has(i) ? undefined : '3 3'}
+          />
+          <text className="fp" style={fd(0.95 + i * 0.08)} x={x + 8.5} y="99" fontSize={5} fontFamily={MONO} letterSpacing={0.5} fill={S3} textAnchor="middle">
+            {String(i + 1).padStart(2, '0')}
+          </text>
+          {pilots.has(i) && (
+            <text
+              className="fp"
+              style={fd(1.1 + i * 0.08)}
+              x={x + 8.5}
+              y="59"
+              fontSize={lang === 'en' ? 5 : 6}
+              fontFamily={lang === 'en' ? MONO : undefined}
+              letterSpacing={lang === 'en' ? 0.4 : 1}
+              fill={T}
+              opacity={0.9}
+              textAnchor="middle"
+            >
+              {L.pilots[i === 0 ? 0 : 1]}
+            </text>
+          )}
+        </g>
       ))}
       <path className="fp" style={fd(1.3)} d="M118 102 H232" stroke={S3} />
       <text className="fp" style={fd(1.35)} x="175" y="116" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S3} textAnchor="middle">
@@ -483,6 +559,11 @@ function FigBlueprint({ active, rm }: FigProps) {
 
 /* 背景：片子在返工里打转 */
 function FigShuffle({ active, rm }: FigProps) {
+  const { lang } = useLang();
+  const L =
+    lang === 'en'
+      ? { loop: 'rework loop', cause: 'unclear brief', stepSize: 6.5 }
+      : { loop: '返工循环', cause: '根源 · 需求不清', stepSize: 7.5 };
   return (
     <Svg active={active} rm={rm}>
       {/* rework orbit — the loop that never ships */}
@@ -501,12 +582,19 @@ function FigShuffle({ active, rm }: FigProps) {
         <rect className="fd" style={fd(0.5)} pathLength={1} x="82" y="55" width="76" height="50" rx="2" stroke={S} fill={F2} />
         <path d="M92 71 h40 M92 81 h56 M92 91 h30" stroke={S3} />
       </Sway>
+      <text className="fp" style={fd(0.6)} x="186" y="36" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S2} textAnchor="middle">
+        {L.loop}
+      </text>
+      <text className="fp" style={fd(0.8)} x="120" y="132" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S3} textAnchor="middle">
+        {L.cause}
+      </text>
     </Svg>
   );
 }
 
 /* 痛点：重复性工作一圈圈循环 */
 function FigCarousel({ active, rm }: FigProps) {
+  const { lang } = useLang();
   /* Cards are placed in final coordinates — no nested transform attributes,
    * so the SMIL ring rotation is the only transform in play. */
   const cards = [
@@ -527,6 +615,9 @@ function FigCarousel({ active, rm }: FigProps) {
         ))}
       </Spin>
       <SignalDot cx={120} cy={82} r={2.2} delay={0.8} />
+      <text className="fp" style={fd(1.0)} x="120" y="101" fontSize={lang === 'en' ? 6.5 : 7.5} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S2} textAnchor="middle">
+        {lang === 'en' ? 'repetitive work' : '重复执行'}
+      </text>
     </Svg>
   );
 }
@@ -534,9 +625,9 @@ function FigCarousel({ active, rm }: FigProps) {
 /* 用户：三层角色，逐层点亮 */
 function FigTiers({ active, rm }: FigProps) {
   const tiers = [
-    { x: 50, w: 140, y: 106, no: '01' },
-    { x: 72, w: 96, y: 72, no: '02' },
-    { x: 94, w: 52, y: 38, no: '03' },
+    { x: 50, w: 140, y: 106, no: '01', role: 'Associate' },
+    { x: 72, w: 96, y: 72, no: '02', role: 'Consultant' },
+    { x: 94, w: 52, y: 38, no: '03', role: 'PL · Principal' },
   ];
   return (
     <Svg active={active} rm={rm}>
@@ -556,6 +647,18 @@ function FigTiers({ active, rm }: FigProps) {
           >
             {t.no}
           </text>
+          <text
+            className="fp"
+            style={fd(0.6 + i * 0.25)}
+            x={t.x + t.w + 6}
+            y={t.y + 18}
+            fontSize={6.2}
+            fontFamily={MONO}
+            letterSpacing={0.8}
+            fill={S2}
+          >
+            {t.role}
+          </text>
         </g>
       ))}
       {[62, 92, 122].map((x, i) => (
@@ -570,6 +673,11 @@ function FigTiers({ active, rm }: FigProps) {
 
 /* 理念：简报 → 生成 → 人工确认，三段管线 */
 function FigPipeline({ active, rm }: FigProps) {
+  const { lang } = useLang();
+  const L =
+    lang === 'en'
+      ? { stages: ['brief', 'generate', 'human confirm'], stepSize: 6.5 }
+      : { stages: ['简报', '生成', '人工确认'], stepSize: 7.5 };
   return (
     <Svg active={active} rm={rm}>
       <rect className="fd" pathLength={1} x="38" y="58" width="34" height="46" rx="2" stroke={S} fill={F} />
@@ -582,6 +690,11 @@ function FigPipeline({ active, rm }: FigProps) {
       <path className="fp" style={fd(1.15)} d="M171 70 h20 M171 78 h20" stroke={S3} />
       <circle className="fd" style={fd(1.25)} pathLength={1} cx="198" cy="60" r="8" stroke={T} fill={TF} />
       <path className="fd" style={fd(1.4)} pathLength={1} d="M194 60 l3 3 5 -6" stroke={T} strokeWidth={1.4} />
+      {[55, 118, 181].map((x, i) => (
+        <text key={x} className="fp" style={fd(0.5 + i * 0.4)} x={x} y="120" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S2} textAnchor="middle">
+          {L.stages[i]}
+        </text>
+      ))}
       <Traveler d="M55 52 C90 30 150 30 181 52" dur="6s" active={active} rm={rm} />
     </Svg>
   );
@@ -589,6 +702,7 @@ function FigPipeline({ active, rm }: FigProps) {
 
 /* 成果：散落的版面归入同一套网格 */
 function FigAlign({ active, rm }: FigProps) {
+  const { lang } = useLang();
   return (
     <Svg active={active} rm={rm}>
       <g className="fpulse" style={{ '--plo': 0.25, '--phi': 0.7 } as CSSProperties}>
@@ -604,6 +718,12 @@ function FigAlign({ active, rm }: FigProps) {
           <path d={`M${r.x + 7} 76 h30 M${r.x + 7} 86 h20`} stroke={S3} />
         </g>
       ))}
+      <text className="fp" style={fd(1.2)} x="120" y="40" fontSize={lang === 'en' ? 6.5 : 7.5} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S2} textAnchor="middle">
+        {lang === 'en' ? 'scattered layouts' : '散落的版面'}
+      </text>
+      <text className="fp" style={fd(1.4)} x="120" y="136" fontSize={lang === 'en' ? 6.5 : 7.5} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S3} textAnchor="middle">
+        {lang === 'en' ? 'one shared grid · house template' : '归入同一套网格 · 对齐企业模板'}
+      </text>
     </Svg>
   );
 }
@@ -839,6 +959,11 @@ function FigRing({ active, rm }: FigProps) {
 
 /* 背景：四套口径，各自为政 */
 function FigDiscord({ active, rm }: FigProps) {
+  const { lang } = useLang();
+  const L =
+    lang === 'en'
+      ? { teams: ['team A', 'team B', 'team C', 'team D'], stepSize: 6.5 }
+      : { teams: ['口径 A', '口径 B', '口径 C', '口径 D'], stepSize: 7.5 };
   return (
     <Svg active={active} rm={rm}>
       <path className="fp" d="M120 30 V130 M40 80 H200" stroke={S3} />
@@ -866,6 +991,16 @@ function FigDiscord({ active, rm }: FigProps) {
         <circle cx="176" cy="102" r="2" fill={S2} stroke="none" />
         <circle cx="186" cy="112" r="2" fill={S2} stroke="none" />
       </g>
+      {[
+        { x: 54, y: 30 },
+        { x: 172, y: 30 },
+        { x: 58, y: 132 },
+        { x: 169, y: 132 },
+      ].map((p, i) => (
+        <text key={i} className="fp" style={fd(0.3 + i * 0.5)} x={p.x} y={p.y} fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S3} textAnchor="middle">
+          {L.teams[i]}
+        </text>
+      ))}
     </Svg>
   );
 }
@@ -889,6 +1024,9 @@ function FigTimeline({ active, rm }: FigProps) {
       {/* the proposal at the end of week four */}
       <path className="fd" style={fd(1.0)} pathLength={1} d="M206 92 V54" stroke={S} strokeWidth={1.3} />
       <path className="fp" style={fd(1.2)} d="M206 54 l18 7 -18 7 z" stroke={T} fill={TF} strokeWidth={1.2} />
+      <text className="fp" style={fd(1.35)} x="213" y="42" fontSize={lang === 'en' ? 6.5 : 7} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={0.8} fill={S2} textAnchor="middle">
+        {lang === 'en' ? 'proposal' : '提案'}
+      </text>
       <Traveler d="M30 92 H206" dur="5s" active={active} rm={rm} />
     </Svg>
   );
@@ -896,39 +1034,59 @@ function FigTimeline({ active, rm }: FigProps) {
 
 /* 挑战：四个难点，各占一格 */
 function FigQuadrants({ active, rm }: FigProps) {
+  const { lang } = useLang();
+  const L =
+    lang === 'en'
+      ? { q: ['comparable', 'long-term', 'unified', 'differentiated'], stepSize: 6 }
+      : { q: ['可比性', '长期性', '统一性', '差异性'], stepSize: 7.5 };
   return (
     <Svg active={active} rm={rm}>
       <rect className="fd" pathLength={1} x="44" y="24" width="152" height="112" stroke={S} fill="rgba(255,255,255,0.02)" />
       <path className="fd" style={fd(0.3)} pathLength={1} d="M120 24 V136 M44 80 H196" stroke={S3} />
-      {/* the balance — 口径对齐 */}
+      {/* the balance — 可比性 */}
       <g className="fp" style={fd(0.5)}>
         <path d="M82 42 v22" stroke={S2} />
         <path d="M66 48 h32" stroke={S2} />
         <path d="M66 48 l-4 9 h8 z M98 48 l-4 9 h8 z" stroke={S2} fill={F} />
       </g>
-      {/* the hourglass — 时间有限 */}
+      {/* the hourglass — 长期性 */}
       <g className="fp" style={fd(0.7)}>
         <path d="M156 42 h16 l-8 11 8 11 h-16 l8 -11 z" stroke={S2} fill={F} />
       </g>
-      {/* the grid — 维度众多 */}
+      {/* the grid — 统一性 */}
       <g className="fp" style={fd(0.9)}>
         <rect x="66" y="94" width="10" height="10" stroke={S2} fill={F} />
         <rect x="80" y="94" width="10" height="10" stroke={S2} fill={F} />
         <rect x="66" y="108" width="10" height="10" stroke={S2} fill={F} />
         <rect x="80" y="108" width="10" height="10" stroke={S2} fill={F} />
       </g>
-      {/* the lock — 数据受限 */}
+      {/* the lock — 差异性 */}
       <g className="fp" style={fd(1.1)}>
         <path d="M160 96 q10 -10 12 0" stroke={S2} />
         <circle cx="166" cy="106" r="7" stroke={S2} fill={F} />
         <circle cx="166" cy="106" r="1.6" fill={S2} stroke="none" />
       </g>
+      {[
+        { x: 82, y: 74 },
+        { x: 158, y: 74 },
+        { x: 80, y: 130 },
+        { x: 166, y: 130 },
+      ].map((p, i) => (
+        <text key={i} className="fp" style={fd(0.6 + i * 0.2)} x={p.x} y={p.y} fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={0.8} fill={S2} textAnchor="middle">
+          {L.q[i]}
+        </text>
+      ))}
     </Svg>
   );
 }
 
 /* 理念：双层框架，信号沿传导链下行 */
 function FigCascade({ active, rm }: FigProps) {
+  const { lang } = useLang();
+  const L =
+    lang === 'en'
+      ? { common: 'common metrics', contextual: 'contextual metrics', chain: 'GLM chain', stepSize: 6.5 }
+      : { common: '通用指标', contextual: '场景化指标', chain: '传导链', stepSize: 7.5 };
   return (
     <Svg active={active} rm={rm}>
       <rect className="fd" pathLength={1} x="40" y="22" width="160" height="26" stroke={S} fill={F} />
@@ -945,6 +1103,15 @@ function FigCascade({ active, rm }: FigProps) {
       <path className="fd" style={fd(1.2)} pathLength={1} d="M120 48 V66 M120 88 V112" stroke={S2} />
       <path className="fd" style={fd(1.3)} pathLength={1} d="M70 48 C80 60 90 66 102 72" stroke={S3} />
       <path className="fd" style={fd(1.4)} pathLength={1} d="M170 48 C160 60 150 66 138 72" stroke={S3} />
+      <text className="fp" style={fd(0.4)} x="120" y="14" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S2} textAnchor="middle">
+        {L.common}
+      </text>
+      <text className="fp" style={fd(1.0)} x="146" y="81" fontSize={lang === 'en' ? 6 : L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={0.8} fill={T} opacity={0.85}>
+        {L.chain}
+      </text>
+      <text className="fp" style={fd(0.9)} x="120" y="152" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S2} textAnchor="middle">
+        {L.contextual}
+      </text>
       {/* signals descend the chain */}
       <Traveler d="M120 48 V66" dur="3.5s" active={active} rm={rm} r={2} />
       <Traveler d="M120 88 V112" dur="4s" begin="-1.8s" active={active} rm={rm} r={2} />
@@ -954,6 +1121,11 @@ function FigCascade({ active, rm }: FigProps) {
 
 /* 成果：看板成形，未验证的一格留虚线 */
 function FigDashHonest({ active, rm }: FigProps) {
+  const { lang } = useLang();
+  const L =
+    lang === 'en'
+      ? { cards: ['framework', 'metric pool'], unverified: 'unverified', stepSize: 6 }
+      : { cards: ['双层框架', '指标池'], unverified: '未验证', stepSize: 7 };
   return (
     <Svg active={active} rm={rm}>
       <rect className="fd" pathLength={1} x="30" y="24" width="180" height="112" stroke={S} fill="rgba(255,255,255,0.02)" />
@@ -967,6 +1139,14 @@ function FigDashHonest({ active, rm }: FigProps) {
         <path d="M102 58 h20 M102 66 h28" stroke={S3} />
       </g>
       <rect className="fp" style={fd(0.7)} x="150" y="50" width="48" height="24" stroke={S2} strokeDasharray="3 3" opacity={0.7} />
+      {[66, 120].map((x, i) => (
+        <text key={x} className="fp" style={fd(0.6 + i * 0.15)} x={x} y="86" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={0.8} fill={S3} textAnchor="middle">
+          {L.cards[i]}
+        </text>
+      ))}
+      <text className="fp" style={fd(0.85)} x="174" y="64" fontSize={lang === 'en' ? 5.8 : L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={0.6} fill={S2} textAnchor="middle">
+        {L.unverified}
+      </text>
       <path className="fp" style={fd(0.9)} d="M70 122 v4 M110 122 v4 M150 122 v4" stroke={S3} />
       <path className="fd" style={fd(1.0)} pathLength={1} d="M42 118 C70 108 90 96 118 100 S170 84 198 80" stroke={T} strokeWidth={1.6} />
       <path className="fp" style={fd(1.2)} d="M42 126 h156" stroke={S3} />
@@ -978,6 +1158,7 @@ function FigDashHonest({ active, rm }: FigProps) {
 
 /* 背景：散点归队成三个数据域 */
 function FigSwarm({ active, rm }: FigProps) {
+  const { lang } = useLang();
   const cols = [70, 120, 170];
   const scatter = [
     place(-38, -26), place(30, -34), place(-18, 30), place(44, 18), place(-46, 6), place(26, 40),
@@ -1009,17 +1190,38 @@ function FigSwarm({ active, rm }: FigProps) {
           <path className="fp" style={fd(1.2 + i * 0.1)} d={`M${x - 6} 28 h12`} stroke={S2} />
         </g>
       ))}
+      <text className="fp" style={fd(0.15)} x="22" y="18" fontSize={lang === 'en' ? 6 : 7} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S3}>
+        {lang === 'en' ? '56 sources' : '56 个来源'}
+      </text>
+      {cols.map((x, i) => (
+        <text key={`l${x}`} className="fp" style={fd(1.3 + i * 0.1)} x={x} y="148" fontSize={lang === 'en' ? 5.8 : 6.5} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={0.8} fill={S2} textAnchor="middle">
+          {lang === 'en' ? `domain 0${i + 1}` : `数据域 0${i + 1}`}
+        </text>
+      ))}
     </Svg>
   );
 }
 
 /* 用户：三条学习路径，各自向上 */
 function FigPaths({ active, rm }: FigProps) {
+  const { lang } = useLang();
   const paths = [
     { d: 'M34 128 H88 V84 H150 V44 H206', s: S, dur: '6s' },
     { d: 'M34 128 H68 V108 H100 V88 H132 V68 H164 V52 H206', s: S2, dur: '7.5s' },
     { d: 'M34 128 H54 V118 H74 V108 H94 V98 H114 V88 H134 V80 H206', s: S3, dur: '9s' },
   ];
+  const legend =
+    lang === 'en'
+      ? [
+          { label: 'expert', s: S },
+          { label: 'advanced', s: S2 },
+          { label: 'business', s: S3 },
+        ]
+      : [
+          { label: '数据专家', s: S },
+          { label: '进阶用户', s: S2 },
+          { label: '业务用户', s: S3 },
+        ];
   return (
     <Svg active={active} rm={rm}>
       {paths.map((p, i) => (
@@ -1029,6 +1231,14 @@ function FigPaths({ active, rm }: FigProps) {
         <Traveler key={`t${i}`} d={p.d} dur={p.dur} begin={`-${i * 2.2}s`} active={active} rm={rm} r={2.5} />
       ))}
       <circle className="fp" style={fd(1.2)} cx="34" cy="128" r="3.5" fill={S} stroke="none" />
+      {legend.map((l, i) => (
+        <g key={l.label}>
+          <path className="fp" style={fd(0.9 + i * 0.12)} d={`M14 ${28 + i * 13} h16`} stroke={l.s} strokeWidth={1.6} />
+          <text className="fp" style={fd(0.95 + i * 0.12)} x="36" y={31 + i * 13} fontSize={lang === 'en' ? 6 : 7} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={0.8} fill={S2}>
+            {l.label}
+          </text>
+        </g>
+      ))}
     </Svg>
   );
 }
@@ -1064,6 +1274,11 @@ function FigHalve({ active, rm }: FigProps) {
 
 /* 背景：系统留在桌上，人走在路上 */
 function FigDeskToPhone({ active, rm }: FigProps) {
+  const { lang } = useLang();
+  const L =
+    lang === 'en'
+      ? { desk: 'stuck on PC', road: 'reps on the road', stepSize: 6.5 }
+      : { desk: '系统只在 PC 上', road: '代表在路上', stepSize: 7.5 };
   return (
     <Svg active={active} rm={rm}>
       <rect className="fd" pathLength={1} x="26" y="44" width="92" height="58" rx="2" stroke={S} fill={F} />
@@ -1077,6 +1292,12 @@ function FigDeskToPhone({ active, rm }: FigProps) {
       <g className="fpulse" style={{ '--plo': 0.25, '--phi': 0.8 } as CSSProperties}>
         <path d="M182 40 q8 -8 16 0 M176 32 q14 -14 28 0" stroke={T} />
       </g>
+      <text className="fp" style={fd(0.65)} x="72" y="134" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S2} textAnchor="middle">
+        {L.desk}
+      </text>
+      <text className="fp" style={fd(1.15)} x="190" y="134" fontSize={lang === 'en' ? 6 : L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S2} textAnchor="middle">
+        {L.road}
+      </text>
       <Traveler d="M124 84 C146 70 158 68 172 76" dur="5s" active={active} rm={rm} />
     </Svg>
   );
@@ -1084,6 +1305,11 @@ function FigDeskToPhone({ active, rm }: FigProps) {
 
 /* 用户：代表的一天 */
 function FigDayJourney({ active, rm }: FigProps) {
+  const { lang } = useLang();
+  const L =
+    lang === 'en'
+      ? { start: 'set out', visit: 'visit', logged: 'logged', stepSize: 6.5 }
+      : { start: '出发', visit: '拜访', logged: '当日记录', stepSize: 7.5 };
   return (
     <Svg active={active} rm={rm}>
       <path className="fd" pathLength={1} d="M24 118 H216" stroke={S3} />
@@ -1096,6 +1322,15 @@ function FigDayJourney({ active, rm }: FigProps) {
       <path className="fp" style={fd(0.9)} d="M120 74 a6 6 0 0 1 6 6 c0 4 -6 10 -6 10 s-6 -6 -6 -10 a6 6 0 0 1 6 -6 z" stroke={T} fill={TF} />
       {/* logged by the end of the day */}
       <path className="fp" style={fd(1.1)} d="M189 115 l4 5 8 -9" stroke={T} strokeWidth={1.4} />
+      <text className="fp" style={fd(0.8)} x="44" y="134" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S2} textAnchor="middle">
+        {L.start}
+      </text>
+      <text className="fp" style={fd(1.0)} x="120" y="104" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S2} textAnchor="middle">
+        {L.visit}
+      </text>
+      <text className="fp" style={fd(1.2)} x="196" y="134" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S2} textAnchor="middle">
+        {L.logged}
+      </text>
       <Traveler d="M44 118 C84 56 156 56 196 118" dur="8s" active={active} rm={rm} />
     </Svg>
   );
@@ -1103,6 +1338,7 @@ function FigDayJourney({ active, rm }: FigProps) {
 
 /* 成果：散落的应用收进一部手机 */
 function FigIntoPhone({ active, rm }: FigProps) {
+  const { lang } = useLang();
   const tiles = [
     { x: 103, y: 50, o: place(-72, -32, -12), key: false },
     { x: 128, y: 50, o: place(62, -38, 10), key: false },
@@ -1130,6 +1366,12 @@ function FigIntoPhone({ active, rm }: FigProps) {
           fill={t.key ? TF : F2}
         />
       ))}
+      <text className="fp" style={fd(0.3)} x="52" y="30" fontSize={lang === 'en' ? 6 : 7} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S3} textAnchor="middle">
+        {lang === 'en' ? 'scattered apps' : '散落的应用'}
+      </text>
+      <text className="fp" style={fd(1.45)} x="120" y="152" fontSize={lang === 'en' ? 6.5 : 7.5} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S2} textAnchor="middle">
+        {lang === 'en' ? 'one mobile platform' : '统一移动平台'}
+      </text>
     </Svg>
   );
 }
@@ -1138,6 +1380,11 @@ function FigIntoPhone({ active, rm }: FigProps) {
 
 /* 背景：直线被堵，只能绕格子走 */
 function FigMaze({ active, rm }: FigProps) {
+  const { lang } = useLang();
+  const L =
+    lang === 'en'
+      ? { sales: 'sales', deal: 'deal', blocked: 'blocked', stepSize: 6.5 }
+      : { sales: '销售', deal: '成单', blocked: '断点', stepSize: 7.5 };
   return (
     <Svg active={active} rm={rm}>
       <path
@@ -1158,12 +1405,26 @@ function FigMaze({ active, rm }: FigProps) {
       />
       <circle className="fp" style={fd(0.75)} cx="32" cy="45" r="3.5" fill={S} stroke="none" />
       <SignalDot cx={208} cy={101} r={3.2} delay={2.6} />
+      <text className="fp" style={fd(0.7)} x="10" y="48" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={0.8} fill={S2}>
+        {L.sales}
+      </text>
+      <text className="fp" style={fd(0.55)} x="112" y="114" fontSize={lang === 'en' ? 6 : L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={0.8} fill={S3} textAnchor="middle">
+        {L.blocked}
+      </text>
+      <text className="fp" style={fd(2.7)} x="208" y="136" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={0.8} fill={T} opacity={0.9} textAnchor="middle">
+        {L.deal}
+      </text>
     </Svg>
   );
 }
 
 /* 用户：三条主线，各自通畅 */
 function FigLanes({ active, rm }: FigProps) {
+  const { lang } = useLang();
+  const lanes =
+    lang === 'en'
+      ? ['quote', 'order', 'pay · ship']
+      : ['报价', '下单', '支付 · 发货'];
   return (
     <Svg active={active} rm={rm}>
       <path className="fd" pathLength={1} d="M24 50 H216 M24 82 H216 M24 114 H216" stroke={S2} strokeWidth={1.2} />
@@ -1171,6 +1432,11 @@ function FigLanes({ active, rm }: FigProps) {
       <path className="fp" style={fd(0.3)} d="M80 44 v12 M80 76 v12 M80 108 v12 M160 44 v12 M160 76 v12 M160 108 v12" stroke={S3} />
       {[80, 160].flatMap((x) => [50, 82, 114].map((y) => ({ x, y }))).map((n, i) => (
         <circle key={i} className="fp" style={fd(0.4 + i * 0.08)} cx={n.x} cy={n.y} r="3" fill={S} stroke="none" />
+      ))}
+      {lanes.map((l, i) => (
+        <text key={l} className="fp" style={fd(0.5 + i * 0.15)} x="26" y={42 + i * 32} fontSize={lang === 'en' ? 6 : 7} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={0.8} fill={S3}>
+          {l}
+        </text>
       ))}
       <Traveler d="M24 50 H216" dur="5s" active={active} rm={rm} />
       <Traveler d="M24 82 H216" dur="6.5s" begin="-2s" active={active} rm={rm} />
@@ -1181,6 +1447,7 @@ function FigLanes({ active, rm }: FigProps) {
 
 /* 成果：断点被接成一条实线 */
 function FigReconnect({ active, rm }: FigProps) {
+  const { lang } = useLang();
   return (
     <Svg active={active} rm={rm}>
       <path className="fp" d="M28 84 H92" stroke={S2} strokeDasharray="4 4" />
@@ -1190,6 +1457,12 @@ function FigReconnect({ active, rm }: FigProps) {
       <path className="fp" style={fd(0.5)} d="M98 76 v16 M142 76 v16" stroke={S3} />
       <path className="fd" style={fd(0.7)} pathLength={1} d="M92 84 H148" stroke={T} strokeWidth={2.5} />
       <SignalDot cx={120} cy={84} r={3} delay={0.9} />
+      <text className="fp" style={fd(0.6)} x="60" y="66" fontSize={lang === 'en' ? 6 : 7} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={0.8} fill={S3} textAnchor="middle">
+        {lang === 'en' ? 'broken' : '断点'}
+      </text>
+      <text className="fp" style={fd(1.1)} x="120" y="66" fontSize={lang === 'en' ? 6.5 : 7.5} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={T} opacity={0.9} textAnchor="middle">
+        {lang === 'en' ? 'reconnected' : '接成实线'}
+      </text>
       <Traveler d="M28 84 H212" dur="6s" active={active} rm={rm} />
     </Svg>
   );

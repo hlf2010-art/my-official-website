@@ -1,5 +1,5 @@
 /* One-off: capture the About bio section at its entry (portrait beside the
-   地图之外 title + first paragraphs) on desktop and mobile. */
+   华临风 title + first paragraphs) on desktop and mobile. */
 import { spawn, spawnSync } from 'child_process';
 import { writeFileSync, existsSync } from 'fs';
 import { join, dirname } from 'path';
@@ -75,13 +75,13 @@ async function captureBio(width, height, name) {
   /* Wait until the About page has actually mounted */
   let mounted = false;
   for (let i = 0; i < 40 && !mounted; i++) {
-    mounted = await evalJs(`[...document.querySelectorAll('h2')].some(d => d.textContent.includes('地图之外'))`);
+    mounted = await evalJs(`[...document.querySelectorAll('h2')].some(d => d.textContent.includes('华临风'))`);
     if (!mounted) await sleep(500);
   }
   await sleep(1200);
   /* Jump past the pinned journey straight to the bio section top */
   const y = await evalJs(`(() => {
-    const h = [...document.querySelectorAll('h2')].find(d => d.textContent.includes('地图之外'));
+    const h = [...document.querySelectorAll('h2')].find(d => d.textContent.includes('华临风'));
     if (!h) return -1;
     return h.getBoundingClientRect().top + window.scrollY - Math.round(window.innerHeight * 0.18);
   })()`);

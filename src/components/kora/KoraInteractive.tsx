@@ -744,6 +744,7 @@ export default function KoraInteractive() {
     >
       {/* window bar + view toggle */}
       <div
+        className="kora-bar"
         style={{
           display: 'flex', alignItems: 'center', gap: 8,
           padding: '12px 18px', borderBottom: `1px solid ${K.border}`,
@@ -753,10 +754,11 @@ export default function KoraInteractive() {
         {['#E5484D', '#E8C35A', '#7BC47F'].map((c) => (
           <span key={c} style={{ width: 10, height: 10, borderRadius: 5, background: c, opacity: 0.85 }} />
         ))}
-        <span style={{ marginLeft: 10, fontSize: 11, color: K.textMid, letterSpacing: '0.08em' }}>
+        <span className="kora-bar-brand" style={{ marginLeft: 10, fontSize: 11, color: K.textMid, letterSpacing: '0.08em' }}>
           HireNow · Global Tech Hiring
         </span>
         <div
+          className="kora-viewtoggle"
           style={{
             marginLeft: 'auto', display: 'flex', gap: 2,
             background: K.cardSoft, borderRadius: 10, padding: 2,
@@ -766,7 +768,7 @@ export default function KoraInteractive() {
           {(['employer', 'seeker'] as const).map((v) => (
             <button
               key={v}
-              onClick={() => setView(v)}
+              onClick={() => { setView(v); setDrawer(null); }}
               style={{
                 fontSize: 10.5, fontFamily: FONT, fontWeight: view === v ? 600 : 400,
                 color: view === v ? '#fff' : K.textMid,
@@ -843,6 +845,7 @@ export default function KoraInteractive() {
                     ))}
                   </div>
                   <div
+                    className="kora-search"
                     style={{
                       flexShrink: 0, minWidth: 150,
                       display: 'flex', alignItems: 'center', gap: 8,
@@ -1649,6 +1652,22 @@ export default function KoraInteractive() {
         /* no overscroll-behavior:contain — inner panes scroll while they can,
            then hand the gesture back to the page instead of trapping it */
         .kora-wb-scroll, .kora-agent-scroll { -webkit-overflow-scrolling: touch; }
+        /* reserve clearance for the detail page's floating collapse pill
+           (absolute, top:10 right:10, ~95px CN / ~135px EN) so the view
+           toggle is never covered — applies at every width above 520 */
+        .kora-viewtoggle { margin-right: 148px; }
+        @media (max-width: 767px) {
+          /* !important: the brand span's inline styles would otherwise keep
+             it visible, crowding the toggle under the collapse pill */
+          .kora-bar-brand { display: none !important; }
+        }
+        @media (max-width: 520px) {
+          /* two-row bar — the view toggle takes row 2 so row 1's right
+             side stays free for the floating collapse pill; margin-top
+             pushes row 2 below the pill's ~41px-tall float zone */
+          .kora-bar { flex-wrap: wrap; }
+          .kora-viewtoggle { flex: 1 1 100%; order: 2; margin-right: 0; margin-left: 0 !important; margin-top: 24px; }
+        }
         @media (max-width: 960px) {
           .kora-split { flex-direction: column; height: auto !important; }
           .kora-agent {
@@ -1663,7 +1682,9 @@ export default function KoraInteractive() {
           .kora-grid { grid-template-columns: 1fr !important; gap: 8px !important; }
           .kora-summary { display: none; }
           .kora-topbar { flex-direction: column; align-items: stretch !important; gap: 8px !important; }
-          .kora-topbar > div:last-child { margin-left: 0 !important; min-width: 0 !important; }
+          /* let the toolbar wrap: Compare + grid/list on one row, search on its own */
+          .kora-topbar > div:last-child { margin-left: 0 !important; min-width: 0 !important; flex-wrap: wrap; }
+          .kora-search { flex: 1 1 100% !important; min-width: 0 !important; }
           .kora-seeker-row { flex-direction: column; }
           .kora-upload-card { display: none !important; }
           .kora-drawer { width: 82% !important; }

@@ -1,0 +1,47 @@
+[
+  {
+    "file": "nora-hiring-en-0-sink.png",
+    "rect": {
+      "x": 1039.5,
+      "y": 296.53125,
+      "width": 330.5,
+      "height": 257.84375
+    }
+  },
+  {
+    "file": "nora-hiring-en-1-balance.png",
+    "rect": {
+      "x": 1039.5,
+      "y": 296.875,
+      "width": 330.5,
+      "height": 257.84375
+    }
+  },
+  {
+    "file": "nora-hiring-en-2-twosides.png",
+    "rect": {
+      "x": 1039.5,
+      "y": 297.21875,
+      "width": 330.5,
+      "height": 257.84375
+    }
+  },
+  {
+    "file": "nora-hiring-en-3-radar.png",
+    "rect": {
+      "x": 1039.5,
+      "y": 296.84375,
+      "width": 330.5,
+      "height": 257.84375
+    }
+  },
+  {
+    "file": "nora-hiring-en-4-ring.png",
+    "rect": {
+      "x": 1039.5,
+      "y": 297.453125,
+      "width": 330.5,
+      "height": 257.84375
+    }
+  }
+]

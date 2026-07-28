@@ -130,6 +130,27 @@ async function main() {
     const r = await send('Runtime.evaluate', { expression, returnByValue: true });
     return r.result?.result?.value;
   };
+  const failures = [];
+  const check = (label, ok) => {
+    console.log(`${ok ? 'PASS' : 'FAIL'} — ${label}`);
+    if (!ok) failures.push(label);
+  };
+
+  /* one-shot DOM probe of the showcase at the current scroll position */
+  const probeShowcase = () => evalJs(`(() => {
+    const t = window.__copilotTrack;
+    if (!t) return null;
+    const chat = t.querySelector('.copilot-chat-scroll')?.textContent || '';
+    const input = t.querySelector('.copilot-chat-col input')?.value ?? null;
+    const row = t.querySelector('.copilot-alert-list > *');
+    const btn = row ? [...row.querySelectorAll('button')].find((b) => b.textContent.includes('去解決')) : null;
+    const cs = btn ? getComputedStyle(btn.parentElement) : null;
+    return {
+      chat, input,
+      a1: row ? row.textContent : '',
+      solveWrap: cs ? { maxWidth: cs.maxWidth, opacity: cs.opacity } : null,
+    };
+  })()`);
 
   const findTrack = `(() => {
     const marker = document.querySelector('.copilot-status-strip');
@@ -165,11 +186,20 @@ async function main() {
     return raw;
   };
 
+  const awaitTrack = async (label) => {
+    /* the loader curtain locks scroll while it covers the page — wait for it
+       to unmount before trusting any scroll-driven state */
+    for (let i = 0; i < 60; i++) {
+      if (await evalJs(`!document.querySelector('.loader-root') && ${findTrack}`)) return;
+      await sleep(500);
+    }
+    throw new Error(`CopilotShowcase track not found (${label})`);
+  };
+
   /* ---- desktop keyframes (storyP = rawP / 0.85) ---- */
   await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
   await send('Page.navigate', { url: BASE });
-  await sleep(6500);
-  if (!(await evalJs(findTrack))) throw new Error('CopilotShowcase track not found');
+  await awaitTrack('desktop');
 
   const FRAMES = [
     { q: 0.813, name: 'copilot-fu-4-press.png' },   // storyP≈0.956 cursor pressing 採納建議
@@ -178,17 +208,47 @@ async function main() {
   for (const f of FRAMES) {
     await scrollToProgress(f.q);
     await shot(f.name);
+    const s = await probeShowcase();
+    if (!s) { check(`showcase probe available at ${f.name}`, false); continue; }
+    if (f.name.includes('press')) {
+      /* storyP≈0.956 — pressP window: risk answer done, chips up, a1 untouched */
+      check('press frame: follow-up bubble landed', s.chat.includes('降壓會不會造成短射？'));
+      check('press frame: input bar cleared after send', s.input === '');
+      check('press frame: risk answer fully typed', s.chat.includes('自動回滾至原參數'));
+      check('press frame: action chips visible', s.chat.includes('繼續追問'));
+      check('press frame: a1 not solved yet', !s.a1.includes('已處理') && s.solveWrap?.opacity === '1');
+    }
+    if (f.name.includes('finale')) {
+      /* storyP=1 — doneP complete: a1 solved, decision recorded */
+      check('finale: a1 marked 已處理', s.a1.includes('已處理'));
+      check('finale: a1 去解決 collapsed away',
+        s.solveWrap?.maxWidth === '0px' && s.solveWrap?.opacity === '0');
+      check('finale: decision-record reply landed', s.chat.includes('已記錄您的決策'));
+      check('finale: accepted actions shown', s.chat.includes('一鍵回滾'));
+    }
   }
 
   /* ---- mobile stacking check ---- */
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await send('Page.navigate', { url: BASE });
   await sleep(6500);
-  if (!(await evalJs(findTrack))) throw new Error('CopilotShowcase track not found (mobile)');
+  await awaitTrack('mobile');
   await scrollToProgress(0.64);
   await shot('copilot-split-7-mobile.png');
+  const stacked = await evalJs(`(() => {
+    const t = window.__copilotTrack;
+    const wb = t?.querySelector('.copilot-wb-col')?.getBoundingClientRect();
+    const chat = t?.querySelector('.copilot-chat-col')?.getBoundingClientRect();
+    if (!wb || !chat) return null;
+    return Math.abs(wb.left - chat.left) < 4 && chat.top > wb.top + 40;
+  })()`);
+  check('mobile: agent pane stacks below the workbench', stacked === true);
 
   ws.close();
+  if (failures.length > 0) {
+    console.error(`keyframe verification FAILED: ${failures.join('; ')}`);
+    process.exit(1);
+  }
   console.log('copilot split capture complete');
 }
 

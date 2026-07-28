@@ -4,7 +4,7 @@ import {
 } from 'lucide-react';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import StageFrame from '../StageFrame';
-import { B, FONT, BSTEPS, FRAGS, OUTLINE, DECISION } from './briefingData';
+import { B, FONT, BSTEPS, FRAGS, OUTLINE, DECISION, GEN_STEPS } from './briefingData';
 import DeckBuddyLogo from './DeckBuddyLogo';
 
 /* ---------- helpers ---------- */
@@ -23,6 +23,9 @@ const ICONS = {
   mic: Mic,
   pdf: FileStack,
 };
+
+/* full deck length referenced across the story */
+const TOTAL = 18;
 
 /* ---------- act 1: fragment chip ---------- */
 
@@ -251,6 +254,7 @@ function DecisionPanel({ p }: { p: number }) {
   const stamped = seg(p, 0.885, 0.9);
   const rip1 = seg(p, 0.812, 0.852);
   const rip2 = seg(p, 0.868, 0.908);
+  const reasonOp = seg(p, 0.775, 0.81); // candidates argue their case as the cursor weighs them
   const cur = cursorAt(p);
   if (enter <= 0) return null;
   return (
@@ -301,9 +305,9 @@ function DecisionPanel({ p }: { p: number }) {
               }}
             >
               <div className="mslide-cap">
-                <MiniSlide variant={key} dimmed={key === 'B' && chosen} maxW={200} />
+                <MiniSlide variant={key} dimmed={key === 'B' && chosen} maxW={188} />
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 3 }}>
                 <span
                   style={{
                     width: 11, height: 11, borderRadius: 6,
@@ -319,6 +323,16 @@ function DecisionPanel({ p }: { p: number }) {
                 <span className="briefing-arc" style={{ marginLeft: 'auto', fontSize: 8.5, color: B.textLow, fontFamily: FONT, whiteSpace: 'nowrap' }}>
                   4:3 · v3
                 </span>
+              </div>
+              <div
+                className="briefing-reason"
+                style={{
+                  fontSize: 8.5, color: B.textLow, fontFamily: FONT, lineHeight: 1.5,
+                  marginTop: 2, paddingLeft: 17, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+                  opacity: reasonOp,
+                }}
+              >
+                {key === 'A' ? DECISION.reasonA : DECISION.reasonB}
               </div>
               {active && (
                 <span
@@ -456,6 +470,18 @@ export default function BriefingBoard({ progress = 1 }: { progress?: number }) {
   const exportP = ease(seg(p, 0.9, 0.96));
   const demoStep = p > 0.88 ? 3 : p > 0.7 ? 2 : p > 0.42 ? 1 : 0;
 
+  /* step-by-step generation language — the same voice as the live demo */
+  const draftPages = Math.round(seg(p, 0.47, 0.68) * TOTAL);
+  const exportPages = Math.round(seg(p, 0.9, 0.955) * TOTAL);
+  const renderDone = p >= 0.955;
+  const stepIdx = p < 0.54 ? 0 : p < 0.62 ? 1 : 2;
+  const barStatus =
+    p < 0.46 ? '素材整理中…'
+    : p < 0.7 ? `起草中 · ${draftPages} / ${TOTAL} 页`
+    : p < 0.9 ? '待人工确认'
+    : renderDone ? '初稿已就绪'
+    : `导出中 · ${exportPages} / ${TOTAL} 页`;
+
   return (
     <StageFrame>
     <div
@@ -484,10 +510,10 @@ export default function BriefingBoard({ progress = 1 }: { progress?: number }) {
         ))}
         <span style={{ marginLeft: 10, display: 'inline-flex', alignItems: 'center', gap: 7 }}>
           <DeckBuddyLogo variant="dark" size={11.5} />
-          <span style={{ fontSize: 11, color: B.textMid, letterSpacing: '0.08em' }}>· 高管叙事工作台</span>
+          <span className="briefing-title-cap" style={{ fontSize: 11, color: B.textMid, letterSpacing: '0.08em' }}>· 高管叙事工作台</span>
         </span>
-        <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 10, color: B.textLow, letterSpacing: '0.08em' }}>
-          <Sparkles size={11} color={B.accent} /> AI 工作流运行中
+        <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 10, color: B.textLow, letterSpacing: '0.08em', whiteSpace: 'nowrap' }}>
+          <Sparkles size={11} color={B.accent} /> {barStatus}
         </span>
       </div>
 
@@ -565,8 +591,22 @@ export default function BriefingBoard({ progress = 1 }: { progress?: number }) {
                 pointerEvents: 'none',
               }}
             >
-              <div className="briefing-outcap" style={{ fontSize: 10.5, color: B.textLow, fontFamily: FONT, letterSpacing: '0.1em' }}>
-                叙事大纲 · AI 生成
+              <div
+                className="briefing-outcap"
+                style={{
+                  fontSize: 10.5, color: B.textLow, fontFamily: FONT, letterSpacing: '0.1em',
+                  display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10,
+                }}
+              >
+                <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  叙事大纲 · AI 生成
+                  <span style={{ letterSpacing: '0.02em', opacity: p < 0.7 ? 1 : 0, transition: 'opacity 0.4s' }}>
+                    {'　'}— {GEN_STEPS[stepIdx]}
+                  </span>
+                </span>
+                <span style={{ fontFamily: `'SFMono-Regular', 'Menlo', 'Consolas', monospace`, fontSize: 9.5, flexShrink: 0 }}>
+                  {p < 0.7 ? `${draftPages} / ${TOTAL} 页` : `${TOTAL} / ${TOTAL} 页`}
+                </span>
               </div>
               {OUTLINE.map((r, i) => (
                 <OutlineRowView key={r.no} index={i} p={p} />
@@ -591,20 +631,48 @@ export default function BriefingBoard({ progress = 1 }: { progress?: number }) {
                   padding: isMobile ? '6px 12px' : '8px 14px',
                   opacity: exportP,
                   transform: `translateY(${(1 - exportP) * 16}px)`,
+                  position: 'relative',
+                  overflow: 'hidden',
                 }}
               >
-                <span style={{ fontSize: isMobile ? 11 : 12, color: B.textHi, fontFamily: FONT }}>{DECISION.exportReady}</span>
-                <span
-                  style={{
-                    marginLeft: 'auto',
-                    display: 'inline-flex', alignItems: 'center', gap: 6,
-                    fontSize: 12, fontFamily: FONT, fontWeight: 600,
-                    color: '#FFFFFF', background: B.green,
-                    borderRadius: 10, padding: '7px 16px', whiteSpace: 'nowrap',
-                  }}
-                >
-                  {DECISION.exportCta} <Download size={13} />
-                </span>
+                {renderDone ? (
+                  <>
+                    <span style={{ fontSize: isMobile ? 11 : 12, color: B.textHi, fontFamily: FONT }}>{DECISION.exportReady}</span>
+                    <span
+                      style={{
+                        marginLeft: 'auto',
+                        display: 'inline-flex', alignItems: 'center', gap: 6,
+                        fontSize: 12, fontFamily: FONT, fontWeight: 600,
+                        color: '#FFFFFF', background: B.green,
+                        borderRadius: 10, padding: '7px 16px', whiteSpace: 'nowrap',
+                      }}
+                    >
+                      {DECISION.exportCta} <Download size={13} />
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span style={{ fontSize: isMobile ? 11 : 12, color: B.textHi, fontFamily: FONT }}>
+                      正在渲染 · 第 {exportPages} / {TOTAL} 页
+                    </span>
+                    <span
+                      style={{
+                        marginLeft: 'auto', fontSize: 10, color: B.accent, whiteSpace: 'nowrap',
+                        fontFamily: `'SFMono-Regular', 'Menlo', 'Consolas', monospace`,
+                      }}
+                    >
+                      {Math.round(seg(p, 0.9, 0.955) * 100)}%
+                    </span>
+                    {/* render progress — a hairline along the bar's foot */}
+                    <span
+                      style={{
+                        position: 'absolute', left: 0, bottom: 0, height: 2,
+                        width: `${seg(p, 0.9, 0.955) * 100}%`,
+                        background: `linear-gradient(90deg, ${B.green}, ${B.accent})`,
+                      }}
+                    />
+                  </>
+                )}
               </div>
             )}
           </div>
@@ -616,10 +684,16 @@ export default function BriefingBoard({ progress = 1 }: { progress?: number }) {
           0%, 100% { opacity: 1; }
           50% { opacity: 0.55; }
         }
+        /* the site-wide prose line-height (~1.8) inflates outline rows past
+           the fixed act stage; the mock UI rows need a compact line box */
+        .briefing-outrow { line-height: 1.25; }
         /* tier switch matches useIsMobile (768) so the StageFrame canvas,
            JS branches, and CSS rules always agree on the layout mode */
         @media (max-width: 767px) {
           .briefing-rail { display: none; }
+          /* the bar only fits brand + live status on a phone canvas —
+             the descriptive suffix wraps awkwardly, so it drops out */
+          .briefing-title-cap { display: none; }
           /* 4:3 thumbs stay side-by-side (smaller) instead of stacking —
              two stacked full-width 4:3 slides would push the pinned board
              far past one viewport on a phone */
@@ -629,9 +703,18 @@ export default function BriefingBoard({ progress = 1 }: { progress?: number }) {
           /* low-value labels drop out on the phone tier so the decision
              zone keeps the Copilot board's window ratio */
           .briefing-arc { display: none; }
+          .briefing-reason { display: none; }
           .briefing-srclabel { display: none; }
-          .briefing-checked { display: none; }
+          .briefing-checked { display: none !important; }
           .briefing-optlabel { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+          /* outline rows stay one line and compress so all four pages fit
+             the shorter phone act stage; the source trail still shows in
+             the decision panel below, so the row-level chip drops out */
+          .briefing-outrow { padding: 4px 10px !important; }
+          .briefing-outline { gap: 4px !important; }
+          .briefing-outcap { margin-bottom: 0 !important; }
+          .briefing-outtitle { font-size: 12.5px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+          .briefing-srcchip { display: none !important; }
         }
       `}</style>
     </div>

@@ -131,7 +131,7 @@ function GooeyTextRow({ item, filterId, isMobile, children, onHover, onLeaveHove
       onMouseLeave={onLeave}
       style={{
         cursor: 'pointer',
-        borderBottom: '1px solid rgba(255,255,255,0.08)',
+        borderBottom: '1px solid rgba(242,237,228,0.08)',
         padding: '28px 0',
         transition: 'border-color 0.4s',
         display: 'flex',

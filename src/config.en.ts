@@ -171,7 +171,7 @@ export const galleryConfig: GalleryConfig = {
           label: "Background",
           statement: "Rework's root cause was not execution — it was that requirements were never made clear.",
           paragraphs: [
-            "The project grew out of a real pain point inside the internal production team: consultants' requests for slide reformatting, polishing, and rebuilding were often communicated unclearly — designers reworked decks again and again, and complaints followed.",
+            "The project grew out of a real pain point inside the internal production team: consultants often couldn't say clearly whether they wanted reformatting, polishing, or a full rebuild — designers were left guessing, rework piled up, and complaints followed.",
           ],
         },
         {
@@ -252,7 +252,7 @@ export const galleryConfig: GalleryConfig = {
           label: "The Users",
           statement: "The two sides' anxieties are entirely different: employers don't need more résumés, and seekers don't need another channel.",
           paragraphs: [
-            "The two sides carry entirely different anxieties. On the employer side are overseas hiring teams: screening is expensive, and candidates from China sit behind a natural layer of distance — they don't need more résumés, they need recommendations whose reasoning they can read. On the seeker side are Chinese tech professionals: applications vanish without a word, they don't know where they fall short, and the waiting has no echo — they don't need another channel, they need transparency and a sense of direction. The design must convince both sides at once.",
+            "The two sides carry entirely different anxieties. On the employer side are overseas hiring teams: screening is expensive, and candidates from China sit behind a natural layer of distance — they don't need more résumés, they need recommendations whose reasoning they can read. On the seeker side are Chinese tech professionals: applications vanish without a word, they don't know where they fall short or how to improve — they don't need another channel, they need transparency and a sense of direction. The design must convince both sides at once.",
           ],
         },
         {
@@ -514,7 +514,7 @@ export const galleryConfig: GalleryConfig = {
           statement: "The question was never 'can AI generate footage' — it is 'how does generated content enter a controllable production line'.",
           paragraphs: [
             "AI generation is inherently uncertain: the same prompt yields a different result every time. Production demands certainty: immutable versions, comparable revisions, recoverable failures, auditable change. That is the contradiction — wire an uncertain model directly into a process that needs determinism, and you get chaos, not productivity.",
-            "So the product's backbone is not the generative model but the production order built around it: brief, proposal, characters, storyboard, timeline, export — all immutable versioned entities; jobs carry idempotency keys, leases and heartbeats; every approval, rejection and rollback is recorded. Models can be swapped at any time; the order does not change.",
+            "So the product's backbone is not the generative model but the production order built around it: brief, proposal, characters, storyboard, timeline, export — all immutable versioned entities; jobs are engineered to never double-run, never get lost, and always recover; every approval, rejection and rollback is recorded. Models can be swapped at any time; the order does not change.",
           ],
         },
         {
@@ -698,10 +698,11 @@ export const aboutConfig: AboutConfig = {
   presentLabel: "Present",
   clusterLabel: "Origin & destination · ~300 km apart",
   bioLabel: "ABOUT · 关于",
-  bioTitle: "Beyond the map",
+  bioTitle: "Linfeng Hua",
   bioParagraphs: [
-    "Linfeng Hua, experience designer. Born in Nanjing, educated on America's East and West coasts, and based in Shanghai since 2018. For eight years I have been doing one thing: turning complex systems into experiences people can understand, trust, and actually use.",
-    "Three chapters shaped my method: Nanjing gave me a starting point; Raleigh and San Francisco gave me systematic industrial-design training and a first grounding in professional practice; Shanghai is where it all landed in real business. Today at BCG I focus on enterprise AI experience and workflow design — drawing the line between models and people.",
+    "A US-trained designer, now at BCG. Over eight years, what I design has shifted from physical products to organizations and human–machine collaboration — but the yardstick has never changed: always human scale, turning complex systems into experiences people can understand, trust, and actually want to use.",
+    "Living between Nanjing and America's two coasts left me with two ways of seeing. The East taught me holism and restraint — reading relationships, honoring white space. The West taught me evidence and candor — pressing for logic, letting every voice be heard. In me they are not a compromise; they calibrate each other.",
+    "That duality shapes my design philosophy: reverence for systemic complexity, insistence on the concrete human. I believe good experience is like good hospitality — thoughtful yet restrained; and the more powerful the technology, the more at ease people should feel, never smaller. My focus on enterprise AI experience and workflow design is that belief made concrete — AI and people, each in their right place.",
   ],
   eduLabel: "EDUCATION · 教育",
   eduItems: [
@@ -757,6 +758,7 @@ export const projectDetailConfig: ProjectDetailConfig = {
   demoLabel: "Interactive demo — click an alert or ask something",
   koraDemoLabel: "Interactive demo — open a candidate profile, or chat with HireNow",
   briefingDemoLabel: "Interactive demo — pick a role, brief it well, then let the AI draft",
+  dramaDemoLabel: "Interactive demo — one sentence to a finished short drama, five gates approved by you",
   playLabel: "Try it live",
   collapseLabel: "Back to poster",
   decisionsLabel: "Design decisions — every detail has a reason",

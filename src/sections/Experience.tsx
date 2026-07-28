@@ -21,7 +21,7 @@ export default function Experience() {
         background: '#1C1C1C',
         zIndex: 4,
         padding: isMobile ? '12vh 8vw' : '16vh 8vw',
-        borderTop: '1px solid rgba(255,255,255,0.06)',
+        borderTop: '1px solid rgba(242,237,228,0.06)',
       }}
     >
       <p
@@ -41,7 +41,7 @@ export default function Experience() {
         style={{
           fontSize: 'clamp(28px, 4vw, 48px)',
           fontWeight: 300,
-          color: '#ffffff',
+          color: '#F2EDE4',
           letterSpacing: '0.05em',
           margin: 0,
           marginBottom: isMobile ? '40px' : '56px',

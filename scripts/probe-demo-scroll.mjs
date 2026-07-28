@@ -12,7 +12,11 @@ import { fileURLToPath } from 'url';
 import { existsSync } from 'fs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const BASE = 'http://localhost:7100/';
+/* default: local dev server on :7100 (booted if absent). Set PROBE_BASE to
+   point at production — server boot is skipped and Lenis is handled without
+   the dev-only __lenis hook. */
+const BASE = process.env.PROBE_BASE || 'http://localhost:7100/';
+const LOCAL = !process.env.PROBE_BASE;
 const CDP = 'http://127.0.0.1:9337';
 
 const EDGE_CANDIDATES = [
@@ -43,7 +47,7 @@ async function serverUp() {
 }
 
 async function main() {
-  if (!(await serverUp())) {
+  if (LOCAL && !(await serverUp())) {
     const vite = spawn(process.execPath, [join(ROOT, 'node_modules', 'vite', 'bin', 'vite.js'), '--port', '7100', '--strictPort', '--host', '127.0.0.1'], { cwd: ROOT, stdio: 'ignore' });
     children.push(vite);
     let up = false;
@@ -154,17 +158,24 @@ async function main() {
     : 'FAIL — wheel still swallowed over the demo');
 
   /* D) with a live conversation (workbench overflowed), the inner pane must
-        scroll first, then hand the gesture back to the page at its limit */
-  await evalJs(`(() => {
-    const f = document.getElementById('project-demo');
-    const y = f.getBoundingClientRect().top + window.scrollY - 100;
-    /* go through Lenis itself — a raw scrollTo gets pulled back to Lenis's
-       own target on the next frame */
-    const lenis = window.__lenis?.current;
-    if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
-    else { window.scrollTo({ top: y, behavior: 'instant' }); window.dispatchEvent(new Event('scroll')); }
-  })()`);
-  await sleep(800);
+        scroll first, then hand the gesture back to the page at its limit.
+        Re-assert the scroll position until it HOLDS ACROSS A SLEEP: Lenis
+        keeps animating toward its own virtual target and pulls raw scrollTo
+        jumps back over the next frames (no __lenis hook in prod). */
+  let positioned = false;
+  for (let i = 0; i < 16 && !positioned; i++) {
+    await evalJs(`(() => {
+      const f = document.getElementById('project-demo');
+      const y = f.getBoundingClientRect().top + window.scrollY - 100;
+      const lenis = window.__lenis?.current;
+      if (lenis) { lenis.scrollTo(y, { immediate: true, force: true }); return; }
+      window.scrollTo({ top: y, behavior: 'instant' });
+      window.dispatchEvent(new Event('scroll'));
+    })()`);
+    await sleep(500);
+    positioned = await evalJs(`Math.abs(document.getElementById('project-demo').getBoundingClientRect().top - 100) < 6`);
+  }
+  console.log('D) facade positioned after re-assert:', positioned);
   const solveClicked = await evalJs(`(() => {
     const b = [...document.querySelectorAll('.copilot-wb button')].find((x) => x.textContent.includes('去解決'));
     if (b) { b.click(); return true; } return false;

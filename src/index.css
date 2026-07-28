@@ -628,11 +628,18 @@ a {
 }
 
 /* ——— Case figures: animated section diagrams ——— */
-/* Grammar: 1px hairline strokes, one teal signal per figure, draw-on-enter,
-   then a slow idle loop. Base style = final state; keyframes define the
-   approach, so reduced-motion (animation:none) lands on the composed figure. */
-.fig * {
+/* Grammar: instrument-plate backdrop, three ink tiers of white hairlines,
+   object surface fills, one warm signal per figure (halo + core),
+   draw-on-enter, then a slow idle loop. Base style = final state; keyframes
+   define the approach, so reduced-motion (animation:none) lands composed. */
+/* transform-box: fill-box is scoped to the classes whose CSS keyframes use
+   transforms (.fp pop-scale, .fplace scatter-in). It must NOT leak onto
+   SMIL-animated groups or elements with transform attributes — it would
+   reinterpret their pivot/origin in bbox space and displace them. */
+.fig .fp,
+.fig .fplace {
   transform-box: fill-box;
+  transform-origin: center;
 }
 /* draw-on-enter stroke (requires pathLength={1} on the path) */
 .fig .fd {
@@ -766,6 +773,79 @@ a {
 .fig-static .fscan,
 .fig-static .fsink {
   animation: none !important;
+}
+
+/* ——— Figure plate: drafting-table exhibit frame ——— */
+/* Corner brackets reference technical-drawing registration marks; the
+   caption row carries the plate number and the section it illustrates. */
+.fig-plate {
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  /* Panel padding scales with the plate: the figure now stages at up to
+     9 columns wide, so the margin inside the frame breathes proportionally
+     instead of staying a sidebar-sized 10px */
+  background: rgba(255, 255, 255, 0.032);
+  padding: clamp(14px, 2.2vw, 30px) clamp(14px, 2.6vw, 36px) clamp(10px, 1.6vw, 22px);
+}
+.fig-corner {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border: 0 solid rgba(200, 199, 187, 0.55);
+  pointer-events: none;
+}
+.fig-corner-tl {
+  top: -4px;
+  left: -4px;
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+.fig-corner-tr {
+  top: -4px;
+  right: -4px;
+  border-top-width: 1px;
+  border-right-width: 1px;
+}
+.fig-corner-bl {
+  bottom: -4px;
+  left: -4px;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+}
+.fig-corner-br {
+  bottom: -4px;
+  right: -4px;
+  border-bottom-width: 1px;
+  border-right-width: 1px;
+}
+.fig-cap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: clamp(8px, 1.2vw, 16px);
+}
+.fig-no {
+  font-family: 'SF Mono', 'Cascadia Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  color: rgba(200, 199, 187, 0.85);
+}
+.fig-no::before {
+  content: 'FIG.';
+  margin-right: 5px;
+  letter-spacing: 0.12em;
+  opacity: 0.55;
+}
+.fig-cap-rule {
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.12);
+}
+.fig-cap-label {
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.5);
+  white-space: nowrap;
 }
 
 /* link state — ring breathes open, dot shrinks to a pinpoint */

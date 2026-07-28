@@ -114,10 +114,81 @@ async function main() {
     if (!ok) failures.push(label);
   };
 
+  /* showcase track scroll helpers (storyP = rawP / 0.85) */
+  const findTrack = `(() => {
+    const marker = document.querySelector('.copilot-status-strip');
+    if (!marker) return false;
+    let el = marker;
+    while (el && !/^\\d+vh$/.test(el.style?.height || '')) el = el.parentElement;
+    if (el) window.__copilotTrack = el;
+    return Boolean(el);
+  })()`;
+  const scrollToProgress = async (q) => {
+    const t0 = Date.now();
+    let raw = null;
+    while (Date.now() - t0 < 15000) {
+      await evalJs(`(() => {
+        const t = window.__copilotTrack;
+        const y = t.getBoundingClientRect().top + window.scrollY + ${q} * (t.offsetHeight - window.innerHeight);
+        window.scrollTo({ top: y, behavior: 'instant' });
+        window.dispatchEvent(new Event('scroll'));
+      })()`);
+      await sleep(500);
+      raw = await evalJs(`(() => {
+        const t = window.__copilotTrack;
+        const docTop = t.getBoundingClientRect().top + window.scrollY;
+        return (window.scrollY - docTop) / (t.offsetHeight - window.innerHeight);
+      })()`);
+      if (raw !== null && Math.abs(raw - q) < 0.002) break;
+    }
+    if (raw === null || Math.abs(raw - q) >= 0.002) {
+      console.log(`warn: scroll progress settled at ${raw}, target ${q}`);
+    }
+    await sleep(1600); // gsap smoothing snaps once raw is stable
+    return raw;
+  };
+  const probeShowcase = () => evalJs(`(() => {
+    const t = window.__copilotTrack;
+    if (!t) return null;
+    return {
+      chat: t.querySelector('.copilot-chat-scroll')?.textContent || '',
+      input: t.querySelector('.copilot-chat-col input')?.value ?? null,
+      sendBorder: (() => {
+        const b = [...t.querySelectorAll('.copilot-chat-col button')].find((x) => x.textContent.includes('送出'));
+        return b ? getComputedStyle(b).borderTopStyle : null;
+      })(),
+    };
+  })()`);
+
   await send('Page.enable');
   await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
   await send('Page.navigate', { url: BASE });
-  await sleep(6500);
+
+  /* showcase storyboard: the follow-up must type into the input bar first,
+     then land as a user bubble on send — guards the fuTypeP → fuP → riskP
+     orchestration against future re-choreographing.
+     The loader curtain locks scroll while it covers the page, so wait for
+     it to unmount before driving the track. */
+  const trackUp = await waitFor(`!document.querySelector('.loader-root') && ${findTrack}`, 40000);
+  if (!trackUp) throw new Error('CopilotShowcase track not found');
+  const FOLLOW_UP = '降壓會不會造成短射？';
+
+  await scrollToProgress(0.731); // storyP≈0.860 — fuTypeP mid-flight
+  let s = await probeShowcase();
+  check('showcase: follow-up types into the input bar',
+    !!s && typeof s.input === 'string' && s.input.length > 0 &&
+    s.input.length < FOLLOW_UP.length && FOLLOW_UP.startsWith(s.input));
+  check('showcase: send button active while follow-up is typed', s?.sendBorder === 'none');
+  check('showcase: follow-up not sent while still typing', !!s && !s.chat.includes(FOLLOW_UP));
+
+  await scrollToProgress(0.755); // storyP≈0.888 — fuP done, riskP not yet
+  s = await probeShowcase();
+  check('showcase: input clears once the follow-up is sent', s?.input === '');
+  check('showcase: follow-up lands as a user bubble', !!s && s.chat.includes(FOLLOW_UP));
+  check('showcase: risk answer starts only after the send', !!s && !s.chat.includes('有此風險'));
+
+  await evalJs('window.scrollTo({ top: 0, behavior: "instant" });');
+  await sleep(400);
 
   /* open the manufacturing-copilot detail and mount the live demo */
   await evalJs('window.dispatchEvent(new CustomEvent("linfeng-open-project",{detail:"manufacturing-copilot"}));');
