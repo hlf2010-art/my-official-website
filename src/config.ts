@@ -19,6 +19,7 @@ export interface HeroConfig {
   eyebrow: string
   titleLine1: string
   titleLine2: string
+  titleLine3: string
   descriptionLine1: string
   descriptionLine2: string
   ctaText: string
@@ -199,9 +200,10 @@ export const navigationConfig: NavigationConfig = {
 
 export const heroConfig: HeroConfig = {
   wordmarkText: "LINFENG 华临风",
-  eyebrow: "EXPERIENCE DESIGNER @ BCG",
-  titleLine1: "设计，",
-  titleLine2: "被感知。",
+  eyebrow: "资深体验设计专家 @ BCG",
+  titleLine1: "商业的尽头，是体验。",
+  titleLine2: "体验的至境，是无形。",
+  titleLine3: "而无形，生于设计。",
   descriptionLine1: "八年企业级体验设计，专注 AI 与商业转型。",
   descriptionLine2: "让复杂的系统，最终以简单示人。",
   ctaText: "进入作品",
@@ -211,7 +213,7 @@ export const heroConfig: HeroConfig = {
 export const philosophyConfig: PhilosophyConfig = {
   eyebrow: "PHILOSOPHY",
   title: "少则得",
-  body: "我的训练始于 CCA 的工业设计，如今在 BCG 从事体验策略。八年过去，关心的问题始终如一：人究竟需要什么样的体验。AI 时代的答案没有变，只是多了一条边界——AI 给出建议，人保留决定。好的协作近乎隐形，使用者不觉得在和机器周旋，只觉得一切顺理成章。",
+  body: "我的训练始于 CCA 的工业设计，如今在 BCG 从事体验策略。八年过去，关心的问题始终如一：人究竟需要什么样的体验。AI 时代的答案没有变，只是多了一条边界——AI 给出建议，人保留决定。好的协作不着痕迹，使用者不觉得在和机器周旋，只觉得一切顺理成章。",
   rollingWords: ["EMPATHY", "CLARITY", "RHYTHM", "SYSTEM", "DELIGHT"],
   avatarPath: "images/avatar.jpg",
 }

@@ -38,8 +38,9 @@ export const navigationConfig: NavigationConfig = {
 export const heroConfig: HeroConfig = {
   wordmarkText: "LINFENG HUA",
   eyebrow: "Senior Experience Designer @ BCG",
-  titleLine1: "Design,",
-  titleLine2: "to be felt.",
+  titleLine1: "Business ends in experience.",
+  titleLine2: "Experience at its best is invisible.",
+  titleLine3: "And the invisible is by design.",
   descriptionLine1: "Eight years designing enterprise experiences, focused on AI and business transformation.",
   descriptionLine2: "Making complex systems feel simple.",
   ctaText: "View Works",

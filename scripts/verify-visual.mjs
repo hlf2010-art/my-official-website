@@ -190,11 +190,17 @@ async function main() {
   await sleep(6000); // fresh load: vite transform + fonts + intro animations
 
   const trackFound = await evalJs(`(() => {
-    const t = [...document.querySelectorAll('div')].find((d) => d.style.height === '640vh');
-    if (t) window.__koraTrack = t;
-    return Boolean(t);
+    /* locate the Kora subtree via a stable marker, then climb to its
+       vh-sized scroll track — other showcases (Copilot/Briefing) have
+       their own tall tracks and must not be matched */
+    const marker = document.querySelector('.kora-radar-card');
+    if (!marker) return false;
+    let el = marker;
+    while (el && !/^\\d+vh$/.test(el.style?.height || '')) el = el.parentElement;
+    if (el) window.__koraTrack = el;
+    return Boolean(el);
   })()`);
-  if (!trackFound) throw new Error('KoraShowcase track (640vh) not found on homepage');
+  if (!trackFound) throw new Error('KoraShowcase track (vh-sized ancestor of .kora-radar-card) not found on homepage');
 
   /* Lenis keeps its own scroll target and can pull the position back —
      re-assert instant scrolls until the *measured* raw progress holds at q,

@@ -176,8 +176,8 @@ export default function HeroField({ revealed = true }: { revealed?: boolean }) {
    * splits apart the way a flat char list would. */
   const wordmarkWords = useMemo(() => heroConfig.wordmarkText.split(' '), [heroConfig.wordmarkText]);
   const titleLines = useMemo(
-    () => [heroConfig.titleLine1, heroConfig.titleLine2].filter(Boolean),
-    [heroConfig.titleLine1, heroConfig.titleLine2]
+    () => [heroConfig.titleLine1, heroConfig.titleLine2, heroConfig.titleLine3].filter(Boolean),
+    [heroConfig.titleLine1, heroConfig.titleLine2, heroConfig.titleLine3]
   );
 
   useLayoutEffect(() => {
@@ -256,6 +256,7 @@ export default function HeroField({ revealed = true }: { revealed?: boolean }) {
     heroConfig.wordmarkText,
     heroConfig.titleLine1,
     heroConfig.titleLine2,
+    heroConfig.titleLine3,
     heroConfig.eyebrow,
     heroConfig.descriptionLine1,
     heroConfig.descriptionLine2,
@@ -334,7 +335,7 @@ export default function HeroField({ revealed = true }: { revealed?: boolean }) {
             justifyContent: 'center',
             alignItems: 'flex-start',
             textAlign: 'left',
-            maxWidth: '440px',
+            maxWidth: '560px',
             willChange: 'transform, opacity',
           }}
         >
@@ -359,7 +360,7 @@ export default function HeroField({ revealed = true }: { revealed?: boolean }) {
           <h1
             className="font-serif-display"
             style={{
-              fontSize: 'clamp(32px, 3vw, 52px)',
+              fontSize: 'clamp(30px, 2.7vw, 46px)',
               fontWeight: 300,
               lineHeight: 1.3,
               color: '#ffffff',
@@ -468,7 +469,7 @@ export default function HeroField({ revealed = true }: { revealed?: boolean }) {
                     transition: 'color 0.3s ease',
                   }}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.color = '#30B0D0';
+                    e.currentTarget.style.color = '#C8C7BB';
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.color = 'rgba(255,255,255,0.65)';
