@@ -505,8 +505,8 @@ export const mediumsConfig: MediumsConfig = {
 }
 
 export const experienceConfig: ExperienceConfig = {
-  sectionLabel: "EXPERIENCE",
-  title: "Experience",
+  sectionLabel: "CAREER · 履历",
+  title: "Career",
   jobs: [
     {
       period: "2022 — Present",
@@ -563,16 +563,16 @@ export const experienceConfig: ExperienceConfig = {
 
 export const aboutConfig: AboutConfig = {
   backLabel: "Back",
-  eyebrow: "THE JOURNEY · 旅程",
+  eyebrow: "EXPERIENCE · 经历",
   heroTitle: "From the Qinhuai River to the Huangpu",
-  scrollHint: "Scroll — and travel the road once",
+  scrollHint: "Scroll, and walk the road with me",
   cities: [
     {
       id: "nanjing",
       name: "Nanjing",
       latin: "南京",
       year: 1994,
-      caption: "The beginning. Where the story starts.",
+      caption: "Where the story begins.",
       coords: "32.06°N 118.80°E",
     },
     {
@@ -606,7 +606,7 @@ export const aboutConfig: AboutConfig = {
   bioTitle: "Beyond the map",
   bioParagraphs: [
     "Linfeng Hua, experience designer. Born in Nanjing, educated on America's East and West coasts, and based in Shanghai since 2018. For eight years I have been doing one thing: turning complex systems into experiences people can understand, trust, and actually use.",
-    "Three chapters shaped my method: Nanjing gave me a starting point; Raleigh and San Francisco gave me systematic industrial-design training and a first taste of professional practice; Shanghai is where it all landed in real business. Today at BCG I focus on enterprise AI experience and workflow design — defining the boundary between models and people.",
+    "Three chapters shaped my method: Nanjing gave me a starting point; Raleigh and San Francisco gave me systematic industrial-design training and a first grounding in professional practice; Shanghai is where it all landed in real business. Today at BCG I focus on enterprise AI experience and workflow design — drawing the line between models and people.",
   ],
   eduLabel: "EDUCATION · 教育",
   eduItems: [
@@ -618,6 +618,8 @@ export const aboutConfig: AboutConfig = {
   ],
   contactCtaLabel: "Get in touch",
   contactCtaHref: "mailto:hualinfeng2020@gmail.com",
+  teaserLabel: "EXPERIENCE · 经历",
+  teaserTitle: "Experience",
   teaserLine: "From Nanjing to Shanghai, via Raleigh and San Francisco — before the résumé, a transpacific journey.",
   teaserCta: "Walk the journey",
 }

@@ -680,8 +680,8 @@ export const mediumsConfig: MediumsConfig = {
 }
 
 export const experienceConfig: ExperienceConfig = {
-  sectionLabel: "经历 · EXPERIENCE",
-  title: "经历",
+  sectionLabel: "履历 · RÉSUMÉ",
+  title: "履历",
   jobs: [
     {
       period: "2022 — 至今",
@@ -769,13 +769,15 @@ export interface AboutConfig {
   eduItems: AboutEduItem[]
   contactCtaLabel: string
   contactCtaHref: string
+  teaserLabel: string
+  teaserTitle: string
   teaserLine: string
   teaserCta: string
 }
 
 export const aboutConfig: AboutConfig = {
   backLabel: "返回",
-  eyebrow: "旅程 · THE JOURNEY",
+  eyebrow: "经历 · EXPERIENCE",
   heroTitle: "从秦淮河边，到黄浦江畔",
   scrollHint: "向下滚动，沿这条路走一遍",
   cities: [
@@ -818,7 +820,7 @@ export const aboutConfig: AboutConfig = {
   bioTitle: "地图之外",
   bioParagraphs: [
     "华临风，体验设计师。南京出生，在美国东岸与西海岸完成学业，2018 年回到上海。八年来一直在做同一件事：把复杂的系统，变成人能够理解、信任并真正使用的体验。",
-    "三座城市的训练塑造了我的方法：南京给了我起点；罗利与旧金山给了我工业设计的系统训练与第一次职业实践；上海让这一切在真实的商业世界里落地。如今我在 BCG 专注企业 AI 体验与工作流设计——定义模型与人之间的边界。",
+    "三座城市的训练塑造了我的方法：南京给了我起点；罗利与旧金山给了我工业设计的系统训练与第一次职业实践；上海让这一切真正落了地。如今我在 BCG 专注企业 AI 体验与工作流设计——让 AI 与人各就其位。",
   ],
   eduLabel: "教育 · EDUCATION",
   eduItems: [
@@ -830,6 +832,8 @@ export const aboutConfig: AboutConfig = {
   ],
   contactCtaLabel: "与我联系",
   contactCtaHref: "mailto:hualinfeng2020@gmail.com",
+  teaserLabel: "经历 · EXPERIENCE",
+  teaserTitle: "经历",
   teaserLine: "从南京到上海，途经罗利与旧金山——职业履历之前，先有一段跨太平洋的旅程。",
   teaserCta: "走进我的旅程",
 }
