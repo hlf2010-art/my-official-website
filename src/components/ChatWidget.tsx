@@ -22,22 +22,29 @@ interface Msg {
 const LEAD_INTENT =
   /(联系|邮箱|微信|电话|招聘|合作|机会|共事|contact|email|e-mail|hire|hiring|collaborat|opportunit|wechat|phone|reach)/i;
 
-/* Circular portrait for the AI twin — same photo as the philosophy section. */
-function AiAvatar({ size = 26, path }: { size?: number; path: string }) {
+/* Symbolic mark for the AI assistant — a spark inside a hairline disc.
+   Extends the entry button's Sparkles + bone-silver language, and stays
+   deliberately distinct from the human portrait in the philosophy section. */
+function AiMark({ size = 26 }: { size?: number }) {
   return (
-    <img
-      src={path}
-      alt="AI Linfeng"
+    <span
+      role="img"
+      aria-label="AI assistant"
       style={{
         width: size,
         height: size,
         borderRadius: '50%',
-        objectFit: 'cover',
         flexShrink: 0,
-        border: '1px solid rgba(255,255,255,0.2)',
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        background: 'rgba(200,199,187,0.07)',
+        border: '1px solid rgba(200,199,187,0.38)',
         boxShadow: '0 2px 10px rgba(0,0,0,0.4)',
       }}
-    />
+    >
+      <Sparkles size={Math.round(size * 0.46)} strokeWidth={1.5} color="#C8C7BB" />
+    </span>
   );
 }
 
@@ -207,7 +214,7 @@ function ResumeCard() {
 }
 
 export default function ChatWidget() {
-  const { chatConfig, footerConfig, philosophyConfig } = useConfigs();
+  const { chatConfig, footerConfig } = useConfigs();
   const { lang } = useLang();
   const isMobile = useIsMobile();
 
@@ -491,7 +498,7 @@ export default function ChatWidget() {
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                <AiAvatar size={38} path={philosophyConfig.avatarPath} />
+                <AiMark size={38} />
                 <div>
                   <p
                     className="font-serif-display"
@@ -578,7 +585,7 @@ export default function ChatWidget() {
             >
               {/* Greeting */}
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
-                <AiAvatar size={26} path={philosophyConfig.avatarPath} />
+                <AiMark size={26} />
                 <div
                   className="font-sans-body"
                   style={{
@@ -657,7 +664,7 @@ export default function ChatWidget() {
                     onMouseEnter={() => setHoveredMsg(i)}
                     onMouseLeave={() => setHoveredMsg(null)}
                   >
-                    <AiAvatar size={26} path={philosophyConfig.avatarPath} />
+                    <AiMark size={26} />
                     <div style={{ flex: 1, minWidth: 0 }}>
                       {busy && i === messages.length - 1 && !m.content ? (
                         /* Thinking state — model is reasoning before the first token */
