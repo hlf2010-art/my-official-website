@@ -61,7 +61,7 @@ export default function ImmersiveGallery({ onSelect, onSelectDemo }: Props) {
         <div
           className="font-sans-body"
           style={{
-            fontSize: 10,
+            fontSize: 'var(--fs-eyebrow)',
             letterSpacing: '0.25em',
             color: 'rgba(255,255,255,0.55)',
             textTransform: 'uppercase',
@@ -75,7 +75,7 @@ export default function ImmersiveGallery({ onSelect, onSelectDemo }: Props) {
           className="font-serif-display"
           style={{
             fontSize: 'clamp(28px, 4vw, 48px)',
-            fontWeight: 200,
+            fontWeight: 300,
             color: '#ffffff',
             letterSpacing: '0.05em',
             lineHeight: 1.2,
@@ -87,12 +87,12 @@ export default function ImmersiveGallery({ onSelect, onSelectDemo }: Props) {
         </h2>
       </div>
 
-      {/* Lead exhibits — scroll-driven live demos with a breathing interlude */}
+      {/* Lead exhibits — scroll-driven live demos, closing on a shared-principle coda */}
       <div id="live-demos">
         <CopilotShowcase onSelect={onSelect} onSelectDemo={onSelectDemo} />
-        <ShowcaseInterlude />
         <BriefingShowcase onSelect={onSelect} onSelectDemo={onSelectDemo} />
         <KoraShowcase onSelect={onSelect} onSelectDemo={onSelectDemo} />
+        <ShowcaseInterlude />
       </div>
 
       {/* Archive projects — the ones without live demos get the classic cards */}
@@ -108,7 +108,7 @@ export default function ImmersiveGallery({ onSelect, onSelectDemo }: Props) {
           <div
             className="font-sans-body"
             style={{
-              fontSize: 10,
+              fontSize: 'var(--fs-eyebrow)',
               letterSpacing: '0.25em',
               color: 'rgba(255,255,255,0.55)',
               textTransform: 'uppercase',
@@ -122,7 +122,7 @@ export default function ImmersiveGallery({ onSelect, onSelectDemo }: Props) {
             className="font-serif-display"
             style={{
               fontSize: 'clamp(22px, 3vw, 36px)',
-              fontWeight: 200,
+              fontWeight: 300,
               color: '#ffffff',
               letterSpacing: '0.05em',
               lineHeight: 1.2,
@@ -213,7 +213,7 @@ export default function ImmersiveGallery({ onSelect, onSelectDemo }: Props) {
                   <ArrowUpRight
                     size={15}
                     strokeWidth={1.5}
-                    color="#30B0D0"
+                    color="#C8C7BB"
                     style={{
                       alignSelf: 'center',
                       opacity: hovered || isMobile ? 1 : 0,

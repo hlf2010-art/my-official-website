@@ -140,7 +140,7 @@ export default function PhilosophyCarousel() {
               <p
                 className="font-sans-body"
                 style={{
-                  fontSize: '13px',
+                  fontSize: 'var(--fs-eyebrow)',
                   letterSpacing: '0.25em',
                   color: 'rgba(255,255,255,0.7)',
                   textTransform: 'uppercase',
@@ -170,10 +170,10 @@ export default function PhilosophyCarousel() {
               <p
                 className="font-sans-body"
                 style={{
-                  fontSize: '15px',
+                  fontSize: 'var(--fs-body)',
                   lineHeight: 2,
-                  color: 'rgba(255,255,255,0.8)',
-                  fontWeight: 300,
+                  color: 'rgba(255,255,255,0.85)',
+                  fontWeight: 400,
                   textShadow: '0 2px 24px rgba(0,0,0,0.45)',
                 }}
               >

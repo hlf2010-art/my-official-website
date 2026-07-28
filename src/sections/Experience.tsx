@@ -6,7 +6,7 @@ import { useIsMobile } from '../hooks/useIsMobile';
  * remains here is the route — four cities as a typographic itinerary and a
  * door into the journey. */
 export default function Experience() {
-  const { experienceConfig, aboutConfig } = useConfigs();
+  const { aboutConfig } = useConfigs();
   const isMobile = useIsMobile();
 
   const openAbout = () => {
@@ -18,7 +18,7 @@ export default function Experience() {
       style={{
         position: 'relative',
         width: '100%',
-        background: '#050A0F',
+        background: '#1C1C1C',
         zIndex: 4,
         padding: isMobile ? '12vh 8vw' : '16vh 8vw',
         borderTop: '1px solid rgba(255,255,255,0.06)',
@@ -27,14 +27,14 @@ export default function Experience() {
       <p
         className="font-sans-body"
         style={{
-          fontSize: '12px',
-          letterSpacing: '0.3em',
-          color: 'rgba(237,232,228,0.35)',
+          fontSize: 'var(--fs-eyebrow)',
+          letterSpacing: '0.2em',
+          color: 'rgba(242,237,228,0.52)',
           textTransform: 'uppercase',
           marginBottom: '16px',
         }}
       >
-        {experienceConfig.sectionLabel}
+        {aboutConfig.teaserLabel}
       </p>
       <h2
         className="font-serif-display"
@@ -47,7 +47,7 @@ export default function Experience() {
           marginBottom: isMobile ? '40px' : '56px',
         }}
       >
-        {experienceConfig.title}
+        {aboutConfig.teaserTitle}
       </h2>
 
       {/* The itinerary — city names in serif, years pinned underneath */}
@@ -67,7 +67,7 @@ export default function Experience() {
                 style={{
                   fontSize: isMobile ? '24px' : 'clamp(26px, 3vw, 38px)',
                   fontWeight: 300,
-                  color: i === aboutConfig.cities.length - 1 ? '#EDE8E4' : 'rgba(237,232,228,0.8)',
+                  color: i === aboutConfig.cities.length - 1 ? '#F2EDE4' : 'rgba(242,237,228,0.8)',
                   letterSpacing: '0.05em',
                   margin: 0,
                   lineHeight: 1.2,
@@ -80,7 +80,7 @@ export default function Experience() {
                 style={{
                   fontSize: '11px',
                   letterSpacing: '0.25em',
-                  color: i === aboutConfig.cities.length - 1 ? 'rgba(48,176,208,0.9)' : 'rgba(237,232,228,0.4)',
+                  color: i === aboutConfig.cities.length - 1 ? 'rgba(200,199,187,0.9)' : 'rgba(242,237,228,0.4)',
                   margin: '8px 0 0',
                 }}
               >
@@ -95,7 +95,7 @@ export default function Experience() {
                   display: 'block',
                   width: isMobile ? '28px' : '56px',
                   height: '1px',
-                  background: 'rgba(237,232,228,0.22)',
+                  background: 'rgba(242,237,228,0.22)',
                   margin: isMobile ? '18px 14px 0' : '22px 22px 0',
                 }}
               />
@@ -110,7 +110,7 @@ export default function Experience() {
           fontSize: '14px',
           lineHeight: 1.9,
           fontWeight: 300,
-          color: 'rgba(237,232,228,0.55)',
+          color: 'rgba(242,237,228,0.55)',
           margin: 0,
           marginTop: isMobile ? '36px' : '48px',
           maxWidth: '520px',
@@ -129,21 +129,21 @@ export default function Experience() {
           marginTop: isMobile ? '32px' : '40px',
           padding: '13px 30px',
           borderRadius: '40px',
-          border: '1px solid rgba(48,176,208,0.5)',
-          background: 'rgba(48,176,208,0.08)',
-          color: '#EDE8E4',
+          border: '1px solid rgba(200,199,187,0.5)',
+          background: 'rgba(200,199,187,0.08)',
+          color: '#F2EDE4',
           fontSize: '13px',
           letterSpacing: '0.15em',
           cursor: 'pointer',
           transition: 'border-color 0.35s ease, background-color 0.35s ease',
         }}
         onMouseEnter={(e) => {
-          e.currentTarget.style.borderColor = 'rgba(48,176,208,0.9)';
-          e.currentTarget.style.background = 'rgba(48,176,208,0.16)';
+          e.currentTarget.style.borderColor = 'rgba(200,199,187,0.9)';
+          e.currentTarget.style.background = 'rgba(200,199,187,0.16)';
         }}
         onMouseLeave={(e) => {
-          e.currentTarget.style.borderColor = 'rgba(48,176,208,0.5)';
-          e.currentTarget.style.background = 'rgba(48,176,208,0.08)';
+          e.currentTarget.style.borderColor = 'rgba(200,199,187,0.5)';
+          e.currentTarget.style.background = 'rgba(200,199,187,0.08)';
         }}
       >
         {aboutConfig.teaserCta}

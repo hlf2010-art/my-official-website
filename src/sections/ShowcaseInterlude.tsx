@@ -11,9 +11,10 @@ const seg = (p: number, a: number, b: number) => clamp01((p - a) / (b - a));
 const ease = (t: number) => 1 - Math.pow(1 - t, 3);
 
 /**
- * Breathing interlude between the two live-demo booths.
- * A single statement fades in, holds, and releases — colored as a bridge:
- * copilot teal → briefing emerald.
+ * Closing coda after the three live-demo booths.
+ * A single statement fades in, holds, and releases — the thin rule beneath
+ * carries all three product accents (copilot teal → briefing emerald → kora
+ * violet) as the visual through-line behind the shared principle.
  */
 export default function ShowcaseInterlude() {
   const { interludeConfig } = useConfigs();
@@ -97,7 +98,7 @@ export default function ShowcaseInterlude() {
           className="font-serif-display"
           style={{
             fontSize: isMobile ? 'clamp(34px, 8.5vw, 54px)' : 'clamp(44px, 6vw, 88px)',
-            fontWeight: 200,
+            fontWeight: 300,
             letterSpacing: `${(0.08 + hold * 0.06).toFixed(3)}em`,
             lineHeight: 1.25,
             opacity: op,
@@ -105,17 +106,17 @@ export default function ShowcaseInterlude() {
             textShadow,
           }}
         >
-          <span style={{ color: '#2FD4A7' }}>{interludeConfig.lineA}</span>
-          <span style={{ color: B.accent }}>{interludeConfig.lineB}</span>
+          <span style={{ color: 'rgba(255,255,255,0.72)' }}>{interludeConfig.lineA}</span>
+          <span style={{ color: '#FFFFFF' }}>{interludeConfig.lineB}</span>
         </div>
 
-        {/* thin breathing rule */}
+        {/* thin breathing rule — carries the three product accents */}
         <div
           style={{
             marginTop: isMobile ? 26 : 36,
-            width: `${(fadeIn * (isMobile ? 120 : 200)).toFixed(0)}px`,
+            width: `${(fadeIn * (isMobile ? 160 : 260)).toFixed(0)}px`,
             height: 1,
-            background: `linear-gradient(90deg, #2FD4A7, ${B.accent})`,
+            background: `linear-gradient(90deg, #2FD4A7, ${B.accent}, #8B5CF6)`,
             opacity: op * 0.7,
           }}
         />

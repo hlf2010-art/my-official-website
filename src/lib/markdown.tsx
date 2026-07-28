@@ -14,7 +14,7 @@ function renderInline(text: string): React.ReactNode[] {
     const tok = m[0];
     if (tok.startsWith('**')) {
       nodes.push(
-        <strong key={k++} style={{ fontWeight: 500, color: '#EDE8E4' }}>
+        <strong key={k++} style={{ fontWeight: 500, color: '#F2EDE4' }}>
           {tok.slice(2, -2)}
         </strong>
       );
@@ -22,14 +22,14 @@ function renderInline(text: string): React.ReactNode[] {
       const mm = tok.match(/^\[([^\]]+)\]\(([^)]+)\)/);
       if (mm) {
         nodes.push(
-          <a key={k++} href={mm[2]} target="_blank" rel="noreferrer" style={{ color: '#30B0D0', textDecoration: 'none', borderBottom: '1px solid rgba(48,176,208,0.4)' }}>
+          <a key={k++} href={mm[2]} target="_blank" rel="noreferrer" style={{ color: '#C8C7BB', textDecoration: 'none', borderBottom: '1px solid rgba(200,199,187,0.4)' }}>
             {mm[1]}
           </a>
         );
       } else nodes.push(tok);
     } else {
       nodes.push(
-        <a key={k++} href={tok} target="_blank" rel="noreferrer" style={{ color: '#30B0D0', textDecoration: 'none', borderBottom: '1px solid rgba(48,176,208,0.4)', wordBreak: 'break-all' }}>
+        <a key={k++} href={tok} target="_blank" rel="noreferrer" style={{ color: '#C8C7BB', textDecoration: 'none', borderBottom: '1px solid rgba(200,199,187,0.4)', wordBreak: 'break-all' }}>
           {tok}
         </a>
       );

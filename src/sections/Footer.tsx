@@ -31,7 +31,7 @@ export default function Footer() {
       style={{
         position: 'relative',
         width: '100%',
-        background: '#050A0F',
+        background: '#1C1C1C',
         zIndex: 4,
         overflow: 'hidden',
       }}
@@ -76,7 +76,7 @@ export default function Footer() {
                 fontSize: '17px',
                 fontWeight: 300,
                 lineHeight: 2.2,
-                color: 'rgba(237,232,228,0.75)',
+                color: 'rgba(242,237,228,0.75)',
                 letterSpacing: '0.02em',
               }}
             >
@@ -93,17 +93,17 @@ export default function Footer() {
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '8px',
-                color: 'rgba(237,232,228,0.6)',
+                color: 'rgba(242,237,228,0.6)',
                 fontSize: '13px',
                 letterSpacing: '0.12em',
                 cursor: 'pointer',
                 transition: 'color 0.3s ease',
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.color = '#30B0D0';
+                e.currentTarget.style.color = '#C8C7BB';
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.color = 'rgba(237,232,228,0.6)';
+                e.currentTarget.style.color = 'rgba(242,237,228,0.6)';
               }}
             >
               <Sparkles size={13} strokeWidth={1.5} />
@@ -131,7 +131,7 @@ export default function Footer() {
                   style={{
                     fontSize: '11px',
                     letterSpacing: '0.25em',
-                    color: 'rgba(237,232,228,0.3)',
+                    color: 'rgba(242,237,228,0.52)',
                     textTransform: 'uppercase',
                     marginBottom: '16px',
                   }}
@@ -148,7 +148,7 @@ export default function Footer() {
                         href={entry.href}
                         className="footer-entry"
                         style={{
-                          color: '#EDE8E4',
+                          color: '#F2EDE4',
                           opacity: 0.6,
                           fontSize: '15px',
                           textDecoration: 'none',
@@ -175,7 +175,7 @@ export default function Footer() {
                         key={idx}
                         className="footer-entry"
                         style={{
-                          color: '#EDE8E4',
+                          color: '#F2EDE4',
                           opacity: 0.6,
                           fontSize: '15px',
                           lineHeight: 1.8,
@@ -218,7 +218,7 @@ export default function Footer() {
               style={{
                 fontSize: '16px',
                 letterSpacing: '0.15em',
-                color: 'rgba(237,232,228,0.5)',
+                color: 'rgba(242,237,228,0.5)',
               }}
             >
               {footerConfig.brandName}
@@ -229,7 +229,7 @@ export default function Footer() {
               className="font-sans-body"
               style={{
                 fontSize: '12px',
-                color: 'rgba(237,232,228,0.25)',
+                color: 'rgba(242,237,228,0.52)',
               }}
             >
               {footerConfig.copyright}
@@ -251,7 +251,7 @@ export default function Footer() {
               borderRadius: '50%',
               border: '1px solid rgba(255,255,255,0.25)',
               background: 'transparent',
-              color: 'rgba(237,232,228,0.7)',
+              color: 'rgba(242,237,228,0.7)',
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',

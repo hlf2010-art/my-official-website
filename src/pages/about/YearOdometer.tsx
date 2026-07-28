@@ -54,7 +54,7 @@ const YearOdometer = forwardRef<YearOdometerHandle, Props>(function YearOdometer
         display: 'flex',
         fontSize,
         lineHeight: 1,
-        color: '#EDE8E4',
+        color: '#F2EDE4',
         fontWeight: 300,
         letterSpacing: '0.04em',
         userSelect: 'none',

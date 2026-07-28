@@ -19,7 +19,7 @@ import { useLang } from '../../i18n-hooks';
 const S = 'rgba(255,255,255,0.72)';
 const S2 = 'rgba(255,255,255,0.28)';
 const S3 = 'rgba(255,255,255,0.14)';
-const T = '#30b0d0';
+const T = '#C8C7BB';
 
 interface FigProps {
   active: boolean;

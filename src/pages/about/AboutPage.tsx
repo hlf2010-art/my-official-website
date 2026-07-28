@@ -6,6 +6,7 @@ import { useIsMobile } from '../../hooks/useIsMobile';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import { lenisStore } from '../../lib/lenis';
 import JourneyCanvas from './JourneyCanvas';
+import MediumsGlossary from '../../sections/MediumsGlossary';
 import type { JourneyCanvasHandle } from './JourneyCanvas';
 import YearOdometer from './YearOdometer';
 import type { YearOdometerHandle } from './YearOdometer';
@@ -106,7 +107,7 @@ export default function AboutPage({ onBack }: Props) {
   const odometerSize = isMobile ? 56 : 88;
 
   return (
-    <div style={{ position: 'relative', zIndex: 10, minHeight: '100vh', color: '#EDE8E4' }}>
+    <div style={{ position: 'relative', zIndex: 10, minHeight: '100vh', color: '#F2EDE4' }}>
       {/* Top bar — same grammar as the project detail */}
       <div
         style={{
@@ -120,7 +121,7 @@ export default function AboutPage({ onBack }: Props) {
           transition: 'background-color 0.5s ease',
           backdropFilter: scrolled ? 'blur(8px)' : 'none',
           WebkitBackdropFilter: scrolled ? 'blur(8px)' : 'none',
-          backgroundColor: scrolled ? 'rgba(5,10,15,0.7)' : 'transparent',
+          backgroundColor: scrolled ? 'rgba(28,28,28,0.7)' : 'transparent',
         }}
       >
         <button
@@ -150,7 +151,7 @@ export default function AboutPage({ onBack }: Props) {
             fontSize: 11,
             letterSpacing: '0.3em',
             textTransform: 'uppercase',
-            color: 'rgba(237,232,228,0.4)',
+            color: 'rgba(242,237,228,0.52)',
           }}
         >
           {aboutConfig.bioLabel}
@@ -166,7 +167,7 @@ export default function AboutPage({ onBack }: Props) {
             position: 'absolute',
             inset: 0,
             background:
-              'radial-gradient(120% 90% at 50% 50%, rgba(5,10,15,0.82) 40%, rgba(5,10,15,0.6) 100%)',
+              'radial-gradient(120% 90% at 50% 50%, rgba(28,28,28,0.82) 40%, rgba(28,28,28,0.6) 100%)',
             zIndex: 0,
           }}
         />
@@ -215,7 +216,7 @@ export default function AboutPage({ onBack }: Props) {
               style={{
                 fontSize: 11,
                 letterSpacing: '0.3em',
-                color: 'rgba(237,232,228,0.4)',
+                color: 'rgba(242,237,228,0.52)',
                 textTransform: 'uppercase',
                 margin: 0,
                 marginBottom: 14,
@@ -245,7 +246,7 @@ export default function AboutPage({ onBack }: Props) {
                   fontSize: 12,
                   letterSpacing: '0.25em',
                   textTransform: 'uppercase',
-                  color: 'rgba(48,176,208,0.9)',
+                  color: 'rgba(200,199,187,0.9)',
                   paddingBottom: odometerSize * 0.12,
                   opacity: present ? 1 : 0,
                   transform: present ? 'translateY(0)' : 'translateY(6px)',
@@ -264,7 +265,7 @@ export default function AboutPage({ onBack }: Props) {
                 style={{
                   fontSize: isMobile ? 20 : 24,
                   fontWeight: 400,
-                  color: '#EDE8E4',
+                  color: '#F2EDE4',
                   letterSpacing: '0.05em',
                   margin: 0,
                 }}
@@ -276,7 +277,7 @@ export default function AboutPage({ onBack }: Props) {
                     marginLeft: 12,
                     fontSize: 10,
                     letterSpacing: '0.28em',
-                    color: 'rgba(48,176,208,0.85)',
+                    color: 'rgba(200,199,187,0.85)',
                     textTransform: 'uppercase',
                     verticalAlign: '0.25em',
                   }}
@@ -290,7 +291,7 @@ export default function AboutPage({ onBack }: Props) {
                   fontSize: 13,
                   lineHeight: 1.9,
                   fontWeight: 300,
-                  color: 'rgba(237,232,228,0.55)',
+                  color: 'rgba(242,237,228,0.55)',
                   margin: 0,
                   marginTop: 8,
                   maxWidth: 320,
@@ -322,7 +323,7 @@ export default function AboutPage({ onBack }: Props) {
                       padding: '10px 0 0',
                       cursor: 'pointer',
                       textAlign: 'left',
-                      borderTop: `1px solid ${on ? 'rgba(48,176,208,0.7)' : 'rgba(255,255,255,0.14)'}`,
+                      borderTop: `1px solid ${on ? 'rgba(200,199,187,0.7)' : 'rgba(255,255,255,0.14)'}`,
                       transition: 'border-color 0.5s ease',
                       minWidth: 44,
                     }}
@@ -332,7 +333,7 @@ export default function AboutPage({ onBack }: Props) {
                         display: 'block',
                         fontSize: 12,
                         letterSpacing: '0.1em',
-                        color: cur ? 'rgba(48,176,208,0.95)' : on ? 'rgba(237,232,228,0.6)' : 'rgba(237,232,228,0.3)',
+                        color: cur ? 'rgba(200,199,187,0.95)' : on ? 'rgba(242,237,228,0.6)' : 'rgba(242,237,228,0.3)',
                         transition: 'color 0.5s ease',
                       }}
                     >
@@ -344,7 +345,7 @@ export default function AboutPage({ onBack }: Props) {
                         fontSize: 10,
                         letterSpacing: '0.18em',
                         textTransform: 'uppercase',
-                        color: cur ? 'rgba(237,232,228,0.85)' : 'rgba(237,232,228,0.35)',
+                        color: cur ? 'rgba(242,237,228,0.85)' : 'rgba(242,237,228,0.35)',
                         marginTop: 3,
                         transition: 'color 0.5s ease',
                       }}
@@ -369,11 +370,11 @@ export default function AboutPage({ onBack }: Props) {
             >
               <span
                 className="scroll-hint-line"
-                style={{ display: 'block', width: 1, height: 34, background: 'rgba(237,232,228,0.5)' }}
+                style={{ display: 'block', width: 1, height: 34, background: 'rgba(242,237,228,0.5)' }}
               />
               <span
                 className="font-sans-body"
-                style={{ fontSize: 11, letterSpacing: '0.2em', color: 'rgba(237,232,228,0.4)' }}
+                style={{ fontSize: 11, letterSpacing: '0.2em', color: 'rgba(242,237,228,0.52)' }}
               >
                 {aboutConfig.scrollHint}
               </span>
@@ -388,7 +389,7 @@ export default function AboutPage({ onBack }: Props) {
           position: 'relative',
           padding: isMobile ? '12vh 8vw' : '16vh 8vw',
           borderTop: '1px solid rgba(255,255,255,0.06)',
-          background: '#050A0F',
+          background: '#1C1C1C',
         }}
       >
         <div
@@ -410,7 +411,7 @@ export default function AboutPage({ onBack }: Props) {
               style={{
                 fontSize: 12,
                 letterSpacing: '0.3em',
-                color: 'rgba(237,232,228,0.35)',
+                color: 'rgba(242,237,228,0.52)',
                 textTransform: 'uppercase',
                 margin: 0,
                 marginBottom: 16,
@@ -470,7 +471,7 @@ export default function AboutPage({ onBack }: Props) {
                   fontSize: 15,
                   lineHeight: 2,
                   fontWeight: 300,
-                  color: 'rgba(237,232,228,0.62)',
+                  color: 'rgba(242,237,228,0.62)',
                   margin: 0,
                   marginBottom: i === aboutConfig.bioParagraphs.length - 1 ? 0 : 22,
                   maxWidth: 640,
@@ -487,7 +488,7 @@ export default function AboutPage({ onBack }: Props) {
                 style={{
                   fontSize: 11,
                   letterSpacing: '0.3em',
-                  color: 'rgba(237,232,228,0.35)',
+                  color: 'rgba(242,237,228,0.52)',
                   textTransform: 'uppercase',
                   margin: 0,
                   marginBottom: 20,
@@ -512,7 +513,7 @@ export default function AboutPage({ onBack }: Props) {
                     style={{
                       fontSize: 12,
                       letterSpacing: '0.18em',
-                      color: 'rgba(48,176,208,0.85)',
+                      color: 'rgba(200,199,187,0.85)',
                       minWidth: 120,
                     }}
                   >
@@ -520,13 +521,13 @@ export default function AboutPage({ onBack }: Props) {
                   </span>
                   <span
                     className="font-serif-display"
-                    style={{ fontSize: 20, color: 'rgba(237,232,228,0.9)', letterSpacing: '0.04em' }}
+                    style={{ fontSize: 20, color: 'rgba(242,237,228,0.9)', letterSpacing: '0.04em' }}
                   >
                     {edu.school}
                   </span>
                   <span
                     className="font-sans-body"
-                    style={{ fontSize: 13, color: 'rgba(237,232,228,0.5)', letterSpacing: '0.05em' }}
+                    style={{ fontSize: 13, color: 'rgba(242,237,228,0.5)', letterSpacing: '0.05em' }}
                   >
                     {edu.detail}
                   </span>
@@ -543,7 +544,7 @@ export default function AboutPage({ onBack }: Props) {
           position: 'relative',
           padding: isMobile ? '12vh 8vw' : '16vh 8vw',
           borderTop: '1px solid rgba(255,255,255,0.06)',
-          background: '#050A0F',
+          background: '#1C1C1C',
         }}
       >
         <p
@@ -551,7 +552,7 @@ export default function AboutPage({ onBack }: Props) {
           style={{
             fontSize: 12,
             letterSpacing: '0.3em',
-            color: 'rgba(237,232,228,0.35)',
+            color: 'rgba(242,237,228,0.52)',
             textTransform: 'uppercase',
             marginBottom: 16,
           }}
@@ -590,8 +591,8 @@ export default function AboutPage({ onBack }: Props) {
                   width: 9,
                   height: 9,
                   borderRadius: '50%',
-                  background: i === 0 ? '#30B0D0' : 'rgba(237,232,228,0.4)',
-                  boxShadow: i === 0 ? '0 0 12px rgba(48,176,208,0.6)' : 'none',
+                  background: i === 0 ? '#C8C7BB' : 'rgba(242,237,228,0.4)',
+                  boxShadow: i === 0 ? '0 0 12px rgba(200,199,187,0.6)' : 'none',
                 }}
               />
               <p
@@ -599,7 +600,7 @@ export default function AboutPage({ onBack }: Props) {
                 style={{
                   fontSize: 11,
                   letterSpacing: '0.25em',
-                  color: i === 0 ? '#30B0D0' : 'rgba(237,232,228,0.45)',
+                  color: i === 0 ? '#C8C7BB' : 'rgba(242,237,228,0.45)',
                   textTransform: 'uppercase',
                   margin: 0,
                   marginBottom: 10,
@@ -625,7 +626,7 @@ export default function AboutPage({ onBack }: Props) {
                 style={{
                   fontSize: isMobile ? 24 : 28,
                   fontWeight: 400,
-                  color: '#EDE8E4',
+                  color: '#F2EDE4',
                   letterSpacing: '0.04em',
                   margin: 0,
                   marginBottom: 6,
@@ -638,7 +639,7 @@ export default function AboutPage({ onBack }: Props) {
                 style={{
                   fontSize: 13,
                   letterSpacing: '0.1em',
-                  color: 'rgba(237,232,228,0.6)',
+                  color: 'rgba(242,237,228,0.6)',
                   margin: 0,
                   marginBottom: 14,
                 }}
@@ -651,7 +652,7 @@ export default function AboutPage({ onBack }: Props) {
                   fontSize: 14,
                   lineHeight: 1.9,
                   fontWeight: 300,
-                  color: 'rgba(237,232,228,0.55)',
+                  color: 'rgba(242,237,228,0.55)',
                   margin: 0,
                   maxWidth: 560,
                 }}
@@ -660,6 +661,19 @@ export default function AboutPage({ onBack }: Props) {
               </p>
             </div>
           ))}
+        </div>
+
+        {/* Practice glossary — capabilities sit between the track record and
+         * the client proof: timeline shows where, these rows define what. */}
+        <div
+          style={{
+            marginTop: isMobile ? 64 : 88,
+            marginLeft: isMobile ? 36 : 52,
+            paddingTop: isMobile ? 32 : 40,
+            borderTop: '1px solid rgba(255,255,255,0.08)',
+          }}
+        >
+          <MediumsGlossary embedded />
         </div>
 
         {/* Clients */}
@@ -676,7 +690,7 @@ export default function AboutPage({ onBack }: Props) {
             style={{
               fontSize: 11,
               letterSpacing: '0.3em',
-              color: 'rgba(237,232,228,0.35)',
+              color: 'rgba(242,237,228,0.52)',
               textTransform: 'uppercase',
               margin: 0,
               marginBottom: 10,
@@ -689,7 +703,7 @@ export default function AboutPage({ onBack }: Props) {
             style={{
               fontSize: isMobile ? 20 : 24,
               fontWeight: 300,
-              color: '#EDE8E4',
+              color: '#F2EDE4',
               letterSpacing: '0.05em',
               margin: 0,
               marginBottom: isMobile ? 28 : 36,
@@ -705,7 +719,7 @@ export default function AboutPage({ onBack }: Props) {
                   style={{
                     fontSize: isMobile ? 17 : 19,
                     fontWeight: 400,
-                    color: 'rgba(237,232,228,0.85)',
+                    color: 'rgba(242,237,228,0.85)',
                     letterSpacing: '0.04em',
                     margin: 0,
                     marginBottom: 4,
@@ -715,7 +729,7 @@ export default function AboutPage({ onBack }: Props) {
                 </p>
                 <p
                   className="font-sans-body"
-                  style={{ fontSize: 11, letterSpacing: '0.15em', color: 'rgba(237,232,228,0.4)', margin: 0 }}
+                  style={{ fontSize: 11, letterSpacing: '0.15em', color: 'rgba(242,237,228,0.52)', margin: 0 }}
                 >
                   {client.industry}
                 </p>
@@ -746,15 +760,15 @@ export default function AboutPage({ onBack }: Props) {
               borderRadius: 40,
               border: '1px solid rgba(255,255,255,0.35)',
               background: 'transparent',
-              color: '#EDE8E4',
+              color: '#F2EDE4',
               fontSize: 13,
               letterSpacing: '0.15em',
               textDecoration: 'none',
               transition: 'all 0.35s ease',
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.borderColor = 'rgba(48,176,208,0.8)';
-              e.currentTarget.style.background = 'rgba(48,176,208,0.1)';
+              e.currentTarget.style.borderColor = 'rgba(200,199,187,0.8)';
+              e.currentTarget.style.background = 'rgba(200,199,187,0.1)';
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.borderColor = 'rgba(255,255,255,0.35)';
@@ -773,21 +787,21 @@ export default function AboutPage({ onBack }: Props) {
               gap: 10,
               padding: '13px 30px',
               borderRadius: 40,
-              border: '1px solid rgba(48,176,208,0.5)',
-              background: 'rgba(48,176,208,0.08)',
-              color: '#EDE8E4',
+              border: '1px solid rgba(200,199,187,0.5)',
+              background: 'rgba(200,199,187,0.08)',
+              color: '#F2EDE4',
               fontSize: 13,
               letterSpacing: '0.15em',
               textDecoration: 'none',
               transition: 'all 0.35s ease',
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.borderColor = 'rgba(48,176,208,0.9)';
-              e.currentTarget.style.background = 'rgba(48,176,208,0.16)';
+              e.currentTarget.style.borderColor = 'rgba(200,199,187,0.9)';
+              e.currentTarget.style.background = 'rgba(200,199,187,0.16)';
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.borderColor = 'rgba(48,176,208,0.5)';
-              e.currentTarget.style.background = 'rgba(48,176,208,0.08)';
+              e.currentTarget.style.borderColor = 'rgba(200,199,187,0.5)';
+              e.currentTarget.style.background = 'rgba(200,199,187,0.08)';
             }}
           >
             {aboutConfig.contactCtaLabel}

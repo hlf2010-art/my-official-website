@@ -7,7 +7,7 @@ import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const ACCENT = '#30B0D0';
+const ACCENT = '#C8C7BB';
 
 /**
  * 「来路」— the career-throughline section.
@@ -76,8 +76,8 @@ export default function PathConvergence() {
           <p
             className="font-sans-body"
             style={{
-              fontSize: 12,
-              letterSpacing: '0.25em',
+              fontSize: 'var(--fs-eyebrow)',
+              letterSpacing: '0.2em',
               color: 'rgba(255,255,255,0.6)',
               textTransform: 'uppercase',
               margin: 0,
@@ -91,7 +91,7 @@ export default function PathConvergence() {
             className="font-serif-display"
             style={{
               fontSize: 'clamp(30px, 3.4vw, 48px)',
-              fontWeight: 200,
+              fontWeight: 300,
               letterSpacing: '0.05em',
               lineHeight: 1.25,
               color: '#ffffff',
@@ -191,7 +191,7 @@ export default function PathConvergence() {
                       <span
                         className="font-sans-body"
                         style={{
-                          fontSize: 10,
+                          fontSize: 'var(--fs-eyebrow)',
                           letterSpacing: '0.14em',
                           color: ACCENT,
                           border: `1px solid ${ACCENT}55`,
@@ -284,7 +284,7 @@ export default function PathConvergence() {
           <div data-path-reveal style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginTop: 6 }}>
             <span
               className="font-sans-body"
-              style={{ fontSize: 10, letterSpacing: '0.22em', color: 'rgba(255,255,255,0.45)', textTransform: 'uppercase', textShadow }}
+              style={{ fontSize: 'var(--fs-eyebrow)', letterSpacing: '0.22em', color: 'rgba(255,255,255,0.45)', textTransform: 'uppercase', textShadow }}
             >
               {pathConfig.certsLabel}
             </span>

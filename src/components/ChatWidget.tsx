@@ -74,8 +74,8 @@ function CaseCard({ id }: { id: string }) {
           'border-color 0.3s cubic-bezier(0.22,1,0.36,1), background-color 0.3s cubic-bezier(0.22,1,0.36,1)',
       }}
       onMouseEnter={(e) => {
-        e.currentTarget.style.borderColor = 'rgba(48,176,208,0.55)';
-        e.currentTarget.style.background = 'rgba(48,176,208,0.07)';
+        e.currentTarget.style.borderColor = 'rgba(200,199,187,0.55)';
+        e.currentTarget.style.background = 'rgba(200,199,187,0.07)';
       }}
       onMouseLeave={(e) => {
         e.currentTarget.style.borderColor = 'rgba(255,255,255,0.13)';
@@ -102,7 +102,7 @@ function CaseCard({ id }: { id: string }) {
             fontSize: '14.5px',
             fontWeight: 400,
             letterSpacing: '0.03em',
-            color: '#EDE8E4',
+            color: '#F2EDE4',
             whiteSpace: 'nowrap',
             overflow: 'hidden',
             textOverflow: 'ellipsis',
@@ -116,7 +116,7 @@ function CaseCard({ id }: { id: string }) {
             fontSize: '11px',
             fontWeight: 300,
             letterSpacing: '0.04em',
-            color: 'rgba(237,232,228,0.5)',
+            color: 'rgba(242,237,228,0.5)',
             whiteSpace: 'nowrap',
             overflow: 'hidden',
             textOverflow: 'ellipsis',
@@ -133,7 +133,7 @@ function CaseCard({ id }: { id: string }) {
           flexShrink: 0,
           fontSize: '11px',
           letterSpacing: '0.06em',
-          color: '#30B0D0',
+          color: '#C8C7BB',
         }}
       >
         {chatConfig.caseCtaLabel}
@@ -156,27 +156,27 @@ function ResumeCard() {
         alignItems: 'center',
         gap: 12,
         textDecoration: 'none',
-        background: 'rgba(48,176,208,0.07)',
-        border: '1px solid rgba(48,176,208,0.3)',
+        background: 'rgba(200,199,187,0.07)',
+        border: '1px solid rgba(200,199,187,0.3)',
         borderRadius: '14px',
         padding: '12px 14px',
         transition:
           'border-color 0.3s cubic-bezier(0.22,1,0.36,1), background-color 0.3s cubic-bezier(0.22,1,0.36,1)',
       }}
       onMouseEnter={(e) => {
-        e.currentTarget.style.borderColor = 'rgba(48,176,208,0.6)';
-        e.currentTarget.style.background = 'rgba(48,176,208,0.12)';
+        e.currentTarget.style.borderColor = 'rgba(200,199,187,0.6)';
+        e.currentTarget.style.background = 'rgba(200,199,187,0.12)';
       }}
       onMouseLeave={(e) => {
-        e.currentTarget.style.borderColor = 'rgba(48,176,208,0.3)';
-        e.currentTarget.style.background = 'rgba(48,176,208,0.07)';
+        e.currentTarget.style.borderColor = 'rgba(200,199,187,0.3)';
+        e.currentTarget.style.background = 'rgba(200,199,187,0.07)';
       }}
     >
-      <FileText size={20} strokeWidth={1.5} color="#30B0D0" style={{ flexShrink: 0 }} />
+      <FileText size={20} strokeWidth={1.5} color="#C8C7BB" style={{ flexShrink: 0 }} />
       <div style={{ flex: 1, minWidth: 0 }}>
         <p
           className="font-serif-display"
-          style={{ margin: 0, fontSize: '14px', fontWeight: 400, letterSpacing: '0.03em', color: '#EDE8E4' }}
+          style={{ margin: 0, fontSize: '14px', fontWeight: 400, letterSpacing: '0.03em', color: '#F2EDE4' }}
         >
           {chatConfig.resumeTitle}
         </p>
@@ -186,7 +186,7 @@ function ResumeCard() {
             fontSize: '11px',
             fontWeight: 300,
             letterSpacing: '0.05em',
-            color: 'rgba(237,232,228,0.5)',
+            color: 'rgba(242,237,228,0.5)',
           }}
         >
           {chatConfig.resumeSubtitle}
@@ -200,8 +200,8 @@ function ResumeCard() {
           flexShrink: 0,
           fontSize: '11px',
           letterSpacing: '0.08em',
-          color: '#30B0D0',
-          border: '1px solid rgba(48,176,208,0.4)',
+          color: '#C8C7BB',
+          border: '1px solid rgba(200,199,187,0.4)',
           borderRadius: '999px',
           padding: '5px 12px',
         }}
@@ -428,10 +428,10 @@ export default function ChatWidget() {
             padding: '12px 22px',
             borderRadius: '40px',
             border: '1px solid rgba(255,255,255,0.25)',
-            background: 'rgba(5,10,15,0.72)',
+            background: 'rgba(28,28,28,0.72)',
             backdropFilter: 'blur(14px)',
             WebkitBackdropFilter: 'blur(14px)',
-            color: '#EDE8E4',
+            color: '#F2EDE4',
             fontSize: '12px',
             letterSpacing: '0.12em',
             cursor: 'pointer',
@@ -443,13 +443,13 @@ export default function ChatWidget() {
               'opacity 0.5s cubic-bezier(0.22,1,0.36,1), transform 0.5s cubic-bezier(0.22,1,0.36,1), border-color 0.3s ease',
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.borderColor = 'rgba(48,176,208,0.7)';
+            e.currentTarget.style.borderColor = 'rgba(200,199,187,0.7)';
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.borderColor = 'rgba(255,255,255,0.25)';
           }}
         >
-          <Sparkles size={13} strokeWidth={1.5} color="#30B0D0" />
+          <Sparkles size={13} strokeWidth={1.5} color="#C8C7BB" />
           {chatConfig.entryLabel}
         </button>
       )}
@@ -475,7 +475,7 @@ export default function ChatWidget() {
               height: isMobile ? '100dvh' : expanded ? 'min(820px, 92dvh)' : 'min(640px, 84vh)',
               transition:
                 'width 0.55s cubic-bezier(0.22,1,0.36,1), height 0.55s cubic-bezier(0.22,1,0.36,1), right 0.55s cubic-bezier(0.22,1,0.36,1), bottom 0.55s cubic-bezier(0.22,1,0.36,1), transform 0.55s cubic-bezier(0.22,1,0.36,1)',
-              background: 'rgba(5,10,15,0.9)',
+              background: 'rgba(28,28,28,0.9)',
               backdropFilter: 'blur(24px)',
               WebkitBackdropFilter: 'blur(24px)',
               border: '1px solid rgba(255,255,255,0.12)',
@@ -507,7 +507,7 @@ export default function ChatWidget() {
                       fontSize: '20px',
                       fontWeight: 300,
                       letterSpacing: '0.06em',
-                      color: '#EDE8E4',
+                      color: '#F2EDE4',
                     }}
                   >
                     {chatConfig.panelTitle}
@@ -519,7 +519,7 @@ export default function ChatWidget() {
                       fontSize: '10px',
                       letterSpacing: '0.2em',
                       textTransform: 'uppercase',
-                      color: 'rgba(237,232,228,0.4)',
+                      color: 'rgba(242,237,228,0.52)',
                     }}
                   >
                     {chatConfig.panelSubtitle}
@@ -534,16 +534,16 @@ export default function ChatWidget() {
                     style={{
                       background: 'none',
                       border: 'none',
-                      color: 'rgba(237,232,228,0.6)',
+                      color: 'rgba(242,237,228,0.6)',
                       cursor: 'pointer',
                       padding: '4px',
                       transition: 'color 0.3s cubic-bezier(0.22,1,0.36,1), transform 0.2s cubic-bezier(0.22,1,0.36,1)',
                     }}
                     onMouseEnter={(e) => {
-                      e.currentTarget.style.color = '#EDE8E4';
+                      e.currentTarget.style.color = '#F2EDE4';
                     }}
                     onMouseLeave={(e) => {
-                      e.currentTarget.style.color = 'rgba(237,232,228,0.6)';
+                      e.currentTarget.style.color = 'rgba(242,237,228,0.6)';
                     }}
                   >
                     {expanded ? <Minimize2 size={16} strokeWidth={1.5} /> : <Maximize2 size={16} strokeWidth={1.5} />}
@@ -558,7 +558,7 @@ export default function ChatWidget() {
                 style={{
                   background: 'none',
                   border: 'none',
-                  color: 'rgba(237,232,228,0.6)',
+                  color: 'rgba(242,237,228,0.6)',
                   cursor: 'pointer',
                   padding: '4px',
                 }}
@@ -592,7 +592,7 @@ export default function ChatWidget() {
                     fontSize: '14px',
                     lineHeight: 1.9,
                     fontWeight: 300,
-                    color: 'rgba(237,232,228,0.85)',
+                    color: 'rgba(242,237,228,0.85)',
                   }}
                 >
                   {chatConfig.greeting}
@@ -613,7 +613,7 @@ export default function ChatWidget() {
                         border: '1px solid rgba(255,255,255,0.14)',
                         borderRadius: '12px',
                         padding: '10px 14px',
-                        color: 'rgba(237,232,228,0.8)',
+                        color: 'rgba(242,237,228,0.8)',
                         fontSize: '13px',
                         fontWeight: 300,
                         letterSpacing: '0.03em',
@@ -621,8 +621,8 @@ export default function ChatWidget() {
                         transition: 'border-color 0.3s cubic-bezier(0.22,1,0.36,1), background-color 0.3s cubic-bezier(0.22,1,0.36,1), color 0.3s cubic-bezier(0.22,1,0.36,1)',
                       }}
                       onMouseEnter={(e) => {
-                        e.currentTarget.style.borderColor = 'rgba(48,176,208,0.6)';
-                        e.currentTarget.style.background = 'rgba(48,176,208,0.08)';
+                        e.currentTarget.style.borderColor = 'rgba(200,199,187,0.6)';
+                        e.currentTarget.style.background = 'rgba(200,199,187,0.08)';
                       }}
                       onMouseLeave={(e) => {
                         e.currentTarget.style.borderColor = 'rgba(255,255,255,0.14)';
@@ -642,14 +642,14 @@ export default function ChatWidget() {
                       className="font-sans-body"
                       style={{
                         maxWidth: '82%',
-                        background: 'rgba(48,176,208,0.14)',
-                        border: '1px solid rgba(48,176,208,0.3)',
+                        background: 'rgba(200,199,187,0.14)',
+                        border: '1px solid rgba(200,199,187,0.3)',
                         borderRadius: '14px 14px 4px 14px',
                         padding: '10px 14px',
                         fontSize: '13.5px',
                         lineHeight: 1.8,
                         fontWeight: 300,
-                        color: '#EDE8E4',
+                        color: '#F2EDE4',
                         whiteSpace: 'pre-wrap',
                       }}
                     >
@@ -676,7 +676,7 @@ export default function ChatWidget() {
                           </span>
                           <span
                             className="font-sans-body"
-                            style={{ fontSize: '12px', fontWeight: 300, color: 'rgba(237,232,228,0.45)', letterSpacing: '0.05em' }}
+                            style={{ fontSize: '12px', fontWeight: 300, color: 'rgba(242,237,228,0.52)', letterSpacing: '0.05em' }}
                           >
                             {chatConfig.thinkingText}
                           </span>
@@ -688,7 +688,7 @@ export default function ChatWidget() {
                             fontSize: '14px',
                             lineHeight: 1.9,
                             fontWeight: 300,
-                            color: 'rgba(237,232,228,0.85)',
+                            color: 'rgba(242,237,228,0.85)',
                             display: 'flex',
                             flexDirection: 'column',
                             gap: 6,
@@ -696,7 +696,7 @@ export default function ChatWidget() {
                         >
                           <Markdown text={m.content} />
                           {busy && i === messages.length - 1 && (
-                            <span className="chat-caret" style={{ color: '#30B0D0' }}>
+                            <span className="chat-caret" style={{ color: '#C8C7BB' }}>
                               ▍
                             </span>
                           )}
@@ -756,9 +756,9 @@ export default function ChatWidget() {
                             }}
                           >
                             {copiedKey === `msg-${i}` ? (
-                              <Check size={13} strokeWidth={2} color="#30B0D0" />
+                              <Check size={13} strokeWidth={2} color="#C8C7BB" />
                             ) : (
-                              <Copy size={13} strokeWidth={1.5} color="rgba(237,232,228,0.45)" />
+                              <Copy size={13} strokeWidth={1.5} color="rgba(242,237,228,0.45)" />
                             )}
                           </button>
                         </div>
@@ -792,20 +792,20 @@ export default function ChatWidget() {
                         fontSize: '12px',
                         fontWeight: 300,
                         letterSpacing: '0.04em',
-                        color: 'rgba(237,232,228,0.75)',
+                        color: 'rgba(242,237,228,0.75)',
                         cursor: 'pointer',
                         transition:
                           'border-color 0.3s cubic-bezier(0.22,1,0.36,1), background-color 0.3s cubic-bezier(0.22,1,0.36,1), color 0.3s cubic-bezier(0.22,1,0.36,1)',
                       }}
                       onMouseEnter={(e) => {
-                        e.currentTarget.style.borderColor = 'rgba(48,176,208,0.6)';
-                        e.currentTarget.style.background = 'rgba(48,176,208,0.08)';
-                        e.currentTarget.style.color = '#EDE8E4';
+                        e.currentTarget.style.borderColor = 'rgba(200,199,187,0.6)';
+                        e.currentTarget.style.background = 'rgba(200,199,187,0.08)';
+                        e.currentTarget.style.color = '#F2EDE4';
                       }}
                       onMouseLeave={(e) => {
                         e.currentTarget.style.borderColor = 'rgba(255,255,255,0.16)';
                         e.currentTarget.style.background = 'rgba(255,255,255,0.04)';
-                        e.currentTarget.style.color = 'rgba(237,232,228,0.75)';
+                        e.currentTarget.style.color = 'rgba(242,237,228,0.75)';
                       }}
                     >
                       {q}
@@ -827,18 +827,18 @@ export default function ChatWidget() {
                     className="font-sans-body"
                     style={{
                       background: 'none',
-                      border: '1px solid rgba(48,176,208,0.4)',
+                      border: '1px solid rgba(200,199,187,0.4)',
                       borderRadius: '999px',
                       padding: '4px 12px',
                       fontSize: '11px',
                       fontWeight: 300,
-                      color: '#30B0D0',
+                      color: '#C8C7BB',
                       cursor: 'pointer',
                       letterSpacing: '0.06em',
                       transition: 'background-color 0.3s cubic-bezier(0.22,1,0.36,1)',
                     }}
                     onMouseEnter={(e) => {
-                      e.currentTarget.style.background = 'rgba(48,176,208,0.1)';
+                      e.currentTarget.style.background = 'rgba(200,199,187,0.1)';
                     }}
                     onMouseLeave={(e) => {
                       e.currentTarget.style.background = 'none';
@@ -867,7 +867,7 @@ export default function ChatWidget() {
                       fontSize: '16px',
                       fontWeight: 300,
                       letterSpacing: '0.04em',
-                      color: '#EDE8E4',
+                      color: '#F2EDE4',
                     }}
                   >
                     {chatConfig.leadTitle}
@@ -879,7 +879,7 @@ export default function ChatWidget() {
                       fontSize: '12.5px',
                       lineHeight: 1.8,
                       fontWeight: 300,
-                      color: 'rgba(237,232,228,0.55)',
+                      color: 'rgba(242,237,228,0.55)',
                     }}
                   >
                     {chatConfig.leadBody}
@@ -904,19 +904,19 @@ export default function ChatWidget() {
                             background: 'none',
                             border: 'none',
                             padding: '4px 0',
-                            color: 'rgba(237,232,228,0.85)',
+                            color: 'rgba(242,237,228,0.85)',
                             fontSize: '13px',
                             letterSpacing: '0.04em',
                             cursor: 'pointer',
                             textAlign: 'left',
                           }}
                         >
-                          <Icon size={14} strokeWidth={1.5} color="#30B0D0" />
+                          <Icon size={14} strokeWidth={1.5} color="#C8C7BB" />
                           <span style={{ flex: 1 }}>{entry.text}</span>
                           {copiedKey === key ? (
-                            <Check size={13} strokeWidth={2} color="#30B0D0" />
+                            <Check size={13} strokeWidth={2} color="#C8C7BB" />
                           ) : (
-                            <Copy size={13} strokeWidth={1.5} color="rgba(237,232,228,0.4)" />
+                            <Copy size={13} strokeWidth={1.5} color="rgba(242,237,228,0.4)" />
                           )}
                         </button>
                       );
@@ -959,7 +959,7 @@ export default function ChatWidget() {
                     background: 'none',
                     border: 'none',
                     outline: 'none',
-                    color: '#EDE8E4',
+                    color: '#F2EDE4',
                     fontSize: '13.5px',
                     fontWeight: 300,
                     letterSpacing: '0.02em',
@@ -974,8 +974,8 @@ export default function ChatWidget() {
                     height: '36px',
                     borderRadius: '50%',
                     border: 'none',
-                    background: busy || !input.trim() ? 'rgba(255,255,255,0.1)' : '#EDE8E4',
-                    color: busy || !input.trim() ? 'rgba(237,232,228,0.4)' : '#050A0F',
+                    background: busy || !input.trim() ? 'rgba(255,255,255,0.1)' : '#F2EDE4',
+                    color: busy || !input.trim() ? 'rgba(242,237,228,0.4)' : '#1C1C1C',
                     display: 'inline-flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -993,7 +993,7 @@ export default function ChatWidget() {
                   margin: '10px 4px 0',
                   fontSize: '10px',
                   letterSpacing: '0.08em',
-                  color: 'rgba(237,232,228,0.3)',
+                  color: 'rgba(242,237,228,0.52)',
                   textAlign: 'center',
                 }}
               >

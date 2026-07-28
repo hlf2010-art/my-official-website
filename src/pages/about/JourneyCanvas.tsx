@@ -49,8 +49,8 @@ const CORRIDOR_SLOTS: Record<string, [number, number]> = {
   raleigh: [1470, 480],
 };
 
-const TEAL = '48,176,208';
-const INK = '237,232,228';
+const TEAL = '200,199,187';
+const INK = '242,237,228';
 const MONO = `'SF Mono', 'Cascadia Mono', Consolas, 'Courier New', monospace`;
 
 /* Canvas has no letter-spacing — draw the latin caption glyph by glyph. */

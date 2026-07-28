@@ -157,7 +157,7 @@ function setupWind(section: HTMLElement, tl: gsap.core.Timeline): () => void {
 
 export default function HeroField({ revealed = true }: { revealed?: boolean }) {
   const { heroConfig, chatConfig } = useConfigs();
-  const textShadow = '0 2px 24px rgba(0,0,0,0.45)';
+  const textShadow = '0 2px 24px rgba(14,11,8,0.5)';
   const isMobile = useIsMobile();
   const reducedMotion = usePrefersReducedMotion();
 
@@ -306,8 +306,8 @@ export default function HeroField({ revealed = true }: { revealed?: boolean }) {
             style={{
               fontSize: isMobile ? 'clamp(30px, 8.5vw, 46px)' : 'clamp(48px, 7vw, 112px)',
               fontWeight: 300,
-              color: '#ffffff',
-              letterSpacing: '0.15em',
+              color: '#F2EDE4',
+              letterSpacing: '0.12em',
               textShadow,
               margin: 0,
             }}
@@ -344,9 +344,9 @@ export default function HeroField({ revealed = true }: { revealed?: boolean }) {
               ref={eyebrowRef}
               className="font-sans-body"
               style={{
-                fontSize: '12px',
-                letterSpacing: '0.3em',
-                color: 'rgba(255,255,255,0.75)',
+                fontSize: 'var(--fs-eyebrow)',
+                letterSpacing: '0.24em',
+                color: 'rgba(242,237,228,0.8)',
                 textTransform: 'uppercase',
                 marginBottom: '28px',
                 marginLeft: isMobile ? 0 : '60px',
@@ -362,8 +362,9 @@ export default function HeroField({ revealed = true }: { revealed?: boolean }) {
             style={{
               fontSize: 'clamp(30px, 2.7vw, 46px)',
               fontWeight: 300,
-              lineHeight: 1.3,
-              color: '#ffffff',
+              lineHeight: 1.22,
+              letterSpacing: '0.015em',
+              color: '#F2EDE4',
               wordBreak: 'keep-all',
               marginBottom: '24px',
               marginLeft: isMobile ? 0 : '60px',
@@ -382,9 +383,9 @@ export default function HeroField({ revealed = true }: { revealed?: boolean }) {
               ref={descRef}
               className="font-sans-body"
               style={{
-                fontSize: '14px',
+                fontSize: '15px',
                 lineHeight: 1.9,
-                color: 'rgba(255,255,255,0.75)',
+                color: 'rgba(242,237,228,0.8)',
                 fontWeight: 300,
                 marginBottom: '40px',
                 marginLeft: isMobile ? 0 : '60px',
@@ -416,11 +417,11 @@ export default function HeroField({ revealed = true }: { revealed?: boolean }) {
                     }
                   }}
                   style={{
-                    background: 'rgba(255,255,255,0.08)',
-                    border: '1px solid rgba(255,255,255,0.5)',
+                    background: 'rgba(242,237,228,0.06)',
+                    border: '1px solid rgba(242,237,228,0.45)',
                     borderRadius: '40px',
                     padding: '14px 32px',
-                    color: '#ffffff',
+                    color: '#F2EDE4',
                     fontSize: '13px',
                     letterSpacing: '0.15em',
                     cursor: 'pointer',
@@ -432,12 +433,14 @@ export default function HeroField({ revealed = true }: { revealed?: boolean }) {
                     gap: '10px',
                   }}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.background = 'rgba(255,255,255,0.18)';
-                    e.currentTarget.style.borderColor = 'rgba(255,255,255,0.8)';
+                    e.currentTarget.style.background = '#C8C7BB';
+                    e.currentTarget.style.borderColor = '#C8C7BB';
+                    e.currentTarget.style.color = '#1C1C1C';
                   }}
                   onMouseLeave={(e) => {
-                    e.currentTarget.style.background = 'rgba(255,255,255,0.08)';
-                    e.currentTarget.style.borderColor = 'rgba(255,255,255,0.5)';
+                    e.currentTarget.style.background = 'rgba(242,237,228,0.06)';
+                    e.currentTarget.style.borderColor = 'rgba(242,237,228,0.45)';
+                    e.currentTarget.style.color = '#F2EDE4';
                   }}
                 >
                   {heroConfig.ctaText}
@@ -461,7 +464,7 @@ export default function HeroField({ revealed = true }: { revealed?: boolean }) {
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '8px',
-                    color: 'rgba(255,255,255,0.65)',
+                    color: 'rgba(242,237,228,0.6)',
                     fontSize: '13px',
                     letterSpacing: '0.12em',
                     cursor: 'pointer',
@@ -472,7 +475,7 @@ export default function HeroField({ revealed = true }: { revealed?: boolean }) {
                     e.currentTarget.style.color = '#C8C7BB';
                   }}
                   onMouseLeave={(e) => {
-                    e.currentTarget.style.color = 'rgba(255,255,255,0.65)';
+                    e.currentTarget.style.color = 'rgba(242,237,228,0.6)';
                   }}
                 >
                   <Sparkles size={13} strokeWidth={1.5} />
@@ -509,13 +512,13 @@ export default function HeroField({ revealed = true }: { revealed?: boolean }) {
             style={{
               width: '1px',
               height: '44px',
-              background: 'rgba(255,255,255,0.7)',
+              background: 'rgba(242,237,228,0.6)',
             }}
           />
           <ChevronDown
             size={14}
             strokeWidth={1.5}
-            color="rgba(255,255,255,0.7)"
+            color="rgba(242,237,228,0.6)"
             className="scroll-hint-chevron"
           />
         </div>

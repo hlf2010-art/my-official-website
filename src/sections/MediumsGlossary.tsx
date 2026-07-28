@@ -167,7 +167,7 @@ function GooeyTextRow({ item, filterId, isMobile, children, onHover, onLeaveHove
             ref={text1Ref}
             x="0"
             y="35"
-            fill="#EDE8E4"
+            fill="#F2EDE4"
             fontFamily="'Cormorant Garamond', 'Noto Serif SC', Georgia, serif"
             fontSize="32"
             fontWeight="300"
@@ -179,7 +179,7 @@ function GooeyTextRow({ item, filterId, isMobile, children, onHover, onLeaveHove
             ref={text2Ref}
             x="0"
             y="35"
-            fill="#30B0D0"
+            fill="#C8C7BB"
             fontFamily="'Inter', 'Noto Sans SC', Helvetica, sans-serif"
             fontSize="28"
             fontWeight="700"
@@ -194,7 +194,7 @@ function GooeyTextRow({ item, filterId, isMobile, children, onHover, onLeaveHove
   );
 }
 
-export default function MediumsGlossary() {
+export default function MediumsGlossary({ embedded = false }: { embedded?: boolean }) {
   const { mediumsConfig } = useConfigs();
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const isMobile = useIsMobile();
@@ -204,26 +204,34 @@ export default function MediumsGlossary() {
     return null;
   }
 
+  /* Embedded: lives inside the About page's career section — no own section
+   * chrome (id, viewport padding, min-height), just label + glossary rows. */
+  const Wrapper = embedded ? 'div' : 'section';
+
   return (
-    <section
-      id="mediums"
+    <Wrapper
+      {...(embedded ? {} : { id: 'mediums' })}
       style={{
         position: 'relative',
         width: '100%',
-        minHeight: '80vh',
-        background: '#050A0F',
-        zIndex: 4,
-        padding: isMobile ? '14vh 8vw' : '16vh 8vw',
+        ...(embedded
+          ? {}
+          : {
+              minHeight: '80vh',
+              background: '#1C1C1C',
+              zIndex: 4,
+              padding: isMobile ? '14vh 8vw' : '16vh 8vw',
+            }),
       }}
     >
       <p
         className="font-sans-body"
         style={{
-          fontSize: '12px',
-          letterSpacing: '0.3em',
-          color: 'rgba(237,232,228,0.35)',
+          fontSize: 'var(--fs-eyebrow)',
+          letterSpacing: '0.2em',
+          color: 'rgba(242,237,228,0.52)',
           textTransform: 'uppercase',
-          marginBottom: '48px',
+          marginBottom: embedded ? '28px' : '48px',
         }}
       >
         {mediumsConfig.sectionLabel}
@@ -246,7 +254,7 @@ export default function MediumsGlossary() {
                 flex: 1,
                 fontSize: isMobile ? '14px' : '14.5px',
                 lineHeight: 1.9,
-                color: hoveredIndex === idx ? 'rgba(237,232,228,0.9)' : 'rgba(237,232,228,0.55)',
+                color: hoveredIndex === idx ? 'rgba(242,237,228,0.9)' : 'rgba(242,237,228,0.55)',
                 fontWeight: 300,
                 margin: isMobile ? '4px 0 0' : 0,
                 maxWidth: isMobile ? '560px' : 'none',
@@ -258,6 +266,6 @@ export default function MediumsGlossary() {
           </GooeyTextRow>
         ))}
       </div>
-    </section>
+    </Wrapper>
   );
 }
