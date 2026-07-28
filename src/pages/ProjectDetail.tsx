@@ -270,6 +270,41 @@ export default function ProjectDetail({ project, onBack }: Props) {
             >
               {project.subtitle}
             </p>
+            {/* outbound link — only the open-source personal project carries one */}
+            {project.link && (
+              <a
+                href={project.link.href}
+                target="_blank"
+                rel="noreferrer"
+                className="font-sans-body pd-rise"
+                style={{
+                  ...rise(0.38),
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  marginTop: '2.6vh',
+                  fontSize: 11,
+                  letterSpacing: '0.24em',
+                  textTransform: 'uppercase',
+                  color: 'rgba(255,255,255,0.6)',
+                  textDecoration: 'none',
+                  borderBottom: '1px solid rgba(200,199,187,0.4)',
+                  paddingBottom: 5,
+                  textShadow,
+                  transition: 'color 0.35s ease, border-color 0.35s ease',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.color = '#C8C7BB';
+                  e.currentTarget.style.borderColor = 'rgba(200,199,187,0.9)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.color = 'rgba(255,255,255,0.6)';
+                  e.currentTarget.style.borderColor = 'rgba(200,199,187,0.4)';
+                }}
+              >
+                {project.link.label} <span aria-hidden="true">↗</span>
+              </a>
+            )}
           </div>
 
           {/* Cover — static poster that flips into the live demo on demand.
@@ -556,7 +591,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
               <div style={{ gridColumn: isMobile ? 'auto' : '4 / 10' }}>
                 {isMobile && (
                   <div style={{ maxWidth: 300, marginBottom: 22 }}>
-                    <CaseFigure projectId={project.id} sectionIndex={i} />
+                    <CaseFigure projectId={project.id} sectionIndex={i} caption={section.label} />
                   </div>
                 )}
                 {section.statement && (
@@ -607,7 +642,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
               </div>
               {!isMobile && (
                 <div style={{ gridColumn: '10 / 13', alignSelf: 'start' }}>
-                  <CaseFigure projectId={project.id} sectionIndex={i} />
+                  <CaseFigure projectId={project.id} sectionIndex={i} caption={section.label} />
                 </div>
               )}
             </section>

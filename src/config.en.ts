@@ -485,6 +485,87 @@ export const galleryConfig: GalleryConfig = {
         },
       ],
     },
+    {
+      id: "ai-short-drama",
+      title: "JuChuang AI",
+      location: "Shanghai",
+      year: "2026",
+      image: "images/cases/ai-short-drama.jpg",
+      subtitle: "Turning \"AI drafts, humans finalize\" into a working production line.",
+      meta: [
+        { label: "Role", value: "Solo design & full-stack build" },
+        { label: "Client", value: "Personal project · Open source" },
+        { label: "Domain", value: "AI content production · Creative workflow" },
+        { label: "Duration", value: "MVP loop complete, iterating" },
+        { label: "Outcome", value: "One sentence to a playable short drama" },
+      ],
+      link: { label: "Open source · GitHub", href: "https://github.com/hualinfeng2023/ai-short-drama" },
+      sections: [
+        {
+          label: "Background",
+          statement: "For eight years I drew the line between AI and people on client projects — this time, I wanted to build that line into a working product myself.",
+          paragraphs: [
+            "AI-generated short drama is a format I have followed closely: generative models make 'one person produces a series' conceivable for the first time, yet most tools stop at one-shot generation — prompt in, clip out, and then what? Real drama production is a continuous process: story, characters, storyboard, shots, timeline, export — every step builds on the last.",
+            "Consulting deliverables usually stop at strategy and PoC; the boundaries live in documents and prototypes. This personal project is my own proof: can the 'AI drafts, humans finalize' method be carried end to end by one person — from a one-sentence story idea to a playable 60-second short drama?",
+          ],
+        },
+        {
+          label: "The real question",
+          statement: "The question was never 'can AI generate footage' — it is 'how does generated content enter a controllable production line'.",
+          paragraphs: [
+            "AI generation is inherently uncertain: the same prompt yields a different result every time. Production demands certainty: immutable versions, comparable revisions, recoverable failures, auditable change. That is the contradiction — wire an uncertain model directly into a process that needs determinism, and you get chaos, not productivity.",
+            "So the product's backbone is not the generative model but the production order built around it: brief, proposal, characters, storyboard, timeline, export — all immutable versioned entities; jobs carry idempotency keys, leases and heartbeats; every approval, rejection and rollback is recorded. Models can be swapped at any time; the order does not change.",
+          ],
+        },
+        {
+          label: "Workflow design",
+          statement: "The pipeline is cut by five human approval gates: AI drafts every step, people decide what ships.",
+          paragraphs: [
+            "The loop starts from one sentence: the story idea is written into an immutable brief version; AI generates a three-act, eight-shot director's proposal, and a human approves the assumptions (G1); AI generates character candidates, and a human locks the cast (G2); storyboard and animatic are confirmed shot by shot (G3); a multi-track timeline renders the preview, which passes full-film QC and approval (G4); only after rights confirmation and credit reservation can the final MP4 be exported (G5).",
+            "One rule holds throughout: an unapproved candidate never enters the official timeline. Revision is equally controlled — impact analysis first, then a new immutable version; versions can be compared, approved, and rolled back. The speed of the line is set by people, not by how fast the model generates.",
+          ],
+        },
+        {
+          label: "Designing trust",
+          statement: "Every AI suggestion is a draft by default.",
+          paragraphs: [
+            "The AI capabilities on the brief page — name optimization, story restructuring, constraint drafting, visual-style recommendations — all land in an undoable browser-side draft, and only an explicit human save writes a new version into the project's source of truth. AI never rewrites reality directly.",
+            "Failure must be honest: when an external model is unavailable, the system fails explicitly instead of faking an AI result with local rules; when lip sync fails, the source video is kept and the degradation is recorded — never a pseudo-success. Narrative positioning is locked into the contract of every generation — the system forbids the model from auto-applying genre templates based on the protagonist's gender, and a violating job fails with a real diagnostic.",
+          ],
+        },
+        {
+          label: "Engineering is experience",
+          statement: "In a creative tool, engineering correctness is experiential trustworthiness.",
+          paragraphs: [
+            "A single video generation can take ten minutes. Whether users dare to hand that time to the system depends on whether its promises are kept: the task center separates 'elapsed time' from 'reference estimate' — one is a real clock ticking every second, the other a clearly labeled guess; progress streams over SSE with resumable reconnects; on cancel or failure, entity state and credit reservations recover safely.",
+            "Jobs resume automatically after a process restart, and a deterministic mock provider — same input, same output — makes the whole loop testable. These engineering decisions, invisible to users, compound into trust they can see.",
+          ],
+        },
+        {
+          label: "Outcome",
+          statement: "One person, one methodology, one working production line.",
+          paragraphs: [
+            "The deliverable is a runnable local workbench: with no external keys, a deterministic mock walks the full loop and outputs a real, playable H.264/AAC MP4; add Volcano Engine Ark keys and it switches to Seedream imagery and Seedance video. Workflow v2 extends it with Story Bible, a multi-character visual bible, dynamic storyboards, a six-track timeline and a multi-platform delivery matrix; the interface offers standard, focus and cinema densities.",
+            "All code and architecture decision records (ADRs) are open-sourced on GitHub. Its boundaries are documented just as honestly: local single-user, audio providers still deterministic mocks, rights preflight for demonstration only — stating what was not built matters as much as stating what was.",
+          ],
+        },
+        {
+          label: "Reflections",
+          tone: "reflection",
+          paragraphs: [
+            "This project is the complete proof of my methodology. On client work, I define the boundary between AI and people; here, I wrote every boundary into code myself. The biggest takeaway: 'AI drafts, humans finalize' is not a design slogan — it is an order that can be engineered: drafts separated from facts, approval gates, immutable versions, honest failures. Once a design judgment becomes a system constraint, it no longer depends on anyone's discipline.",
+          ],
+        },
+      ],
+      decisions: [
+        { title: "Drafts are not facts", rationale: "AI suggestions live in an undoable draft layer; only a human save turns them into project truth. Naming, story restructuring, constraint drafting — all the same. AI never rewrites reality directly: the first principle of the whole line." },
+        { title: "Approval gates, not auto-flow", rationale: "Five gates, G1–G5: proposal, cast, storyboard, picture lock, export. An unapproved candidate never enters the official timeline — the line moves at the speed of human judgment, not model generation." },
+        { title: "Fail honestly", rationale: "When the model is unavailable, fail explicitly — never fake an AI result with local rules. When lip sync fails, keep the source video and record the degradation. A fake success erodes trust faster than any failure." },
+        { title: "Templates are the model's shortcut and the product's trap", rationale: "Narrative positioning is locked into every generation as an independent contract; the model may not auto-apply genre templates by protagonist gender. Let that shortcut through, and the product's worldview defaults to the average of the training data." },
+        { title: "Analyze impact before allowing change", rationale: "A revision runs impact analysis first, then produces a new immutable version — comparable, approvable, rollback-able. The urge to edit should never destroy approved work." },
+        { title: "Elapsed time is not an estimate", rationale: "The task center shows 'elapsed time' (a real clock, ticking every second) separately from 'reference estimate' (a clearly labeled guess). Presenting a guess as a promise is the most subtle lie in progress design." },
+      ],
+    },
   ],
 }
 
@@ -688,6 +769,9 @@ export const worksIndexConfig: WorksIndexConfig = {
   closeLabel: "Close",
   currentLabel: "Reading now",
   browseGalleryLabel: "Back to the gallery, in narrative order",
+  featuredLabel: "Featured · AI products",
+  moreLabel: "More · Enterprise systems & platforms",
+  personalLabel: "Personal · Independent build",
   chaptersLabel: "Chapters",
   overviewLabel: "Overview",
   demoEntryLabel: "Live demo",

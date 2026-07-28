@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import Lenis from 'lenis';
 import { useConfigs } from '../i18n-hooks';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
+import { lenisStore } from '../lib/lenis';
 
 interface Props {
   /* The case currently open in the detail view — marked in the list,
@@ -32,6 +34,8 @@ export default function WorksIndex({ currentId }: Props) {
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const projects = galleryConfig.projects;
 
   useEffect(() => {
@@ -72,10 +76,13 @@ export default function WorksIndex({ currentId }: Props) {
     }, 320);
   }
 
-  /* Scroll lock + Esc + initial focus while the index owns the screen */
+  /* Scroll lock + Esc + initial focus while the index owns the screen.
+   * Lenis must be paused too — otherwise it swallows wheel events and the
+   * overlay can't scroll (same pattern as ChatWidget). */
   useEffect(() => {
     if (!open) return;
     document.documentElement.style.overflow = 'hidden';
+    lenisStore.current?.stop();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') close();
     };
@@ -83,11 +90,33 @@ export default function WorksIndex({ currentId }: Props) {
     const t = window.setTimeout(() => closeRef.current?.focus(), 60);
     return () => {
       document.documentElement.style.overflow = '';
+      lenisStore.current?.start();
       window.removeEventListener('keydown', onKey);
       window.clearTimeout(t);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
+
+  /* Nested Lenis on the overlay: the main instance is paused while the index
+   * is open, so this one gives the list the same inertial wheel feel as the
+   * page. Skipped under reduced motion — native scrolling there. */
+  useEffect(() => {
+    if (!open || reducedMotion) return;
+    const wrapper = rootRef.current;
+    const content = contentRef.current;
+    if (!wrapper || !content) return;
+    const lenis = new Lenis({ wrapper, content, duration: 1.1 });
+    let raf = 0;
+    const loop = (time: number) => {
+      lenis.raf(time);
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => {
+      cancelAnimationFrame(raf);
+      lenis.destroy();
+    };
+  }, [open, reducedMotion]);
 
   const openProject = (id: string) => {
     if (id !== currentId) {
@@ -115,11 +144,29 @@ export default function WorksIndex({ currentId }: Props) {
           opacity: visible ? 1 : 0,
         };
 
+  /* Three tiers, mirroring the gallery: the three flagship AI cases lead,
+   * the enterprise systems follow, and the independently built personal
+   * project closes. The layering is one small caps label per group plus a
+   * little extra air — no metadata comes back. */
+  const PERSONAL_IDS = new Set(['ai-short-drama']);
+  const rest = projects.slice(3);
+  const groups = [
+    { label: worksIndexConfig.featuredLabel, items: projects.slice(0, 3) },
+    { label: worksIndexConfig.moreLabel, items: rest.filter((p) => !PERSONAL_IDS.has(p.id)) },
+    { label: worksIndexConfig.personalLabel, items: rest.filter((p) => PERSONAL_IDS.has(p.id)) },
+  ].filter((g) => g.items.length > 0);
+
+  /* running stagger index shared by group labels and rows, so the entrance
+     choreography stays one continuous sweep across both tiers */
+  let rowIdx = 0;
+
   return (
     <div
+      ref={rootRef}
       role="dialog"
       aria-modal="true"
       aria-label={worksIndexConfig.indexAriaLabel}
+      data-lenis-prevent
       style={{
         position: 'fixed',
         inset: 0,
@@ -129,15 +176,22 @@ export default function WorksIndex({ currentId }: Props) {
         background: '#131211',
         display: 'flex',
         flexDirection: 'column',
+        /* the fixed root itself is the scroller — bulletproof against any
+           flex height-chain quirks; the header sticks to the top instead */
+        overflowY: 'auto',
         opacity: visible ? 1 : 0,
         transition: reducedMotion
           ? 'opacity 0.15s ease'
           : `opacity ${closing ? '0.26s' : '0.34s'} ease`,
       }}
     >
-      {/* Header — label + count left, close right */}
+      {/* Header — label + count left, close right; sticks while the list scrolls */}
       <div
         style={{
+          position: 'sticky',
+          top: 0,
+          zIndex: 2,
+          background: '#131211',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
@@ -193,12 +247,29 @@ export default function WorksIndex({ currentId }: Props) {
         </button>
       </div>
 
-      {/* The index itself — a numbered editorial list, not cards */}
-      <div style={{ flex: 1, overflowY: 'auto', padding: isMobile ? '2vh 5vw 6vh' : '3vh 4vw 6vh' }}>
-        {projects.map((p, i) => {
-          const isCurrent = p.id === currentId;
-          const hovered = hoverIdx === i;
-          return (
+      {/* The index itself — two tiers of bare editorial titles, not cards */}
+      <div ref={contentRef} style={{ padding: isMobile ? '3vh 5vw 6vh' : '3.4vh 4vw 6vh' }}>
+        {groups.map((g, gi) => (
+          <div key={g.label}>
+            <div
+              className="font-sans-body"
+              style={{
+                fontSize: 10,
+                letterSpacing: '0.3em',
+                textTransform: 'uppercase',
+                color: 'rgba(255,255,255,0.42)',
+                paddingTop: gi === 0 ? 0 : isMobile ? 30 : '4vh',
+                paddingBottom: isMobile ? 8 : '1vh',
+                ...rowMotion(rowIdx++),
+              }}
+            >
+              {g.label}
+            </div>
+            {g.items.map((p) => {
+              const i = rowIdx++;
+              const isCurrent = p.id === currentId;
+              const hovered = hoverIdx === i;
+              return (
             <button
               key={p.id}
               onClick={() => openProject(p.id)}
@@ -207,40 +278,25 @@ export default function WorksIndex({ currentId }: Props) {
               aria-current={isCurrent ? 'true' : undefined}
               style={{
                 display: 'grid',
-                gridTemplateColumns: isMobile ? '2.8em 1fr auto' : '4.5em 1fr auto',
+                gridTemplateColumns: '1fr auto',
                 alignItems: 'center',
                 columnGap: isMobile ? 10 : 20,
                 width: '100%',
                 background: 'none',
                 border: 'none',
                 borderTop: '1px solid rgba(255,255,255,0.10)',
-                padding: isMobile ? '20px 0' : '2.9vh 0',
+                padding: isMobile ? '22px 0' : '3.1vh 0',
                 cursor: 'pointer',
                 textAlign: 'left',
                 ...rowMotion(i),
               }}
             >
-              {/* parenthetical number — the index convention */}
-              <span
-                className="font-sans-body"
-                style={{
-                  fontSize: isMobile ? 11 : 12,
-                  letterSpacing: '0.08em',
-                  color: hovered ? 'rgba(200,199,187,0.95)' : 'rgba(255,255,255,0.42)',
-                  transition: 'color 0.4s ease',
-                  alignSelf: 'start',
-                  paddingTop: isMobile ? 6 : 10,
-                }}
-              >
-                ({String(i + 1).padStart(2, '0')})
-              </span>
-
               <span style={{ minWidth: 0 }}>
                 <span
                   className="font-serif-display"
                   style={{
                     display: 'inline-block',
-                    fontSize: isMobile ? 'clamp(24px, 6.6vw, 32px)' : 'clamp(28px, 4vw, 50px)',
+                    fontSize: isMobile ? 'clamp(24px, 6.4vw, 32px)' : 'clamp(28px, 3.8vw, 46px)',
                     fontWeight: 300,
                     letterSpacing: '0.02em',
                     lineHeight: 1.15,
@@ -250,24 +306,6 @@ export default function WorksIndex({ currentId }: Props) {
                   }}
                 >
                   {p.title}
-                </span>
-                {/* one-line thesis — what the case is really about; the detail
-                    page opens with the same sentence */}
-                <span
-                  className="font-serif-display"
-                  style={{
-                    display: 'block',
-                    marginTop: isMobile ? 7 : 9,
-                    fontSize: isMobile ? 12.5 : 14,
-                    fontWeight: 300,
-                    lineHeight: 1.6,
-                    letterSpacing: '0.02em',
-                    color: hovered ? 'rgba(200,199,187,0.85)' : 'rgba(255,255,255,0.5)',
-                    maxWidth: '52ch',
-                    transition: 'color 0.4s ease',
-                  }}
-                >
-                  {p.subtitle}
                 </span>
                 {/* underline sweep on hover — drawn, not bordered */}
                 <span
@@ -283,24 +321,9 @@ export default function WorksIndex({ currentId }: Props) {
                     maxWidth: isMobile ? '100%' : '34%',
                   }}
                 />
-                {isMobile && (
-                  <span
-                    className="font-sans-body"
-                    style={{
-                      display: 'block',
-                      marginTop: 8,
-                      fontSize: 10,
-                      letterSpacing: '0.24em',
-                      textTransform: 'uppercase',
-                      color: 'rgba(255,255,255,0.45)',
-                    }}
-                  >
-                    {p.location} · {p.year}
-                  </span>
-                )}
               </span>
 
-              {/* right meta: year + arrow, or the "reading now" marker */}
+              {/* right side: hover arrow, or the "reading now" marker */}
               {isCurrent ? (
                 <span
                   className="font-sans-body"
@@ -326,23 +349,9 @@ export default function WorksIndex({ currentId }: Props) {
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
-                    gap: isMobile ? 10 : 22,
                     whiteSpace: 'nowrap',
                   }}
                 >
-                  {!isMobile && (
-                    <span
-                      className="font-sans-body"
-                      style={{
-                        fontSize: 11,
-                        letterSpacing: '0.22em',
-                        textTransform: 'uppercase',
-                        color: 'rgba(255,255,255,0.45)',
-                      }}
-                    >
-                      {p.location} · {p.year}
-                    </span>
-                  )}
                   <span
                     aria-hidden="true"
                     className="font-serif-display"
@@ -358,15 +367,17 @@ export default function WorksIndex({ currentId }: Props) {
                 </span>
               )}
             </button>
-          );
-        })}
+              );
+            })}
+          </div>
+        ))}
 
         {/* Way back to the linear gallery — the index is a shortcut, not a replacement */}
         <div
           style={{
             borderTop: '1px solid rgba(255,255,255,0.10)',
             paddingTop: isMobile ? '24px' : '3.4vh',
-            ...rowMotion(projects.length),
+            ...rowMotion(rowIdx),
           }}
         >
           <button
