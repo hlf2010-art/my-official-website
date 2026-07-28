@@ -351,8 +351,21 @@ export default function ProjectDetail({ project, onBack }: Props) {
             padding: isMobile ? '22px 0 5vh' : '24px 0 4.5vh',
           }}
         >
-          {project.meta.map((m) => (
-            <div key={m.label}>
+          {project.meta.map((m, i) => (
+            <div
+              key={m.label}
+              style={
+                // Vertical divider between facts: desktop separates every column,
+                // mobile (2-col grid) only separates the right-hand column.
+                isMobile
+                  ? i % 2 === 1
+                    ? { borderLeft: '1px solid rgba(255,255,255,0.14)', paddingLeft: 20 }
+                    : undefined
+                  : i > 0
+                    ? { borderLeft: '1px solid rgba(255,255,255,0.14)', paddingLeft: 20 }
+                    : undefined
+              }
+            >
               <div
                 className="font-sans-body"
                 style={{
@@ -483,6 +496,34 @@ export default function ProjectDetail({ project, onBack }: Props) {
                 {isMobile && (
                   <div style={{ maxWidth: 300, marginBottom: 22 }}>
                     <CaseFigure projectId={project.id} sectionIndex={i} />
+                  </div>
+                )}
+                {section.statement && (
+                  <div style={{ display: 'flex', gap: 14, marginBottom: '2em', maxWidth: '58ch' }}>
+                    <div
+                      aria-hidden="true"
+                      style={{
+                        flex: '0 0 auto',
+                        width: 2,
+                        background: 'rgba(48,176,208,0.6)',
+                        borderRadius: 1,
+                        margin: '6px 0',
+                      }}
+                    />
+                    <p
+                      className="font-sans-body"
+                      style={{
+                        fontSize: 17.5,
+                        lineHeight: 1.85,
+                        fontWeight: 400,
+                        letterSpacing: '0.01em',
+                        color: 'rgba(255,255,255,0.96)',
+                        margin: 0,
+                        textShadow,
+                      }}
+                    >
+                      {section.statement}
+                    </p>
                   </div>
                 )}
                 {section.paragraphs.map((p, idx) => (

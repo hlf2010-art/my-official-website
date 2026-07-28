@@ -91,43 +91,48 @@ export const galleryConfig: GalleryConfig = {
         { label: "Role", value: "UX Lead" },
         { label: "Client", value: "Leading EMS manufacturer" },
         { label: "Domain", value: "Enterprise AI · Smart Manufacturing" },
+        { label: "Duration", value: "Jan–Mar 2024 · 3-month PoC" },
         { label: "Outcome", value: "Five priority scenarios · PoC validated" },
       ],
       sections: [
         {
           label: "Background",
+          statement: "\"Where can GenAI improve production?\" — the question named no user, no task, and no boundary of responsibility, so design could not begin from it directly.",
           paragraphs: [
-            "The client was a leading global EMS manufacturer. In early 2024 they arrived with a very broad question: \"Where can GenAI improve production?\" It named no user, no task, no data, and no responsibility for the AI — a question design could not begin from directly.",
+            "The client was a leading global EMS manufacturer. In early 2024, as product types, equipment, and processes grew ever more complex, a production system long carried by senior staff's experience began to strain — the client wanted to explore where generative AI could help, but the brief they brought was wide open: it named no role to serve, no task to solve, no data required, and no responsibility for the AI.",
             "As UX Lead, the first move I helped make was turning a technology-centered question into a task-centered one: which role, completing which task, is slowed by which gap in information or judgment — and is AI the right answer to that gap?",
           ],
         },
         {
           label: "Research Findings",
+          statement: "The real bottleneck was not the absence of a Q&A tool — it was that decision-makers could not assemble a complete, trustworthy task context.",
           paragraphs: [
-            "Weeks of field research covered front-line operators, engineers, production managers, and maintenance crews. The conclusion was clear: scheduling, process tuning, and on-floor problem-solving ran on the tacit knowledge of senior staff, while the relevant information was scattered across systems, documents, and people — and incident handling crossed roles, with information degrading at every handoff.",
-            "The real problem was not the absence of a Q&A bot. It was that people making production judgments could not quickly assemble a complete, trustworthy task context. The front line also cannot afford steep learning curves — any new tool must embed itself inside existing tasks, not add another process on top.",
+            "Weeks of field research covered front-line operators, engineers, production managers, and maintenance crews. The findings converged on four points — mutually exclusive, jointly covering every link in why production judgment is hard: first, fragmented data and knowledge — production data, equipment information, process documents, and past experience scattered across sources, with no unified task context; second, experience locked in individuals — critical judgment held by a few senior staff, resisting systematic reuse; third, a long incident chain — anomalies relayed across operators, engineers, maintenance, and managers, with information degrading at every handoff; fourth, the learning-cost constraint — the front line cannot absorb a complex tool, so anything new must embed inside existing tasks rather than add a process on top.",
           ],
         },
         {
           label: "Scenario Selection",
+          statement: "Ranked by a four-dimension framework rather than technical novelty, scheduling and process tuning emerged as two complementary pilots.",
           paragraphs: [
-            "Candidate scenarios were never ranked by technical novelty. They were assessed through a four-dimensional framework: user task value (frequency, current inefficiency, reliance on experience), business value (downtime and rework reduction, reuse across lines), data maturity (accessible, usable, linkable to real production context), and technical & risk feasibility (containable error cost, human-reviewable output). Final priorities were confirmed jointly by business, technology, and project teams.",
-            "The framework converged on a two-scenario pilot. Production scheduling is a classic multi-constraint coordination task — orders, equipment, materials, changeovers, and deadlines keep shifting; the AI gathers context, flags conflicts, generates candidate plans, and explains the trade-offs. Process tuning is a knowledge task that depends heavily on expert experience scattered across historical cases and personal judgment; the AI retrieves similar cases and proposes parameter ranges with their evidence. One validates a plan-recommendation Copilot, the other a knowledge-assistance Copilot — together answering the larger question of whether a production Copilot can extend to more tasks.",
-            "We deliberately did not choose automatic line-stops or direct equipment control. A PoC is not about maximum automation; it is about whether AI can offer advice that is credible, reviewable, and embedded in the existing workflow.",
+            "The framework asks only two groups of questions. Is it worth doing: user task value — is it frequent, clearly inefficient, experience-dependent; and business value — can it cut downtime and rework, can it scale across lines. Can it be done: data maturity — is the data accessible, usable, and linkable to real production context; and technical & risk feasibility — is the error cost containable, can a human review the output. Priorities were confirmed jointly by business, technology, and project teams.",
+            "The conclusion was a complementary pair of pilots: production scheduling validates a plan-recommendation Copilot — a multi-constraint coordination task where the AI gathers context, flags conflicts, generates candidate plans, and explains the trade-offs; process tuning validates a knowledge-assistance Copilot — an experience-dense knowledge task where the AI retrieves similar cases and proposes parameter ranges with their evidence. One answers macro resource coordination, the other micro process optimization — together testing whether a production Copilot can extend to more tasks.",
+            "What we chose not to do matters just as much: automatic line-stops and direct equipment control were out of the first phase. A PoC is not about maximum automation — it is about whether AI can offer advice that is credible, reviewable, and embedded in the existing workflow.",
           ],
         },
         {
           label: "Workflow Design",
+          statement: "The workflow was split cleanly in two: the AI owns the context, the human owns the decision.",
           paragraphs: [
-            "Take equipment fault diagnosis. Traditionally, one anomaly travels a long chain — describe the problem, reach an engineer, pull equipment documentation, hunt for historical cases, check machine state, propose candidate causes, decide the repair. The redesigned Copilot workflow splits that chain cleanly in two: the AI aggregates machine and task context, retrieves documents and past cases, generates candidate causes with a troubleshooting order, and shows its evidence and sources; the human verifies conditions on the floor, judges whether the advice applies, approves any repair or parameter change, and owns the final production decision.",
+            "Take equipment fault diagnosis. Traditionally, one anomaly travels a long chain — describe the problem, reach an engineer, pull equipment documentation, hunt for historical cases, check machine state, propose candidate causes, decide the repair. The redesigned Copilot workflow cuts that chain in half: the AI aggregates machine and task context, retrieves documents and past cases, generates candidate causes with a troubleshooting order, and shows its evidence and sources; the human verifies conditions on the floor, judges whether the advice applies, approves any repair or parameter change, and owns the final production decision.",
             "Conversation is the entry point, not the product. The interface also carries task context, source citations, risk warnings, blast radius, human confirmation steps, and decision records — every acceptance and rejection, with its reason, flows back into the knowledge base as reusable organizational experience. Anything less would be a clever-looking chat window that cannot carry a production task.",
           ],
         },
         {
           label: "Outcomes",
+          statement: "What the PoC validated was the collaboration model and implementation feasibility — not business numbers.",
           paragraphs: [
-            "This was a proof of concept, and what it validated was not business numbers but three things: front-line users understood and accepted the \"AI advises, humans decide\" collaboration model; the core workflow held up in near-real tasks; and the team mapped what scaling would require — data quality, context completeness, system integration, permission governance, and continuous evaluation.",
-            "The final deliverable was a product blueprint of five priority scenarios — new-model tuning, mass-production tuning, production scheduling, equipment fault diagnosis, and a production app hub — together with a potential-value estimate built from business interviews and scenario assumptions. That estimate exists to compare opportunity priorities; it is a projection, not post-launch performance.",
+            "The validation converges on three points: front-line users understood and accepted the \"AI advises, humans decide\" collaboration model; the core workflow held up in near-real tasks; and the prerequisites for scaling — data quality, context completeness, system integration, permission governance, and continuous evaluation — were mapped one by one.",
+            "The deliverable was a product blueprint of five priority scenarios — new-model tuning, mass-production tuning, production scheduling, equipment fault diagnosis, and a production app hub — together with a potential-value estimate built from business interviews and scenario assumptions. That estimate exists to compare opportunity priorities: it is a projection, not post-launch performance.",
           ],
         },
         {

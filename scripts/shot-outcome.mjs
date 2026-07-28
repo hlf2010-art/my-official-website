@@ -48,6 +48,12 @@ const evalJs = async (expression) => (await send('Runtime.evaluate', { expressio
 await send('Page.enable');
 await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
 await send('Page.navigate', { url: BASE });
+await sleep(2500);
+/* optional 4th arg: force UI language (zh default; pass "en" to switch) */
+if (process.argv[4]) {
+  await evalJs(`localStorage.setItem('site-lang', '${process.argv[4]}')`);
+  await send('Page.navigate', { url: BASE });
+}
 await sleep(6000);
 await evalJs(`window.dispatchEvent(new CustomEvent("linfeng-open-project",{detail:"manufacturing-copilot"}));`);
 await sleep(2500);
