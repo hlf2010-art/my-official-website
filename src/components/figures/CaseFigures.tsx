@@ -13,6 +13,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactElement, ReactNode } from 'react';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
+import { useLang } from '../../i18n-hooks';
 
 /* stroke palette */
 const S = 'rgba(255,255,255,0.72)';
@@ -228,22 +229,109 @@ function FigScreen({ active, rm }: FigProps) {
   );
 }
 
-/* 理念：三维筛选，汇入一道人在场的闸门 */
-function FigFunnelGate({ active, rm }: FigProps) {
+/* 工作流：一条链路，分成 AI 与人两道——建议向上，决定向下，留痕回流 */
+function FigDivision({ active, rm }: FigProps) {
+  const { lang } = useLang();
+  const L =
+    lang === 'en'
+      ? {
+          aiTag: 'AI',
+          humanTag: 'HUMAN',
+          aiSteps: ['context', 'cases', 'advice'],
+          humanSteps: ['verify', 'judge', 'approve'],
+          record: 'record',
+          loop: 'feedback',
+          stepSize: 6.2,
+        }
+      : {
+          aiTag: 'AI 负责',
+          humanTag: '人负责',
+          aiSteps: ['聚合', '检索', '建议'],
+          humanSteps: ['核实', '判断', '批准'],
+          record: '留痕',
+          loop: '回流',
+          stepSize: 7,
+        };
+  const xs = [88, 124, 160];
+  const yA = 50; /* AI lane */
+  const yH = 112; /* human lane */
   return (
     <Svg active={active} rm={rm}>
-      {[40, 80, 120, 160, 200].map((x, i) => (
-        <circle key={x} className="fp" style={fd(0.1 + i * 0.08)} cx={x} cy="28" r="2.5" fill={S2} stroke="none" />
+      {/* origin: an incident enters the chain */}
+      <circle className="fp" style={fd(0.05)} cx="22" cy="81" r="4" stroke={S} />
+      <path className="fd" style={fd(0.15)} pathLength={1} d="M27 81 H44" stroke={S2} />
+      {/* fork into the two lanes */}
+      <path className="fd" style={fd(0.25)} pathLength={1} d={`M44 81 C56 81 56 ${yA + 4} 68 ${yA}`} stroke={S2} />
+      <path className="fd" style={fd(0.3)} pathLength={1} d={`M44 81 C56 81 56 ${yH - 4} 68 ${yH}`} stroke={S2} />
+      {/* lane tags */}
+      <text className="fp" style={fd(0.3)} x="14" y={yA - 12} fontSize={7} letterSpacing={1.2} fill={S2}>
+        {L.aiTag}
+      </text>
+      <text className="fp" style={fd(0.35)} x="14" y={yH + 20} fontSize={7} letterSpacing={1.2} fill={T} opacity={0.85}>
+        {L.humanTag}
+      </text>
+      {/* AI lane — thin squares, suggestions only */}
+      <path className="fd" style={fd(0.35)} pathLength={1} d={`M68 ${yA} H170`} stroke={S2} />
+      {xs.map((x, i) => (
+        <g key={`a${x}`}>
+          <rect className="fp" style={fd(0.4 + i * 0.1)} x={x - 4} y={yA - 4} width={8} height={8} stroke={S} />
+          <text
+            className="fp"
+            style={fd(0.5 + i * 0.1)}
+            x={x}
+            y={yA - 10}
+            fontSize={L.stepSize}
+            letterSpacing={1}
+            fill={S2}
+            textAnchor="middle"
+          >
+            {L.aiSteps[i]}
+          </text>
+          <path className="fd" style={fd(0.55 + i * 0.08)} pathLength={1} d={`M${x} ${yA + 8} V${yH - 8}`} stroke={S3} strokeDasharray="2 3" />
+        </g>
       ))}
-      <path className="fd" style={fd(0.3)} pathLength={1} d="M40 38 L104 92" stroke={S2} />
-      <path className="fd" style={fd(0.4)} pathLength={1} d="M120 38 V92" stroke={S2} />
-      <path className="fd" style={fd(0.5)} pathLength={1} d="M200 38 L136 92" stroke={S2} />
-      <circle className="fd" style={fd(0.65)} pathLength={1} cx="120" cy="98" r="10" stroke={T} />
-      <path className="fd" style={fd(0.85)} pathLength={1} d="M114.5 98 l4 4.5 l7 -9" stroke={T} strokeWidth={1.4} />
-      {[106, 120, 134].map((x, i) => (
-        <circle key={x} className="fp" style={fd(1.05 + i * 0.12)} cx={x} cy="126" r="3" fill={S} stroke="none" />
+      {/* human lane — teal gates, the decision lives here */}
+      <path className="fd" style={fd(0.5)} pathLength={1} d={`M68 ${yH} H170`} stroke={S2} />
+      {xs.map((x, i) => (
+        <g key={`h${x}`}>
+          <circle className="fd" style={fd(0.62 + i * 0.1)} pathLength={1} cx={x} cy={yH} r="5.5" stroke={T} />
+          <path className="fd" style={fd(0.74 + i * 0.1)} pathLength={1} d={`M${x - 2.2} ${yH} l1.7 1.9 l3.2 -3.6`} stroke={T} strokeWidth={1.2} />
+          <text
+            className="fp"
+            style={fd(0.82 + i * 0.1)}
+            x={x}
+            y={yH + 16}
+            fontSize={L.stepSize}
+            letterSpacing={1}
+            fill={S2}
+            textAnchor="middle"
+          >
+            {L.humanSteps[i]}
+          </text>
+        </g>
       ))}
-      <Traveler d="M120 38 V126" dur="5s" active={active} rm={rm} />
+      {/* both lanes converge on one recorded decision */}
+      <path className="fd" style={fd(0.9)} pathLength={1} d={`M170 ${yA} C186 ${yA} 190 68 198 76`} stroke={S2} />
+      <path className="fd" style={fd(0.95)} pathLength={1} d={`M170 ${yH} C186 ${yH} 190 94 198 86`} stroke={S2} />
+      <circle className="fp" style={fd(1.05)} cx="206" cy="81" r="5" stroke={T} />
+      <circle className="fp" style={fd(1.15)} cx="206" cy="81" r="1.8" fill={T} stroke="none" />
+      <text className="fp" style={fd(1.2)} x="206" y="97" fontSize={L.stepSize} letterSpacing={1} fill={S2} textAnchor="middle">
+        {L.record}
+      </text>
+      {/* feedback: every decision returns as reusable knowledge */}
+      <path
+        className="fd"
+        style={fd(1.2)}
+        pathLength={1}
+        d="M206 88 C206 148 40 148 30 96"
+        stroke={S3}
+        strokeDasharray="3 4"
+      />
+      <path className="fp" style={fd(1.35)} d="M27 92 l3 -6 3 6" stroke={S3} />
+      <text className="fp" style={fd(1.4)} x="118" y="156" fontSize={L.stepSize} letterSpacing={1} fill={S3} textAnchor="middle">
+        {L.loop}
+      </text>
+      <Traveler d="M206 88 C206 148 40 148 30 96" dur="7s" active={active} rm={rm} r={2.2} />
     </Svg>
   );
 }
@@ -806,7 +894,7 @@ type FigComponent = (props: FigProps) => ReactElement;
 /* Indexed by section position — section i is the same stage in zh and en.
  * Reflection sections intentionally map to undefined: they stay typographic. */
 const FIGURES: Record<string, (FigComponent | undefined)[]> = {
-  'manufacturing-copilot': [FigConveyor, FigBarrier, FigScreen, FigFunnelGate, FigDecline, undefined],
+  'manufacturing-copilot': [FigConveyor, FigBarrier, FigScreen, FigDivision, FigDecline, undefined],
   'briefing-agent': [FigShuffle, FigCarousel, FigTiers, FigPipeline, FigAlign, undefined],
   'nora-hiring': [FigSink, FigBalance, FigTwoSides, FigRadar, FigRing, undefined],
   'ux-metrics': [FigDiscord, FigTimeline, FigQuadrants, FigCascade, FigDashHonest, undefined],
