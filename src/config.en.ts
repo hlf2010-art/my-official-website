@@ -43,6 +43,8 @@ export const heroConfig: HeroConfig = {
   titleLine3: "And the invisible is by design.",
   descriptionLine1: "Eight years designing enterprise experiences, focused on AI and business transformation.",
   descriptionLine2: "Making complex systems feel simple.",
+  credsLabel: "AI CERTIFICATIONS",
+  creds: ["NVIDIA GenAI LLMs", "Azure AI Fundamentals"],
   ctaText: "View Works",
   ctaTargetId: "gallery",
 }
@@ -71,8 +73,6 @@ export const pathConfig: PathConfig = {
     "The real turn happened at BCG. The hardest questions in enterprise transformation were never whether the technology worked — but whether frontline teams would use it, whether leadership believed it created value, whether IT and data could support it, and where AI should replace, assist, or hand decisions back to people.",
     "So my work isn't training models — it's defining the boundary between model and human: how people read model output, when human judgment steps in, and how the system earns trust, feedback, and continuous improvement. Facing uncertain model capability, the answer isn't designing a 'perfect AI' in one shot — it's prototyping fast, watching how people and models collaborate, and adjusting the boundary between them. Industrial design taught me that method, and it still works.",
   ],
-  certsLabel: "TECHNICAL GROUNDING",
-  certs: ["NVIDIA AI Certified", "Microsoft Azure AI Certified"],
 }
 
 export const galleryConfig: GalleryConfig = {
@@ -657,7 +657,7 @@ export const footerConfig: FooterConfig = {
     {
       heading: "Certifications",
       entries: [
-        { text: "NVIDIA · GenAI LLMs", href: "" },
+        { text: "NVIDIA GenAI LLMs", href: "" },
         { text: "Azure AI Fundamentals", href: "" },
         { text: "BCG · GenAI Fluency", href: "" },
       ],

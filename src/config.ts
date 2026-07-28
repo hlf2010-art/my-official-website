@@ -22,6 +22,10 @@ export interface HeroConfig {
   titleLine3: string
   descriptionLine1: string
   descriptionLine2: string
+  /* quiet credential line under the description — substantiates the AI
+     claim at the exact point the claim is made. Plain text, no pills. */
+  credsLabel: string
+  creds: string[]
   ctaText: string
   ctaTargetId: string
 }
@@ -220,6 +224,8 @@ export const heroConfig: HeroConfig = {
   titleLine3: "而无形，生于设计。",
   descriptionLine1: "八年企业级体验设计，专注 AI 与商业转型。",
   descriptionLine2: "让复杂的系统，最终以简单示人。",
+  credsLabel: "技术认证",
+  creds: ["NVIDIA GenAI LLMs", "Azure AI Fundamentals"],
   ctaText: "查看项目",
   ctaTargetId: "gallery",
 }
@@ -240,8 +246,6 @@ export interface PathConfig {
   stages: { discipline: string; org: string; gained: string }[]
   nowLabel: string
   statements: string[]
-  certsLabel: string
-  certs: string[]
 }
 
 export const pathConfig: PathConfig = {
@@ -260,8 +264,6 @@ export const pathConfig: PathConfig = {
     "真正的转折发生在 BCG。企业数字化项目里最难的从来不是技术能否实现，而是：一线是否愿意用，管理层是否相信它创造价值，IT 与数据团队是否具备支撑条件，以及 AI 应该在什么环节替代、辅助，或把决策权交还给人。",
     "所以我做的不是训练模型，而是定义模型与人的边界——用户如何理解模型的输出，什么时候需要人工判断，系统如何建立信任、反馈与持续改进的机制。面对不确定的模型能力，更好的做法不是一次设计出「完美的 AI」，而是快速建立原型，观察人与模型如何协作，不断调整两者之间的边界。这是工业设计留给我的方法，至今仍然有效。",
   ],
-  certsLabel: "技术基础",
-  certs: ["NVIDIA AI 认证", "Microsoft Azure AI 认证"],
 }
 
 export const galleryConfig: GalleryConfig = {
@@ -885,7 +887,7 @@ export const footerConfig: FooterConfig = {
     {
       heading: "认证",
       entries: [
-        { text: "NVIDIA · GenAI LLMs", href: "" },
+        { text: "NVIDIA GenAI LLMs", href: "" },
         { text: "Azure AI Fundamentals", href: "" },
         { text: "BCG · GenAI Fluency", href: "" },
       ],

@@ -279,33 +279,6 @@ export default function PathConvergence() {
               {t}
             </p>
           ))}
-
-          {/* certifications */}
-          <div data-path-reveal style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginTop: 6 }}>
-            <span
-              className="font-sans-body"
-              style={{ fontSize: 'var(--fs-eyebrow)', letterSpacing: '0.22em', color: 'rgba(255,255,255,0.45)', textTransform: 'uppercase', textShadow }}
-            >
-              {pathConfig.certsLabel}
-            </span>
-            {pathConfig.certs.map((c) => (
-              <span
-                key={c}
-                className="font-sans-body"
-                style={{
-                  fontSize: 11,
-                  letterSpacing: '0.06em',
-                  color: 'rgba(255,255,255,0.75)',
-                  border: '1px solid rgba(255,255,255,0.18)',
-                  borderRadius: 999,
-                  padding: '5px 14px',
-                  textShadow,
-                }}
-              >
-                {c}
-              </span>
-            ))}
-          </div>
         </div>
       </div>
     </section>

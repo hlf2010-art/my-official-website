@@ -165,7 +165,7 @@ export default function HeroField({ revealed = true }: { revealed?: boolean }) {
   const leftColRef = useRef<HTMLDivElement>(null);
   const rightColRef = useRef<HTMLDivElement>(null);
   const eyebrowRef = useRef<HTMLParagraphElement>(null);
-  const descRef = useRef<HTMLParagraphElement>(null);
+  const descRef = useRef<HTMLDivElement>(null);
   const ctaWrapRef = useRef<HTMLDivElement>(null);
   const chatWrapRef = useRef<HTMLDivElement>(null);
   const hintInnerRef = useRef<HTMLDivElement>(null);
@@ -379,27 +379,65 @@ export default function HeroField({ revealed = true }: { revealed?: boolean }) {
           </h1>
 
           {(heroConfig.descriptionLine1 || heroConfig.descriptionLine2) && (
-            <p
+            <div
               ref={descRef}
-              className="font-sans-body"
               style={{
-                fontSize: '15px',
-                lineHeight: 1.9,
-                color: 'rgba(242,237,228,0.8)',
-                fontWeight: 300,
                 marginBottom: '40px',
                 marginLeft: isMobile ? 0 : '60px',
-                textShadow,
               }}
             >
-              {heroConfig.descriptionLine1}
-              {heroConfig.descriptionLine2 && (
-                <>
-                  <br />
-                  {heroConfig.descriptionLine2}
-                </>
+              <p
+                className="font-sans-body"
+                style={{
+                  fontSize: '15px',
+                  lineHeight: 1.9,
+                  color: 'rgba(242,237,228,0.8)',
+                  fontWeight: 300,
+                  margin: 0,
+                  textShadow,
+                }}
+              >
+                {heroConfig.descriptionLine1}
+                {heroConfig.descriptionLine2 && (
+                  <>
+                    <br />
+                    {heroConfig.descriptionLine2}
+                  </>
+                )}
+              </p>
+
+              {/* credential line — evidence attached to the AI claim above.
+                  Plain text at eyebrow scale: no pills, no borders, enters
+                  with the description wave. */}
+              {heroConfig.credsLabel && (
+                <p
+                  className="font-sans-body"
+                  style={{
+                    margin: '16px 0 0',
+                    fontSize: 'var(--fs-eyebrow)',
+                    fontWeight: 300,
+                    letterSpacing: '0.1em',
+                    color: 'rgba(242,237,228,0.72)',
+                    textShadow,
+                  }}
+                >
+                  <span
+                    style={{
+                      letterSpacing: '0.22em',
+                      color: 'rgba(242,237,228,0.42)',
+                      textTransform: 'uppercase',
+                    }}
+                  >
+                    {heroConfig.credsLabel}
+                  </span>
+                  <span aria-hidden style={{ margin: '0 10px', color: 'rgba(242,237,228,0.28)' }}>
+                    ·
+                  </span>
+                  {/* names wrap as one unit — never break a cert name mid-line */}
+                  <span style={{ display: 'inline-block' }}>{heroConfig.creds.join(' / ')}</span>
+                </p>
               )}
-            </p>
+            </div>
           )}
 
           {heroConfig.ctaText && (
