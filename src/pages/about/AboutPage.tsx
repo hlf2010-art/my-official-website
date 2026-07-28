@@ -16,7 +16,7 @@ interface Props {
 }
 
 export default function AboutPage({ onBack }: Props) {
-  const { aboutConfig, experienceConfig } = useConfigs();
+  const { aboutConfig, experienceConfig, philosophyConfig } = useConfigs();
   const isMobile = useIsMobile();
   const reduced = usePrefersReducedMotion();
 
@@ -398,7 +398,13 @@ export default function AboutPage({ onBack }: Props) {
             columnGap: '4vw',
           }}
         >
-          <div>
+          <div
+            style={
+              isMobile
+                ? undefined
+                : { position: 'sticky', top: '12vh', alignSelf: 'start' }
+            }
+          >
             <p
               className="font-sans-body"
               style={{
@@ -424,6 +430,36 @@ export default function AboutPage({ onBack }: Props) {
             >
               {aboutConfig.bioTitle}
             </h2>
+            {/* The person behind the text — the same portrait that signs the
+                philosophy section, given its formal editorial treatment here. */}
+            {philosophyConfig.avatarPath && (
+              <figure style={{ margin: isMobile ? '36px 0 0' : '52px 0 0', maxWidth: 280, padding: 0 }}>
+                <img
+                  src={philosophyConfig.avatarPath}
+                  alt="华临风 · Linfeng Hua"
+                  style={{
+                    display: 'block',
+                    width: '100%',
+                    aspectRatio: '3 / 4',
+                    objectFit: 'cover',
+                    borderRadius: 2,
+                    border: '1px solid rgba(255,255,255,0.12)',
+                  }}
+                />
+                <figcaption
+                  className="font-sans-body"
+                  style={{
+                    marginTop: 14,
+                    fontSize: 11,
+                    letterSpacing: '0.25em',
+                    textTransform: 'uppercase',
+                    color: 'rgba(242,237,228,0.52)',
+                  }}
+                >
+                  华临风 · Linfeng Hua
+                </figcaption>
+              </figure>
+            )}
           </div>
           <div style={{ marginTop: isMobile ? 36 : 6 }}>
             {aboutConfig.bioParagraphs.map((para, i) => (
