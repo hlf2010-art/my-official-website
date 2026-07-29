@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
+import { publicAsset } from '../lib/publicAsset';
 
 export interface PreviewProject {
   id: string;
@@ -119,7 +120,7 @@ export default function FloatingPreview({ project }: Props) {
           key={`${shown.id}-${leaving ? 'out' : 'in'}`}
           className={`fp-card ${leaving ? 'fp-wipe-out' : 'fp-wipe-in'}`}
         >
-          <img src={shown.image} alt="" loading="eager" draggable={false} />
+          <img src={publicAsset(shown.image)} alt="" loading="eager" draggable={false} />
           <div className="fp-caption font-sans-body">{shown.title}</div>
         </div>
       )}

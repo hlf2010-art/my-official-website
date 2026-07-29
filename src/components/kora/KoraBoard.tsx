@@ -5,6 +5,7 @@ import {
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { useIsMobile } from '../../hooks/useIsMobile';
+import { publicAsset } from '../../lib/publicAsset';
 import StageFrame from '../StageFrame';
 import {
   K, FONT, SEARCH_TEXT, CANDIDATES, REPLACEMENT, PROFILE, TOAST,
@@ -154,7 +155,7 @@ export function Avatar({
   if (photo) {
     return (
       <img
-        src={photo}
+        src={publicAsset(photo)}
         alt={initials}
         loading="lazy"
         style={{

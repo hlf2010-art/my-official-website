@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useConfigs, useLang } from '../i18n-hooks';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
+import { publicAsset } from '../lib/publicAsset';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -123,7 +124,7 @@ export default function PhilosophyCarousel() {
           >
             {philosophyConfig.avatarPath && (
               <img
-                src={philosophyConfig.avatarPath}
+                src={publicAsset(philosophyConfig.avatarPath)}
                 alt={lang === 'en' ? 'Linfeng Hua' : '华临风'}
                 style={{
                   width: isMobile ? '64px' : '80px',

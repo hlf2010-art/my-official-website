@@ -1003,6 +1003,53 @@ a {
   animation: fpWipeOut 0.3s cubic-bezier(0.4, 0, 0.2, 1) both;
 }
 
+/* Live-demo close control — a restrained glass response that stays legible
+ * over both light and dark product mockups. */
+.project-demo-close {
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(28, 28, 28, 0.55);
+  color: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+  transform: translateY(0);
+  transition:
+    transform 180ms var(--ease-expo),
+    color 180ms ease,
+    border-color 180ms ease,
+    background-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.project-demo-close:hover {
+  border-color: rgba(242, 237, 228, 0.58);
+  background: rgba(200, 199, 187, 0.88);
+  color: #1c1c1c;
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.28);
+  transform: translateY(-1px);
+}
+
+.project-demo-close:active {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  transform: translateY(0) scale(0.98);
+}
+
+.project-demo-close:focus-visible {
+  border-color: rgba(242, 237, 228, 0.72);
+  box-shadow:
+    0 0 0 3px rgba(200, 199, 187, 0.24),
+    0 5px 16px rgba(0, 0, 0, 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-demo-close {
+    transition: color 180ms ease, border-color 180ms ease, background-color 180ms ease;
+  }
+
+  .project-demo-close:hover,
+  .project-demo-close:active {
+    transform: none;
+  }
+}
+
 /* Native cursor suppression — inline styles set cursor:pointer all over the
  * site, so !important is required; text-entry surfaces keep the I-beam. */
 @media (pointer: fine) {

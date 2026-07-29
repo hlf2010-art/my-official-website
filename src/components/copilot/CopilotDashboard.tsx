@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { SendHorizonal, ChevronRight, Check, MousePointer2, Package, History, ScanSearch, ClipboardList } from 'lucide-react';
+import { SendHorizonal, ChevronRight, Check, MousePointer2, Package, History, ScanSearch, ClipboardList, CalendarClock, Factory, GitCompareArrows, LockKeyhole, Sparkles, CircleAlert, RefreshCw, LayoutGrid, Wrench, Activity, Route, ArrowUpRight, ShieldCheck, Users } from 'lucide-react';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import StageFrame from '../StageFrame';
-import { C, FONT, ALERTS, STEPS, FLOWS, SUGGESTIONS, SHOWCASE, REJECT_REASON_CHIPS } from './copilotData';
+import { C, FONT, card, ALERTS, STEPS, FLOWS, SUGGESTIONS, SHOWCASE, REJECT_REASON_CHIPS } from './copilotData';
 import type { ChatMsg, RiskAlert } from './copilotData';
 
 /* ---------- helpers ---------- */
@@ -586,11 +586,56 @@ function CopilotWindowBar() {
         <span key={c} style={{ width: 10, height: 10, borderRadius: 5, background: c, opacity: 0.85 }} />
       ))}
       <span className="copilot-brand" style={{ marginLeft: 10, fontSize: 11, color: C.textMid, letterSpacing: '0.08em' }}>
-        成型智能調參 AI Copilot<span className="copilot-brand-cap"> · 量產調參工作台</span>
+        智造 AI Copilot<span className="copilot-brand-cap"> · 生產智能工作台</span>
       </span>
       <span className="copilot-systime-board copilot-systime" style={{ marginLeft: 'auto', fontSize: 10, color: C.textLow, letterSpacing: '0.08em' }}>
         系統時間：2023-12-22, 15:22
       </span>
+    </div>
+  );
+}
+
+type Workspace = 'tuning' | 'scheduling' | 'center';
+
+function WorkspaceTabs({ active, onChange }: { active: Workspace; onChange: (workspace: Workspace) => void }) {
+  const tabs: { id: Workspace; label: string; caption: string }[] = [
+    { id: 'center', label: '應用中心', caption: '發現與管理能力' },
+    { id: 'tuning', label: '智能調參', caption: '穩定單機工藝' },
+    { id: 'scheduling', label: '智能排產', caption: '平衡交期與產能' },
+  ];
+  return (
+    <div
+      role="tablist"
+      aria-label="生產智能工作台"
+      className="copilot-workspace-tabs"
+      style={{
+        display: 'flex', alignItems: 'stretch', gap: 4, padding: '8px 18px',
+        borderBottom: `1px solid ${C.borderSoft}`, background: 'rgba(0,0,0,0.12)',
+      }}
+    >
+      {tabs.map((tab) => {
+        const selected = active === tab.id;
+        return (
+          <button
+            key={tab.id}
+            id={`copilot-${tab.id}-tab`}
+            role="tab"
+            type="button"
+            aria-selected={selected}
+            aria-controls={`copilot-${tab.id}-panel`}
+            onClick={() => onChange(tab.id)}
+            style={{
+              display: 'flex', alignItems: 'baseline', gap: 8, padding: '7px 12px',
+              borderRadius: 8, border: `1px solid ${selected ? `${C.teal}66` : 'transparent'}`,
+              background: selected ? C.tealDim : 'transparent', color: selected ? C.textHi : C.textMid,
+              fontFamily: FONT, fontSize: 12, cursor: 'pointer', transition: `color 0.25s ${EASE_EXPO}, background-color 0.25s ${EASE_EXPO}, border-color 0.25s ${EASE_EXPO}`,
+            }}
+          >
+            <span style={{ fontWeight: selected ? 700 : 500 }}>{tab.label}</span>
+            <span className="copilot-tab-caption" style={{ fontSize: 10, color: selected ? C.teal : C.textLow }}>{tab.caption}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -1169,6 +1214,8 @@ function InteractiveCopilot({
   const stepIdx = wbStepIndex(wb.status);
   const investigating = wb.status === 'investigating';
   const [filter, setFilter] = useState<LevelFilter>('全部');
+  const [workspace, setWorkspace] = useState<Workspace>('tuning');
+  const [scheduleHandoff, setScheduleHandoff] = useState(false);
   const visibleAlerts = filter === '全部' ? ALERTS : ALERTS.filter((a) => a.level === filter);
   const pendingCount = visibleAlerts.filter((a) => !solved.has(a.id)).length;
   const stamp =
@@ -1192,8 +1239,25 @@ function InteractiveCopilot({
     >
       {/* window bar — shared chrome with the poster */}
       <CopilotWindowBar />
+      <WorkspaceTabs
+        active={workspace}
+        onChange={(next) => {
+          setWorkspace(next);
+          if (next !== 'tuning') setScheduleHandoff(false);
+        }}
+      />
 
-      <div className="copilot-split" style={{ display: 'flex', height: BODY_H }}>
+      {workspace === 'center' ? (
+        <ProductionAppCenter
+          onOpen={(target) => {
+            setScheduleHandoff(false);
+            setWorkspace(target);
+          }}
+        />
+      ) : workspace === 'scheduling' ? (
+        <SchedulingWorkbench handoff={scheduleHandoff} />
+      ) : (
+      <div id="copilot-tuning-panel" role="tabpanel" aria-labelledby="copilot-tuning-tab" className="copilot-split" style={{ display: 'flex', height: BODY_H }}>
         {/* ===== left: live workbench ===== */}
         <div
           className="copilot-wb"
@@ -1268,23 +1332,23 @@ function InteractiveCopilot({
                 </svg>
               )}
               {wb.alert.chart === 'bars' && (
-                <svg width="100%" height="46" viewBox="0 0 260 46" preserveAspectRatio="none">
-                  <line x1="0" y1="28.8" x2="260" y2="28.8" stroke={C.warn} strokeWidth="1" strokeDasharray="4 4" opacity="0.6" />
-                  {[0, 1, 0, 1, 5].map((v, i) => {
-                    const x = 16 + i * 50;
-                    const h = v * 5.6;
-                    const last = i === 4;
-                    return (
-                      <g key={i}>
-                        <rect x={x} y={40 - h} width="30" height={Math.max(h, 1.5)} rx="2" fill={last ? C.danger : C.teal} opacity={last ? 0.95 : 0.5} />
-                        {last && (
-                          <text x={x + 15} y={40 - h - 5} textAnchor="middle" fill={C.danger} fontSize="10" fontWeight="600" fontFamily={FONT}>5 件</text>
-                        )}
-                      </g>
-                    );
-                  })}
-                  <line x1="0" y1="40" x2="260" y2="40" stroke={C.borderSoft} strokeWidth="1" />
-                </svg>
+                <div style={{ position: 'relative', height: 46 }}>
+                  <svg width="100%" height="46" viewBox="0 0 260 46" preserveAspectRatio="none" aria-hidden="true" style={{ display: 'block' }}>
+                    <line x1="0" y1="28.8" x2="260" y2="28.8" stroke={C.warn} strokeWidth="1" strokeDasharray="4 4" opacity="0.6" />
+                    {[0, 1, 0, 1, 5].map((v, i) => {
+                      const x = 16 + i * 50;
+                      const h = v * 5.6;
+                      const last = i === 4;
+                      return <rect key={i} x={x} y={40 - h} width="30" height={Math.max(h, 1.5)} rx="2" fill={last ? C.danger : C.teal} opacity={last ? 0.95 : 0.5} />;
+                    })}
+                    <line x1="0" y1="40" x2="260" y2="40" stroke={C.borderSoft} strokeWidth="1" />
+                  </svg>
+                  <span style={{
+                    position: 'absolute', left: '88.85%', top: -1, transform: 'translateX(-50%)',
+                    color: C.danger, fontSize: 10, fontWeight: 600, fontFamily: FONT,
+                    lineHeight: 1, pointerEvents: 'none', whiteSpace: 'nowrap',
+                  }}>5 件</span>
+                </div>
               )}
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 {SHOWCASE.analysisSteps.map((s, i) => (
@@ -1392,6 +1456,19 @@ function InteractiveCopilot({
                   >
                     否決建議
                   </button>
+                  {wb.plan.impact && (
+                    <button
+                      onClick={() => { setScheduleHandoff(true); setWorkspace('scheduling'); }}
+                      style={{
+                        fontSize: 12, fontFamily: FONT, cursor: 'pointer', marginLeft: 'auto',
+                        background: 'rgba(91,141,239,0.14)', color: C.info,
+                        border: `1px solid ${C.info}66`, borderRadius: 9, padding: '8px 14px',
+                        display: 'inline-flex', alignItems: 'center', gap: 6,
+                      }}
+                    >
+                      <CalendarClock size={13} /> 轉智能排產
+                    </button>
+                  )}
                 </div>
               )}
             </div>
@@ -1570,6 +1647,7 @@ function InteractiveCopilot({
           </div>
         </div>
       </div>
+      )}
 
       <style>{`
         @keyframes copilot-msg-in {
@@ -1596,6 +1674,8 @@ function InteractiveCopilot({
            then hand the gesture back to the page instead of trapping it */
         .copilot-wb, .copilot-agent-scroll { -webkit-overflow-scrolling: touch; }
         .copilot-alert-list > * + * { border-top: 1px solid rgba(255,255,255,0.06); }
+        .copilot-workspace-tabs { overflow-x: auto; scrollbar-width: none; }
+        .copilot-workspace-tabs::-webkit-scrollbar { display: none; }
         @media (max-width: 767px) {
           .copilot-split { flex-direction: column; height: auto !important; }
           .copilot-agent {
@@ -1621,7 +1701,348 @@ function InteractiveCopilot({
              the floating collapse pill */
           .copilot-brand { display: none; }
         }
+        @media (max-width: 640px) {
+          .copilot-tab-caption { display: none; }
+          .copilot-workspace-tabs { padding-inline: 10px !important; }
+          .copilot-app-grid { grid-template-columns: 1fr !important; }
+        }
       `}</style>
+    </div>
+  );
+}
+
+type SchedulePlanId = 'delivery' | 'changeover';
+type ScheduleChat = { role: 'user' | 'ai'; text: string };
+
+const SCHEDULE_PLANS: Record<SchedulePlanId, {
+  name: string;
+  caption: string;
+  delivery: string;
+  changeovers: string;
+  overtime: string;
+  risk: string;
+  explanation: string;
+}> = {
+  delivery: {
+    name: '方案 A · 交期優先', caption: '將急單插入產線 4，並延後 1 張低優先級工單',
+    delivery: '96%', changeovers: '7 次', overtime: '2.5 h', risk: '1 張',
+    explanation: '保留關鍵客戶訂單的交期；代價是增加一次跨線與 2.5 小時加班。',
+  },
+  changeover: {
+    name: '方案 B · 換模最少', caption: '維持同模具波次，將急單延後至下一可用窗口',
+    delivery: '91%', changeovers: '4 次', overtime: '0 h', risk: '2 張',
+    explanation: '換模最少、負荷更平穩；代價是急單交期風險上升。',
+  },
+};
+
+type ScheduleBlock = { left: string; width: string; label: string; tone: string; change?: 'moved' | 'risk' | 'protected' };
+type ScheduleRow = { machine: string; state: string; blocks: ScheduleBlock[] };
+type ScheduleChange = {
+  order: string;
+  from: string;
+  to: string;
+  note: string;
+  tone: string;
+  machine: string;
+  constraint: string;
+  status: string;
+  statusTone: string;
+  owner: string;
+};
+
+/* Candidate plans change both the schedule board and the evidence shown beneath
+   it. This keeps the planner's choice tied to visible operational consequences,
+   rather than treating the timeline as decorative background. */
+const SCHEDULE_ROWS: Record<SchedulePlanId, ScheduleRow[]> = {
+  delivery: [
+    { machine: '產線 7 · NO.933008', state: '設備降速', blocks: [{ left: '3%', width: '22%', label: 'PE_96624', tone: C.danger }, { left: '28%', width: '18%', label: '維護緩衝', tone: C.warn, change: 'protected' }, { left: '50%', width: '36%', label: 'PE_96802', tone: C.info }] },
+    { machine: '產線 4 · NO.577469', state: '跨線承接', blocks: [{ left: '4%', width: '22%', label: 'PP_84350', tone: C.teal }, { left: '29%', width: '22%', label: 'SO-240122', tone: C.info, change: 'moved' }, { left: '55%', width: '27%', label: 'PP_84410', tone: C.teal, change: 'moved' }] },
+    { machine: '產線 2 · NO.933010', state: '模具 M-17', blocks: [{ left: '5%', width: '36%', label: 'ABS_82230', tone: C.warn }, { left: '46%', width: '19%', label: '換模', tone: C.warn }, { left: '69%', width: '22%', label: 'PE_96631', tone: C.info }] },
+  ],
+  changeover: [
+    { machine: '產線 7 · NO.933008', state: '設備降速', blocks: [{ left: '3%', width: '22%', label: 'PE_96624', tone: C.danger }, { left: '28%', width: '18%', label: '維護緩衝', tone: C.warn, change: 'protected' }, { left: '50%', width: '36%', label: 'PE_96802', tone: C.info }] },
+    { machine: '產線 4 · NO.577469', state: '換模最少', blocks: [{ left: '4%', width: '28%', label: 'PP_84350', tone: C.teal }, { left: '36%', width: '27%', label: 'PP_84410', tone: C.teal, change: 'moved' }, { left: '72%', width: '18%', label: 'SO-240122', tone: C.danger, change: 'risk' }] },
+    { machine: '產線 2 · NO.933010', state: '模具 M-17', blocks: [{ left: '5%', width: '36%', label: 'ABS_82230', tone: C.warn }, { left: '46%', width: '19%', label: '換模', tone: C.warn }, { left: '69%', width: '22%', label: 'PE_96631', tone: C.info }] },
+  ],
+};
+
+const SCHEDULE_CHANGES: Record<SchedulePlanId, ScheduleChange[]> = {
+  delivery: [
+    { order: 'SO-240122', from: '待排窗口', to: '產線 4 · 12:30', note: '急單已承接', tone: C.teal, machine: '產線 4 · NO.577469', constraint: '最晚交期 18:00 · 已滿足', status: '可按計畫執行', statusTone: C.teal, owner: '計畫員 · 生產經理' },
+    { order: 'PP_84410', from: '產線 4 · 14:00', to: '產線 4 · 16:30', note: '延後 2.5 h', tone: C.warn, machine: '產線 4 · NO.577469', constraint: '低優先級工單 · 可延後至 18:30', status: '需要通知客戶服務', statusTone: C.warn, owner: '計畫員 · 客服協同' },
+    { order: 'NO.933008', from: '維護窗口', to: '維護窗口保留', note: '硬約束不變', tone: C.info, machine: '產線 7 · NO.933008', constraint: '設備維護緩衝 4 h · 不可占用', status: '硬約束已保留', statusTone: C.info, owner: '設備工程師' },
+  ],
+  changeover: [
+    { order: 'PP_84410', from: '產線 4 · 16:30', to: '產線 4 · 13:30', note: '維持同模具波次', tone: C.teal, machine: '產線 4 · NO.577469', constraint: '同模具連續生產 · 已滿足', status: '換模次數減少', statusTone: C.teal, owner: '計畫員 · 工藝工程師' },
+    { order: 'SO-240122', from: '產線 4 · 12:30', to: '產線 4 · 20:00', note: '急單延誤風險', tone: C.danger, machine: '產線 4 · NO.577469', constraint: '最晚交期 18:00 · 未滿足 2 h', status: '需人工確認與客戶溝通', statusTone: C.danger, owner: '生產經理 · 客服協同' },
+    { order: 'NO.933008', from: '維護窗口', to: '維護窗口保留', note: '硬約束不變', tone: C.info, machine: '產線 7 · NO.933008', constraint: '設備維護緩衝 4 h · 不可占用', status: '硬約束已保留', statusTone: C.info, owner: '設備工程師' },
+  ],
+};
+
+function SchedulingWorkbench({ handoff }: { handoff: boolean }) {
+  const [planId, setPlanId] = useState<SchedulePlanId>('delivery');
+  const [locked, setLocked] = useState(false);
+  const [published, setPublished] = useState(false);
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const [riskAcknowledged, setRiskAcknowledged] = useState(false);
+  const [selectedChange, setSelectedChange] = useState<ScheduleChange | null>(null);
+  const [input, setInput] = useState('');
+  const [messages, setMessages] = useState<ScheduleChat[]>([]);
+  const selectedPlan = SCHEDULE_PLANS[planId];
+  const activeSchedule = SCHEDULE_ROWS[planId];
+  const activeChanges = SCHEDULE_CHANGES[planId];
+  const requiresRiskAcknowledgement = planId === 'changeover';
+  const canFinalizePublish = !requiresRiskAcknowledgement || riskAcknowledged;
+  const stage = published ? 3 : locked ? 2 : 1;
+  const reply = (question: string) => {
+    const text = question.trim();
+    if (!text) return;
+    let answer = '我會以交期、設備負荷、換模與物料到位時間重新推演，所有方案都需要您確認後才會發布。';
+    if (/約束|硬/.test(text)) answer = '硬約束包含：模具 M-17 在產線 2 的窗口、SO-240122 的最晚交期、NO.933008 的維護緩衝，以及已鎖定的關鍵客戶訂單。這些條件不會被 AI 自動突破。';
+    else if (/A|方案|交期/.test(text)) answer = selectedPlan.explanation;
+    else if (/風險|影響|延/.test(text)) answer = '目前 6 張工單受到連鎖影響；若不調整，急單與 2 張低優先級工單將進入延誤風險。時間軸中的高亮區域就是需要人工確認的移動。';
+    setMessages((current) => [...current, { role: 'user', text }, { role: 'ai', text: answer }]);
+    setInput('');
+  };
+
+  return (
+    <div id="copilot-scheduling-panel" role="tabpanel" aria-labelledby="copilot-scheduling-tab" className="copilot-split" style={{ position: 'relative', display: 'flex', height: BODY_H }}>
+      <div className="copilot-wb" data-lenis-prevent style={{ flex: '1 1 55%', minWidth: 0, padding: 18, display: 'flex', flexDirection: 'column', gap: 12, overflowY: 'auto' }}>
+        {handoff && (
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, background: 'rgba(91,141,239,0.12)', border: `1px solid ${C.info}55`, borderRadius: 12, padding: '11px 13px' }}>
+            <CalendarClock size={15} color={C.info} style={{ flexShrink: 0, marginTop: 1 }} />
+            <div>
+              <div style={{ fontSize: 12, color: C.textHi, fontWeight: 600 }}>排產接力單 · 已承接調參影響</div>
+              <div style={{ fontSize: 10.5, color: C.textMid, marginTop: 4, lineHeight: 1.55 }}>NO.933008 的節拍風險已傳入。受影響工單、維護緩衝與原調參決策一併帶入本次推演。</div>
+            </div>
+          </div>
+        )}
+
+        <div style={{ ...card, padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+          <span style={{ width: 42, height: 42, borderRadius: 10, background: C.warnDim, border: `1px solid ${C.warn}55`, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><CircleAlert size={19} color={C.warn} /></span>
+          <div style={{ minWidth: 0, flex: 1 }}>
+            <div style={{ fontSize: 12.5, color: C.textHi, fontWeight: 600 }}>未來 72 小時 · 排產擾動</div>
+            <div style={{ fontSize: 10.5, color: C.textMid, marginTop: 3 }}>急單 SO-240122 插入 · NO.933008 維護緩衝 4 小時</div>
+          </div>
+          {[
+            ['受影響工單', '6', C.warn], ['產能缺口', '4.2 h', C.danger], ['交期風險', '2', C.info],
+          ].map(([label, value, tone]) => (
+            <div key={label} style={{ minWidth: 64 }}>
+              <div style={{ fontSize: 9.5, color: C.textLow }}>{label}</div>
+              <div style={{ color: tone, fontSize: 15, fontFamily: FONT, fontWeight: 700, marginTop: 2 }}>{value}</div>
+            </div>
+          ))}
+        </div>
+
+        <div style={{ ...card, padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 7, color: C.textHi, fontSize: 12.5, fontWeight: 600 }}><Factory size={14} color={C.teal} /> 產線 × 時間 · 基準計畫與 AI 建議</div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}><span style={{ color: C.teal, fontSize: 9.5, fontWeight: 700 }}>{selectedPlan.name} · {activeChanges.length} 項調整</span><span style={{ color: C.textLow, fontSize: 10 }}>72 h · 左右滑動查看</span></div>
+          </div>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            {['硬約束 · 模具 M-17', '硬約束 · 急單交期', '軟偏好 · 換模最少'].map((constraint, index) => (
+              <span key={constraint} style={{ fontSize: 10, color: index < 2 ? C.warn : C.textMid, border: `1px solid ${index < 2 ? `${C.warn}44` : C.borderSoft}`, background: index < 2 ? C.warnDim : 'rgba(0,0,0,0.16)', borderRadius: 999, padding: '3px 8px' }}>{constraint}</span>
+            ))}
+          </div>
+          <div className="copilot-timeline-scroll" data-lenis-prevent role="region" tabIndex={0} aria-label="72 小時產線排程時間軸，可左右滑動查看後續排產" style={{ overflowX: 'auto', overflowY: 'hidden', paddingBottom: 5, scrollbarColor: `${C.teal} ${C.bgDeep}`, WebkitOverflowScrolling: 'touch' }}>
+            <div style={{ minWidth: 930, display: 'flex', flexDirection: 'column', gap: 7 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '118px minmax(760px, 1fr)', gap: 10, alignItems: 'end' }}>
+                <div style={{ position: 'sticky', left: 0, zIndex: 3, padding: '3px 6px 3px 0', background: C.bgCard, color: C.textLow, fontSize: 9.5 }}>產線 / 機臺</div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(9, 1fr)', color: C.textLow, fontSize: 9.5 }}>
+                  {['今日 08', '12:00', '16:00', '20:00', '00:00', '明日 04', '08:00', '12:00', '16:00'].map((time) => <span key={time} style={{ whiteSpace: 'nowrap' }}>{time}</span>)}
+                </div>
+              </div>
+              {activeSchedule.map((row) => (
+                <div key={row.machine} style={{ display: 'grid', gridTemplateColumns: '118px minmax(760px, 1fr)', gap: 10, alignItems: 'center' }}>
+                  <div style={{ position: 'sticky', left: 0, zIndex: 3, minWidth: 0, padding: '3px 8px 3px 0', background: C.bgCard, boxShadow: '10px 0 12px rgba(17,24,40,0.6)' }}><div style={{ fontSize: 10.5, color: C.textHi, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{row.machine}</div><div style={{ fontSize: 9.5, color: row.state === '設備降速' ? C.danger : C.textLow, marginTop: 2 }}>{row.state}</div></div>
+                  <div style={{ position: 'relative', height: 30, borderRadius: 6, overflow: 'hidden', background: 'repeating-linear-gradient(90deg, rgba(255,255,255,0.04) 0, rgba(255,255,255,0.04) 1px, rgba(255,255,255,0.01) 1px, rgba(255,255,255,0.01) 12.5%)', border: `1px solid ${C.borderSoft}` }}>
+                    {row.blocks.map((block) => <span key={block.label} title={block.change === 'risk' ? `${block.label}：交期風險` : block.change === 'moved' ? `${block.label}：已移動` : block.change === 'protected' ? `${block.label}：硬約束保留` : block.label} style={{ position: 'absolute', left: block.left, width: block.width, top: 4, bottom: 4, borderRadius: 4, display: 'flex', alignItems: 'center', padding: '0 6px', color: '#07120F', background: block.tone, boxShadow: block.change === 'risk' ? `0 0 0 1px ${C.danger}, 0 0 12px ${C.danger}55` : block.change === 'moved' ? `0 0 0 1px ${C.teal}AA` : undefined, fontSize: 9.5, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{block.label}</span>)}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div style={{ borderTop: `1px solid ${C.borderSoft}`, paddingTop: 9, display: 'flex', flexDirection: 'column', gap: 5 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 10, color: C.textLow }}><GitCompareArrows size={11} color={C.teal} /> 相對基準計畫的可核對變更</div>
+            {activeChanges.map((change) => <button key={change.order} type="button" aria-label={`查看 ${change.order} 的變更詳情`} onClick={() => setSelectedChange(change)} style={{ display: 'grid', gridTemplateColumns: '78px minmax(0, 1fr) auto auto', alignItems: 'center', gap: 7, width: '100%', padding: '3px 0', color: C.textMid, textAlign: 'left', background: 'transparent', border: 'none', cursor: 'pointer', fontFamily: FONT, fontSize: 9.5 }}><span style={{ color: change.tone, fontWeight: 700 }}>{change.order}</span><span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{change.from} <span style={{ color: C.textLow }}>→</span> {change.to}</span><span style={{ color: change.tone }}>{change.note}</span><ChevronRight size={12} color={C.textLow} /></button>)}
+          </div>
+        </div>
+
+        <div style={{ ...card, padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 7, color: C.textHi, fontSize: 12.5, fontWeight: 600 }}><GitCompareArrows size={14} color={C.teal} /> 候選方案 · 請比較後決定</div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
+            {(Object.keys(SCHEDULE_PLANS) as SchedulePlanId[]).map((id) => {
+              const plan = SCHEDULE_PLANS[id]; const active = id === planId;
+              return <button key={id} onClick={() => { setPlanId(id); setPublished(false); setReviewOpen(false); setRiskAcknowledged(false); setSelectedChange(null); }} style={{ textAlign: 'left', borderRadius: 9, padding: 11, cursor: 'pointer', fontFamily: FONT, border: `1px solid ${active ? `${C.teal}88` : C.borderSoft}`, background: active ? C.tealDim : 'rgba(0,0,0,0.17)', color: C.textHi }}>
+                <div style={{ fontSize: 11.5, fontWeight: 700 }}>{plan.name}</div><div style={{ marginTop: 4, minHeight: 30, fontSize: 9.5, color: C.textMid, lineHeight: 1.5 }}>{plan.caption}</div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 5, marginTop: 8, fontSize: 9.5 }}><span style={{ color: C.teal }}>交付 {plan.delivery}</span><span style={{ color: C.textMid }}>換模 {plan.changeovers}</span><span style={{ color: C.textMid }}>加班 {plan.overtime}</span><span style={{ color: plan.risk === '1 張' ? C.teal : C.warn }}>風險 {plan.risk}</span></div>
+              </button>;
+            })}
+          </div>
+          <div style={{ fontSize: 10.5, color: C.textMid, lineHeight: 1.6, borderLeft: `2px solid ${C.info}88`, paddingLeft: 10 }}>{selectedPlan.explanation}</div>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+            <button onClick={() => { setLocked((value) => !value); setPublished(false); setReviewOpen(false); }} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: locked ? C.tealDim : 'transparent', color: locked ? C.teal : C.textMid, border: `1px solid ${locked ? `${C.teal}66` : C.border}`, borderRadius: 8, padding: '7px 10px', fontSize: 11, cursor: 'pointer', fontFamily: FONT }}><LockKeyhole size={12} /> {locked ? '已鎖定 SO-240122' : '鎖定關鍵訂單'}</button>
+            <button onClick={() => { setPublished(false); setPlanId('delivery'); setLocked(false); setReviewOpen(false); setRiskAcknowledged(false); setSelectedChange(null); }} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'transparent', color: C.textMid, border: `1px solid ${C.border}`, borderRadius: 8, padding: '7px 10px', fontSize: 11, cursor: 'pointer', fontFamily: FONT }}><RefreshCw size={12} /> 重新推演</button>
+            <button disabled={!locked || published} onClick={() => setReviewOpen(true)} style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 6, background: locked && !published ? C.teal : 'rgba(255,255,255,0.06)', color: locked && !published ? '#0B1210' : C.textLow, border: 'none', borderRadius: 8, padding: '8px 13px', fontSize: 11.5, fontWeight: 700, cursor: locked && !published ? 'pointer' : 'default', fontFamily: FONT }}><ClipboardList size={13} /> {published ? '已發布 · SCH-20231222-021' : '發布前校驗'}</button>
+          </div>
+        </div>
+      </div>
+
+      <div className="copilot-agent" style={{ flex: '0 0 380px', minWidth: 0, borderLeft: `1px solid ${C.borderSoft}`, background: 'rgba(0,0,0,0.18)', display: 'flex', flexDirection: 'column' }}>
+        <div style={{ padding: '13px 16px', borderBottom: `1px solid ${C.borderSoft}`, background: 'rgba(255,255,255,0.015)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}><span style={{ width: 10, height: 10, borderRadius: 5, background: published ? C.teal : C.info, boxShadow: `0 0 10px ${published ? C.teal : C.info}AA` }} /><div><div style={{ fontSize: 12.5, color: C.textHi, fontWeight: 600, fontFamily: "'SFMono-Regular', Menlo, Consolas, monospace" }}>{published ? '方案已發布 · SCH-20231222-021' : 'SO-240122 · 智能排產推演'}</div><div style={{ fontSize: 11, color: C.textMid, marginTop: 3 }}>{published ? '已建立版本與人工確認記錄' : '比較候選方案，等待您的決策'}</div></div></div>
+          <div style={{ display: 'flex', gap: 6, marginTop: 12 }}>{['影響', '推演', '決策', '發布'].map((label, index) => <div key={label} style={{ flex: 1 }}><div style={{ height: 3, borderRadius: 2, background: index <= stage ? C.teal : 'rgba(255,255,255,0.09)' }} /><div style={{ fontSize: 9, letterSpacing: '0.08em', marginTop: 6, color: index <= stage ? C.textHi : C.textLow }}>{label}</div></div>)}</div>
+        </div>
+        <div className="copilot-agent-scroll" data-lenis-prevent style={{ flex: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 8, padding: '14px 14px 8px' }}>
+          {messages.length === 0 ? <div style={{ padding: '6px 2px' }}><div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 9.5, color: C.teal, letterSpacing: '0.12em' }}><Sparkles size={11} /> SYS READY · 已整合訂單、設備與物料約束</div><div style={{ fontSize: 16, color: C.textHi, fontWeight: 600, marginTop: 12 }}>您好，我是智能排產 AI 助手</div><div style={{ color: C.textMid, fontSize: 12, lineHeight: 1.8, marginTop: 8 }}>我會解釋每個方案的取捨與不可違反的約束；計畫不會自動改寫，最終發布權仍在您手上。</div><div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 13 }}>{['目前有哪些硬約束？', '為什麼推薦方案 A？', '哪些訂單有延誤風險？'].map((question) => <button key={question} onClick={() => reply(question)} style={{ background: 'rgba(0,0,0,0.25)', border: `1px solid ${C.border}`, borderRadius: 6, color: C.textMid, fontSize: 10.5, padding: '6px 10px', cursor: 'pointer', fontFamily: FONT }}><span style={{ color: C.teal, marginRight: 5 }}>»</span>{question}</button>)}</div></div> : messages.map((message, index) => <div key={`${message.role}-${index}`} style={{ alignSelf: message.role === 'user' ? 'flex-end' : 'flex-start', maxWidth: '88%', background: message.role === 'user' ? C.tealDim : C.bgCard, border: `1px solid ${message.role === 'user' ? `${C.teal}44` : C.borderSoft}`, borderLeft: message.role === 'ai' ? `2px solid ${C.teal}55` : undefined, borderRadius: message.role === 'user' ? '9px 9px 3px 9px' : '9px 9px 9px 3px', padding: '8px 11px' }}><div style={{ fontSize: 8.5, letterSpacing: '0.12em', color: message.role === 'user' ? C.textLow : C.teal, marginBottom: 4 }}>{message.role === 'user' ? 'PLANNER · 計畫員' : `COPILOT · LOG ${String(index + 1).padStart(2, '0')}`}</div><div style={{ fontSize: 12, color: C.textHi, lineHeight: 1.6 }}>{message.text}</div></div>)}</div>
+        <div style={{ padding: '10px 12px 14px', borderTop: `1px solid ${C.borderSoft}` }}><div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'rgba(0,0,0,0.3)', border: `1px solid ${C.teal}44`, borderRadius: 8, padding: '8px 8px 8px 13px' }}><input value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') reply(input); }} placeholder="詢問約束、方案或影響…" style={{ flex: 1, minWidth: 0, background: 'transparent', border: 'none', outline: 'none', color: C.textHi, fontSize: 12, fontFamily: FONT }} /><button onClick={() => reply(input)} disabled={!input.trim()} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, background: input.trim() ? C.teal : 'rgba(255,255,255,0.06)', color: input.trim() ? '#0B1210' : C.textLow, border: 'none', borderRadius: 7, padding: '7px 11px', fontSize: 11, fontWeight: 700, cursor: input.trim() ? 'pointer' : 'default', fontFamily: FONT }}>送出 <SendHorizonal size={12} /></button></div></div>
+      </div>
+
+      {reviewOpen && (
+        <div role="dialog" aria-modal="true" aria-label="發布前校驗" style={{ position: 'absolute', zIndex: 10, inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 18, background: 'rgba(6,9,16,0.72)', backdropFilter: 'blur(6px)' }}>
+          <div style={{ width: 'min(590px, 100%)', maxHeight: '100%', overflowY: 'auto', background: '#151C2D', border: `1px solid ${C.teal}66`, borderRadius: 14, boxShadow: '0 24px 64px rgba(0,0,0,0.5)', padding: 18, display: 'flex', flexDirection: 'column', gap: 13 }}>
+            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}><span style={{ width: 34, height: 34, borderRadius: 9, flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: C.teal, background: C.tealDim, border: `1px solid ${C.teal}55` }}><ClipboardList size={17} /></span><div style={{ minWidth: 0, flex: 1 }}><div style={{ color: C.textHi, fontSize: 14, fontWeight: 700 }}>發布前校驗</div><div style={{ color: C.textMid, fontSize: 10.5, marginTop: 3 }}>方案 {planId === 'delivery' ? 'A' : 'B'} · 版本 SCH-DRAFT-20231222-021 · 決策人 李師傅</div></div><button type="button" onClick={() => setReviewOpen(false)} style={{ background: 'transparent', color: C.textLow, border: 'none', cursor: 'pointer', fontFamily: FONT, fontSize: 12 }}>返回修改</button></div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
+              {[
+                ['模具 M-17', '產線 2 · 12:30–15:00 窗口已保留', C.teal],
+                ['NO.933008 維護', '4 小時緩衝未被候選方案占用', C.teal],
+                planId === 'delivery' ? ['SO-240122 交期', '已排入產線 4 · 12:30，交期可守住', C.teal] : ['SO-240122 交期', '延至 20:00 · 2 張訂單進入延誤風險', C.danger],
+              ].map(([label, detail, tone]) => <div key={String(label)} style={{ display: 'flex', alignItems: 'center', gap: 9, border: `1px solid ${tone === C.danger ? `${C.danger}55` : C.borderSoft}`, borderRadius: 8, padding: '8px 10px', background: tone === C.danger ? 'rgba(229,72,77,0.08)' : 'rgba(0,0,0,0.14)' }}><Check size={13} color={tone as string} /><div style={{ minWidth: 0 }}><div style={{ color: C.textHi, fontSize: 10.5, fontWeight: 700 }}>{label}</div><div style={{ marginTop: 2, color: C.textMid, fontSize: 10 }}>{detail}</div></div></div>)}
+            </div>
+            <div style={{ ...card, padding: '10px 11px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}><div><div style={{ color: C.textHi, fontSize: 10.5, fontWeight: 700 }}>本次版本影響</div><div style={{ color: C.textMid, fontSize: 10, marginTop: 3 }}>受影響工單 6 · 產能缺口 4.2 h · {planId === 'delivery' ? '交期風險 1 張' : '交期風險 2 張'}</div></div><span style={{ color: C.info, fontSize: 10 }}>保留可回溯版本</span></div>
+            {requiresRiskAcknowledgement && <button type="button" aria-pressed={riskAcknowledged} onClick={() => setRiskAcknowledged((value) => !value)} style={{ display: 'flex', alignItems: 'center', gap: 7, textAlign: 'left', padding: '8px 10px', color: riskAcknowledged ? C.teal : C.warn, background: riskAcknowledged ? C.tealDim : C.warnDim, border: `1px solid ${riskAcknowledged ? `${C.teal}66` : `${C.warn}66`}`, borderRadius: 8, cursor: 'pointer', fontFamily: FONT, fontSize: 10.5 }}><span style={{ width: 14, height: 14, borderRadius: 3, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', border: `1px solid ${riskAcknowledged ? C.teal : C.warn}` }}>{riskAcknowledged && <Check size={10} />}</span>我已确认方案 B 的 2 张订单交期风险</button>}
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, alignItems: 'center' }}><button type="button" onClick={() => setReviewOpen(false)} style={{ background: 'transparent', color: C.textMid, border: `1px solid ${C.border}`, borderRadius: 8, padding: '8px 11px', cursor: 'pointer', fontFamily: FONT, fontSize: 10.5 }}>继续修改</button><button type="button" disabled={!canFinalizePublish} onClick={() => { setPublished(true); setReviewOpen(false); }} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: canFinalizePublish ? C.teal : 'rgba(255,255,255,0.06)', color: canFinalizePublish ? '#0B1210' : C.textLow, border: 'none', borderRadius: 8, padding: '8px 12px', fontSize: 10.5, fontWeight: 700, cursor: canFinalizePublish ? 'pointer' : 'default', fontFamily: FONT }}><Check size={12} />确认发布</button></div>
+          </div>
+        </div>
+      )}
+
+      {selectedChange && !reviewOpen && (
+        <div role="dialog" aria-modal="true" aria-label={`${selectedChange.order} 變更詳情`} style={{ position: 'absolute', zIndex: 9, inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 18, background: 'rgba(6,9,16,0.72)', backdropFilter: 'blur(6px)' }}>
+          <div style={{ width: 'min(520px, 100%)', maxHeight: '100%', overflowY: 'auto', background: '#151C2D', border: `1px solid ${selectedChange.tone}88`, borderRadius: 14, boxShadow: '0 24px 64px rgba(0,0,0,0.5)', padding: 18, display: 'flex', flexDirection: 'column', gap: 13 }}>
+            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}><span style={{ width: 34, height: 34, borderRadius: 9, flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: selectedChange.tone, background: `${selectedChange.tone}18`, border: `1px solid ${selectedChange.tone}55` }}><History size={17} /></span><div style={{ minWidth: 0, flex: 1 }}><div style={{ color: C.textHi, fontSize: 14, fontWeight: 700 }}>{selectedChange.order} · 變更詳情</div><div style={{ color: C.textMid, fontSize: 10.5, marginTop: 3 }}>{selectedPlan.name} · {selectedChange.machine}</div></div><button type="button" onClick={() => setSelectedChange(null)} style={{ background: 'transparent', color: C.textLow, border: 'none', cursor: 'pointer', fontFamily: FONT, fontSize: 12 }}>關閉</button></div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 20px 1fr', alignItems: 'stretch', gap: 8 }}><div style={{ ...card, padding: 10 }}><div style={{ color: C.textLow, fontSize: 9.5 }}>基準計畫</div><div style={{ color: C.textHi, fontSize: 12, fontWeight: 700, marginTop: 4 }}>{selectedChange.from}</div></div><div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', color: selectedChange.tone }}>→</div><div style={{ ...card, padding: 10, borderColor: `${selectedChange.tone}55`, background: `${selectedChange.tone}12` }}><div style={{ color: C.textLow, fontSize: 9.5 }}>新計畫</div><div style={{ color: C.textHi, fontSize: 12, fontWeight: 700, marginTop: 4 }}>{selectedChange.to}</div></div></div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>{[["變更原因", selectedChange.note], ["約束核對", selectedChange.constraint], ["責任角色", selectedChange.owner]].map(([label, value]) => <div key={label} style={{ display: 'grid', gridTemplateColumns: '72px minmax(0, 1fr)', gap: 9, padding: '8px 10px', borderRadius: 8, background: 'rgba(0,0,0,0.14)', border: `1px solid ${C.borderSoft}` }}><span style={{ color: C.textLow, fontSize: 10 }}>{label}</span><span style={{ color: C.textMid, fontSize: 10.5 }}>{value}</span></div>)}</div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '9px 10px', borderRadius: 8, background: `${selectedChange.statusTone}14`, border: `1px solid ${selectedChange.statusTone}55`, color: selectedChange.statusTone, fontSize: 10.5, fontWeight: 700 }}><CircleAlert size={13} /> {selectedChange.status}</div>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}><button type="button" onClick={() => setSelectedChange(null)} style={{ background: 'transparent', color: C.textMid, border: `1px solid ${C.border}`, borderRadius: 8, padding: '8px 11px', cursor: 'pointer', fontFamily: FONT, fontSize: 10.5 }}>繼續審核</button><button type="button" onClick={() => { reply(`${selectedChange.order} 的變更會帶來什麼影響？`); setSelectedChange(null); }} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: C.teal, color: '#0B1210', border: 'none', borderRadius: 8, padding: '8px 11px', cursor: 'pointer', fontFamily: FONT, fontSize: 10.5, fontWeight: 700 }}><Sparkles size={12} />向 AI 追問</button></div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+type ProductionAppId = 'tuning' | 'scheduling' | 'diagnosis' | 'mold' | 'quality';
+type ProductionAppCategory = '全部' | '我的常用' | '生產運行' | '品質與工藝';
+
+const PRODUCTION_APPS: {
+  id: ProductionAppId;
+  name: string;
+  category: Exclude<ProductionAppCategory, '全部' | '我的常用'>;
+  description: string;
+  audience: string;
+  status: '已啟用' | '可申請' | '即將接入';
+  accent: string;
+}[] = [
+  { id: 'tuning', name: '智能量產調參', category: '品質與工藝', description: '將現場預警轉成可驗證的調參方案，讓每次決策留下工藝依據。', audience: '班長 · 工藝工程師', status: '已啟用', accent: C.teal },
+  { id: 'scheduling', name: '智能排產', category: '生產運行', description: '比較交期、產能、換模與物料約束，協助確認每日生產計畫。', audience: '計畫員 · 生產經理', status: '已啟用', accent: C.info },
+  { id: 'diagnosis', name: '設備故障診斷', category: '生產運行', description: '聚合設備訊號、保養手冊與維修案例，縮短現場排查時間。', audience: '維修工程師', status: '可申請', accent: C.warn },
+  { id: 'mold', name: '智能新模調參', category: '品質與工藝', description: '將試模紀錄收斂為首件驗證方案，降低新模量產切換的不確定性。', audience: '工藝工程師', status: '即將接入', accent: '#B892FF' },
+  { id: 'quality', name: '品質異常助手', category: '品質與工藝', description: '把 SPC 波動與現場回報轉成可追蹤的品質處置任務。', audience: '品質工程師', status: '可申請', accent: '#F47E5B' },
+];
+
+function ProductionAppIcon({ id, size = 17 }: { id: ProductionAppId; size?: number }) {
+  const props = { size, strokeWidth: 1.8 };
+  if (id === 'tuning') return <Activity {...props} />;
+  if (id === 'scheduling') return <Route {...props} />;
+  if (id === 'diagnosis') return <Wrench {...props} />;
+  if (id === 'mold') return <Sparkles {...props} />;
+  return <ShieldCheck {...props} />;
+}
+
+function ProductionAppCenter({ onOpen }: { onOpen: (target: Exclude<Workspace, 'center'>) => void }) {
+  const [category, setCategory] = useState<ProductionAppCategory>('全部');
+  const [selectedId, setSelectedId] = useState<ProductionAppId>('tuning');
+  const [requestedIds, setRequestedIds] = useState<Set<ProductionAppId>>(new Set());
+  const visibleApps = PRODUCTION_APPS.filter((app) => {
+    if (category === '全部') return true;
+    if (category === '我的常用') return app.status === '已啟用';
+    return app.category === category;
+  });
+  const selectedApp = PRODUCTION_APPS.find((app) => app.id === selectedId) ?? PRODUCTION_APPS[0];
+  const requestAccess = (id: ProductionAppId) => {
+    setSelectedId(id);
+    setRequestedIds((current) => new Set(current).add(id));
+  };
+
+  return (
+    <div id="copilot-center-panel" role="tabpanel" aria-labelledby="copilot-center-tab" className="copilot-split" style={{ display: 'flex', height: BODY_H }}>
+      <div className="copilot-wb" data-lenis-prevent style={{ flex: '1 1 55%', minWidth: 0, padding: 18, display: 'flex', flexDirection: 'column', gap: 12, overflowY: 'auto' }}>
+        <div style={{ ...card, padding: '14px 15px', display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', background: `linear-gradient(120deg, ${C.tealDim}, rgba(91,141,239,0.09))` }}>
+          <span style={{ width: 40, height: 40, flexShrink: 0, borderRadius: 11, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.22)', border: `1px solid ${C.teal}55`, color: C.teal }}><LayoutGrid size={19} /></span>
+          <div style={{ minWidth: 0, flex: 1 }}>
+            <div style={{ color: C.textHi, fontSize: 13, fontWeight: 700 }}>生產智能應用中心</div>
+            <div style={{ marginTop: 4, color: C.textMid, fontSize: 10.5, lineHeight: 1.55 }}>用同一身份、權限與決策留痕，啟動面向現場的任務型 AI 應用。</div>
+          </div>
+          <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
+            {[[PRODUCTION_APPS.length, '可用能力', C.textHi], [2, '已啟用', C.teal], [3, '待接入', C.warn]].map(([value, label, tone]) => <div key={String(label)}><div style={{ color: tone as string, fontSize: 16, fontWeight: 700 }}>{value}</div><div style={{ marginTop: 1, color: C.textLow, fontSize: 9.5 }}>{label}</div></div>)}
+          </div>
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
+          <div style={{ color: C.textHi, fontSize: 12.5, fontWeight: 600 }}>探索與管理應用</div>
+          <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
+            {(['全部', '我的常用', '生產運行', '品質與工藝'] as ProductionAppCategory[]).map((item) => <button key={item} type="button" onClick={() => setCategory(item)} style={{ border: `1px solid ${category === item ? `${C.teal}66` : C.borderSoft}`, background: category === item ? C.tealDim : 'rgba(0,0,0,0.16)', color: category === item ? C.teal : C.textMid, borderRadius: 999, padding: '4px 8px', fontSize: 10, cursor: 'pointer', fontFamily: FONT }}>{item}</button>)}
+          </div>
+        </div>
+
+        <div className="copilot-app-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 9 }}>
+          {visibleApps.map((app) => {
+            const active = app.id === selectedId;
+            const requested = requestedIds.has(app.id);
+            const enabled = app.status === '已啟用';
+            const statusColor = enabled ? C.teal : requested ? C.info : app.status === '可申請' ? C.warn : C.textLow;
+            return <div key={app.id} onClick={() => setSelectedId(app.id)} style={{ minWidth: 0, padding: 12, borderRadius: 10, cursor: 'pointer', background: active ? 'rgba(41,213,167,0.08)' : C.bgCard, border: `1px solid ${active ? `${app.accent}88` : C.borderSoft}`, boxShadow: active ? `inset 3px 0 0 ${app.accent}` : undefined, transition: `border-color 0.2s ${EASE_EXPO}, background-color 0.2s ${EASE_EXPO}` }}>
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: 9 }}>
+                <span style={{ width: 31, height: 31, flexShrink: 0, borderRadius: 8, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: app.accent, border: `1px solid ${app.accent}44`, background: `${app.accent}16` }}><ProductionAppIcon id={app.id} /></span>
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <div style={{ color: C.textHi, fontSize: 11.5, fontWeight: 700, lineHeight: 1.35 }}>{app.name}</div>
+                  <div style={{ marginTop: 3, color: statusColor, fontSize: 9.5 }}>{requested ? '已提交接入申請' : app.status} <span style={{ color: C.textLow }}>· {app.category}</span></div>
+                </div>
+              </div>
+              <div style={{ minHeight: 31, marginTop: 9, color: C.textMid, fontSize: 10, lineHeight: 1.55 }}>{app.description}</div>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6, marginTop: 10 }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, minWidth: 0, color: C.textLow, fontSize: 9.5, whiteSpace: 'nowrap' }}><Users size={10} style={{ flexShrink: 0 }} />{app.audience}</span>
+                {enabled ? <button type="button" aria-label={`開啟 ${app.name}`} onClick={(event) => { event.stopPropagation(); onOpen(app.id as Exclude<Workspace, 'center'>); }} style={{ display: 'inline-flex', alignItems: 'center', gap: 3, border: 'none', borderRadius: 6, padding: '5px 7px', background: C.teal, color: '#0B1210', fontSize: 9.5, fontWeight: 700, cursor: 'pointer', fontFamily: FONT }}>開啟 <ArrowUpRight size={11} /></button> : <button type="button" aria-label={requested ? `已提交申請 ${app.name}` : `申請接入 ${app.name}`} disabled={requested || app.status === '即將接入'} onClick={(event) => { event.stopPropagation(); requestAccess(app.id); }} style={{ border: `1px solid ${requested ? `${C.info}66` : app.status === '即將接入' ? C.borderSoft : `${C.warn}55`}`, borderRadius: 6, padding: '5px 7px', background: 'transparent', color: requested ? C.info : app.status === '即將接入' ? C.textLow : C.warn, fontSize: 9.5, fontWeight: 600, cursor: requested || app.status === '即將接入' ? 'default' : 'pointer', fontFamily: FONT }}>{requested ? '已申請' : app.status === '即將接入' ? '即將開放' : '申請接入'}</button>}
+              </div>
+            </div>;
+          })}
+        </div>
+      </div>
+
+      <div className="copilot-agent" style={{ flex: '0 0 380px', minWidth: 0, borderLeft: `1px solid ${C.borderSoft}`, background: 'rgba(0,0,0,0.18)', display: 'flex', flexDirection: 'column' }}>
+        <div style={{ padding: '14px 16px', borderBottom: `1px solid ${C.borderSoft}` }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 9, color: C.teal, fontSize: 9.5, letterSpacing: '0.12em' }}><LayoutGrid size={12} /> APP HUB · 角色化應用入口</div>
+          <div style={{ marginTop: 12, color: C.textHi, fontSize: 16, fontWeight: 650 }}>您好，我是應用管家</div>
+          <div style={{ marginTop: 8, color: C.textMid, fontSize: 11.5, lineHeight: 1.75 }}>已啟用的應用可直接進入；尚未開放的能力會依角色、資料範圍與現場責任完成接入。</div>
+        </div>
+        <div className="copilot-agent-scroll" data-lenis-prevent style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div style={{ ...card, padding: 12, borderColor: `${selectedApp.accent}55`, background: `${selectedApp.accent}0F` }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 7, color: selectedApp.accent, fontSize: 10, letterSpacing: '0.1em' }}><ProductionAppIcon id={selectedApp.id} size={13} /> 當前查看</div>
+            <div style={{ marginTop: 8, color: C.textHi, fontSize: 12.5, fontWeight: 700 }}>{selectedApp.name}</div>
+            <div style={{ marginTop: 5, color: C.textMid, fontSize: 10.5, lineHeight: 1.6 }}>{selectedApp.description}</div>
+            <div style={{ marginTop: 8, color: C.textLow, fontSize: 10 }}>適用角色：{selectedApp.audience}</div>
+          </div>
+          <div style={{ ...card, padding: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: C.textHi, fontSize: 11.5, fontWeight: 600 }}><ShieldCheck size={13} color={C.teal} /> 統一治理</div>
+            <div style={{ marginTop: 7, color: C.textMid, fontSize: 10.5, lineHeight: 1.65 }}>所有應用共用同一身份、資料權限與人工決策紀錄；AI 只能提出建議，不會越權執行。</div>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
+            <button type="button" onClick={() => onOpen('tuning')} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', textAlign: 'left', background: 'rgba(0,0,0,0.2)', border: `1px solid ${C.border}`, borderRadius: 8, padding: '9px 10px', color: C.textMid, cursor: 'pointer', fontFamily: FONT, fontSize: 10.5 }}><span><Activity size={12} color={C.teal} style={{ verticalAlign: -2, marginRight: 6 }} />開啟智能量產調參</span><ChevronRight size={13} color={C.textLow} /></button>
+            <button type="button" onClick={() => onOpen('scheduling')} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', textAlign: 'left', background: 'rgba(0,0,0,0.2)', border: `1px solid ${C.border}`, borderRadius: 8, padding: '9px 10px', color: C.textMid, cursor: 'pointer', fontFamily: FONT, fontSize: 10.5 }}><span><Route size={12} color={C.info} style={{ verticalAlign: -2, marginRight: 6 }} />查看智能排產推演</span><ChevronRight size={13} color={C.textLow} /></button>
+          </div>
+        </div>
+        <div style={{ padding: '10px 14px 14px', borderTop: `1px solid ${C.borderSoft}`, color: requestedIds.size > 0 ? C.info : C.textLow, fontSize: 10.5 }}>{requestedIds.size > 0 ? `已提交 ${requestedIds.size} 項接入申請 · 等待管理員審核` : '從應用到決策，全程可追溯'}</div>
+      </div>
     </div>
   );
 }

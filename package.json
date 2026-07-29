@@ -15,10 +15,11 @@
     "verify:routes": "node scripts/verify-routes.mjs",
     "verify:a11y": "node scripts/verify-static-a11y.mjs",
     "verify:performance": "node scripts/verify-performance.mjs",
+    "verify:chat-policy": "node scripts/verify-chat-policy.mjs",
     "audit:dependencies": "npm audit --audit-level=high",
     "audit:lighthouse": "node scripts/run-lighthouse.mjs",
     "fonts:subset": "node scripts/generate-font-subsets.mjs",
-    "verify:all": "npm run verify:visual && npm run verify:about && npm run verify:stage-ar && npm run verify:copilot && npm run verify:copilot-shots",
+    "verify:all": "npm run verify:visual && npm run verify:about && npm run verify:stage-ar && npm run verify:copilot && npm run verify:copilot-shots && npm run verify:chat-policy",
     "build": "tsc -b && vite build && node scripts/prerender-routes.mjs",
     "lint": "eslint .",
     "preview": "vite preview"

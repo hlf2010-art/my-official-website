@@ -118,6 +118,7 @@ export interface ExperienceConfig {
 export interface FooterEntry {
   text: string
   href?: string
+  icon?: 'wechat'
 }
 
 export interface FooterColumn {
@@ -139,6 +140,7 @@ export interface ProjectDetailConfig {
   koraDemoLabel: string
   briefingDemoLabel: string
   dramaDemoLabel: string
+  icustomerDemoLabel: string
   playLabel: string
   collapseLabel: string
   decisionsLabel: string
@@ -198,6 +200,12 @@ export interface ChatConfig {
   retryLabel: string
   thinkingText: string
   disclaimer: string
+  privacyTitle: string
+  privacyTriggerLabel: string
+  privacySummary: string
+  privacyDetails: string[]
+  privacyPolicyLabel: string
+  privacyPolicyUrl: string
   caseCtaLabel: string
   resumeTitle: string
   resumeSubtitle: string
@@ -218,7 +226,7 @@ export const navigationConfig: NavigationConfig = {
     { label: "理念", targetId: "philosophy" },
     { label: "项目", targetId: "gallery" },
     { label: "履历", targetId: "experience" },
-    { label: "经历", targetId: "about" },
+    { label: "关于", targetId: "about" },
     { label: "联系", targetId: "footer" },
   ],
 }
@@ -655,16 +663,17 @@ export const galleryConfig: GalleryConfig = {
       sections: [
         {
           label: "背景与挑战",
-          statement: "系统为管控而建，销售被迫适应系统——断点与返工每天都在发生。",
+          statement: "系统为管控而建，销售被迫适应系统，断点与返工每天都在发生。",
           paragraphs: [
-            "海康威视的门店销售当时运行在一套为运营管理员设计的 SAP 系统上：流程以管控为中心，销售被迫适应系统，断点与返工每天都在发生。",
+            "这套门店系统服务于波罗的海三国的本地团队，却沿用了以运营管控为主的 SAP 使用方式。系统的重心在运营审核、流程管控和后台数据维护，页面与节点也按内部职能来组织；销售到门店前、与客户沟通时和成交后，面对的却是一条连续的业务链。报价、下单、支付和发货彼此相连，但必要的信息和动作分散在不同环节，销售必须在系统规则、客户问题和现场节奏之间来回切换。",
+            "一线员工觉得这套系统难用，并非只因操作步骤多。任何信息不完整、状态不同步或审批滞后，都会卡住后续动作，销售需要重复核对、补填和追问，客户又看不到下一步会发生什么。为了完成一笔订单，销售不得不先理解后台式的界面和流程语言，系统没有帮助他们推进交易，反而增加了每天的沟通与返工成本。",
           ],
         },
         {
           label: "设计与用户",
-          statement: "前中后分层重构架构，沿着报价、下单、支付与发货三条主线重组体验。",
+          statement: "把复杂的 SAP/WMS 留在后台，前端围绕销售任务来组织。",
           paragraphs: [
-            "我们从差距分析入手，将前台销售场景、中台数据能力与后端 SAP/WMS 重新分层，再沿着报价、下单、支付与发货三条主线，绘制以销售视角为中心的端到端旅程与信息架构。设计上坚持四件事：克制、效率、可读、模块化——每屏只留必要信息，关键内容一屏读完。",
+            "设计的切入点，是将 SAP 与 WMS 的复杂规则和数据能力留在后台，转化为波罗的海三国销售人员看得懂、用得顺的销售前端。我们从差距分析入手，重新梳理前台销售场景、中台数据能力与后端系统的分工，再沿着报价、下单、支付与发货三条主线，绘制以销售工作节奏为中心的端到端旅程与信息架构。每个页面只保留当前任务需要的信息，让关键内容一屏读完。",
           ],
         },
         {
@@ -968,7 +977,7 @@ export const footerConfig: FooterConfig = {
           text: "hualinfeng2020@gmail.com",
           href: "mailto:hualinfeng2020@gmail.com",
         },
-        { text: "微信：bananash1208", href: "" },
+        { text: "bananash1208", href: "", icon: "wechat" },
         { text: "+86 180 5196 0860", href: "tel:+8618051960860" },
       ],
     },
@@ -995,8 +1004,9 @@ export const projectDetailConfig: ProjectDetailConfig = {
   koraDemoLabel: "交互式 Demo · 打开候选人档案，或和海纳聊聊",
   briefingDemoLabel: "交互式 Demo · 选一个角色，把需求说清楚，再让 AI 动笔",
   dramaDemoLabel: "交互式 Demo · 从一句话到一支短剧，五道门由你放行",
+  icustomerDemoLabel: "交互式 H5 · 搜索客户、查看档案并新建一次拜访",
   playLabel: "上手玩玩",
-  collapseLabel: "收起演示",
+  collapseLabel: "结束",
   decisionsLabel: "设计决策 · 每个细节都有理由",
   nextLabel: "下一项目",
 }
@@ -1076,7 +1086,7 @@ export const chatConfig: ChatConfig = {
   panelTitle: "Ask Linfeng",
   panelSubtitle: "AI 分身 · 基于真实资料回答",
   greeting:
-    "嗨，我是临风的 AI 分身。他的项目、经历、设计理念，随便问——答不上来的地方，我帮你喊他本人。",
+    "嗨，我是临风的 AI 分身。他的项目、经历、设计理念，随便问。现有资料没有写到的，我会明确说不知道，不替他补全。",
   placeholder: "问问他的经历、项目或理念…",
   suggestions: [
     { label: "他最擅长什么样的项目？", prompt: "他最擅长什么样的项目？" },
@@ -1084,16 +1094,26 @@ export const chatConfig: ChatConfig = {
     { label: "他的设计理念是什么？", prompt: "临风的设计理念是什么？它如何体现在项目里？" },
   ],
   leadTitle: "想直接联系他本人？",
-  leadBody: "招聘、合作或只是聊聊设计——临风通常会在一两天内回复。",
+  leadBody: "招聘、合作或聊聊设计，可以直接使用以下公开联系方式。",
   errorText: "网络有些不稳定，请再试一次。",
   retryLabel: "重试",
   thinkingText: "正在思考…",
-  disclaimer: "AI 基于临风的真实资料生成，仅供参考。",
+  disclaimer: "有据可答，无据拒答 · 请勿输入敏感信息",
+  privacyTitle: "消息与隐私",
+  privacyTriggerLabel: "隐私协议",
+  privacySummary: "页面内临时记忆 · 发送至 DeepSeek",
+  privacyDetails: [
+    "本站代码不把聊天写入数据库、Cookie 或浏览器存储；记录只存在于当前页面内存，刷新或关闭页面后从界面消失。",
+    "每次提问会把最近 12 条对话发送至 DeepSeek API，用于生成本轮回复。",
+    "本站不使用消息训练模型。DeepSeek 的公开政策允许其为改进服务或训练技术处理输入，但没有为本网站的 API 请求承诺固定保留期限；因此本站不能承诺上游会在具体多少天后删除。",
+  ],
+  privacyPolicyLabel: "查看 DeepSeek 隐私政策",
+  privacyPolicyUrl: "https://cdn.deepseek.com/policies/zh-CN/deepseek-privacy-policy.html",
   caseCtaLabel: "查看完整案例",
   resumeTitle: "华临风 · 完整简历",
   resumeSubtitle: "PDF · 英文版",
   resumeCtaLabel: "下载",
-  actionFallbackText: "好的，已为你安排好。",
+  actionFallbackText: "相关入口已放在下方。",
 }
 
 export function getProjectById(id: string): ProjectData | undefined {

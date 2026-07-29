@@ -758,6 +758,7 @@ export const projectDetailConfig: ProjectDetailConfig = {
   koraDemoLabel: "Interactive demo — open a candidate profile, or chat with HireNow",
   briefingDemoLabel: "Interactive demo — pick a role, brief it well, then let the AI draft",
   dramaDemoLabel: "Interactive demo — one sentence to a finished short drama, five gates approved by you",
+  icustomerDemoLabel: "Interactive H5 — find a client, open the profile, then create a visit",
   playLabel: "Try it live",
   collapseLabel: "Back to poster",
   decisionsLabel: "Design decisions — every detail has a reason",
@@ -839,7 +840,7 @@ export const chatConfig: ChatConfig = {
   panelTitle: "Ask Linfeng",
   panelSubtitle: "AI twin · grounded in real materials",
   greeting:
-    "Hi — I'm Linfeng's AI twin. Ask me anything about his experience, projects, or design philosophy.",
+    "Hi — I'm Linfeng's AI twin. Ask about his experience, projects, or design philosophy. If his published materials do not cover something, I will say so rather than fill in the gap.",
   placeholder: "Ask about his work, projects, philosophy…",
   suggestions: [
     { label: "What projects is he best at?", prompt: "What kind of projects is Linfeng best at?" },
@@ -847,16 +848,26 @@ export const chatConfig: ChatConfig = {
     { label: "What's his design philosophy?", prompt: "What is Linfeng's design philosophy, and how does it show up in his work?" },
   ],
   leadTitle: "Want to reach Linfeng directly?",
-  leadBody: "Hiring, collaboration, or just a conversation about design — he usually replies within a day or two.",
+  leadBody: "For hiring, collaboration, or a conversation about design, use one of his public contact channels below.",
   errorText: "Connection hiccup — please try again.",
   retryLabel: "Retry",
   thinkingText: "Thinking…",
-  disclaimer: "AI-generated from Linfeng's real materials, for reference only.",
+  disclaimer: "Cited answers only · No sensitive information",
+  privacyTitle: "Messages & privacy",
+  privacyTriggerLabel: "Privacy policy",
+  privacySummary: "Temporary page memory · sent to DeepSeek",
+  privacyDetails: [
+    "The site code does not write chats to a database, cookies, or browser storage. Messages exist in this page's memory and disappear from the interface after a reload or tab close.",
+    "Each question sends the latest 12 conversation messages to the DeepSeek API to generate the next reply.",
+    "This site does not use messages to train a model. DeepSeek's published policy permits processing inputs to improve services or train technology, but does not promise a fixed retention period for this site's API requests, so this site cannot promise deletion after a specific number of days.",
+  ],
+  privacyPolicyLabel: "Read DeepSeek's privacy policy",
+  privacyPolicyUrl: "https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html",
   caseCtaLabel: "View full case",
   resumeTitle: "Linfeng Hua · Résumé",
   resumeSubtitle: "PDF · English",
   resumeCtaLabel: "Download",
-  actionFallbackText: "Done — here you go.",
+  actionFallbackText: "The relevant link is below.",
 }
 
 export function getProjectById(id: string): ProjectData | undefined {

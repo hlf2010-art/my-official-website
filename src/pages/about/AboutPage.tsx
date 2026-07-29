@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Download } from 'lucide-react';
+import { ArrowLeft, Download, Mail } from 'lucide-react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useConfigs } from '../../i18n-hooks';
 import { useIsMobile } from '../../hooks/useIsMobile';
@@ -11,6 +11,7 @@ import type { JourneyCanvasHandle } from './JourneyCanvas';
 import YearOdometer from './YearOdometer';
 import type { YearOdometerHandle } from './YearOdometer';
 import { deriveJourney, progressForCity } from './journeyMath';
+import { publicAsset } from '../../lib/publicAsset';
 
 interface Props {
   onBack: () => void;
@@ -432,7 +433,7 @@ export default function AboutPage({ onBack }: Props) {
             {philosophyConfig.avatarPath && (
               <figure style={{ margin: isMobile ? '36px 0 0' : '52px 0 0', maxWidth: 280, padding: 0 }}>
                 <img
-                  src={philosophyConfig.avatarPath}
+                  src={publicAsset(philosophyConfig.avatarPath)}
                   alt="华临风 · Linfeng Hua"
                   style={{
                     display: 'block',
@@ -606,7 +607,7 @@ export default function AboutPage({ onBack }: Props) {
               </p>
               {job.logoPath && (
                 <img
-                  src={job.logoPath}
+                  src={publicAsset(job.logoPath)}
                   alt={`${job.company} logo`}
                   style={{
                     height: isMobile ? 18 : 22,
@@ -802,6 +803,7 @@ export default function AboutPage({ onBack }: Props) {
               e.currentTarget.style.background = 'rgba(200,199,187,0.08)';
             }}
           >
+            <Mail size={14} strokeWidth={1.5} />
             {aboutConfig.contactCtaLabel}
           </a>
         </div>

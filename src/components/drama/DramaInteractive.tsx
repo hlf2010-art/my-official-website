@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import {
-  Check, CheckCheck, Clapperboard, Download, Film, Lock, Play, ShieldCheck, Sparkles, User,
+  Check, CheckCheck, Clapperboard, Download, Film, Lock, Play, Settings2, ShieldCheck, Sparkles, User, X,
 } from 'lucide-react';
 import { DramaMark } from './DramaBoard';
 import StageFrame from '../StageFrame';
@@ -23,6 +24,65 @@ import {
 
 const EASE_EXPO = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const SH_CARD = '0 1px 2px rgba(0,0,0,0.22), 0 5px 14px rgba(0,0,0,0.18)';
+
+type ExportSettings = {
+  aspect: '9:16' | '16:9';
+  resolution: '1080P' | '2K' | '4K';
+  codec: 'H.264' | 'H.265';
+  fps: '24' | '30' | '60';
+  captions: '内嵌字幕' | '独立 SRT' | '不含字幕';
+  container: 'MP4' | 'MOV';
+  fileName: string;
+};
+
+const DEFAULT_EXPORT_SETTINGS: ExportSettings = {
+  aspect: '9:16', resolution: '2K', codec: 'H.264', fps: '30', captions: '内嵌字幕', container: 'MP4',
+  fileName: '她的第二人生-第1集-验证样片',
+};
+
+const exportSpec = (settings: ExportSettings) => [
+  `${settings.aspect} ${settings.aspect === '9:16' ? '竖屏' : '横屏'}`,
+  `${settings.resolution} · ${settings.codec}`,
+  `${settings.fps} FPS`,
+  settings.captions,
+];
+
+function ExportSettingsPanel({
+  value, onChange, onClose,
+}: {
+  value: ExportSettings;
+  onChange: (patch: Partial<ExportSettings>) => void;
+  onClose: () => void;
+}) {
+  const selectStyle: CSSProperties = {
+    width: '100%', minHeight: 34, padding: '0 9px', borderRadius: 7,
+    border: `1px solid ${D.border}`, background: 'rgba(3,13,27,0.76)', color: D.textHi,
+    font: `500 10.5px ${FONT}`, outline: 'none', cursor: 'pointer',
+  };
+  const labelStyle: CSSProperties = { display: 'grid', gap: 5, color: D.textLow, fontSize: 9, letterSpacing: '0.04em' };
+
+  return (
+    <section
+      aria-label="导出设置"
+      style={{ padding: 12, borderRadius: 10, background: 'rgba(4,15,31,0.54)', border: `1px solid ${D.border}`, animation: `drx-in 0.26s ${EASE_EXPO} both` }}
+    >
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+        <div><div style={{ color: D.textHi, fontSize: 11.5, fontWeight: 650 }}>导出设置</div><div style={{ marginTop: 2, color: D.textLow, fontSize: 9 }}>仅影响新生成的交付文件</div></div>
+        <button aria-label="关闭导出设置" onClick={onClose} className="drx-press" style={{ width: 28, height: 28, display: 'grid', placeItems: 'center', border: 0, borderRadius: 7, color: D.textMid, background: 'transparent', cursor: 'pointer' }}><X size={15} /></button>
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
+        <label style={labelStyle}>画幅<select aria-label="导出画幅" value={value.aspect} onChange={(event) => onChange({ aspect: event.target.value as ExportSettings['aspect'] })} style={selectStyle}><option value="9:16">9:16 竖屏</option><option value="16:9">16:9 横屏</option></select></label>
+        <label style={labelStyle}>清晰度<select aria-label="导出清晰度" value={value.resolution} onChange={(event) => onChange({ resolution: event.target.value as ExportSettings['resolution'] })} style={selectStyle}><option value="1080P">1080P</option><option value="2K">2K</option><option value="4K">4K</option></select></label>
+        <label style={labelStyle}>帧率<select aria-label="导出帧率" value={value.fps} onChange={(event) => onChange({ fps: event.target.value as ExportSettings['fps'] })} style={selectStyle}><option value="24">24 FPS</option><option value="30">30 FPS</option><option value="60">60 FPS</option></select></label>
+        <label style={labelStyle}>编码<select aria-label="导出编码" value={value.codec} onChange={(event) => onChange({ codec: event.target.value as ExportSettings['codec'] })} style={selectStyle}><option value="H.264">H.264</option><option value="H.265">H.265 / HEVC</option></select></label>
+        <label style={labelStyle}>字幕<select aria-label="字幕交付方式" value={value.captions} onChange={(event) => onChange({ captions: event.target.value as ExportSettings['captions'] })} style={selectStyle}><option value="内嵌字幕">内嵌字幕</option><option value="独立 SRT">独立 SRT</option><option value="不含字幕">不含字幕</option></select></label>
+        <label style={labelStyle}>容器<select aria-label="导出容器" value={value.container} onChange={(event) => onChange({ container: event.target.value as ExportSettings['container'] })} style={selectStyle}><option value="MP4">MP4</option><option value="MOV">MOV</option></select></label>
+      </div>
+      <label style={{ ...labelStyle, marginTop: 9 }}>文件名<input aria-label="导出文件名" value={value.fileName} onChange={(event) => onChange({ fileName: event.target.value })} style={{ ...selectStyle, cursor: 'text' }} /></label>
+      <div style={{ marginTop: 9, color: D.textLow, fontSize: 8.8, lineHeight: 1.45 }}>时长 60.0 秒由已批准时间线决定；如需变更，请回到合成与质检阶段调整。</div>
+    </section>
+  );
+}
 
 const fmtTime = (t: number) => {
   const d = new Date(t);
@@ -161,8 +221,8 @@ function GateRow({
           marginLeft: 'auto',
           display: 'inline-flex', alignItems: 'center', gap: 6,
           fontSize: 11.5, fontFamily: FONT, fontWeight: 600,
-          color: approved ? D.accent : enabled ? '#FFF7E8' : D.textLow,
-          background: approved ? 'transparent' : enabled ? D.gold : 'rgba(255,255,255,0.07)',
+          color: approved ? D.accent : enabled ? D.textHi : D.textLow,
+          background: approved ? 'transparent' : enabled ? D.blue : 'rgba(255,255,255,0.07)',
           border: `1px solid ${approved ? D.accent + '66' : 'transparent'}`,
           borderRadius: 10, padding: '7px 16px',
           cursor: enabled && !approved ? 'pointer' : 'default',
@@ -252,6 +312,8 @@ export default function DramaInteractive() {
   const [exporting, setExporting] = useState<'idle' | 'running' | 'done'>('idle');
   const [exported, setExported] = useState(false);
   const [exportPct, setExportPct] = useState(0);
+  const [exportSettingsOpen, setExportSettingsOpen] = useState(false);
+  const [exportSettings, setExportSettings] = useState<ExportSettings>(DEFAULT_EXPORT_SETTINGS);
   const chatScrollRef = useRef<HTMLDivElement>(null);
   const wbScrollRef = useRef<HTMLDivElement>(null);
   const timers = useRef<number[]>([]);
@@ -329,9 +391,19 @@ export default function DramaInteractive() {
 
   const runExport = () => {
     if (exporting !== 'idle' || stage !== 5) return;
+    setExportSettingsOpen(false);
     setExporting('running');
     for (let i = 1; i <= 20; i++) later(() => setExportPct(i * 5), 90 + i * 85);
     later(() => { setExporting('done'); setExported(true); setGates(5); }, 90 + 20 * 85 + 340);
+  };
+
+  const updateExportSettings = (patch: Partial<ExportSettings>) => {
+    setExportSettings((current) => ({ ...current, ...patch }));
+    if (exported) {
+      setExported(false);
+      setExporting('idle');
+      setExportPct(0);
+    }
   };
 
   /* ---------- derived view state ---------- */
@@ -358,7 +430,7 @@ export default function DramaInteractive() {
     : `批准门 ${gates} / 5 · ${['导演方案', '角色锁定', '分镜确认', '合成质检', '导出交付'][Math.min(stage, 4)]}`;
 
   const statusPill = (() => {
-    if (exported) return { t: '已导出', c: '#FFF7E8', bg: D.gold, pulse: false };
+    if (exported) return { t: '已导出', c: '#F2F8FF', bg: D.blue, pulse: false };
     if (exporting === 'running') return { t: '渲染导出中…', c: D.accent, bg: D.accentDim, pulse: true };
     if (stage === 5) return { t: '导出已解锁', c: D.accent, bg: D.accentDim, pulse: false };
     if (stage === 0) return { t: '待开始', c: D.textLow, bg: 'rgba(255,255,255,0.06)', pulse: false };
@@ -367,6 +439,10 @@ export default function DramaInteractive() {
   })();
 
   const chosenCast = CAST.find((c) => c.id === chosen) ?? null;
+  const currentExportSpec = [...exportSpec(exportSettings), '60.0 秒'];
+  const exportBaseName = (exportSettings.fileName || DEFAULT_EXPORT_SETTINGS.fileName).replace(/\.(mp4|mov)$/i, '');
+  const exportFileName = `${exportBaseName}.${exportSettings.container.toLowerCase()}`;
+  const exportSummary = `已导出 · ${exportSettings.aspect === '9:16' ? '竖屏' : '横屏'} ${exportSettings.resolution} · ${exportSettings.codec} · 60.0 秒`;
 
   /* message clock — each bubble stamped one minute apart, anchored at mount */
   let msgSeq = 0;
@@ -377,7 +453,7 @@ export default function DramaInteractive() {
     <div
       style={{
         fontFamily: FONT,
-        background: `radial-gradient(120% 90% at 10% 0%, ${D.glowGold}, transparent 55%), linear-gradient(160deg, ${D.bgDeep}, #100C06)`,
+        background: `radial-gradient(120% 90% at 10% 0%, ${D.glowBlue}, transparent 55%), linear-gradient(160deg, ${D.bgDeep}, #05101F)`,
         border: `1px solid ${D.borderSoft}`,
         borderRadius: 18,
         overflow: 'hidden',
@@ -456,9 +532,9 @@ export default function DramaInteractive() {
               <span
                 style={{
                   marginLeft: 'auto', fontSize: 9.5, padding: '2px 9px', borderRadius: 6, whiteSpace: 'nowrap',
-                  color: stage > 0 ? '#FFF7E8' : D.accent,
-                  background: stage > 0 ? D.gold : D.accentDim,
-                  border: `1px solid ${stage > 0 ? D.gold : D.accent + '55'}`,
+                  color: stage > 0 ? D.textHi : D.accent,
+                  background: stage > 0 ? D.blue : D.accentDim,
+                  border: `1px solid ${stage > 0 ? D.blue : D.accent + '55'}`,
                   transition: `all 0.35s ${EASE_EXPO}`,
                 }}
               >
@@ -490,7 +566,7 @@ export default function DramaInteractive() {
                   alignSelf: 'flex-start',
                   display: 'inline-flex', alignItems: 'center', gap: 6,
                   fontSize: 11.5, fontFamily: FONT, fontWeight: 600,
-                  color: '#FFF7E8', background: D.gold, border: 'none',
+                  color: '#F2F8FF', background: D.blue, border: 'none',
                   borderRadius: 10, padding: '7px 16px', cursor: 'pointer',
                   whiteSpace: 'nowrap',
                 }}
@@ -652,7 +728,7 @@ export default function DramaInteractive() {
                               : 'radial-gradient(90% 90% at 35% 30%, #E8D4B8, #A98F6E 70%, #5C4A34)',
                             border: `1.5px solid ${sel ? D.accent : D.border}`,
                             display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                            fontSize: 11, color: '#FFF7E8', fontWeight: 700,
+                            fontSize: 11, color: D.textHi, fontWeight: 700,
                           }}
                         >
                           悦
@@ -760,8 +836,8 @@ export default function DramaInteractive() {
                           transition: `all 0.6s ${EASE_EXPO}`,
                         }}
                       >
-                        <span style={{ fontSize: 10, color: '#FFF7E8', fontWeight: 600, whiteSpace: 'nowrap' }}>{a.title}</span>
-                        <span style={{ fontSize: 8.5, color: 'rgba(255,247,232,0.6)', fontFamily: MONO, whiteSpace: 'nowrap' }}>{a.secs}s</span>
+                        <span style={{ fontSize: 10, color: D.textHi, fontWeight: 600, whiteSpace: 'nowrap' }}>{a.title}</span>
+                        <span style={{ fontSize: 8.5, color: 'rgba(242,248,255,0.6)', fontFamily: MONO, whiteSpace: 'nowrap' }}>{a.secs}s</span>
                       </div>
                     );
                   })}
@@ -825,11 +901,31 @@ export default function DramaInteractive() {
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                 <Play size={13} color={D.accent} />
                 <span style={{ fontSize: 12.5, color: D.textHi, fontWeight: 600 }}>
-                  {exported ? EXPORT.done : EXPORT.ready}
+                  {exported ? exportSummary : EXPORT.ready}
                 </span>
+                <button
+                  type="button"
+                  data-drama-export-settings
+                  aria-expanded={exportSettingsOpen}
+                  aria-controls="drama-export-settings"
+                  onClick={() => setExportSettingsOpen((open) => !open)}
+                  disabled={exporting === 'running'}
+                  className="drx-press"
+                  style={{
+                    marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 5,
+                    minHeight: 28, padding: '0 9px', borderRadius: 7,
+                    border: `1px solid ${exportSettingsOpen ? D.accent + '66' : D.borderSoft}`,
+                    background: exportSettingsOpen ? D.accentDim : 'rgba(255,255,255,0.03)',
+                    color: exportSettingsOpen ? D.accent : D.textMid,
+                    font: `500 9.5px ${FONT}`, cursor: exporting === 'running' ? 'default' : 'pointer',
+                    opacity: exporting === 'running' ? 0.55 : 1,
+                  }}
+                >
+                  <Settings2 size={12} /> {exportSettingsOpen ? '收起设置' : '导出设置'}
+                </button>
               </div>
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                {EXPORT.spec.map((s) => (
+                {currentExportSpec.map((s) => (
                   <span
                     key={s}
                     style={{
@@ -842,12 +938,21 @@ export default function DramaInteractive() {
                   </span>
                 ))}
               </div>
+              {exportSettingsOpen && (
+                <div id="drama-export-settings">
+                  <ExportSettingsPanel
+                    value={exportSettings}
+                    onChange={updateExportSettings}
+                    onClose={() => setExportSettingsOpen(false)}
+                  />
+                </div>
+              )}
               {exporting === 'running' && (
                 <div style={{ height: 4, borderRadius: 2, background: 'rgba(255,255,255,0.07)', overflow: 'hidden' }}>
                   <div
                     style={{
                       width: `${exportPct}%`, height: 4, borderRadius: 2,
-                      background: `linear-gradient(90deg, ${D.gold}, ${D.accent})`,
+                      background: `linear-gradient(90deg, ${D.blue}, ${D.accent})`,
                       transition: 'width 0.15s linear',
                     }}
                   />
@@ -856,7 +961,7 @@ export default function DramaInteractive() {
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                 <span style={{ fontSize: 9.5, color: exported ? D.accent : D.textLow, letterSpacing: '0.04em', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
                   {exported ? <CheckCheck size={11} /> : <Lock size={10} />}
-                  {exported ? '她的第二人生-第1集-验证样片.mp4' : '最后一道门：导出即发布就绪'}
+                  {exported ? exportFileName : exportSettingsOpen ? `将导出为 ${exportFileName}` : '最后一道门：导出即发布就绪'}
                 </span>
                 <button
                   onClick={runExport}
@@ -866,8 +971,8 @@ export default function DramaInteractive() {
                     marginLeft: 'auto',
                     display: 'inline-flex', alignItems: 'center', gap: 6,
                     fontSize: 11.5, fontFamily: FONT, fontWeight: 600,
-                    color: exported ? D.accent : exporting === 'running' ? D.textLow : '#FFF7E8',
-                    background: exported ? 'transparent' : exporting === 'running' ? 'rgba(255,255,255,0.07)' : D.gold,
+                    color: exported ? D.accent : exporting === 'running' ? D.textLow : D.textHi,
+                    background: exported ? 'transparent' : exporting === 'running' ? 'rgba(255,255,255,0.07)' : D.blue,
                     border: `1px solid ${exported ? D.accent + '66' : 'transparent'}`,
                     borderRadius: 10, padding: '7px 16px',
                     cursor: exporting === 'idle' ? 'pointer' : 'default',
@@ -875,7 +980,7 @@ export default function DramaInteractive() {
                     whiteSpace: 'nowrap',
                   }}
                 >
-                  {exported ? (<><Check size={12} /> 已导出</>) : exporting === 'running' ? `渲染中 ${exportPct}%` : (<>{EXPORT.cta} <Download size={12} /></>)}
+                  {exported ? (<><Check size={12} /> 已导出</>) : exporting === 'running' ? `渲染中 ${exportPct}%` : (<>{exportSettingsOpen ? '按当前设置导出' : EXPORT.cta} <Download size={12} /></>)}
                 </button>
               </div>
             </div>
@@ -939,7 +1044,7 @@ export default function DramaInteractive() {
                   style={{
                     width: `${progressPct}%`,
                     height: 3, borderRadius: 2,
-                    background: `linear-gradient(90deg, ${D.gold}, ${D.accent})`,
+                    background: `linear-gradient(90deg, ${D.blue}, ${D.accent})`,
                     transition: `width 0.5s ${EASE_EXPO}`,
                   }}
                 />
@@ -980,7 +1085,7 @@ export default function DramaInteractive() {
                     className="drx-press"
                     style={{
                       fontSize: 11.5, fontFamily: FONT, fontWeight: 600,
-                      color: '#FFF7E8', background: D.gold, border: 'none',
+                      color: '#F2F8FF', background: D.blue, border: 'none',
                       borderRadius: 9, padding: '7px 16px', cursor: 'pointer',
                       display: 'inline-flex', alignItems: 'center', gap: 6,
                     }}

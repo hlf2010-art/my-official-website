@@ -1,27 +1,26 @@
-/* Design tokens for the 剧创 AI showcase — screening-room warmth
-   (projection-booth amber on deep reel-house ink: hue locked to warm gold,
-   saturation pulled down so the accent glows like a marquee on dark without
-   the neon glare), deliberately distinct from DeckBuddy's emerald and the
-   Copilot's cool teal */
+/* Design tokens for the 剧创 AI showcase — a deep-blue production console.
+   Brand blue handles primary actions and pale cyan marks AI activity; the
+   palette belongs to the portfolio's nocturnal product world, while green
+   and amber remain reserved for success and warning states. */
 
 export const D = {
-  bgDeep: '#171209',
-  bgCard: '#231B10',
-  bgCardHover: '#2C2316',
-  border: '#3E3220',
+  bgDeep: '#071526',
+  bgCard: '#0D2037',
+  bgCardHover: '#123052',
+  border: '#1F4166',
   borderSoft: 'rgba(255,255,255,0.07)',
-  textHi: '#F6EFE1',
-  textMid: '#BFB096',
-  textLow: '#8D7F66', // 4.3:1 on bgCard — readable meta text
-  gold: '#B8832F', // solid brand moments (white text 4.6:1)
-  goldMid: '#D9A44C', // ramp midpoint — gradient stops between brand and accent
-  accent: '#EFC57A', // muted marquee amber — luminous on dark, no neon glare
-  accentDim: 'rgba(239,197,122,0.13)', // derived from accent, not the deep brand gold
+  textHi: '#F2F8FF',
+  textMid: '#A9C3DC',
+  textLow: '#7C98B4', // 4.5:1 on bgCard — readable meta text
+  blue: '#1D5FAD', // solid primary actions (white text 6.2:1)
+  blueMid: '#367ED0', // midpoint for blue action ramps
+  accent: '#7DD3FC', // AI activity and focused selection, luminous on navy
+  accentDim: 'rgba(125,211,252,0.13)',
   info: '#8FB4E8',
   infoDim: 'rgba(143,180,232,0.12)',
   ok: '#7BC47F',
   warn: '#E8B45A',
-  glowGold: 'rgba(217,164,76,0.13)',
+  glowBlue: 'rgba(54,126,208,0.15)',
 };
 
 export const FONT = `'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif`;

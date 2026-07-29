@@ -3,7 +3,6 @@ import { ArrowUpRight } from 'lucide-react';
 import { useConfigs } from '../i18n-hooks';
 import { useIsMobile } from '../hooks/useIsMobile';
 import FloatingPreview from '../components/FloatingPreview';
-import ShowcaseInterlude from './ShowcaseInterlude';
 
 interface Props {
   onSelect: (id: string) => void;
@@ -129,12 +128,11 @@ export default function ImmersiveGallery({ onSelect }: Props) {
         </h2>
       </div>
 
-      {/* Lead exhibits — scroll-driven live demos, closing on a shared-principle coda */}
+      {/* Lead exhibits — scroll-driven live demos */}
       <div id="live-demos">
         <DeferredLiveDemo component={CopilotShowcase} onSelect={onSelect} />
         <DeferredLiveDemo component={BriefingShowcase} onSelect={onSelect} />
         <DeferredLiveDemo component={KoraShowcase} onSelect={onSelect} />
-        <ShowcaseInterlude />
       </div>
 
       {/* Archive projects — the ones without live demos get the classic cards */}

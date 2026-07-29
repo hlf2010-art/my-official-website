@@ -6,9 +6,10 @@ import { useIsMobile } from '../hooks/useIsMobile';
 import { openLinfengChat } from '../lib/chatEvents';
 import { lenisStore } from '../lib/lenis';
 
-function pickEntryIcon(text: string, href?: string): LucideIcon | typeof WeChatIcon | null {
+function pickEntryIcon(text: string, href?: string, icon?: 'wechat'): LucideIcon | typeof WeChatIcon | null {
   if (href && href.startsWith('mailto:')) return Mail;
   if (href && href.startsWith('tel:')) return Phone;
+  if (icon === 'wechat') return WeChatIcon;
   if (text.includes('微信') || /wechat/i.test(text)) return WeChatIcon;
   if (/linkedin/i.test(text)) return Linkedin;
   if (/dribbble/i.test(text)) return Dribbble;
@@ -150,7 +151,7 @@ export default function Footer() {
                 </p>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: isMobile ? '14px' : '8px' }}>
                   {col.entries.map((entry, idx) => {
-                    const EntryIcon = pickEntryIcon(entry.text, entry.href);
+                    const EntryIcon = pickEntryIcon(entry.text, entry.href, entry.icon);
                     const isMultiLine = entry.text.includes('\n');
                     return entry.href ? (
                       <a
