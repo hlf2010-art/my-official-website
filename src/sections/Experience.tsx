@@ -1,20 +1,62 @@
 import { ArrowRight } from 'lucide-react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useConfigs } from '../i18n-hooks';
 import { useIsMobile } from '../hooks/useIsMobile';
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
+import { deriveJourney } from '../pages/about/journeyMath';
+import type { JourneyCanvasHandle } from '../pages/about/JourneyCanvas';
 
-/* Home teaser for the standalone About page: the résumé moved there; what
- * remains here is the route — four cities as a typographic itinerary and a
- * door into the journey. */
+/* Keep the map data and canvas renderer out of the homepage entry bundle. It
+ * becomes useful only when this lower-page section is approaching the viewport. */
+const JourneyCanvas = lazy(() => import('../pages/about/JourneyCanvas'));
+
+/* Home teaser for the standalone About page. The route is presented as a
+ * complete map here; the full page retains the scroll-led chapter narrative. */
 export default function Experience() {
   const { aboutConfig } = useConfigs();
   const isMobile = useIsMobile();
+  const reducedMotion = usePrefersReducedMotion();
+  const mapHostRef = useRef<HTMLDivElement>(null);
+  const [loadMap, setLoadMap] = useState(false);
 
-  const openAbout = () => {
+  const years = useMemo(() => aboutConfig.cities.map((city) => city.year), [aboutConfig.cities]);
+  const completedJourney = useMemo(() => deriveJourney(1, years), [years]);
+
+  const openAbout = useCallback(() => {
     window.dispatchEvent(new CustomEvent('linfeng-open-about'));
-  };
+  }, []);
+
+  const setMapRef = useCallback(
+    (canvas: JourneyCanvasHandle | null) => {
+      if (canvas) canvas.draw(completedJourney);
+    },
+    [completedJourney]
+  );
+
+  useEffect(() => {
+    const host = mapHostRef.current;
+    if (!host || loadMap) return;
+
+    if (!('IntersectionObserver' in window)) {
+      const frame = requestAnimationFrame(() => setLoadMap(true));
+      return () => cancelAnimationFrame(frame);
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setLoadMap(true);
+        observer.disconnect();
+      },
+      { rootMargin: '480px 0px' }
+    );
+    observer.observe(host);
+    return () => observer.disconnect();
+  }, [loadMap]);
 
   return (
     <section
+      aria-labelledby="experience-title"
       style={{
         position: 'relative',
         width: '100%',
@@ -24,131 +66,175 @@ export default function Experience() {
         borderTop: '1px solid rgba(242,237,228,0.06)',
       }}
     >
-      <p
-        className="font-sans-body"
-        style={{
-          fontSize: 'var(--fs-eyebrow)',
-          letterSpacing: '0.2em',
-          color: 'rgba(242,237,228,0.52)',
-          textTransform: 'uppercase',
-          marginBottom: '16px',
-        }}
-      >
-        {aboutConfig.teaserLabel}
-      </p>
-      <h2
-        className="font-serif-display"
-        style={{
-          fontSize: 'clamp(28px, 4vw, 48px)',
-          fontWeight: 300,
-          color: '#F2EDE4',
-          letterSpacing: '0.05em',
-          margin: 0,
-          marginBottom: isMobile ? '40px' : '56px',
-        }}
-      >
-        {aboutConfig.teaserTitle}
-      </h2>
-
-      {/* The itinerary — city names in serif, years pinned underneath */}
       <div
         style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'flex-start',
-          rowGap: '28px',
+          display: 'grid',
+          gridTemplateColumns: isMobile ? '1fr' : 'minmax(230px, 0.62fr) minmax(0, 1.38fr)',
+          gap: isMobile ? '40px' : 'clamp(48px, 7vw, 120px)',
+          alignItems: 'start',
         }}
       >
-        {aboutConfig.cities.map((city, i) => (
-          <div key={city.id} style={{ display: 'flex', alignItems: 'flex-start' }}>
-            <div>
-              <p
-                className="font-serif-display"
-                style={{
-                  fontSize: isMobile ? '24px' : 'clamp(26px, 3vw, 38px)',
-                  fontWeight: 300,
-                  color: i === aboutConfig.cities.length - 1 ? '#F2EDE4' : 'rgba(242,237,228,0.8)',
-                  letterSpacing: '0.05em',
-                  margin: 0,
-                  lineHeight: 1.2,
-                }}
-              >
-                {city.name}
-              </p>
-              <p
-                className="font-sans-body"
-                style={{
-                  fontSize: '11px',
-                  letterSpacing: '0.25em',
-                  color: i === aboutConfig.cities.length - 1 ? 'rgba(200,199,187,0.9)' : 'rgba(242,237,228,0.4)',
-                  margin: '8px 0 0',
-                }}
-              >
-                {city.year}
-                {i === aboutConfig.cities.length - 1 ? ` — ${aboutConfig.presentLabel}` : ''}
-              </p>
-            </div>
-            {i < aboutConfig.cities.length - 1 && (
-              <span
-                aria-hidden="true"
-                style={{
-                  display: 'block',
-                  width: isMobile ? '28px' : '56px',
-                  height: '1px',
-                  background: 'rgba(242,237,228,0.22)',
-                  margin: isMobile ? '18px 14px 0' : '22px 22px 0',
-                }}
+        <div>
+          <p
+            className="font-sans-body"
+            style={{
+              fontSize: 'var(--fs-eyebrow)',
+              letterSpacing: '0.2em',
+              color: 'rgba(242,237,228,0.52)',
+              textTransform: 'uppercase',
+              margin: '0 0 16px',
+            }}
+          >
+            {aboutConfig.teaserLabel}
+          </p>
+          <h2
+            id="experience-title"
+            className="font-serif-display"
+            style={{
+              fontSize: 'clamp(28px, 4vw, 48px)',
+              fontWeight: 300,
+              color: '#F2EDE4',
+              letterSpacing: '0.05em',
+              margin: 0,
+            }}
+          >
+            {aboutConfig.teaserTitle}
+          </h2>
+          <p
+            className="font-sans-body"
+            style={{
+              fontSize: '14px',
+              lineHeight: 1.9,
+              fontWeight: 300,
+              color: 'rgba(242,237,228,0.55)',
+              margin: isMobile ? '24px 0 0' : '28px 0 0',
+              maxWidth: '360px',
+            }}
+          >
+            {aboutConfig.teaserLine}
+          </p>
+          <button
+            onClick={openAbout}
+            className="font-sans-body showcase-cta"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '10px',
+              marginTop: isMobile ? '28px' : '36px',
+              padding: '13px 30px',
+              borderRadius: '40px',
+              border: '1px solid rgba(200,199,187,0.5)',
+              background: 'rgba(200,199,187,0.08)',
+              color: '#F2EDE4',
+              fontSize: '13px',
+              letterSpacing: '0.15em',
+              cursor: 'pointer',
+              transition: 'border-color 0.35s ease, background-color 0.35s ease',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.borderColor = 'rgba(200,199,187,0.9)';
+              e.currentTarget.style.background = 'rgba(200,199,187,0.16)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.borderColor = 'rgba(200,199,187,0.5)';
+              e.currentTarget.style.background = 'rgba(200,199,187,0.08)';
+            }}
+          >
+            {aboutConfig.teaserCta}
+            <ArrowRight className="cta-arrow" size={14} strokeWidth={1.5} />
+          </button>
+        </div>
+
+        <div
+          ref={mapHostRef}
+          aria-hidden="true"
+          style={{
+            position: 'relative',
+            minHeight: isMobile ? '300px' : 'min(38vw, 430px)',
+            overflow: 'hidden',
+            /* The route belongs to the section, not a framed panel. A soft
+             * mask lets the cartographic field dissolve into the ink ground. */
+            maskImage: isMobile
+              ? 'linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent)'
+              : 'radial-gradient(ellipse 92% 86% at center, #000 62%, transparent 100%)',
+            WebkitMaskImage: isMobile
+              ? 'linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent)'
+              : 'radial-gradient(ellipse 92% 86% at center, #000 62%, transparent 100%)',
+          }}
+        >
+          {loadMap && (
+            <Suspense fallback={null}>
+              <JourneyCanvas
+                ref={setMapRef}
+                cities={aboutConfig.cities}
+                clusterLabel={aboutConfig.clusterLabel}
+                ambient={!reducedMotion}
+                onCityClick={openAbout}
               />
-            )}
-          </div>
-        ))}
+            </Suspense>
+          )}
+        </div>
       </div>
 
-      <p
-        className="font-sans-body"
+      <ol
+        aria-label={aboutConfig.teaserLabel}
         style={{
-          fontSize: '14px',
-          lineHeight: 1.9,
-          fontWeight: 300,
-          color: 'rgba(242,237,228,0.55)',
-          margin: 0,
-          marginTop: isMobile ? '36px' : '48px',
-          maxWidth: '520px',
+          display: 'grid',
+          gridTemplateColumns: isMobile ? 'repeat(2, minmax(0, 1fr))' : 'repeat(4, minmax(0, 1fr))',
+          columnGap: isMobile ? '20px' : '32px',
+          rowGap: isMobile ? '28px' : '0',
+          listStyle: 'none',
+          padding: 0,
+          margin: isMobile ? '40px 0 0' : '56px 0 0',
         }}
       >
-        {aboutConfig.teaserLine}
-      </p>
-
-      <button
-        onClick={openAbout}
-        className="font-sans-body showcase-cta"
-        style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '10px',
-          marginTop: isMobile ? '32px' : '40px',
-          padding: '13px 30px',
-          borderRadius: '40px',
-          border: '1px solid rgba(200,199,187,0.5)',
-          background: 'rgba(200,199,187,0.08)',
-          color: '#F2EDE4',
-          fontSize: '13px',
-          letterSpacing: '0.15em',
-          cursor: 'pointer',
-          transition: 'border-color 0.35s ease, background-color 0.35s ease',
-        }}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.borderColor = 'rgba(200,199,187,0.9)';
-          e.currentTarget.style.background = 'rgba(200,199,187,0.16)';
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.borderColor = 'rgba(200,199,187,0.5)';
-          e.currentTarget.style.background = 'rgba(200,199,187,0.08)';
-        }}
-      >
-        {aboutConfig.teaserCta}
-        <ArrowRight className="cta-arrow" size={14} strokeWidth={1.5} />
-      </button>
+        {aboutConfig.cities.map((city, index) => (
+          <li
+            key={city.id}
+            style={{
+              borderTop: '1px solid rgba(242,237,228,0.19)',
+              paddingTop: '14px',
+            }}
+          >
+            <p
+              className="font-sans-body"
+              style={{
+                fontSize: '10px',
+                letterSpacing: '0.2em',
+                color: index === aboutConfig.cities.length - 1 ? 'rgba(200,199,187,0.92)' : 'rgba(242,237,228,0.46)',
+                margin: 0,
+              }}
+            >
+              {city.year}{index === aboutConfig.cities.length - 1 ? ` — ${aboutConfig.presentLabel}` : ''}
+            </p>
+            <p
+              className="font-serif-display"
+              style={{
+                fontSize: isMobile ? '22px' : 'clamp(22px, 2vw, 30px)',
+                fontWeight: 300,
+                color: '#F2EDE4',
+                letterSpacing: '0.04em',
+                lineHeight: 1.2,
+                margin: '10px 0 0',
+              }}
+            >
+              {city.name}
+            </p>
+            <p
+              className="font-sans-body"
+              style={{
+                fontSize: '12px',
+                lineHeight: 1.7,
+                color: 'rgba(242,237,228,0.48)',
+                margin: '9px 0 0',
+                maxWidth: '220px',
+              }}
+            >
+              {city.caption}
+            </p>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }

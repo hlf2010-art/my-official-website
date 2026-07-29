@@ -9,7 +9,7 @@ export const C = {
   borderSoft: 'rgba(255,255,255,0.07)',
   textHi: '#EDF1F8',
   textMid: '#9BA5BC',
-  textLow: '#5E6880',
+  textLow: '#A8B2C8',
   teal: '#2FD4A7',
   tealDim: 'rgba(47,212,167,0.14)',
   warn: '#E8C35A',

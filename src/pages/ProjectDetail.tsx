@@ -1,16 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { ProjectData } from '../config';
 import { useConfigs } from '../i18n-hooks';
+import { useLang } from '../i18n-hooks';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
-import CopilotDashboard from '../components/copilot/CopilotDashboard';
-import KoraInteractive from '../components/kora/KoraInteractive';
-import KoraBoard from '../components/kora/KoraBoard';
-import BriefingInteractive from '../components/briefing/BriefingInteractive';
-import BriefingBoard from '../components/briefing/BriefingBoard';
-import DramaInteractive from '../components/drama/DramaInteractive';
-import DramaBoard from '../components/drama/DramaBoard';
+import caseAtAGlance from '../content/case-at-a-glance.json';
 import CaseFigure from '../components/figures/CaseFigures';
 import FigPlate from '../components/figures/FigPlate';
 import ChapterNav from '../components/ChapterNav';
@@ -21,11 +16,23 @@ interface Props {
   onBack: () => void;
 }
 
+type CaseSummary = { problem: string; action: string; evidence: string; result: string };
+const caseSummaries = caseAtAGlance as Record<string, { works: Record<string, CaseSummary> }>;
+const CopilotDashboard = lazy(() => import('../components/copilot/CopilotDashboard'));
+const KoraInteractive = lazy(() => import('../components/kora/KoraInteractive'));
+const KoraBoard = lazy(() => import('../components/kora/KoraBoard'));
+const BriefingInteractive = lazy(() => import('../components/briefing/BriefingInteractive'));
+const BriefingBoard = lazy(() => import('../components/briefing/BriefingBoard'));
+const DramaInteractive = lazy(() => import('../components/drama/DramaInteractive'));
+const DramaBoard = lazy(() => import('../components/drama/DramaBoard'));
+
 /* Staggered entrance helper — inline custom property consumed by .pd-rise */
 const rise = (d: number) => ({ '--d': `${d}s` }) as CSSProperties;
 
 export default function ProjectDetail({ project, onBack }: Props) {
   const { projectDetailConfig, galleryConfig, worksIndexConfig } = useConfigs();
+  const { lang } = useLang();
+  const caseSummary = caseSummaries[lang].works[project.id];
   const textShadow = '0 2px 24px rgba(0,0,0,0.45)';
   const isMobile = useIsMobile();
   const reducedMotion = usePrefersReducedMotion();
@@ -53,13 +60,13 @@ export default function ProjectDetail({ project, onBack }: Props) {
      the facade and the live stage are pixel-identical in style. */
   const demo =
     project.id === 'manufacturing-copilot'
-      ? { label: projectDetailConfig.demoLabel, node: <CopilotDashboard mode="interactive" />, poster: <CopilotDashboard mode="showcase" progress={1} /> }
+      ? { label: projectDetailConfig.demoLabel, node: <Suspense fallback={null}><CopilotDashboard mode="interactive" /></Suspense>, poster: <Suspense fallback={null}><CopilotDashboard mode="showcase" progress={1} /></Suspense> }
       : project.id === 'nora-hiring'
-        ? { label: projectDetailConfig.koraDemoLabel, node: <KoraInteractive />, poster: <KoraBoard progress={1} /> }
+        ? { label: projectDetailConfig.koraDemoLabel, node: <Suspense fallback={null}><KoraInteractive /></Suspense>, poster: <Suspense fallback={null}><KoraBoard progress={1} /></Suspense> }
         : project.id === 'briefing-agent'
-          ? { label: projectDetailConfig.briefingDemoLabel, node: <BriefingInteractive />, poster: <BriefingBoard progress={1} /> }
+          ? { label: projectDetailConfig.briefingDemoLabel, node: <Suspense fallback={null}><BriefingInteractive /></Suspense>, poster: <Suspense fallback={null}><BriefingBoard progress={1} /></Suspense> }
           : project.id === 'ai-short-drama'
-            ? { label: projectDetailConfig.dramaDemoLabel, node: <DramaInteractive />, poster: <DramaBoard progress={1} /> }
+            ? { label: projectDetailConfig.dramaDemoLabel, node: <Suspense fallback={null}><DramaInteractive /></Suspense>, poster: <Suspense fallback={null}><DramaBoard progress={1} /></Suspense> }
             : null;
   const hasDemo = demo !== null;
 
@@ -376,7 +383,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
                 }
               >
                 {demo ? (
-                  <div aria-hidden="true" style={{ pointerEvents: 'none', userSelect: 'none' }}>
+                  <div aria-hidden="true" inert style={{ pointerEvents: 'none', userSelect: 'none' }}>
                     {demo.poster}
                   </div>
                 ) : (
@@ -519,6 +526,26 @@ export default function ProjectDetail({ project, onBack }: Props) {
             </div>
           ))}
         </div>
+        {caseSummary && (
+          <section aria-label={lang === 'zh' ? '案例速览' : 'Case at a glance'} style={{ borderTop: '1px solid rgba(255,255,255,0.16)', paddingTop: isMobile ? 24 : 30 }}>
+            <div className="font-sans-body" style={{ fontSize: 10, letterSpacing: '0.28em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.52)', marginBottom: 18 }}>
+              {lang === 'zh' ? '90 秒案例速览' : '90-second case read'}
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(4, 1fr)', gap: isMobile ? 18 : 22 }}>
+              {([
+                [lang === 'zh' ? '问题' : 'Problem', caseSummary.problem],
+                [lang === 'zh' ? '行动' : 'Action', caseSummary.action],
+                [lang === 'zh' ? '证据' : 'Evidence', caseSummary.evidence],
+                [lang === 'zh' ? '结果' : 'Result', caseSummary.result],
+              ] as const).map(([label, value], index) => (
+                <div key={label} style={index > 0 && !isMobile ? { borderLeft: '1px solid rgba(255,255,255,0.14)', paddingLeft: 22 } : undefined}>
+                  <div className="font-sans-body" style={{ fontSize: 10, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'rgba(200,199,187,0.75)', marginBottom: 8 }}>{label}</div>
+                  <p className="font-sans-body" style={{ fontSize: 13, lineHeight: 1.7, color: 'rgba(255,255,255,0.86)', margin: 0 }}>{value}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
       </section>
 
       {/* ——— Body: sections on a 12-column editorial grid ——— */}

@@ -1,15 +1,55 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type ComponentType, type LazyExoticComponent } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { useConfigs } from '../i18n-hooks';
 import { useIsMobile } from '../hooks/useIsMobile';
 import FloatingPreview from '../components/FloatingPreview';
-import CopilotShowcase from './CopilotShowcase';
 import ShowcaseInterlude from './ShowcaseInterlude';
-import BriefingShowcase from './BriefingShowcase';
-import KoraShowcase from './KoraShowcase';
 
 interface Props {
   onSelect: (id: string) => void;
+}
+
+/* Each interactive demo carries a dense application surface. Keep all three
+   out of the entry chunk and only ask for a module shortly before its stage
+   enters the viewport. */
+const CopilotShowcase = lazy(() => import('./CopilotShowcase'));
+const BriefingShowcase = lazy(() => import('./BriefingShowcase'));
+const KoraShowcase = lazy(() => import('./KoraShowcase'));
+
+function DeferredLiveDemo({
+  component: Component,
+  onSelect,
+}: {
+  component: LazyExoticComponent<ComponentType<Props>>;
+  onSelect: Props['onSelect'];
+}) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const [shouldLoad, setShouldLoad] = useState(false);
+
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setShouldLoad(true);
+        observer.disconnect();
+      },
+      { rootMargin: '900px 0px' },
+    );
+    observer.observe(host);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div ref={hostRef} aria-busy={!shouldLoad} style={{ minHeight: shouldLoad ? undefined : '105svh' }}>
+      {shouldLoad && (
+        <Suspense fallback={null}>
+          <Component onSelect={onSelect} />
+        </Suspense>
+      )}
+    </div>
+  );
 }
 
 /* These three already have scroll-driven live demos with their own CTAs —
@@ -91,9 +131,9 @@ export default function ImmersiveGallery({ onSelect }: Props) {
 
       {/* Lead exhibits — scroll-driven live demos, closing on a shared-principle coda */}
       <div id="live-demos">
-        <CopilotShowcase onSelect={onSelect} />
-        <BriefingShowcase onSelect={onSelect} />
-        <KoraShowcase onSelect={onSelect} />
+        <DeferredLiveDemo component={CopilotShowcase} onSelect={onSelect} />
+        <DeferredLiveDemo component={BriefingShowcase} onSelect={onSelect} />
+        <DeferredLiveDemo component={KoraShowcase} onSelect={onSelect} />
         <ShowcaseInterlude />
       </div>
 

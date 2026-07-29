@@ -23,6 +23,11 @@ for (const route of manifest.routes) {
   if (!html.includes(`<title>${route.title}</title>`)) throw new Error(`Missing title for ${route.path}`);
   if (!html.includes(`<link rel="canonical" href="${canonical}" />`)) throw new Error(`Missing canonical for ${route.path}`);
   if (!html.includes(`<meta property="og:url" content="${canonical}" />`)) throw new Error(`Missing OG URL for ${route.path}`);
+  if (!html.includes('id="prerendered-content"')) throw new Error(`Missing readable static content for ${route.path}`);
+  if (html.includes('请启用 JavaScript')) throw new Error(`JavaScript-only fallback remains on ${route.path}`);
+  if (route.kind === 'work' && !html.includes(route.locale === 'zh' ? '>问题<' : '>Problem<')) {
+    throw new Error(`Missing case summary for ${route.path}`);
+  }
 }
 
 const sitemap = await readFile(path.join(dist, 'sitemap.xml'), 'utf8');
@@ -30,4 +35,4 @@ for (const route of manifest.routes) {
   if (!sitemap.includes(`${siteUrl}${route.path}`)) throw new Error(`Missing sitemap entry for ${route.path}`);
 }
 
-console.log(`Verified ${manifest.routes.length} prerendered routes and sitemap entries.`);
+console.log(`Verified ${manifest.routes.length} prerendered routes, readable static content, and sitemap entries.`);
