@@ -4,9 +4,10 @@ import {
 } from 'lucide-react';
 import { DramaMark } from './DramaBoard';
 import StageFrame from '../StageFrame';
+import { useIsMobile } from '../../hooks/useIsMobile';
 import {
   D, FONT, MONO, IDEA, ACTS, TREATMENT, DIRECTOR_STEPS, LEAD, CAST, SHOTS,
-  STORYBOARD_STEPS, QC, QC_FIX, COMPOSE_STEPS, EXPORT, GATES,
+  STORYBOARD_STEPS, QC, QC_FIX, COMPOSE_STEPS, EXPORT, GATES, DRX_BODY_H,
 } from './dramaData';
 
 /**
@@ -233,6 +234,7 @@ function ShotRow({ index, approved }: { index: number; approved: boolean }) {
 /* ---------- main ---------- */
 
 export default function DramaInteractive() {
+  const isMobile = useIsMobile();
   const [stage, setStage] = useState(0); // 0 idea · 1 treatment · 2 cast · 3 storyboard · 4 compose · 5 export
   const [gates, setGates] = useState(0); // approved gates 0..5
   const [acks, setAcks] = useState(0);   // gate-acknowledgement bubbles shown
@@ -383,12 +385,14 @@ export default function DramaInteractive() {
         boxShadow: '0 4px 12px rgba(0,0,0,0.32), 0 28px 72px rgba(0,0,0,0.42)',
       }}
     >
-      {/* window bar */}
+      {/* window bar — pinned to 46px, same as the poster's bar */}
       <div
         className="drx-bar"
         style={{
           display: 'flex', alignItems: 'center', gap: 8,
-          padding: '12px 18px', borderBottom: `1px solid ${D.borderSoft}`,
+          height: isMobile ? undefined : 46, boxSizing: 'border-box',
+          padding: isMobile ? '12px 18px' : '0 18px',
+          borderBottom: `1px solid ${D.borderSoft}`,
           background: 'rgba(0,0,0,0.22)',
         }}
       >
@@ -422,7 +426,7 @@ export default function DramaInteractive() {
         </div>
       </div>
 
-      <div className="drx-split" style={{ display: 'flex', height: 620 }}>
+      <div className="drx-split" style={{ display: 'flex', height: DRX_BODY_H }}>
         {/* ===== left: live workbench — the episode grows here ===== */}
         <div
           ref={wbScrollRef}

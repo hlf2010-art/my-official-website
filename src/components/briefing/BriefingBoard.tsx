@@ -1,11 +1,98 @@
 import {
   FileText, Table2, Image as ImageIcon, Mic, FileStack,
-  Check, Download, Sparkles, MousePointer2,
+  Check, Download, MousePointer2,
 } from 'lucide-react';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import StageFrame from '../StageFrame';
-import { B, FONT, BSTEPS, FRAGS, OUTLINE, DECISION, GEN_STEPS } from './briefingData';
+import { B, FONT, BSTEPS, FRAGS, OUTLINE, DECISION, GEN_STEPS, PERSONAS } from './briefingData';
+import type { Persona } from './briefingData';
 import DeckBuddyLogo from './DeckBuddyLogo';
+
+/* ---------- shared window bar ---------- */
+
+/* Shared window-bar CSS — included by BOTH the poster board and the
+   interactive stage's style tags, so the chrome's responsive rules can never
+   diverge between the two. */
+export const BRIX_BAR_CSS = `
+  /* reserve clearance for the detail page's floating collapse pill
+     (absolute, top:10 right:10, ~95px CN / ~135px EN) so the persona
+     switch is never covered — applies at every width above 520 */
+  .brix-persona-zone { margin-right: 148px; }
+  @media (max-width: 767px) {
+    /* !important: the brand span carries inline display:inline-flex,
+       which otherwise beats this rule and pushes the persona switch
+       clear out of the frame on narrow screens */
+    .brix-brand { display: none !important; }
+    .brix-persona-cap { display: none; }
+  }
+  @media (max-width: 520px) {
+    /* two-row bar — the persona switch takes row 2 so row 1's right
+       side stays free for the floating collapse pill; margin-top
+       pushes row 2 below the pill's ~41px-tall float zone */
+    .brix-bar { flex-wrap: wrap; }
+    .brix-persona-zone { flex: 1 1 100%; order: 2; margin-right: 0; margin-top: 24px; }
+  }
+`;
+
+/** Shared window bar — the poster and the live stage render the exact same
+    chrome (lights, brand, persona switch), pinned to 45px on desktop so the
+    facade swap always lands at zero height delta. The poster passes no
+    onSwitch: the persona switch renders inert, purely as chrome. */
+export function BrixWindowBar({
+  persona = PERSONAS[1],
+  onSwitch,
+}: {
+  persona?: Persona;
+  onSwitch?: (p: Persona) => void;
+}) {
+  const isMobile = useIsMobile();
+  const inert = !onSwitch;
+  return (
+    <div
+      className="brix-bar"
+      style={{
+        display: 'flex', alignItems: 'center', gap: 8,
+        height: isMobile ? undefined : 45, boxSizing: 'border-box',
+        padding: isMobile ? '12px 18px' : '0 18px',
+        borderBottom: `1px solid ${B.borderSoft}`,
+        background: 'rgba(0,0,0,0.22)',
+      }}
+    >
+      {['#E5484D', '#E8C35A', '#7BC47F'].map((c) => (
+        <span key={c} style={{ width: 10, height: 10, borderRadius: 5, background: c, opacity: 0.85 }} />
+      ))}
+      <span className="brix-brand" style={{ marginLeft: 10, display: 'inline-flex', alignItems: 'center', gap: 7, whiteSpace: 'nowrap' }}>
+        <DeckBuddyLogo variant="dark" size={11.5} />
+        <span className="briefing-title-cap" style={{ fontSize: 11, color: B.textMid, letterSpacing: '0.08em' }}>· 高管叙事工作台</span>
+      </span>
+      <div
+        className="brix-persona-zone"
+        aria-hidden={inert || undefined}
+        style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8, pointerEvents: inert ? 'none' : undefined }}
+      >
+        <span className="brix-persona-cap" style={{ fontSize: 9.5, color: B.textLow, letterSpacing: '0.1em', whiteSpace: 'nowrap' }}>你的角色</span>
+        <div style={{ display: 'flex', gap: 2, background: 'rgba(0,0,0,0.28)', borderRadius: 10, padding: 2, border: `1px solid ${B.borderSoft}` }}>
+          {PERSONAS.map((p) => (
+            <button
+              key={p.id}
+              onClick={onSwitch ? () => onSwitch(p) : undefined}
+              tabIndex={inert ? -1 : undefined}
+              style={{
+                fontSize: 10.5, fontFamily: FONT, fontWeight: persona.id === p.id ? 600 : 400,
+                color: persona.id === p.id ? '#FFFFFF' : B.textMid,
+                background: persona.id === p.id ? B.green : 'transparent',
+                border: 'none', borderRadius: 8, padding: '4px 12px', cursor: inert ? 'default' : 'pointer',
+                transition: `color 0.25s ${EASE_EXPO}, background-color 0.25s ${EASE_EXPO}`, whiteSpace: 'nowrap',
+              }}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 /* ---------- helpers ---------- */
 
@@ -475,12 +562,6 @@ export default function BriefingBoard({ progress = 1 }: { progress?: number }) {
   const exportPages = Math.round(seg(p, 0.9, 0.955) * TOTAL);
   const renderDone = p >= 0.955;
   const stepIdx = p < 0.54 ? 0 : p < 0.62 ? 1 : 2;
-  const barStatus =
-    p < 0.46 ? '素材整理中…'
-    : p < 0.7 ? `起草中 · ${draftPages} / ${TOTAL} 页`
-    : p < 0.9 ? '待人工确认'
-    : renderDone ? '初稿已就绪'
-    : `导出中 · ${exportPages} / ${TOTAL} 页`;
 
   return (
     <StageFrame>
@@ -497,25 +578,8 @@ export default function BriefingBoard({ progress = 1 }: { progress?: number }) {
         boxShadow: '0 4px 12px rgba(0,0,0,0.32), 0 28px 72px rgba(0,0,0,0.42)',
       }}
     >
-      {/* window bar */}
-      <div
-        style={{
-          display: 'flex', alignItems: 'center', gap: 8,
-          padding: '12px 18px', borderBottom: `1px solid ${B.borderSoft}`,
-          background: 'rgba(0,0,0,0.22)',
-        }}
-      >
-        {['#E5484D', '#E8C35A', '#7BC47F'].map((c) => (
-          <span key={c} style={{ width: 10, height: 10, borderRadius: 5, background: c, opacity: 0.85 }} />
-        ))}
-        <span style={{ marginLeft: 10, display: 'inline-flex', alignItems: 'center', gap: 7 }}>
-          <DeckBuddyLogo variant="dark" size={11.5} />
-          <span className="briefing-title-cap" style={{ fontSize: 11, color: B.textMid, letterSpacing: '0.08em' }}>· 高管叙事工作台</span>
-        </span>
-        <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 10, color: B.textLow, letterSpacing: '0.08em', whiteSpace: 'nowrap' }}>
-          <Sparkles size={11} color={B.accent} /> {barStatus}
-        </span>
-      </div>
+      {/* window bar — shared chrome with the live stage (inert persona switch) */}
+      <BrixWindowBar />
 
       <div style={{ display: 'flex' }}>
         {/* step rail */}
@@ -716,6 +780,7 @@ export default function BriefingBoard({ progress = 1 }: { progress?: number }) {
           .briefing-outtitle { font-size: 12.5px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
           .briefing-srcchip { display: none !important; }
         }
+        ${BRIX_BAR_CSS}
       `}</style>
     </div>
     </StageFrame>

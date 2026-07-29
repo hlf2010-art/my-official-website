@@ -3,7 +3,7 @@ import {
 } from 'lucide-react';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import StageFrame from '../StageFrame';
-import { D, FONT, MONO, DSTEPS, BOARD } from './dramaData';
+import { D, FONT, MONO, DSTEPS, BOARD, SHOTS, DRX_BODY_H } from './dramaData';
 
 /* ---------- helpers ---------- */
 
@@ -172,6 +172,86 @@ function SceneCard({ index, p }: { index: number; p: number }) {
   );
 }
 
+/** Storyboard timeline — a code-drawn strip of the episode's 8 shots, widths
+    proportional to seconds, with a ruler and playhead. It is the poster's
+    flexible filler: flex-grows so the board body always totals DRX_BODY_H on
+    desktop, keeping the poster pixel-identical in size to the live stage. */
+function TimelineStrip({ p }: { p: number }) {
+  const enter = ease(seg(p, 0.62, 0.78));
+  const total = SHOTS.reduce((s, sh) => s + sh.secs, 0);
+  return (
+    <div
+      className="drama-timeline"
+      style={{
+        flex: '1 1 0', minHeight: 0,
+        background: D.bgCard, border: `1px solid ${D.borderSoft}`, borderRadius: 12,
+        padding: '12px 16px',
+        display: 'flex', flexDirection: 'column', gap: 10,
+        opacity: enter, transform: `translateY(${(1 - enter) * 20}px)`,
+        boxShadow: '0 1px 2px rgba(0,0,0,0.22), 0 6px 16px rgba(0,0,0,0.2)',
+      }}
+    >
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
+        <span style={{ fontSize: 9.5, color: D.info, letterSpacing: '0.1em', whiteSpace: 'nowrap' }}>分镜时间轴 · 主版本</span>
+        <span className="drama-timeline-cap" style={{ fontSize: 10, color: D.textMid, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+          {SHOTS.length} 个镜头 · 已批准 7 · S05 生成中
+        </span>
+        <span style={{ marginLeft: 'auto', fontSize: 10, color: D.textLow, fontFamily: MONO, whiteSpace: 'nowrap' }}>00:00 – 01:00</span>
+      </div>
+      {/* shot cells — width ∝ seconds */}
+      <div style={{ flex: '1 1 0', minHeight: 0, display: 'flex', gap: 6 }}>
+        {SHOTS.map((sh) => {
+          const still = STILL[sh.act];
+          const pending = sh.id === 'S05';
+          return (
+            <div
+              key={sh.id}
+              title={`${sh.id} · ${sh.title} · ${sh.secs}s`}
+              style={{
+                flex: `${sh.secs} 1 0`, minWidth: 0, position: 'relative', overflow: 'hidden',
+                borderRadius: 7, border: `1px solid ${pending ? 'rgba(232,180,90,0.45)' : D.borderSoft}`,
+                background: still.bg,
+              }}
+            >
+              <div style={{ position: 'absolute', inset: 0, background: `radial-gradient(85% 120% at 70% 10%, ${still.glow}, transparent 62%)` }} />
+              {/* light streak — same film-still language as the scene cards */}
+              <span
+                style={{
+                  position: 'absolute', left: '42%', top: -8, width: 1, height: '140%',
+                  background: `linear-gradient(180deg, transparent, ${still.glow}, transparent)`,
+                  transform: 'rotate(6deg)',
+                }}
+              />
+              <span style={{ position: 'absolute', left: 7, bottom: 6, fontSize: 9, color: 'rgba(255,255,255,0.66)', letterSpacing: '0.1em', fontFamily: MONO }}>
+                {sh.id}
+              </span>
+              <span style={{ position: 'absolute', right: 7, bottom: 6, fontSize: 9, color: pending ? D.warn : D.textLow, fontFamily: MONO }}>
+                {pending ? '●' : `${sh.secs}s`}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+      {/* ruler + playhead — playhead sits at the current render progress */}
+      <div style={{ position: 'relative', height: 12 }}>
+        {[0, 10, 20, 30, 40, 50, 60].map((t) => (
+          <span key={t} style={{ position: 'absolute', left: `${(t / total) * 100}%`, top: 0, width: 1, height: 5, background: D.borderSoft }}>
+            <span style={{ position: 'absolute', left: 3, top: 5, fontSize: 8, color: D.textLow, fontFamily: MONO }}>{t}s</span>
+          </span>
+        ))}
+        <span
+          style={{
+            position: 'absolute', left: '82%', top: -2, bottom: 0, width: 1.5,
+            background: D.accent, boxShadow: `0 0 8px ${D.accent}`,
+          }}
+        >
+          <span style={{ position: 'absolute', left: -3.5, top: -4, borderLeft: '4px solid transparent', borderRight: '4px solid transparent', borderTop: `5px solid ${D.accent}` }} />
+        </span>
+      </div>
+    </div>
+  );
+}
+
 /* ---------- board ---------- */
 
 export default function DramaBoard({ progress = 1 }: { progress?: number }) {
@@ -198,11 +278,14 @@ export default function DramaBoard({ progress = 1 }: { progress?: number }) {
           boxShadow: '0 4px 12px rgba(0,0,0,0.32), 0 28px 72px rgba(0,0,0,0.42)',
         }}
       >
-        {/* window bar */}
+        {/* window bar — pinned to 46px so it can never drift from the live
+            stage's bar height */}
         <div
           style={{
             display: 'flex', alignItems: 'center', gap: 8,
-            padding: '12px 18px', borderBottom: `1px solid ${D.borderSoft}`,
+            height: isMobile ? undefined : 46, boxSizing: 'border-box',
+            padding: isMobile ? '12px 18px' : '0 18px',
+            borderBottom: `1px solid ${D.borderSoft}`,
             background: 'rgba(0,0,0,0.22)',
           }}
         >
@@ -218,7 +301,10 @@ export default function DramaBoard({ progress = 1 }: { progress?: number }) {
           </span>
         </div>
 
-        <div style={{ display: 'flex' }}>
+        {/* body — desktop height pinned to DRX_BODY_H so the poster canvas
+            matches the live stage exactly; the timeline strip flex-absorbs
+            any slack below the scenes row */}
+        <div style={{ display: 'flex', height: isMobile ? undefined : DRX_BODY_H }}>
           {/* gate rail */}
           <div
             className="drama-rail"
@@ -383,6 +469,10 @@ export default function DramaBoard({ progress = 1 }: { progress?: number }) {
                 </span>
               </div>
             </div>
+
+            {/* storyboard timeline — fills the remaining body height so the
+                poster canvas totals bar 46 + DRX_BODY_H + border 2 */}
+            <TimelineStrip p={p} />
           </div>
         </div>
 
@@ -397,6 +487,10 @@ export default function DramaBoard({ progress = 1 }: { progress?: number }) {
             .drama-scenes { flex-direction: column; }
             .drama-tip { flex: none !important; }
             .drama-subline { display: none; }
+            /* phone canvases size the body by content, so the strip needs a
+               fixed height — its desktop flex-filler would collapse here */
+            .drama-timeline { flex: none !important; height: 150px; }
+            .drama-timeline-cap { display: none; }
           }
         `}</style>
       </div>

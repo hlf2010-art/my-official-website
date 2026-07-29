@@ -3,6 +3,7 @@ import {
   Sparkles, Check, MousePointer2, ChevronRight, FileText, X, SendHorizonal, Mic,
 } from 'lucide-react';
 import { useState } from 'react';
+import type { ReactNode } from 'react';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import StageFrame from '../StageFrame';
 import {
@@ -15,6 +16,93 @@ import { KoraMarkdown } from './KoraMarkdown';
 import HireNowLogo, { HireNowMark } from './HireNowLogo';
 
 /* ---------- helpers ---------- */
+
+/* Shared window-bar CSS — included by BOTH the poster board and the
+   interactive stage's style tags, so the chrome's responsive rules can never
+   diverge between the two. */
+export const KORA_BAR_CSS = `
+  /* reserve clearance for the detail page's floating collapse pill
+     (absolute, top:10 right:10, ~95px CN / ~135px EN) so the view
+     toggle is never covered — applies at every width above 520 */
+  .kora-viewtoggle { margin-right: 148px; }
+  @media (max-width: 767px) {
+    /* !important: the brand span's inline styles would otherwise keep
+       it visible, crowding the toggle under the collapse pill */
+    .kora-bar-brand { display: none !important; }
+  }
+  @media (max-width: 520px) {
+    /* two-row bar — the view toggle takes row 2 so row 1's right
+       side stays free for the floating collapse pill; margin-top
+       pushes row 2 below the pill's ~41px-tall float zone */
+    .kora-bar { flex-wrap: wrap; }
+    .kora-viewtoggle { flex: 1 1 100%; order: 2; margin-right: 0; margin-left: 0 !important; margin-top: 24px; }
+  }
+`;
+
+/** Shared window bar — the poster and the live stage render the exact same
+    chrome (lights, brand, view toggle), pinned to 45px on desktop so the
+    facade swap always lands at zero height delta. The poster passes no
+    onViewChange: the toggle renders inert, purely as chrome. */
+export function KoraWindowBar({
+  view = 'employer',
+  onViewChange,
+  brand,
+}: {
+  view?: 'employer' | 'seeker';
+  onViewChange?: (v: 'employer' | 'seeker') => void;
+  brand?: ReactNode;
+}) {
+  const isMobile = useIsMobile();
+  const inert = !onViewChange;
+  return (
+    <div
+      className="kora-bar"
+      style={{
+        display: 'flex', alignItems: 'center', gap: 8,
+        height: isMobile ? undefined : 45, boxSizing: 'border-box',
+        padding: isMobile ? '12px 18px' : '0 18px',
+        borderBottom: `1px solid ${K.border}`,
+        background: 'rgba(255,255,255,0.72)',
+      }}
+    >
+      {['#E5484D', '#E8C35A', '#7BC47F'].map((c) => (
+        <span key={c} style={{ width: 10, height: 10, borderRadius: 5, background: c, opacity: 0.85 }} />
+      ))}
+      {brand ?? (
+        <span className="kora-bar-brand" style={{ marginLeft: 10, fontSize: 11, color: K.textMid, letterSpacing: '0.08em' }}>
+          HireNow · Global Tech Hiring
+        </span>
+      )}
+      <div
+        className="kora-viewtoggle"
+        aria-hidden={inert || undefined}
+        style={{
+          marginLeft: 'auto', display: 'flex', gap: 2,
+          background: K.cardSoft, borderRadius: 10, padding: 2,
+          border: `1px solid ${K.border}`,
+          pointerEvents: inert ? 'none' : undefined,
+        }}
+      >
+        {(['employer', 'seeker'] as const).map((v) => (
+          <button
+            key={v}
+            onClick={onViewChange ? () => onViewChange(v) : undefined}
+            tabIndex={inert ? -1 : undefined}
+            style={{
+              fontSize: 10.5, fontFamily: FONT, fontWeight: view === v ? 600 : 400,
+              color: view === v ? '#fff' : K.textMid,
+              background: view === v ? K.indigo : 'transparent',
+              border: 'none', borderRadius: 8, padding: '4px 12px', cursor: inert ? 'default' : 'pointer',
+              transition: `color 0.25s ${EASE_EXPO}, background-color 0.25s ${EASE_EXPO}`, whiteSpace: 'nowrap',
+            }}
+          >
+            {v === 'employer' ? 'Employer' : 'Job Seeker'}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const seg = (p: number, a: number, b: number) => clamp01((p - a) / (b - a));
@@ -641,27 +729,19 @@ export default function KoraBoard({ progress = 1 }: { progress?: number }) {
         boxShadow: '0 30px 80px rgba(15,23,42,0.45)',
       }}
     >
-      {/* window bar */}
-      <div
-        style={{
-          display: 'flex', alignItems: 'center', gap: 8,
-          padding: '12px 18px', borderBottom: `1px solid ${K.border}`,
-          background: 'rgba(255,255,255,0.72)',
-        }}
-      >
-        {['#E5484D', '#E8C35A', '#7BC47F'].map((c) => (
-          <span key={c} style={{ width: 10, height: 10, borderRadius: 5, background: c, opacity: 0.85 }} />
-        ))}
-        <span style={{ marginLeft: 10, position: 'relative', fontSize: 11, color: K.textMid, letterSpacing: '0.08em' }}>
-          <span style={{ opacity: screenA, transition: 'opacity 0.3s' }}>HireNow · Employer Dashboard</span>
-          <span style={{ position: 'absolute', left: 0, top: 0, opacity: screenB, whiteSpace: 'nowrap', transition: 'opacity 0.3s' }}>
-            HireNow · Job Seeker Dashboard
+      {/* window bar — shared chrome with the live stage; the inert toggle
+          mirrors whichever scene the choreography is showing */}
+      <KoraWindowBar
+        view={screenB > 0.5 ? 'seeker' : 'employer'}
+        brand={
+          <span className="kora-bar-brand" style={{ marginLeft: 10, position: 'relative', fontSize: 11, color: K.textMid, letterSpacing: '0.08em' }}>
+            <span style={{ opacity: screenA, transition: 'opacity 0.3s' }}>HireNow · Employer Dashboard</span>
+            <span style={{ position: 'absolute', left: 0, top: 0, opacity: screenB, whiteSpace: 'nowrap', transition: 'opacity 0.3s' }}>
+              HireNow · Job Seeker Dashboard
+            </span>
           </span>
-        </span>
-        <span className="kora-live-badge" style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 10, color: K.textLow, letterSpacing: '0.08em' }}>
-          <Sparkles size={11} color={K.indigo} /> AI Matching · Live
-        </span>
-      </div>
+        }
+      />
 
       <div style={{ display: 'flex' }}>
         {/* sidebar */}
@@ -955,9 +1035,8 @@ export default function KoraBoard({ progress = 1 }: { progress?: number }) {
           .kora-radar-viz { width: 178px !important; height: 152px !important; }
           .kora-drawer { width: 78% !important; }
           .kora-track-time { display: none; }
-          /* the longer "Job Seeker Dashboard" title would collide with this badge */
-          .kora-live-badge { display: none !important; }
         }
+        ${KORA_BAR_CSS}
       `}</style>
     </div>
     </StageFrame>

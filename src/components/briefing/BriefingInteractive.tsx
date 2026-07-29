@@ -2,10 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Check, CheckCheck, Download, FileText, FileDown, Lock, Mic, RefreshCw, Sparkles, Table2,
 } from 'lucide-react';
-import { MiniSlide } from './BriefingBoard';
-import DeckBuddyLogo from './DeckBuddyLogo';
+import { MiniSlide, BrixWindowBar, BRIX_BAR_CSS } from './BriefingBoard';
 import StageFrame from '../StageFrame';
-import { B, FONT, DECISION, GEN_STEPS, HITL, PERSONAS, INTERACTIVE_OUTLINES } from './briefingData';
+import { B, FONT, DECISION, GEN_STEPS, HITL, PERSONAS, INTERACTIVE_OUTLINES, BRIX_BODY_H } from './briefingData';
 import type { Persona, BriefQuestion } from './briefingData';
 import { downloadPptx } from './makePptx';
 
@@ -307,45 +306,10 @@ export default function BriefingInteractive() {
         boxShadow: '0 4px 12px rgba(0,0,0,0.32), 0 28px 72px rgba(0,0,0,0.42)',
       }}
     >
-      {/* window bar + persona switch */}
-      <div
-        className="brix-bar"
-        style={{
-          display: 'flex', alignItems: 'center', gap: 8,
-          padding: '12px 18px', borderBottom: `1px solid ${B.borderSoft}`,
-          background: 'rgba(0,0,0,0.22)',
-        }}
-      >
-        {['#E5484D', '#E8C35A', '#7BC47F'].map((c) => (
-          <span key={c} style={{ width: 10, height: 10, borderRadius: 5, background: c, opacity: 0.85 }} />
-        ))}
-        <span className="brix-brand" style={{ marginLeft: 10, display: 'inline-flex', alignItems: 'center', gap: 7, whiteSpace: 'nowrap' }}>
-          <DeckBuddyLogo variant="dark" size={11.5} />
-          <span style={{ fontSize: 11, color: B.textMid, letterSpacing: '0.08em' }}>· 高管叙事工作台</span>
-        </span>
-        <div className="brix-persona-zone" style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span className="brix-persona-cap" style={{ fontSize: 9.5, color: B.textLow, letterSpacing: '0.1em', whiteSpace: 'nowrap' }}>你的角色</span>
-          <div style={{ display: 'flex', gap: 2, background: 'rgba(0,0,0,0.28)', borderRadius: 10, padding: 2, border: `1px solid ${B.borderSoft}` }}>
-            {PERSONAS.map((p) => (
-              <button
-                key={p.id}
-                onClick={() => switchPersona(p)}
-                style={{
-                  fontSize: 10.5, fontFamily: FONT, fontWeight: persona.id === p.id ? 600 : 400,
-                  color: persona.id === p.id ? '#FFFFFF' : B.textMid,
-                  background: persona.id === p.id ? B.green : 'transparent',
-                  border: 'none', borderRadius: 8, padding: '5px 12px', cursor: 'pointer',
-                  transition: `color 0.25s ${EASE_EXPO}, background-color 0.25s ${EASE_EXPO}`, whiteSpace: 'nowrap',
-                }}
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
+      {/* window bar + persona switch — shared chrome with the poster */}
+      <BrixWindowBar persona={persona} onSwitch={switchPersona} />
 
-      <div className="brix-split" style={{ display: 'flex', height: 620 }}>
+      <div className="brix-split" style={{ display: 'flex', height: BRIX_BODY_H }}>
         {/* ===== left: live workbench — the deck grows here ===== */}
         <div
           ref={wbScrollRef}
@@ -1113,10 +1077,7 @@ export default function BriefingInteractive() {
         /* no overscroll-behavior:contain — inner panes scroll while they can,
            then hand the gesture back to the page instead of trapping it */
         .brix-wb, .brix-agent-scroll { -webkit-overflow-scrolling: touch; }
-        /* reserve clearance for the detail page's floating collapse pill
-           (absolute, top:10 right:10, ~95px CN / ~135px EN) so the persona
-           switch is never covered — applies at every width above 520 */
-        .brix-persona-zone { margin-right: 148px; }
+        ${BRIX_BAR_CSS}
         @media (max-width: 767px) {
           .brix-split { flex-direction: column; height: auto !important; }
           .brix-agent {
@@ -1126,24 +1087,12 @@ export default function BriefingInteractive() {
           }
           .brix-agent-scroll { max-height: 46vh; }
           .brix-wb { order: 2; max-height: 58vh !important; }
-          .brix-persona-cap { display: none; }
           .brix-note { display: none; }
-        }
-        @media (max-width: 767px) {
-          /* !important: the brand span carries inline display:inline-flex,
-             which otherwise beats this rule and pushes the persona switch
-             clear out of the frame on narrow screens */
-          .brix-brand { display: none !important; }
         }
         @media (max-width: 520px) {
           .brix-options { flex-direction: column; }
           .brix-type-chip { display: none; }
           .brix-reason { padding-left: 0 !important; }
-          /* two-row bar — the persona switch takes row 2 so row 1's right
-             side stays free for the floating collapse pill; margin-top
-             pushes row 2 below the pill's ~41px-tall float zone */
-          .brix-bar { flex-wrap: wrap; }
-          .brix-persona-zone { flex: 1 1 100%; order: 2; margin-right: 0; margin-top: 24px; }
         }
       `}</style>
     </div>

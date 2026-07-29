@@ -30,6 +30,11 @@ export const K = {
 
 export const FONT = `'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif`;
 
+/* Stage body height — window bar (45) + this + board border (2) locks the
+   desktop canvas at 1120×667. Poster and live stage must both derive from
+   this constant so the facade swap lands at zero height delta. */
+export const KORA_BODY_H = 620;
+
 /* ---------- employer side ---------- */
 
 export const SEARCH_TEXT = 'Senior Frontend Engineer';

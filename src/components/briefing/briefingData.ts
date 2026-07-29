@@ -22,6 +22,11 @@ export const B = {
 
 export const FONT = `'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif`;
 
+/* Stage body height — window bar (45) + this + board border (2) locks the
+   desktop canvas at 1120×667. Poster and live stage must both derive from
+   this constant so the facade swap lands at zero height delta. */
+export const BRIX_BODY_H = 620;
+
 export const BSTEPS = ['素材溯源', '大纲生成', '人工确认', '导出交付'];
 
 /* Act 1 — scattered raw inputs. s* = scattered pose, t* = tidied pose (%/deg) */

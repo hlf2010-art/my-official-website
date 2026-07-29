@@ -25,6 +25,11 @@ export const D = {
 };
 
 export const FONT = `'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif`;
+
+/* Stage body height — window bar (46) + this + board border (2) locks the
+   desktop canvas at 1120×668. Poster and live stage must both derive from
+   this constant so the facade swap lands at zero height delta. */
+export const DRX_BODY_H = 620;
 export const MONO = `'SFMono-Regular', 'Menlo', 'Consolas', monospace`;
 
 export const DSTEPS = ['导演方案', '角色锁定', '分镜确认', '合成质检', '导出交付'];

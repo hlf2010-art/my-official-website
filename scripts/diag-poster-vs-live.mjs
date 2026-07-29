@@ -27,6 +27,12 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const children = [];
 process.on('exit', () => { for (const c of children.splice(0)) { try { spawnSync('taskkill', ['/F', '/T', '/PID', String(c.pid)], { stdio: 'ignore' }); } catch {} } });
 
+const failures = [];
+function check(label, cond) {
+  console.log(`  ${cond ? 'PASS' : 'FAIL'} — ${label}`);
+  if (!cond) failures.push(label);
+}
+
 const PROJECTS = [
   { id: 'manufacturing-copilot', tag: 'copilot' },
   { id: 'nora-hiring', tag: 'kora' },
@@ -123,6 +129,10 @@ async function main() {
         const a = after.poster.parts[k], b = after.live.parts[k];
         if (a !== b) console.log(`    part ${k}: poster ${a} → live ${b}`);
       }
+      /* hard gate: the facade swap must land at ZERO geometry delta */
+      check('poster/live canvas width identical', dw === 0);
+      check('poster/live canvas height identical (0 height delta)', dh === 0);
+      check('design canvas is 1120px wide', after.live.canvasW === 1120);
     }
     await shot(`diag-${p.tag}-live.png`);
 
@@ -130,5 +140,7 @@ async function main() {
     await sleep(1500);
   }
   ws.close();
+  if (failures.length) { console.error(`\nREGRESSION FAILED: ${failures.join('; ')}`); process.exit(1); }
+  console.log('\nall poster-vs-live geometry checks passed');
 }
 main().then(() => process.exit(0)).catch((e) => { console.error(e); process.exit(1); });

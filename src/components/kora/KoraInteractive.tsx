@@ -4,13 +4,13 @@ import {
   Search, Sparkles, Check, ChevronLeft, ChevronRight, X, SendHorizonal, Mic, Clock, Globe, Paperclip, Calendar, MapPin,
   LayoutGrid, List, GitCompare,
 } from 'lucide-react';
-import { RadarCard, UploadCard, TrackerRow, Avatar, MatchCard } from './KoraBoard';
+import { RadarCard, UploadCard, TrackerRow, Avatar, MatchCard, KoraWindowBar, KORA_BAR_CSS } from './KoraBoard';
 import { KoraMarkdown } from './KoraMarkdown';
 import HireNowLogo, { HireNowMark } from './HireNowLogo';
 import StageFrame from '../StageFrame';
 import {
   K, FONT, CANDIDATES, REPLACEMENT, BANNER, TRACKER, CHAT, MATCHES,
-  REJECT_REASONS, LEARNINGS, TOAST, SEARCH_TEXT,
+  REJECT_REASONS, LEARNINGS, TOAST, SEARCH_TEXT, KORA_BODY_H,
   baseModel, applyLearning, adjustedBreakdown, modelScore,
 } from './koraData';
 import type { Candidate, MatchModel } from './koraData';
@@ -744,48 +744,10 @@ export default function KoraInteractive() {
         boxShadow: SH.four,
       }}
     >
-      {/* window bar + view toggle */}
-      <div
-        className="kora-bar"
-        style={{
-          display: 'flex', alignItems: 'center', gap: 8,
-          padding: '12px 18px', borderBottom: `1px solid ${K.border}`,
-          background: 'rgba(255,255,255,0.72)',
-        }}
-      >
-        {['#E5484D', '#E8C35A', '#7BC47F'].map((c) => (
-          <span key={c} style={{ width: 10, height: 10, borderRadius: 5, background: c, opacity: 0.85 }} />
-        ))}
-        <span className="kora-bar-brand" style={{ marginLeft: 10, fontSize: 11, color: K.textMid, letterSpacing: '0.08em' }}>
-          HireNow · Global Tech Hiring
-        </span>
-        <div
-          className="kora-viewtoggle"
-          style={{
-            marginLeft: 'auto', display: 'flex', gap: 2,
-            background: K.cardSoft, borderRadius: 10, padding: 2,
-            border: `1px solid ${K.border}`,
-          }}
-        >
-          {(['employer', 'seeker'] as const).map((v) => (
-            <button
-              key={v}
-              onClick={() => { setView(v); setDrawer(null); }}
-              style={{
-                fontSize: 10.5, fontFamily: FONT, fontWeight: view === v ? 600 : 400,
-                color: view === v ? '#fff' : K.textMid,
-                background: view === v ? K.indigo : 'transparent',
-                border: 'none', borderRadius: 8, padding: '5px 12px', cursor: 'pointer',
-                transition: `color 0.25s ${EASE_EXPO}, background-color 0.25s ${EASE_EXPO}`, whiteSpace: 'nowrap',
-              }}
-            >
-              {v === 'employer' ? 'Employer' : 'Job Seeker'}
-            </button>
-          ))}
-        </div>
-      </div>
+      {/* window bar + view toggle — shared chrome with the poster */}
+      <KoraWindowBar view={view} onViewChange={(v) => { setView(v); setDrawer(null); }} />
 
-      <div className="kora-split" style={{ display: 'flex', height: 620 }}>
+      <div className="kora-split" style={{ display: 'flex', height: KORA_BODY_H }}>
         {/* ===== left: live workbench ===== */}
         <div
           className="kora-wb"
@@ -1654,22 +1616,7 @@ export default function KoraInteractive() {
         /* no overscroll-behavior:contain — inner panes scroll while they can,
            then hand the gesture back to the page instead of trapping it */
         .kora-wb-scroll, .kora-agent-scroll { -webkit-overflow-scrolling: touch; }
-        /* reserve clearance for the detail page's floating collapse pill
-           (absolute, top:10 right:10, ~95px CN / ~135px EN) so the view
-           toggle is never covered — applies at every width above 520 */
-        .kora-viewtoggle { margin-right: 148px; }
-        @media (max-width: 767px) {
-          /* !important: the brand span's inline styles would otherwise keep
-             it visible, crowding the toggle under the collapse pill */
-          .kora-bar-brand { display: none !important; }
-        }
-        @media (max-width: 520px) {
-          /* two-row bar — the view toggle takes row 2 so row 1's right
-             side stays free for the floating collapse pill; margin-top
-             pushes row 2 below the pill's ~41px-tall float zone */
-          .kora-bar { flex-wrap: wrap; }
-          .kora-viewtoggle { flex: 1 1 100%; order: 2; margin-right: 0; margin-left: 0 !important; margin-top: 24px; }
-        }
+        ${KORA_BAR_CSS}
         @media (max-width: 767px) {
           .kora-split { flex-direction: column; height: auto !important; }
           .kora-agent {

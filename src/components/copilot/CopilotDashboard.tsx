@@ -561,6 +561,40 @@ interface Props {
   progress?: number; // 0..1, showcase only
 }
 
+/* Single source of truth for the stage's vertical geometry: the window bar
+   (45) + this body height + the board border (2) lock the desktop canvas at
+   1120×667. Poster and live stage MUST reference this constant — never a
+   local literal — so the facade swap always lands at zero height delta. */
+const BODY_H = 620;
+
+/** Shared window bar — poster and live stage render the exact same chrome.
+    Height is pinned to 45px on desktop (auto on mobile where the bar may
+    wrap), so the two stages can never drift apart. */
+function CopilotWindowBar() {
+  const isMobile = useIsMobile();
+  return (
+    <div
+      style={{
+        display: 'flex', alignItems: 'center', gap: 8,
+        height: isMobile ? undefined : 45, boxSizing: 'border-box',
+        padding: isMobile ? '12px 18px' : '0 18px',
+        borderBottom: `1px solid ${C.borderSoft}`,
+        background: 'rgba(0,0,0,0.22)',
+      }}
+    >
+      {['#E5484D', '#E8C35A', '#2FD4A7'].map((c) => (
+        <span key={c} style={{ width: 10, height: 10, borderRadius: 5, background: c, opacity: 0.85 }} />
+      ))}
+      <span className="copilot-brand" style={{ marginLeft: 10, fontSize: 11, color: C.textMid, letterSpacing: '0.08em' }}>
+        成型智能調參 AI Copilot<span className="copilot-brand-cap"> · 量產調參工作台</span>
+      </span>
+      <span className="copilot-systime-board copilot-systime" style={{ marginLeft: 'auto', fontSize: 10, color: C.textLow, letterSpacing: '0.08em' }}>
+        系統時間：2023-12-22, 15:22
+      </span>
+    </div>
+  );
+}
+
 export default function CopilotDashboard({ mode, progress = 1 }: Props) {
   const interactive = mode === 'interactive';
   const isMobile = useIsMobile();
@@ -838,24 +872,10 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
         boxShadow: '0 4px 12px rgba(0,0,0,0.32), 0 28px 72px rgba(0,0,0,0.42)',
       }}
     >
-      {/* window bar */}
-      <div style={{
-        display: 'flex', alignItems: 'center', gap: 8,
-        padding: '12px 18px', borderBottom: `1px solid ${C.borderSoft}`,
-        background: 'rgba(0,0,0,0.22)',
-      }}>
-        {['#E5484D', '#E8C35A', '#2FD4A7'].map((c) => (
-          <span key={c} style={{ width: 10, height: 10, borderRadius: 5, background: c, opacity: 0.85 }} />
-        ))}
-        <span className="copilot-brand" style={{ marginLeft: 10, fontSize: 11, color: C.textMid, letterSpacing: '0.08em' }}>
-          成型智能調參 AI Copilot<span className="copilot-brand-cap"> · 量產調參工作台</span>
-        </span>
-        <span className="copilot-systime-board" style={{ marginLeft: 'auto', fontSize: 10, color: C.textLow, letterSpacing: '0.08em' }}>
-          系統時間：2023-12-22, 15:22
-        </span>
-      </div>
+      {/* window bar — shared chrome with the live stage */}
+      <CopilotWindowBar />
 
-      <div className="copilot-body" style={{ display: 'flex', minHeight: 460, height: isMobile ? undefined : 620 }}>
+      <div className="copilot-body" style={{ display: 'flex', minHeight: 460, height: isMobile ? undefined : BODY_H }}>
         {/* stepper rail */}
         <div
           className="copilot-rail"
@@ -1170,24 +1190,10 @@ function InteractiveCopilot({
         boxShadow: '0 4px 12px rgba(0,0,0,0.32), 0 28px 72px rgba(0,0,0,0.42)',
       }}
     >
-      {/* window bar */}
-      <div style={{
-        display: 'flex', alignItems: 'center', gap: 8,
-        padding: '12px 18px', borderBottom: `1px solid ${C.borderSoft}`,
-        background: 'rgba(0,0,0,0.22)',
-      }}>
-        {['#E5484D', '#E8C35A', '#2FD4A7'].map((c) => (
-          <span key={c} style={{ width: 10, height: 10, borderRadius: 5, background: c, opacity: 0.85 }} />
-        ))}
-        <span className="copilot-brand" style={{ marginLeft: 10, fontSize: 11, color: C.textMid, letterSpacing: '0.08em' }}>
-          成型智能調參 AI Copilot<span className="copilot-brand-cap"> · 量產調參工作台</span>
-        </span>
-        <span className="copilot-systime" style={{ marginLeft: 'auto', fontSize: 10, color: C.textLow, letterSpacing: '0.08em' }}>
-          系統時間：2023-12-22, 15:22
-        </span>
-      </div>
+      {/* window bar — shared chrome with the poster */}
+      <CopilotWindowBar />
 
-      <div className="copilot-split" style={{ display: 'flex', height: 620 }}>
+      <div className="copilot-split" style={{ display: 'flex', height: BODY_H }}>
         {/* ===== left: live workbench ===== */}
         <div
           className="copilot-wb"
