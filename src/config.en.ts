@@ -499,7 +499,6 @@ export const galleryConfig: GalleryConfig = {
         { label: "Duration", value: "MVP loop complete, iterating" },
         { label: "Outcome", value: "One sentence to a playable short drama" },
       ],
-      link: { label: "Open source · GitHub", href: "https://github.com/hualinfeng2023/ai-short-drama" },
       sections: [
         {
           label: "Background",

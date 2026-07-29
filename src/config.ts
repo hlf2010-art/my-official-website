@@ -697,7 +697,6 @@ export const galleryConfig: GalleryConfig = {
         { label: "周期", value: "MVP 已闭环，持续迭代" },
         { label: "成果", value: "从一句话到可播放短剧的完整闭环" },
       ],
-      link: { label: "开源代码 · GitHub", href: "https://github.com/hualinfeng2023/ai-short-drama" },
       sections: [
         {
           label: "项目背景",
