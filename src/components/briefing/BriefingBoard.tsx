@@ -564,7 +564,7 @@ export default function BriefingBoard({ progress = 1 }: { progress?: number }) {
   const stepIdx = p < 0.54 ? 0 : p < 0.62 ? 1 : 2;
 
   return (
-    <StageFrame>
+    <StageFrame fullWidth>
     <div
       style={{
         fontFamily: FONT,

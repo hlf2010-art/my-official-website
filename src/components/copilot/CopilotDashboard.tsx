@@ -837,7 +837,7 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
      live workbench on the left, agent conversation on the right */
   if (interactive) {
     return (
-      <StageFrame>
+      <StageFrame fullWidth>
       <InteractiveCopilot
         msgs={msgs}
         thinkStep={thinkStep}
@@ -856,7 +856,7 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
   }
 
   return (
-    <StageFrame>
+    <StageFrame fullWidth>
     <div
       ref={boardRef}
       style={{

@@ -731,7 +731,7 @@ export default function KoraInteractive() {
           : `${shownCandidates.length} candidates ranked · awaiting your review`;
 
   return (
-    <StageFrame>
+    <StageFrame fullWidth>
     <div
       style={{
         position: 'relative',

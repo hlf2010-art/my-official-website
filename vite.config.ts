@@ -26,7 +26,7 @@ function devChatProxy(apiKey: string | undefined) {
           const chunks: Buffer[] = []
           for await (const c of req) chunks.push(c as Buffer)
           const body = JSON.parse(Buffer.concat(chunks).toString('utf8'))
-          // @ts-ignore plain-JS module, no type declarations
+          // @ts-expect-error plain-JS module, no type declarations
           const mod = await import('./edge-functions/api/chat.js')
           const { lang, messages } = mod.parseChatBody(body)
           if (messages.length === 0) {
@@ -53,7 +53,7 @@ function devChatProxy(apiKey: string | undefined) {
             'X-Accel-Buffering': 'no',
           })
           await mod.streamRelay(upstream, { write: (s: string) => res.write(s), end: () => res.end() })
-        } catch (e) {
+        } catch {
           if (!res.headersSent) res.statusCode = 500
           res.end(JSON.stringify({ error: 'dev_proxy_error' }))
         }
@@ -66,8 +66,8 @@ function devChatProxy(apiKey: string | undefined) {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   return {
-    base: './',
-    plugins: [inspectAttr(), react(), devChatProxy(env.DEEPSEEK_API_KEY)],
+    base: '/',
+    plugins: [mode === 'development' ? inspectAttr() : null, react(), devChatProxy(env.DEEPSEEK_API_KEY)].filter(Boolean),
     resolve: {
       alias: {
         "@": path.resolve(__dirname, "./src"),

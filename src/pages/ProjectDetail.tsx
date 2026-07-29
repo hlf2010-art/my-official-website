@@ -61,6 +61,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
           : project.id === 'ai-short-drama'
             ? { label: projectDetailConfig.dramaDemoLabel, node: <DramaInteractive />, poster: <DramaBoard progress={1} /> }
             : null;
+  const hasDemo = demo !== null;
 
   /* Chapter anchors for the quick nav: hero → live demo (when staged) →
    * each section → design decisions → the next-case coda. */
@@ -99,16 +100,21 @@ export default function ProjectDetail({ project, onBack }: Props) {
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > 80);
-      /* Hero poster drifts slightly slower than the page — quiet parallax,
-         paused while the frame is a live demo */
-      if (!reducedMotion && !demoActive && heroImgRef.current) {
+      /* Only ordinary case covers use parallax. Demo facades are product UI,
+         so they remain spatially fixed and readable while the page scrolls. */
+      if (hasDemo || reducedMotion || demoActive) {
+        if (heroImgRef.current) heroImgRef.current.style.transform = '';
+        return;
+      }
+      if (heroImgRef.current) {
         const y = Math.min(window.scrollY * 0.1, 140);
         heroImgRef.current.style.transform = `translate3d(0, ${y}px, 0)`;
       }
     };
+    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, [reducedMotion, demoActive]);
+  }, [hasDemo, reducedMotion, demoActive]);
 
   const openNext = () => {
     window.dispatchEvent(new CustomEvent('linfeng-open-project', { detail: nextProject.id }));
@@ -332,6 +338,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
               ...rise(0.42),
               gridColumn: isMobile ? 'auto' : '1 / 13',
               marginTop: isMobile ? '5vh' : '6vh',
+              width: '100%',
               /* let the grid track clamp the demo — nowrap rows inside the
                  alert list must not blow the track out past the viewport */
               minWidth: 0,
@@ -342,9 +349,15 @@ export default function ProjectDetail({ project, onBack }: Props) {
               ref={facadeRef}
               style={{
                 position: 'relative',
-                /* always clip: the poster's scroll parallax shifts it up to
-                   140px down inside the frame — without clipping it spills
-                   over the placard meta below */
+                /* Demo UI is deliberately narrower than the reading column on
+                   desktop; ordinary case covers keep their full-width frame. */
+                maxWidth: hasDemo && !isMobile ? 1040 : undefined,
+                marginInline: hasDemo && !isMobile ? 'auto' : undefined,
+                /* The invitation overlay belongs to the same 18px stage as
+                   the mounted demo, so the facade cannot square off its UI. */
+                borderRadius: hasDemo ? 18 : undefined,
+                /* Clip normal-cover parallax so it cannot spill onto the
+                   placard meta below; demo facades stay transform-free. */
                 overflow: 'hidden',
                 height: frameHeight,
                 transition: reducedMotion ? 'none' : 'height 0.55s cubic-bezier(0.22, 1, 0.36, 1)',
@@ -381,7 +394,10 @@ export default function ProjectDetail({ project, onBack }: Props) {
                   style={{
                     position: 'absolute', inset: 0,
                     display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14,
-                    background: 'linear-gradient(180deg, rgba(28,28,28,0.04), rgba(28,28,28,0.44))',
+                    /* Preserve the dashboard read at the top while placing a
+                       dark legibility field beneath the CTA and its guidance. */
+                    background:
+                      'linear-gradient(180deg, rgba(4,7,12,0.04) 12%, rgba(4,7,12,0.60) 48%, rgba(4,7,12,0.78) 70%, rgba(4,7,12,0.94) 100%)',
                   }}
                 >
                   <button
