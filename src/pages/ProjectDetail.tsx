@@ -583,7 +583,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
               </div>
               <div style={{ gridColumn: isMobile ? 'auto' : '4 / 10' }}>
                 {section.statement && (
-                  <div style={{ display: 'flex', gap: 14, maxWidth: '58ch' }}>
+                  <div style={{ display: 'flex', gap: 14 }}>
                     <div
                       aria-hidden="true"
                       style={{
@@ -597,6 +597,8 @@ export default function ProjectDetail({ project, onBack }: Props) {
                     <p
                       className="font-sans-body"
                       style={{
+                        flex: '1 1 0',
+                        minWidth: 0,
                         fontSize: 17.5,
                         lineHeight: 1.85,
                         fontWeight: 400,
@@ -635,7 +637,6 @@ export default function ProjectDetail({ project, onBack }: Props) {
                       fontWeight: 300,
                       color: 'rgba(255,255,255,0.84)',
                       margin: idx === 0 ? 0 : '1.6em 0 0',
-                      maxWidth: '62ch',
                       textShadow,
                     }}
                   >
