@@ -5,7 +5,7 @@ import { fileURLToPath } from 'url';
 import { existsSync } from 'fs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const BASE = 'http://localhost:7100/';
+const BASE = process.env.MEASURE_BASE || 'http://localhost:7100/';
 const CDP = 'http://127.0.0.1:9340';
 const PID = process.argv[2] || 'ai-short-drama';
 
