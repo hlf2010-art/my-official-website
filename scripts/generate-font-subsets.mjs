@@ -1,0 +1,64 @@
+import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const execFileAsync = promisify(execFile);
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const sourceRoot = path.join(root, 'src');
+const outputRoot = path.join(root, 'public', 'fonts');
+const tempRoot = await mkdtemp(path.join(os.tmpdir(), 'hualinfeng-fonts-'));
+
+async function filesIn(directory) {
+  const entries = await readdir(directory, { withFileTypes: true });
+  const nested = await Promise.all(entries.map(async (entry) => {
+    const candidate = path.join(directory, entry.name);
+    if (entry.isDirectory()) return filesIn(candidate);
+    return /\.(?:ts|tsx|json|css)$/.test(entry.name) ? [candidate] : [];
+  }));
+  return nested.flat();
+}
+
+try {
+  await mkdir(outputRoot, { recursive: true });
+  const sourceFiles = [...await filesIn(sourceRoot), path.join(root, 'index.html')];
+  const copy = (await Promise.all(sourceFiles.map((file) => readFile(file, 'utf8')))).join('\n');
+  const characters = [...new Set(Array.from(copy).filter((character) => character.codePointAt(0) > 0x7f))].sort().join('');
+  const charsetFile = path.join(tempRoot, 'characters.txt');
+  await writeFile(charsetFile, characters);
+
+  await execFileAsync('pyftsubset', [
+    path.join(root, 'node_modules/@fontsource/noto-sans-sc/files/noto-sans-sc-chinese-simplified-400-normal.woff2'),
+    `--output-file=${path.join(outputRoot, 'noto-sans-sc-subset.woff2')}`,
+    '--flavor=woff2',
+    `--text-file=${charsetFile}`,
+    '--unicodes=U+0020-007E',
+  ]);
+  await execFileAsync('pyftsubset', [
+    path.join(root, 'node_modules/@fontsource/noto-serif-sc/files/noto-serif-sc-chinese-simplified-300-normal.woff2'),
+    `--output-file=${path.join(outputRoot, 'noto-serif-sc-subset.woff2')}`,
+    '--flavor=woff2',
+    `--text-file=${charsetFile}`,
+    '--unicodes=U+0020-007E',
+  ]);
+
+  const latinFaces = [
+    ['inter/files/inter-latin-300-normal.woff2', 'inter-300.woff2'],
+    ['inter/files/inter-latin-400-normal.woff2', 'inter-400.woff2'],
+    ['inter/files/inter-latin-500-normal.woff2', 'inter-500.woff2'],
+    ['inter/files/inter-latin-700-normal.woff2', 'inter-700.woff2'],
+    ['cormorant-garamond/files/cormorant-garamond-latin-300-normal.woff2', 'cormorant-garamond-300.woff2'],
+    ['cormorant-garamond/files/cormorant-garamond-latin-300-italic.woff2', 'cormorant-garamond-300-italic.woff2'],
+    ['cormorant-garamond/files/cormorant-garamond-latin-400-normal.woff2', 'cormorant-garamond-400.woff2'],
+    ['cormorant-garamond/files/cormorant-garamond-latin-400-italic.woff2', 'cormorant-garamond-400-italic.woff2'],
+  ];
+  await Promise.all(latinFaces.map(([source, destination]) => cp(
+    path.join(root, 'node_modules/@fontsource', source),
+    path.join(outputRoot, destination),
+  )));
+  console.log(`Generated ${characters.length} Chinese and punctuation glyphs in ${outputRoot}.`);
+} finally {
+  await rm(tempRoot, { recursive: true, force: true });
+}

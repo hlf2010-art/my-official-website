@@ -355,9 +355,11 @@ function App() {
     <div style={{ position: 'relative' }}>
       <RouteMeta route={route} />
       <Loader onReveal={() => setRevealed(true)} />
-      <Suspense fallback={null}>
-        <FluidBackground isActive={fluidActive} />
-      </Suspense>
+      {revealed && (
+        <Suspense fallback={null}>
+          <FluidBackground isActive={fluidActive} />
+        </Suspense>
+      )}
       {/* Readability scrim — the "mask" over the current. Sits above the WebGL
        * canvas (both zIndex 0, painted later) and below every content layer,
        * so type stays legible where silk lanes bunch bright. Deepest at
