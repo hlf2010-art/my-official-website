@@ -2,172 +2,46 @@
   {
     "file": "briefing-agent-0-shuffle.png",
     "rect": {
-      "x": 1039.5,
-      "y": 297.234375,
-      "width": 330.5,
-      "height": 257.84375
+      "x": 386.5,
+      "y": 276.578125,
+      "width": 657,
+      "height": 482.84375
     }
   },
   {
     "file": "briefing-agent-1-carousel.png",
     "rect": {
-      "x": 1039.5,
-      "y": 296.578125,
-      "width": 330.5,
-      "height": 257.84375
+      "x": 386.5,
+      "y": 276.5,
+      "width": 657,
+      "height": 482.84375
     }
   },
   {
     "file": "briefing-agent-2-tiers.png",
     "rect": {
-      "x": 1039.5,
-      "y": 296.921875,
-      "width": 330.5,
-      "height": 257.84375
+      "x": 386.5,
+      "y": 277.421875,
+      "width": 657,
+      "height": 482.84375
     }
   },
   {
     "file": "briefing-agent-3-pipeline.png",
     "rect": {
-      "x": 1039.5,
-      "y": 297.171875,
-      "width": 330.5,
-      "height": 257.84375
+      "x": 386.5,
+      "y": 277.125,
+      "width": 657,
+      "height": 482.84375
     }
   },
   {
     "file": "briefing-agent-4-align.png",
     "rect": {
-      "x": 1039.5,
-      "y": 297,
-      "width": 330.5,
-      "height": 257.84375
-    }
-  },
-  {
-    "file": "ux-metrics-0-discord.png",
-    "rect": {
-      "x": 1039.5,
-      "y": 297.140625,
-      "width": 330.5,
-      "height": 257.84375
-    }
-  },
-  {
-    "file": "ux-metrics-1-timeline.png",
-    "rect": {
       "x": 386.5,
-      "y": 297.296875,
-      "width": 983.5,
-      "height": 693.1875
-    }
-  },
-  {
-    "file": "ux-metrics-2-quadrants.png",
-    "rect": {
-      "x": 386.5,
-      "y": 297.15625,
-      "width": 983.5,
-      "height": 693.1875
-    }
-  },
-  {
-    "file": "ux-metrics-3-cascade.png",
-    "rect": {
-      "x": 386.5,
-      "y": 296.8125,
-      "width": 983.5,
-      "height": 693.1875
-    }
-  },
-  {
-    "file": "ux-metrics-4-dashhonest.png",
-    "rect": {
-      "x": 386.5,
-      "y": 297.203125,
-      "width": 983.5,
-      "height": 693.1875
-    }
-  },
-  {
-    "file": "dg-portal-0-swarm.png",
-    "rect": {
-      "x": 386.5,
-      "y": 297.484375,
-      "width": 983.5,
-      "height": 693.1875
-    }
-  },
-  {
-    "file": "dg-portal-1-paths.png",
-    "rect": {
-      "x": 386.5,
-      "y": 296.546875,
-      "width": 983.5,
-      "height": 693.1875
-    }
-  },
-  {
-    "file": "dg-portal-2-halve.png",
-    "rect": {
-      "x": 386.5,
-      "y": 296.609375,
-      "width": 983.5,
-      "height": 693.1875
-    }
-  },
-  {
-    "file": "icustomer-0-desktophone.png",
-    "rect": {
-      "x": 386.5,
-      "y": 296.828125,
-      "width": 983.5,
-      "height": 693.1875
-    }
-  },
-  {
-    "file": "icustomer-1-dayjourney.png",
-    "rect": {
-      "x": 386.5,
-      "y": 296.890625,
-      "width": 983.5,
-      "height": 693.1875
-    }
-  },
-  {
-    "file": "icustomer-2-intophone.png",
-    "rect": {
-      "x": 386.5,
-      "y": 296.75,
-      "width": 983.5,
-      "height": 693.1875
-    }
-  },
-  {
-    "file": "bk-ostore-0-maze.png",
-    "rect": {
-      "x": 386.5,
-      "y": 296.53125,
-      "width": 983.5,
-      "height": 693.1875
-    }
-  },
-  {
-    "file": "bk-ostore-1-lanes.png",
-    "rect": {
-      "x": 386.5,
-      "y": 277.125,
-      "width": 983.5,
-      "height": 692.515625
-    }
-  },
-  {
-    "file": "bk-ostore-2-reconnect.png",
-    "rect": {
-      "x": 386.5,
-      "y": 277.3125,
-      "width": 983.5,
-      "height": 692.515625
+      "y": 277.40625,
+      "width": 657,
+      "height": 482.84375
     }
   }
 ]
