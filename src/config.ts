@@ -118,6 +118,7 @@ export interface ExperienceConfig {
 export interface FooterEntry {
   text: string
   href?: string
+  icon?: 'wechat'
 }
 
 export interface FooterColumn {
@@ -970,7 +971,7 @@ export const footerConfig: FooterConfig = {
           text: "hualinfeng2020@gmail.com",
           href: "mailto:hualinfeng2020@gmail.com",
         },
-        { text: "微信：bananash1208", href: "" },
+        { text: "bananash1208", href: "", icon: "wechat" },
         { text: "+86 180 5196 0860", href: "tel:+8618051960860" },
       ],
     },
