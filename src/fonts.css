@@ -65,11 +65,19 @@
   font-display: swap;
 }
 
-/* The type hierarchy remains intact through browser weight synthesis while
-   the CJK character set only travels over the network once per family. */
 @font-face {
   font-family: 'Noto Sans SC';
-  src: url('/fonts/noto-sans-sc-subset.woff2') format('woff2');
+  src: url('/fonts/noto-sans-sc-300.woff2') format('woff2');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Full Chinese glyph coverage avoids mixing synthesized and fallback glyphs
+   in user-facing copy such as the AI chat greeting. */
+@font-face {
+  font-family: 'Noto Sans SC';
+  src: url('/fonts/noto-sans-sc-400.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;

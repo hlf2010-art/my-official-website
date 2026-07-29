@@ -7,6 +7,7 @@ import { useDialogFocus } from '../hooks/useDialogFocus';
 import { Markdown } from '../lib/markdown';
 import { OPEN_EVENT, SCROLL_SECTION_EVENT, openProjectById } from '../lib/chatEvents';
 import WeChatIcon from './icons/WeChatIcon';
+import { publicAsset } from '../lib/publicAsset';
 
 type ChatAction =
   | { type: 'navigate'; target: string }
@@ -84,7 +85,7 @@ function CaseCard({ id }: { id: string }) {
       }}
     >
       <img
-        src={p.image}
+        src={publicAsset(p.image)}
         alt={p.title}
         style={{
           width: 52,
@@ -640,7 +641,7 @@ export default function ChatWidget() {
                   style={{
                     fontSize: '14px',
                     lineHeight: 1.9,
-                    fontWeight: 300,
+                    fontWeight: 400,
                     color: 'rgba(242,237,228,0.85)',
                   }}
                 >
@@ -664,7 +665,7 @@ export default function ChatWidget() {
                         padding: '10px 14px',
                         color: 'rgba(242,237,228,0.8)',
                         fontSize: '13px',
-                        fontWeight: 300,
+                        fontWeight: 400,
                         letterSpacing: '0.03em',
                         cursor: 'pointer',
                         transition: 'border-color 0.3s cubic-bezier(0.22,1,0.36,1), background-color 0.3s cubic-bezier(0.22,1,0.36,1), color 0.3s cubic-bezier(0.22,1,0.36,1)',
@@ -697,7 +698,7 @@ export default function ChatWidget() {
                         padding: '10px 14px',
                         fontSize: '13.5px',
                         lineHeight: 1.8,
-                        fontWeight: 300,
+                        fontWeight: 400,
                         color: '#F2EDE4',
                         whiteSpace: 'pre-wrap',
                       }}
@@ -736,7 +737,7 @@ export default function ChatWidget() {
                           style={{
                             fontSize: '14px',
                             lineHeight: 1.9,
-                            fontWeight: 300,
+                            fontWeight: 400,
                             color: 'rgba(242,237,228,0.85)',
                             display: 'flex',
                             flexDirection: 'column',
@@ -927,7 +928,7 @@ export default function ChatWidget() {
                       margin: '8px 0 14px',
                       fontSize: '12.5px',
                       lineHeight: 1.8,
-                      fontWeight: 300,
+                      fontWeight: 400,
                       color: 'rgba(242,237,228,0.55)',
                     }}
                   >
@@ -1011,7 +1012,7 @@ export default function ChatWidget() {
                     outline: 'none',
                     color: '#F2EDE4',
                     fontSize: '13.5px',
-                    fontWeight: 300,
+                    fontWeight: 400,
                     letterSpacing: '0.02em',
                   }}
                 />

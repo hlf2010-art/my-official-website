@@ -21,9 +21,11 @@ export default function ShowcaseInterlude() {
   const isMobile = useIsMobile();
   const reduced = usePrefersReducedMotion();
   const trackRef = useRef<HTMLDivElement>(null);
+  const copyRef = useRef<HTMLDivElement>(null);
   const targetRef = useRef(0);
   const smoothRef = useRef(0);
   const [progress, setProgress] = useState(0);
+  const [entered, setEntered] = useState(reduced);
 
   useLayoutEffect(() => {
     const el = trackRef.current;
@@ -56,10 +58,31 @@ export default function ShowcaseInterlude() {
     };
   }, [reduced]);
 
+  /* The 100vh sticky stage starts intersecting long before its centered copy
+     is visible. Observe the copy through a narrow middle-of-viewport band so
+     the character entrance begins where the reader can actually see it. Keep
+     observing after exit so returning to the coda replays the entrance. */
+  useEffect(() => {
+    if (reduced) return;
+    const copy = copyRef.current;
+    if (!copy) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        requestAnimationFrame(() => setEntered(entry.isIntersecting));
+      },
+      { threshold: 0, rootMargin: '-42% 0px -42% 0px' }
+    );
+    observer.observe(copy);
+    return () => observer.disconnect();
+  }, [reduced]);
+
   const p = progress;
-  const fadeIn = ease(seg(p, 0.08, 0.38));
+  const textEntered = entered || reduced;
+  const fadeIn = ease(seg(p, 0, 0.3));
   const fadeOut = seg(p, 0.66, 0.94);
-  const op = fadeIn * (1 - fadeOut);
+  /* The interlude must have a visible first frame. It still settles into
+     full opacity as the reader enters, but never opens as an empty screen. */
+  const op = Math.max(0.48, (0.48 + fadeIn * 0.52) * (1 - fadeOut));
   const drift = (1 - fadeIn) * 34 - fadeOut * 34;
   const hold = seg(p, 0.38, 0.66); // slow inhale during the hold
   const textShadow = '0 2px 24px rgba(0,0,0,0.45)';
@@ -95,6 +118,8 @@ export default function ShowcaseInterlude() {
           {interludeConfig.kicker}
         </div>
         <div
+          ref={copyRef}
+          data-interlude-copy
           className="font-serif-display"
           style={{
             fontSize: isMobile ? 'clamp(34px, 8.5vw, 54px)' : 'clamp(44px, 6vw, 88px)',
@@ -106,8 +131,29 @@ export default function ShowcaseInterlude() {
             textShadow,
           }}
         >
-          <span style={{ color: 'rgba(255,255,255,0.72)' }}>{interludeConfig.lineA}</span>
-          <span style={{ color: '#FFFFFF' }}>{interludeConfig.lineB}</span>
+          {[interludeConfig.lineA, interludeConfig.lineB].map((line, lineIndex) => (
+            <span key={lineIndex} style={{ color: lineIndex === 0 ? 'rgba(255,255,255,0.72)' : '#FFFFFF' }}>
+              {Array.from(line).map((character, characterIndex) => {
+                const delay = lineIndex * 180 + characterIndex * 46;
+                return (
+                  <span
+                    key={`${lineIndex}-${characterIndex}`}
+                    style={{
+                      display: 'inline-block',
+                      whiteSpace: 'pre',
+                      opacity: textEntered ? 1 : 0,
+                      transform: textEntered ? 'translateY(0)' : 'translateY(0.48em)',
+                      transition: reduced
+                        ? 'none'
+                        : `opacity 520ms cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms, transform 760ms cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms`,
+                    }}
+                  >
+                    {character}
+                  </span>
+                );
+              })}
+            </span>
+          ))}
         </div>
 
         {/* thin breathing rule — carries the three product accents */}

@@ -187,6 +187,20 @@ export default function PathConvergence() {
                     >
                       {s.discipline}
                     </span>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginTop: 7 }}>
+                    <div
+                      className="font-sans-body"
+                      style={{
+                        fontSize: 11.5,
+                        letterSpacing: '0.12em',
+                        color: 'rgba(242,237,228,0.52)',
+                        textTransform: 'uppercase',
+                        textShadow,
+                      }}
+                    >
+                      {s.org}
+                    </div>
                     {last && (
                       <span
                         className="font-sans-body"
@@ -204,19 +218,6 @@ export default function PathConvergence() {
                         {pathConfig.nowLabel}
                       </span>
                     )}
-                  </div>
-                  <div
-                    className="font-sans-body"
-                    style={{
-                      fontSize: 11.5,
-                      letterSpacing: '0.12em',
-                      color: 'rgba(242,237,228,0.52)',
-                      marginTop: 7,
-                      textTransform: 'uppercase',
-                      textShadow,
-                    }}
-                  >
-                    {s.org}
                   </div>
                   {isMobile && (
                     <div

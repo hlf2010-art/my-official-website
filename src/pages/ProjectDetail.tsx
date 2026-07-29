@@ -10,6 +10,7 @@ import CaseFigure from '../components/figures/CaseFigures';
 import FigPlate from '../components/figures/FigPlate';
 import ChapterNav from '../components/ChapterNav';
 import type { Chapter } from '../components/ChapterNav';
+import { publicAsset } from '../lib/publicAsset';
 
 interface Props {
   project: ProjectData;
@@ -25,6 +26,7 @@ const BriefingInteractive = lazy(() => import('../components/briefing/BriefingIn
 const BriefingBoard = lazy(() => import('../components/briefing/BriefingBoard'));
 const DramaInteractive = lazy(() => import('../components/drama/DramaInteractive'));
 const DramaBoard = lazy(() => import('../components/drama/DramaBoard'));
+const IcustomerInteractive = lazy(() => import('../components/icustomer/IcustomerInteractive'));
 
 /* Staggered entrance helper — inline custom property consumed by .pd-rise */
 const rise = (d: number) => ({ '--d': `${d}s` }) as CSSProperties;
@@ -54,6 +56,11 @@ export default function ProjectDetail({ project, onBack }: Props) {
   /* This case's catalog number — the same CASE.NN carried by the works
      index and the gallery archive, closing the cross-reference loop */
   const caseNo = String(currentIdx + 1).padStart(2, '0');
+  /* The drama workbench is intentionally inset within its wide case frame.
+     Keep the invitation facade on that exact stage width so activating the
+     demo never makes the product surface appear to narrow. */
+  const dramaDemoInset = project.id === 'ai-short-drama' && !isMobile;
+  const iCustomerDemo = project.id === 'icustomer';
 
   /* The live demo a case can stage — at most one per project. The poster is
      the demo's own presentational board (its real UI as a still frame), so
@@ -66,7 +73,9 @@ export default function ProjectDetail({ project, onBack }: Props) {
         : project.id === 'briefing-agent'
           ? { label: projectDetailConfig.briefingDemoLabel, node: <Suspense fallback={null}><BriefingInteractive /></Suspense>, poster: <Suspense fallback={null}><BriefingBoard progress={1} /></Suspense> }
           : project.id === 'ai-short-drama'
-            ? { label: projectDetailConfig.dramaDemoLabel, node: <Suspense fallback={null}><DramaInteractive /></Suspense>, poster: <Suspense fallback={null}><DramaBoard progress={1} /></Suspense> }
+            ? { label: projectDetailConfig.dramaDemoLabel, node: <Suspense fallback={null}><DramaInteractive /></Suspense>, poster: <Suspense fallback={null}><DramaBoard progress={1} fullWidth={dramaDemoInset} /></Suspense> }
+            : project.id === 'icustomer'
+              ? { label: projectDetailConfig.icustomerDemoLabel, node: <Suspense fallback={null}><IcustomerInteractive /></Suspense>, poster: <Suspense fallback={null}><IcustomerInteractive mode="showcase" /></Suspense> }
             : null;
   const hasDemo = demo !== null;
 
@@ -358,7 +367,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
                 position: 'relative',
                 /* Demo UI is deliberately narrower than the reading column on
                    desktop; ordinary case covers keep their full-width frame. */
-                maxWidth: hasDemo && !isMobile ? 1040 : undefined,
+                maxWidth: hasDemo && !isMobile ? iCustomerDemo ? 430 : 1040 : undefined,
                 marginInline: hasDemo && !isMobile ? 'auto' : undefined,
                 /* The invitation overlay belongs to the same 18px stage as
                    the mounted demo, so the facade cannot square off its UI. */
@@ -379,7 +388,15 @@ export default function ProjectDetail({ project, onBack }: Props) {
                 style={
                   demoActive
                     ? { position: 'absolute', inset: 0, opacity: 0, pointerEvents: 'none', transition: 'opacity 0.4s ease', willChange: 'transform' }
-                    : { position: 'relative', ...(demo ? {} : { aspectRatio: '16 / 10' }), opacity: 1, transition: 'opacity 0.4s ease', willChange: 'transform' }
+                    : {
+                        position: 'relative',
+                        ...(demo ? {} : { aspectRatio: '16 / 10' }),
+                        ...(dramaDemoInset ? { width: '80%', marginInline: 'auto' } : {}),
+                        ...(iCustomerDemo ? { display: 'flex', justifyContent: 'center', padding: 18, background: '#632244' } : {}),
+                        opacity: 1,
+                        transition: 'opacity 0.4s ease',
+                        willChange: 'transform',
+                      }
                 }
               >
                 {demo ? (
@@ -388,7 +405,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
                   </div>
                 ) : (
                   <img
-                    src={project.image}
+                    src={publicAsset(project.image)}
                     alt={project.title}
                     style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                   />
@@ -399,7 +416,8 @@ export default function ProjectDetail({ project, onBack }: Props) {
               {demo && !demoActive && (
                 <div
                   style={{
-                    position: 'absolute', inset: 0,
+                    position: 'absolute',
+                    ...(dramaDemoInset ? { inset: '0 auto 0 10%', width: '80%' } : { inset: 0 }),
                     display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14,
                     /* Preserve the dashboard read at the top while placing a
                        dark legibility field beneath the CTA and its guidance. */

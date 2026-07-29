@@ -67,10 +67,16 @@ function App() {
 
   useEffect(() => {
     const syncRoute = () => setRoute(routeFromLocation());
+    const previousScrollRestoration = window.history.scrollRestoration;
+    // Route changes reuse one document. Let the route determine its landing
+    // position instead of allowing the browser to restore the home position
+    // after the new view has mounted.
+    window.history.scrollRestoration = 'manual';
     window.addEventListener('popstate', syncRoute);
     window.addEventListener(ROUTE_CHANGE_EVENT, syncRoute);
     if (window.location.pathname === '/') navigateTo({ kind: 'home', locale: 'zh' }, { replace: true });
     return () => {
+      window.history.scrollRestoration = previousScrollRestoration;
       window.removeEventListener('popstate', syncRoute);
       window.removeEventListener(ROUTE_CHANGE_EVENT, syncRoute);
     };
@@ -92,6 +98,11 @@ function App() {
    * on the way back. */
   const handleOpenAbout = useCallback(() => {
     savedScrollRef.current = window.scrollY;
+    // Stop any in-flight home-page momentum before replacing its content.
+    // Native scroll and Lenis keep separate state, so update both now; the
+    // layout effect below repeats this after the About page has mounted.
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    lenisRef.current?.scrollTo(0, { immediate: true, force: true });
     pendingScrollRef.current = 0;
     navigateTo({ kind: 'about', locale: lang });
   }, [lang]);
@@ -234,11 +245,11 @@ function App() {
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         lenisRef.current?.resize();
-        if (lenisRef.current) {
-          lenisRef.current.scrollTo(target, { immediate: true, force: true });
-        } else {
-          window.scrollTo({ top: target, behavior: 'instant' as ScrollBehavior });
-        }
+        // Keep native scroll and Lenis in sync. On a route transition the
+        // browser can otherwise reapply the previous document's position,
+        // leaving a new detail page partway down its story.
+        window.scrollTo({ top: target, behavior: 'instant' as ScrollBehavior });
+        lenisRef.current?.scrollTo(target, { immediate: true, force: true });
       });
     });
   }, [selectedProjectId, aboutOpen, handleOpenAbout]);

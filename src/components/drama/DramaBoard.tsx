@@ -32,13 +32,13 @@ export function DramaMark({ size = 12 }: { size?: number }) {
       <span
         style={{
           width: size + 8, height: size + 8, borderRadius: (size + 8) * 0.28,
-          background: `linear-gradient(140deg, ${D.goldMid}, ${D.gold})`,
+          background: `linear-gradient(140deg, ${D.blueMid}, ${D.blue})`,
           display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
           boxShadow: '0 1px 4px rgba(0,0,0,0.4)',
           flexShrink: 0,
         }}
       >
-        <Clapperboard size={size * 0.72} color="#FFF7E8" />
+        <Clapperboard size={size * 0.72} color={D.textHi} />
       </span>
       剧创 AI
     </span>
@@ -133,7 +133,7 @@ function SceneCard({ index, p }: { index: number; p: number }) {
         <span
           style={{
             position: 'absolute', left: 10, top: 8,
-            fontSize: 13, fontWeight: 600, color: '#FFF7E8', letterSpacing: '0.14em',
+            fontSize: 13, fontWeight: 600, color: D.textHi, letterSpacing: '0.14em',
             textShadow: '0 1px 8px rgba(0,0,0,0.6)',
           }}
         >
@@ -254,7 +254,7 @@ function TimelineStrip({ p }: { p: number }) {
 
 /* ---------- board ---------- */
 
-export default function DramaBoard({ progress = 1 }: { progress?: number }) {
+export default function DramaBoard({ progress = 1, fullWidth = false }: { progress?: number; fullWidth?: boolean }) {
   const p = progress;
   const isMobile = useIsMobile();
   const frameP = ease(seg(p, 0, 0.08));
@@ -264,11 +264,11 @@ export default function DramaBoard({ progress = 1 }: { progress?: number }) {
   const tipP = ease(seg(p, 0.84, 0.97));
 
   return (
-    <StageFrame>
+    <StageFrame fullWidth={fullWidth}>
       <div
         style={{
           fontFamily: FONT,
-          background: `radial-gradient(120% 90% at 10% 0%, ${D.glowGold}, transparent 55%), linear-gradient(160deg, ${D.bgDeep}, #100C06)`,
+          background: `radial-gradient(120% 90% at 10% 0%, ${D.glowBlue}, transparent 55%), linear-gradient(160deg, ${D.bgDeep}, #05101F)`,
           border: `1px solid ${D.borderSoft}`,
           borderRadius: 18,
           overflow: 'hidden',
@@ -407,18 +407,18 @@ export default function DramaBoard({ progress = 1 }: { progress?: number }) {
             <div
               style={{
                 display: 'flex', alignItems: 'center', gap: 12,
-                background: `linear-gradient(120deg, ${D.gold}, #8A5F1E)`,
+                background: `linear-gradient(120deg, ${D.blue}, #15477F)`,
                 borderRadius: 12, padding: isMobile ? '9px 14px' : '10px 18px',
                 opacity: actionP, transform: `translateY(${(1 - actionP) * 16}px)`,
-                boxShadow: '0 4px 14px rgba(184,131,47,0.28)',
+                boxShadow: '0 4px 14px rgba(29,95,173,0.3)',
               }}
             >
-              <Sparkles size={14} color="#FFF3DC" style={{ flexShrink: 0 }} />
+              <Sparkles size={14} color={D.accent} style={{ flexShrink: 0 }} />
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: isMobile ? 11.5 : 12.5, color: '#FFF7E8', fontWeight: 600 }}>
+                <div style={{ fontSize: isMobile ? 11.5 : 12.5, color: D.textHi, fontWeight: 600 }}>
                   下一步最佳动作 · {BOARD.nextAction}
                 </div>
-                <div className="drama-subline" style={{ fontSize: isMobile ? 9 : 10, color: 'rgba(255,247,232,0.75)', marginTop: 2 }}>
+                <div className="drama-subline" style={{ fontSize: isMobile ? 9 : 10, color: 'rgba(242,248,255,0.75)', marginTop: 2 }}>
                   {BOARD.nextNote}
                 </div>
               </div>
@@ -426,8 +426,8 @@ export default function DramaBoard({ progress = 1 }: { progress?: number }) {
                 style={{
                   marginLeft: 'auto', flexShrink: 0,
                   display: 'inline-flex', alignItems: 'center', gap: 6,
-                  fontSize: 11, fontWeight: 600, color: '#3A2A10',
-                  background: '#FFF7E8', borderRadius: 9, padding: '6px 14px', whiteSpace: 'nowrap',
+                  fontSize: 11, fontWeight: 600, color: D.bgDeep,
+                  background: D.textHi, borderRadius: 9, padding: '6px 14px', whiteSpace: 'nowrap',
                 }}
               >
                 {BOARD.nextCta} <ArrowRight size={12} />

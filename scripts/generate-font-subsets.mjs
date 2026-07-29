@@ -29,13 +29,10 @@ try {
   const charsetFile = path.join(tempRoot, 'characters.txt');
   await writeFile(charsetFile, characters);
 
-  await execFileAsync('pyftsubset', [
-    path.join(root, 'node_modules/@fontsource/noto-sans-sc/files/noto-sans-sc-chinese-simplified-400-normal.woff2'),
-    `--output-file=${path.join(outputRoot, 'noto-sans-sc-subset.woff2')}`,
-    '--flavor=woff2',
-    `--text-file=${charsetFile}`,
-    '--unicodes=U+0020-007E',
-  ]);
+  // Chat messages and future content cannot be safely predicted at build
+  // time, so ship the complete Simplified Chinese family at the two weights
+  // used by the interface instead of a static-copy subset.
+  await rm(path.join(outputRoot, 'noto-sans-sc-subset.woff2'), { force: true });
   await execFileAsync('pyftsubset', [
     path.join(root, 'node_modules/@fontsource/noto-serif-sc/files/noto-serif-sc-chinese-simplified-300-normal.woff2'),
     `--output-file=${path.join(outputRoot, 'noto-serif-sc-subset.woff2')}`,
@@ -44,7 +41,9 @@ try {
     '--unicodes=U+0020-007E',
   ]);
 
-  const latinFaces = [
+  const webFaces = [
+    ['noto-sans-sc/files/noto-sans-sc-chinese-simplified-300-normal.woff2', 'noto-sans-sc-300.woff2'],
+    ['noto-sans-sc/files/noto-sans-sc-chinese-simplified-400-normal.woff2', 'noto-sans-sc-400.woff2'],
     ['inter/files/inter-latin-300-normal.woff2', 'inter-300.woff2'],
     ['inter/files/inter-latin-400-normal.woff2', 'inter-400.woff2'],
     ['inter/files/inter-latin-500-normal.woff2', 'inter-500.woff2'],
@@ -54,11 +53,11 @@ try {
     ['cormorant-garamond/files/cormorant-garamond-latin-400-normal.woff2', 'cormorant-garamond-400.woff2'],
     ['cormorant-garamond/files/cormorant-garamond-latin-400-italic.woff2', 'cormorant-garamond-400-italic.woff2'],
   ];
-  await Promise.all(latinFaces.map(([source, destination]) => cp(
+  await Promise.all(webFaces.map(([source, destination]) => cp(
     path.join(root, 'node_modules/@fontsource', source),
     path.join(outputRoot, destination),
   )));
-  console.log(`Generated ${characters.length} Chinese and punctuation glyphs in ${outputRoot}.`);
+  console.log(`Generated the display subset and copied complete body faces to ${outputRoot}.`);
 } finally {
   await rm(tempRoot, { recursive: true, force: true });
 }
