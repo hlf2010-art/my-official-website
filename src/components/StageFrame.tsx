@@ -60,7 +60,8 @@ export default function StageFrame({
       ref={outerRef}
       data-stage-frame={designW}
       style={{
-        width: '100%',
+        width: '80%',
+        margin: '0 auto',
         height: geom.height > 0 ? geom.height : undefined,
         position: 'relative',
         overflow: 'hidden',

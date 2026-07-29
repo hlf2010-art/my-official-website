@@ -830,8 +830,9 @@ a {
   letter-spacing: 0.18em;
   color: rgba(200, 199, 187, 0.85);
 }
-.fig-no::before {
-  content: 'FIG.';
+/* Artifact-kind prefix (FIG. / NOTE.) rendered as an explicit span by
+   FigPlate, so the same grammar serves non-figure artifacts */
+.fig-no-prefix {
   margin-right: 5px;
   letter-spacing: 0.12em;
   opacity: 0.55;
@@ -846,6 +847,13 @@ a {
   letter-spacing: 0.14em;
   color: rgba(255, 255, 255, 0.5);
   white-space: nowrap;
+}
+
+/* Quote variant — reflection passages staged inside the same frame.
+   Extra vertical air so the serif pull-quote keeps its rhythm-break
+   character instead of reading as a boxed card */
+.fig-plate-quote {
+  padding: clamp(30px, 4.2vw, 56px) clamp(20px, 4vw, 60px) clamp(10px, 1.6vw, 22px);
 }
 
 /* link state — ring breathes open, dot shrinks to a pinpoint */

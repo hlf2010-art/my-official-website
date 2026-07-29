@@ -19,6 +19,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import type { CSSProperties, ReactElement, ReactNode } from 'react';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import { useLang } from '../../i18n-hooks';
+import FigPlate from './FigPlate';
 
 /* ——— ink tiers ——— */
 const S = 'rgba(255,255,255,0.8)'; /* primary line */
@@ -1758,17 +1759,8 @@ export default function CaseFigure({
   if (!Figure) return null;
 
   return (
-    <div ref={ref} className="fig-plate">
-      <span className="fig-corner fig-corner-tl" />
-      <span className="fig-corner fig-corner-tr" />
-      <span className="fig-corner fig-corner-bl" />
-      <span className="fig-corner fig-corner-br" />
+    <FigPlate innerRef={ref} no={String(sectionIndex + 1).padStart(2, '0')} caption={caption}>
       <Figure active={active} rm={rm} />
-      <div className="fig-cap">
-        <span className="fig-no">{String(sectionIndex + 1).padStart(2, '0')}</span>
-        <span className="fig-cap-rule" />
-        {caption && <span className="fig-cap-label">{caption}</span>}
-      </div>
-    </div>
+    </FigPlate>
   );
 }

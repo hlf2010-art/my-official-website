@@ -12,6 +12,7 @@ import BriefingBoard from '../components/briefing/BriefingBoard';
 import DramaInteractive from '../components/drama/DramaInteractive';
 import DramaBoard from '../components/drama/DramaBoard';
 import CaseFigure from '../components/figures/CaseFigures';
+import FigPlate from '../components/figures/FigPlate';
 import ChapterNav from '../components/ChapterNav';
 import type { Chapter } from '../components/ChapterNav';
 
@@ -496,54 +497,42 @@ export default function ProjectDetail({ project, onBack }: Props) {
       <div style={{ padding: isMobile ? '11vh 6vw 0' : '14vh 5vw 0' }}>
         {project.sections.map((section, i) =>
           section.tone === 'reflection' ? (
-            /* Pull-quote break — the rhythm shift that keeps long reads alive */
+            /* Pull-quote break, staged in the shared plate grammar —
+               NOTE. prefix marks it as a reflective artifact vs a FIG. schematic */
             <section
               key={section.label}
               id={`pd-sec-${i}`}
               style={{
                 maxWidth: 860,
                 margin: isMobile ? '0 auto 10vh' : '0 auto 13vh',
-                textAlign: 'center',
               }}
             >
-              <div
-                style={{
-                  width: 40,
-                  height: 1,
-                  background: 'rgba(200,199,187,0.55)',
-                  margin: '0 auto 26px',
-                }}
-              />
-              <div
-                className="font-sans-body"
-                style={{
-                  fontSize: 10,
-                  letterSpacing: '0.3em',
-                  textTransform: 'uppercase',
-                  color: 'rgba(255,255,255,0.5)',
-                  marginBottom: 24,
-                  textShadow,
-                }}
+              <FigPlate
+                no={String(i + 1).padStart(2, '0')}
+                prefix="NOTE."
+                caption={section.label}
+                className="fig-plate-quote"
               >
-                {String(i + 1).padStart(2, '0')} · {section.label}
-              </div>
-              {section.paragraphs.map((p, idx) => (
-                <p
-                  key={idx}
-                  className="font-serif-display"
-                  style={{
-                    fontSize: 'clamp(19px, 1.8vw, 25px)',
-                    fontStyle: 'italic',
-                    fontWeight: 300,
-                    lineHeight: 1.9,
-                    color: 'rgba(255,255,255,0.88)',
-                    margin: idx === 0 ? 0 : '1.4em 0 0',
-                    textShadow,
-                  }}
-                >
-                  {p}
-                </p>
-              ))}
+                <div style={{ textAlign: 'center' }}>
+                  {section.paragraphs.map((p, idx) => (
+                    <p
+                      key={idx}
+                      className="font-serif-display"
+                      style={{
+                        fontSize: 'clamp(19px, 1.8vw, 25px)',
+                        fontStyle: 'italic',
+                        fontWeight: 300,
+                        lineHeight: 1.9,
+                        color: 'rgba(255,255,255,0.88)',
+                        margin: idx === 0 ? 0 : '1.4em 0 0',
+                        textShadow,
+                      }}
+                    >
+                      {p}
+                    </p>
+                  ))}
+                </div>
+              </FigPlate>
             </section>
           ) : (
             /* Standard section — label column + reading column + animated figure */
@@ -623,11 +612,11 @@ export default function ProjectDetail({ project, onBack }: Props) {
                 )}
               </div>
               {/* Animated figure — between the statement and the body copy,
-                  spanning wider than the reading column so it reads as a
-                  stage, not a sidebar ornament */}
+                  held to the same reading column (4 / 10) so the stage never
+                  outruns the text it illustrates */}
               <div
                 style={{
-                  gridColumn: isMobile ? 'auto' : '4 / 13',
+                  gridColumn: isMobile ? 'auto' : '4 / 10',
                   marginTop: isMobile ? 26 : '3.4vh',
                   marginBottom: isMobile ? 26 : '3.4vh',
                   maxWidth: isMobile ? 340 : undefined,
@@ -659,9 +648,16 @@ export default function ProjectDetail({ project, onBack }: Props) {
         )}
       </div>
 
-      {/* ——— Design decisions: an editorial index, not a card grid ——— */}
+      {/* ——— Design decisions: the decision register, bound in the shared
+              plate grammar — LOG. continues the page's artifact sequence
+              (FIG. schematics → NOTE. reflection → LOG. register) ——— */}
       {project.decisions && project.decisions.length > 0 && (
         <div id="pd-decisions" style={{ padding: isMobile ? '12vh 6vw 0' : '14vh 5vw 0' }}>
+          <FigPlate
+            no={String(project.sections.length + 1).padStart(2, '0')}
+            prefix="LOG."
+            caption={worksIndexConfig.decisionsEntryLabel}
+          >
           <div
             className="font-sans-body"
             style={{
@@ -734,6 +730,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
               </div>
             ))}
           </div>
+          </FigPlate>
         </div>
       )}
 

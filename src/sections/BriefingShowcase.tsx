@@ -159,7 +159,7 @@ export default function BriefingShowcase({ onSelect }: { onSelect: (id: string) 
         />
 
         {/* header */}
-        <div style={{ maxWidth: 1120, margin: '0 auto', width: '100%', marginBottom: isMobile ? 14 : 24 }}>
+        <div style={{ maxWidth: 896, width: '80%', margin: '0 auto', marginBottom: isMobile ? 14 : 24 }}>
           <div
             className="font-sans-body"
             style={{
