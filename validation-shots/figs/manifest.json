@@ -1,45 +1,81 @@
 [
   {
-    "file": "briefing-agent-0-shuffle.png",
+    "file": "dg-portal-0-swarm.png",
     "rect": {
       "x": 386.5,
-      "y": 276.578125,
+      "y": 277.484375,
       "width": 657,
       "height": 482.84375
     }
   },
   {
-    "file": "briefing-agent-1-carousel.png",
+    "file": "dg-portal-1-paths.png",
     "rect": {
       "x": 386.5,
-      "y": 276.5,
+      "y": 277.203125,
       "width": 657,
       "height": 482.84375
     }
   },
   {
-    "file": "briefing-agent-2-tiers.png",
+    "file": "dg-portal-2-halve.png",
     "rect": {
       "x": 386.5,
-      "y": 277.421875,
+      "y": 276.921875,
       "width": 657,
       "height": 482.84375
     }
   },
   {
-    "file": "briefing-agent-3-pipeline.png",
+    "file": "icustomer-0-desktophone.png",
     "rect": {
       "x": 386.5,
-      "y": 277.125,
+      "y": 276.828125,
       "width": 657,
       "height": 482.84375
     }
   },
   {
-    "file": "briefing-agent-4-align.png",
+    "file": "icustomer-1-dayjourney.png",
     "rect": {
       "x": 386.5,
-      "y": 277.40625,
+      "y": 276.546875,
+      "width": 657,
+      "height": 482.84375
+    }
+  },
+  {
+    "file": "icustomer-2-intophone.png",
+    "rect": {
+      "x": 386.5,
+      "y": 277.0625,
+      "width": 657,
+      "height": 482.84375
+    }
+  },
+  {
+    "file": "bk-ostore-0-maze.png",
+    "rect": {
+      "x": 386.5,
+      "y": 276.53125,
+      "width": 657,
+      "height": 482.84375
+    }
+  },
+  {
+    "file": "bk-ostore-1-lanes.png",
+    "rect": {
+      "x": 386.5,
+      "y": 277.453125,
+      "width": 657,
+      "height": 482.84375
+    }
+  },
+  {
+    "file": "bk-ostore-2-reconnect.png",
+    "rect": {
+      "x": 386.5,
+      "y": 276.96875,
       "width": 657,
       "height": 482.84375
     }
