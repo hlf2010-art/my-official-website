@@ -44,6 +44,9 @@ export default function ProjectDetail({ project, onBack }: Props) {
   const projects = galleryConfig.projects;
   const currentIdx = projects.findIndex((p) => p.id === project.id);
   const nextProject = projects[(currentIdx + 1) % projects.length];
+  /* This case's catalog number — the same CASE.NN carried by the works
+     index and the gallery archive, closing the cross-reference loop */
+  const caseNo = String(currentIdx + 1).padStart(2, '0');
 
   /* The live demo a case can stage — at most one per project. The poster is
      the demo's own presentational board (its real UI as a still frame), so
@@ -189,7 +192,8 @@ export default function ProjectDetail({ project, onBack }: Props) {
           </button>
         </div>
         {/* Case index / year — desktop only; on mobile the space belongs
-            to the back control and the works index */}
+            to the back control and the works index. CASE.NN matches the
+            catalog number shown in the works index and gallery archive. */}
         {!isMobile && (
           <div
             className="font-sans-body"
@@ -201,6 +205,10 @@ export default function ProjectDetail({ project, onBack }: Props) {
               textShadow,
             }}
           >
+            <span className="fig-no" style={{ marginRight: 16 }}>
+              <span className="fig-no-prefix">CASE.</span>
+              {caseNo}
+            </span>
             {project.id} / {project.year}
           </div>
         )}
@@ -242,6 +250,10 @@ export default function ProjectDetail({ project, onBack }: Props) {
                 marginBottom: '3.2vh',
               }}
             >
+              <span className="fig-no" style={{ marginRight: 16 }}>
+                <span className="fig-no-prefix">CASE.</span>
+                {caseNo}
+              </span>
               {project.location} · {project.year} — {project.id}
             </div>
             <h1

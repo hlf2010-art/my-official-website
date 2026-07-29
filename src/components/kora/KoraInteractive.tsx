@@ -7,6 +7,7 @@ import {
 import { RadarCard, UploadCard, TrackerRow, Avatar, MatchCard } from './KoraBoard';
 import { KoraMarkdown } from './KoraMarkdown';
 import HireNowLogo, { HireNowMark } from './HireNowLogo';
+import StageFrame from '../StageFrame';
 import {
   K, FONT, CANDIDATES, REPLACEMENT, BANNER, TRACKER, CHAT, MATCHES,
   REJECT_REASONS, LEARNINGS, TOAST, SEARCH_TEXT,
@@ -730,6 +731,7 @@ export default function KoraInteractive() {
           : `${shownCandidates.length} candidates ranked · awaiting your review`;
 
   return (
+    <StageFrame>
     <div
       style={{
         position: 'relative',
@@ -783,7 +785,7 @@ export default function KoraInteractive() {
         </div>
       </div>
 
-      <div className="kora-split" style={{ display: 'flex', height: 'clamp(560px, 74vh, 700px)' }}>
+      <div className="kora-split" style={{ display: 'flex', height: 620 }}>
         {/* ===== left: live workbench ===== */}
         <div
           className="kora-wb"
@@ -1668,7 +1670,7 @@ export default function KoraInteractive() {
           .kora-bar { flex-wrap: wrap; }
           .kora-viewtoggle { flex: 1 1 100%; order: 2; margin-right: 0; margin-left: 0 !important; margin-top: 24px; }
         }
-        @media (max-width: 960px) {
+        @media (max-width: 767px) {
           .kora-split { flex-direction: column; height: auto !important; }
           .kora-agent {
             order: 1; flex: none !important;
@@ -1694,5 +1696,6 @@ export default function KoraInteractive() {
         }
       `}</style>
     </div>
+    </StageFrame>
   );
 }

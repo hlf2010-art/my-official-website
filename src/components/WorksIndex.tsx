@@ -144,6 +144,10 @@ export default function WorksIndex({ currentId }: Props) {
           opacity: visible ? 1 : 0,
         };
 
+  /* Global case numbers — one CASE.NN per project, shared across the
+     gallery archive, this index, and the detail page's plate sequence */
+  const caseNos = new Map(projects.map((p, idx) => [p.id, String(idx + 1).padStart(2, '0')]));
+
   /* Three tiers, mirroring the gallery: the three flagship AI cases lead,
    * the enterprise systems follow, and the independently built personal
    * project closes. The layering is one small caps label per group plus a
@@ -292,6 +296,14 @@ export default function WorksIndex({ currentId }: Props) {
               }}
             >
               <span style={{ minWidth: 0 }}>
+                <span
+                  className="fig-no"
+                  aria-hidden="true"
+                  style={{ display: 'inline-block', marginRight: isMobile ? 12 : 18 }}
+                >
+                  <span className="fig-no-prefix">CASE.</span>
+                  {caseNos.get(p.id)}
+                </span>
                 <span
                   className="font-serif-display"
                   style={{

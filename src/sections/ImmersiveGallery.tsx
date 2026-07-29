@@ -21,6 +21,9 @@ export default function ImmersiveGallery({ onSelect }: Props) {
   const textShadow = '0 2px 24px rgba(14,11,8,0.5)';
   const PROJECTS = galleryConfig.projects;
   const archiveProjects = PROJECTS.filter((p) => !LIVE_DEMO_IDS.includes(p.id));
+  /* CASE.NN numbering runs across the whole catalog: the three live demos
+     hold 01–03, the archive rows carry 04+. Same numbers as the works index. */
+  const caseNos = new Map(PROJECTS.map((p, idx) => [p.id, String(idx + 1).padStart(2, '0')]));
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const isMobile = useIsMobile();
   const hoveredProject = archiveProjects.find((p) => p.id === hoveredId) ?? null;
@@ -161,6 +164,10 @@ export default function ImmersiveGallery({ onSelect }: Props) {
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: isMobile ? 10 : 16, flexWrap: 'wrap' }}>
+                  <span className="fig-no" aria-hidden="true" style={{ flexShrink: 0 }}>
+                    <span className="fig-no-prefix">CASE.</span>
+                    {caseNos.get(project.id)}
+                  </span>
                   <h3
                     className="font-serif-display"
                     style={{

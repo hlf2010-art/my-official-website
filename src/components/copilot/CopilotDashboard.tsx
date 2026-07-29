@@ -803,6 +803,7 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
      live workbench on the left, agent conversation on the right */
   if (interactive) {
     return (
+      <StageFrame>
       <InteractiveCopilot
         msgs={msgs}
         thinkStep={thinkStep}
@@ -816,6 +817,7 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
         wb={wb}
         scrollRef={scrollRef}
       />
+      </StageFrame>
     );
   }
 
@@ -1185,7 +1187,7 @@ function InteractiveCopilot({
         </span>
       </div>
 
-      <div className="copilot-split" style={{ display: 'flex', height: 'clamp(540px, 72vh, 660px)' }}>
+      <div className="copilot-split" style={{ display: 'flex', height: 620 }}>
         {/* ===== left: live workbench ===== */}
         <div
           className="copilot-wb"
@@ -1588,7 +1590,7 @@ function InteractiveCopilot({
            then hand the gesture back to the page instead of trapping it */
         .copilot-wb, .copilot-agent-scroll { -webkit-overflow-scrolling: touch; }
         .copilot-alert-list > * + * { border-top: 1px solid rgba(255,255,255,0.06); }
-        @media (max-width: 860px) {
+        @media (max-width: 767px) {
           .copilot-split { flex-direction: column; height: auto !important; }
           .copilot-agent {
             order: 1; flex: none !important;
@@ -1602,7 +1604,7 @@ function InteractiveCopilot({
         /* reserve clearance for the detail page's floating collapse pill
            (absolute, top:10 right:10, ~95px CN / ~135px EN) so the clock
            is never covered */
-        @media (min-width: 861px) {
+        @media (min-width: 768px) {
           .copilot-systime { margin-right: 148px; }
         }
         @media (max-width: 767px) {

@@ -4,6 +4,7 @@ import {
 } from 'lucide-react';
 import { MiniSlide } from './BriefingBoard';
 import DeckBuddyLogo from './DeckBuddyLogo';
+import StageFrame from '../StageFrame';
 import { B, FONT, DECISION, GEN_STEPS, HITL, PERSONAS, INTERACTIVE_OUTLINES } from './briefingData';
 import type { Persona, BriefQuestion } from './briefingData';
 import { downloadPptx } from './makePptx';
@@ -294,6 +295,7 @@ export default function BriefingInteractive() {
   const nextTime = () => fmtTime(t0 + (msgSeq++) * 60000);
 
   return (
+    <StageFrame>
     <div
       style={{
         fontFamily: FONT,
@@ -343,7 +345,7 @@ export default function BriefingInteractive() {
         </div>
       </div>
 
-      <div className="brix-split" style={{ display: 'flex', height: 'clamp(540px, 72vh, 680px)' }}>
+      <div className="brix-split" style={{ display: 'flex', height: 620 }}>
         {/* ===== left: live workbench — the deck grows here ===== */}
         <div
           ref={wbScrollRef}
@@ -1115,7 +1117,7 @@ export default function BriefingInteractive() {
            (absolute, top:10 right:10, ~95px CN / ~135px EN) so the persona
            switch is never covered — applies at every width above 520 */
         .brix-persona-zone { margin-right: 148px; }
-        @media (max-width: 860px) {
+        @media (max-width: 767px) {
           .brix-split { flex-direction: column; height: auto !important; }
           .brix-agent {
             order: 1; flex: none !important;
@@ -1145,5 +1147,6 @@ export default function BriefingInteractive() {
         }
       `}</style>
     </div>
+    </StageFrame>
   );
 }

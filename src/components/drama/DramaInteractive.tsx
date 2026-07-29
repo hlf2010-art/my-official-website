@@ -3,6 +3,7 @@ import {
   Check, CheckCheck, Clapperboard, Download, Film, Lock, Play, ShieldCheck, Sparkles, User,
 } from 'lucide-react';
 import { DramaMark } from './DramaBoard';
+import StageFrame from '../StageFrame';
 import {
   D, FONT, MONO, IDEA, ACTS, TREATMENT, DIRECTOR_STEPS, LEAD, CAST, SHOTS,
   STORYBOARD_STEPS, QC, QC_FIX, COMPOSE_STEPS, EXPORT, GATES,
@@ -370,6 +371,7 @@ export default function DramaInteractive() {
   const nextTime = () => fmtTime(t0 + (msgSeq++) * 60000);
 
   return (
+    <StageFrame>
     <div
       style={{
         fontFamily: FONT,
@@ -420,7 +422,7 @@ export default function DramaInteractive() {
         </div>
       </div>
 
-      <div className="drx-split" style={{ display: 'flex', height: 'clamp(540px, 72vh, 680px)' }}>
+      <div className="drx-split" style={{ display: 'flex', height: 620 }}>
         {/* ===== left: live workbench — the episode grows here ===== */}
         <div
           ref={wbScrollRef}
@@ -1113,7 +1115,7 @@ export default function DramaInteractive() {
            (absolute, top:10 right:10, ~95px CN / ~135px EN) so the gate chips
            are never covered — applies at every width above 520 */
         .drx-gate-zone { margin-right: 148px; }
-        @media (max-width: 860px) {
+        @media (max-width: 767px) {
           .drx-split { flex-direction: column; height: auto !important; }
           .drx-agent {
             order: 1; flex: none !important;
@@ -1141,5 +1143,6 @@ export default function DramaInteractive() {
         }
       `}</style>
     </div>
+    </StageFrame>
   );
 }
