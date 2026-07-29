@@ -692,7 +692,7 @@ export const galleryConfig: GalleryConfig = {
       subtitle: "把「AI 起草，人定稿」亲手做成一条生产线。",
       meta: [
         { label: "角色", value: "独立设计 & 全栈开发" },
-        { label: "客户", value: "个人项目 · 开源" },
+        { label: "客户", value: "个人项目" },
         { label: "领域", value: "AI 内容生产 · 创意工作流" },
         { label: "周期", value: "MVP 已闭环，持续迭代" },
         { label: "成果", value: "从一句话到可播放短剧的完整闭环" },
@@ -743,7 +743,7 @@ export const galleryConfig: GalleryConfig = {
           statement: "一个人，一套方法论，一条跑通的生产线。",
           paragraphs: [
             "交付物是一个可运行的本地工作台：不配任何外部密钥，确定性 Mock 也能走通完整闭环，输出真实可播放的 H.264/AAC MP4；配置火山方舟密钥后，即可切换 Seedream 图像与 Seedance 视频的真实模型。Workflow v2 在此之上扩展了 Story Bible、多角色视觉圣经、动态 Storyboard、六轨 Timeline 与多平台导出矩阵；界面提供标准、专注、影院三种视觉密度。",
-            "全部代码与架构决策文档（ADR）已在 GitHub 开源。它的边界同样被如实记录：本地单用户，音频类 Provider 仍是确定性 Mock，权利预检仅用于演示——说清没做什么，和说清做了什么一样重要。",
+            "它的边界同样被如实记录：本地单用户，音频类 Provider 仍是确定性 Mock，权利预检仅用于演示——说清没做什么，和说清做了什么一样重要。",
           ],
         },
         {

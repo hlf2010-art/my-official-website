@@ -494,7 +494,7 @@ export const galleryConfig: GalleryConfig = {
       subtitle: "Turning \"AI drafts, humans finalize\" into a working production line.",
       meta: [
         { label: "Role", value: "Solo design & full-stack build" },
-        { label: "Client", value: "Personal project · Open source" },
+        { label: "Client", value: "Personal project" },
         { label: "Domain", value: "AI content production · Creative workflow" },
         { label: "Duration", value: "MVP loop complete, iterating" },
         { label: "Outcome", value: "One sentence to a playable short drama" },
@@ -545,7 +545,7 @@ export const galleryConfig: GalleryConfig = {
           statement: "One person, one methodology, one working production line.",
           paragraphs: [
             "The deliverable is a runnable local workbench: with no external keys, a deterministic mock walks the full loop and outputs a real, playable H.264/AAC MP4; add Volcano Engine Ark keys and it switches to Seedream imagery and Seedance video. Workflow v2 extends it with Story Bible, a multi-character visual bible, dynamic storyboards, a six-track timeline and a multi-platform delivery matrix; the interface offers standard, focus and cinema densities.",
-            "All code and architecture decision records (ADRs) are open-sourced on GitHub. Its boundaries are documented just as honestly: local single-user, audio providers still deterministic mocks, rights preflight for demonstration only — stating what was not built matters as much as stating what was.",
+            "Its boundaries are documented just as honestly: local single-user, audio providers still deterministic mocks, rights preflight for demonstration only — stating what was not built matters as much as stating what was.",
           ],
         },
         {
