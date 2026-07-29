@@ -225,12 +225,12 @@ export const navigationConfig: NavigationConfig = {
 
 export const heroConfig: HeroConfig = {
   wordmarkText: "LINFENG 华临风",
-  eyebrow: "资深体验设计专家 @ BCG",
+  eyebrow: "资深体验设计师 @ BCG",
   titleLine1: "商业的尽头，是体验。",
   titleLine2: "体验做到极致，反而无形。",
   titleLine3: "而无形，生于设计。",
-  descriptionLine1: "八年企业级体验设计，专注 AI 与商业转型。",
-  descriptionLine2: "让复杂的系统，最终以简单示人。",
+  descriptionLine1: "八年企业级体验设计，聚焦 AI 与商业转型。",
+  descriptionLine2: "把复杂系统，做成清楚、好用的体验。",
   credsLabel: "技术认证",
   creds: ["NVIDIA GenAI LLMs", "Azure AI Fundamentals"],
   ctaText: "查看项目",
@@ -240,7 +240,7 @@ export const heroConfig: HeroConfig = {
 export const philosophyConfig: PhilosophyConfig = {
   eyebrow: "PHILOSOPHY",
   title: "少则得",
-  body: "我的训练始于 CCA 的工业设计，如今在 BCG 从事体验策略。八年过去，关心的问题始终如一：人究竟需要什么样的体验。AI 时代的答案没有变，只是多了一条边界——AI 给出建议，人保留决定。好的协作不着痕迹，使用者不觉得在和机器周旋，只觉得一切顺理成章。",
+  body: "我的设计训练始于 CCA 的工业设计，现在在 BCG 做体验策略。八年来，我一直在想同一个问题：人真正需要怎样的体验？到了 AI 时代，答案依然没变，只是边界更要说清楚：AI 提供建议，人做决定。最丝滑的协作体验，不会让用户感到自己在和机器周旋，只会觉得事情自然地按照自己的意志向前推进。",
   rollingWords: ["EMPATHY", "CLARITY", "RHYTHM", "SYSTEM", "DELIGHT"],
   avatarPath: "images/avatar.jpg",
 }
@@ -259,7 +259,7 @@ export const pathConfig: PathConfig = {
   eyebrow: "来路 · THE PATH",
   title: "不是一次转身，而是十年汇聚",
   intro:
-    "我并不是在某个时刻突然转向 AI 设计的。回头看，这更像一条逐渐收敛的路径——岗位名称一直在变，解决的问题始终是同一个：把复杂的技术、业务目标和人的真实需求，转化为可以被理解、验证和落地的产品体验。",
+    "我不是在某一个节点转向 AI 设计。回头看，更像一条慢慢汇合的路：岗位一直在变，解决的问题始终没变，把复杂技术、业务目标和真实人的需要，变成能理解、能验证、能落地的产品体验。",
   stages: [
     { discipline: "工业设计", org: "CCA · 加州艺术学院", gained: "系统思考、快速原型、在真实场景里验证的习惯" },
     { discipline: "用户体验与服务设计", org: "CBi ChinaBridge", gained: "从单个产品，走向用户旅程与服务系统" },
@@ -268,8 +268,8 @@ export const pathConfig: PathConfig = {
   ],
   nowLabel: "现在",
   statements: [
-    "真正的转折发生在 BCG。企业数字化项目里最难的从来不是技术能否实现，而是：一线是否愿意用，管理层是否相信它创造价值，IT 与数据团队是否具备支撑条件，以及 AI 应该在什么环节替代、辅助，或把决策权交还给人。",
-    "所以我做的不是训练模型，而是定义模型与人的边界——用户如何理解模型的输出，什么时候需要人工判断，系统如何建立信任、反馈与持续改进的机制。面对不确定的模型能力，更好的做法不是一次设计出「完美的 AI」，而是快速建立原型，观察人与模型如何协作，不断调整两者之间的边界。这是工业设计留给我的方法，至今仍然有效。",
+    "在 BCG，我开始真正面对企业数字化中最难的部分：一线愿不愿意用，管理层是否相信它能创造价值，IT 与数据团队能否支撑，以及哪些事该由 AI 辅助，哪些决定必须交还给人。",
+    "我的工作不是训练模型，而是厘清 AI 和人的分工：用户怎样理解模型输出，何时需要人工判断，系统如何建立信任、收集反馈、持续改进。面对能力仍在变化的模型，我会先做原型，观察人和模型如何协作，再不断调整两者的边界。这套方法来自工业设计，至今仍然有效。",
   ],
 }
 
@@ -357,7 +357,7 @@ export const galleryConfig: GalleryConfig = {
       location: "上海",
       year: "2026",
       image: "images/project-4.jpg",
-      subtitle: "从一句模糊需求，到一页经得起质询的片子。",
+      subtitle: "从一句说不清的需求，到一页经得起质询的演示稿。",
       meta: [
         { label: "角色", value: "Product Lead" },
         { label: "客户", value: "头部咨询公司 · 内部产品" },
@@ -424,7 +424,7 @@ export const galleryConfig: GalleryConfig = {
       location: "上海",
       year: "2024",
       image: "images/cases/nora-hiring.jpg",
-      subtitle: "同一份简历，两端的命运。",
+      subtitle: "同一份简历，雇主与求职者看到不同的可能。",
       meta: [
         { label: "角色", value: "产品体验设计" },
         { label: "客户", value: "海纳 HireNow · 高瓴资本领投初创" },
@@ -491,7 +491,7 @@ export const galleryConfig: GalleryConfig = {
       location: "上海",
       year: "2023",
       image: "images/cases/ux-metrics.jpg",
-      subtitle: "让体验的价值，第一次可以被衡量。",
+      subtitle: "让体验价值有据可量。",
       meta: [
         { label: "角色", value: "高级体验策略顾问" },
         { label: "客户", value: "某全球数字科技企业 · 研究院" },
@@ -557,7 +557,7 @@ export const galleryConfig: GalleryConfig = {
       location: "上海",
       year: "2022",
       image: "images/cases/dg-portal.jpg",
-      subtitle: "让每个人，用上可信、可用的数据。",
+      subtitle: "让可信的数据，真正进入每个人的工作。",
       meta: [
         { label: "角色", value: "产品与体验设计" },
         { label: "客户", value: "L'ORÉAL 欧莱雅" },
@@ -601,7 +601,7 @@ export const galleryConfig: GalleryConfig = {
       location: "上海",
       year: "2021",
       image: "images/cases/icustomer.jpg",
-      subtitle: "把 CRM 装进医药代表的口袋。",
+      subtitle: "把 CRM 带到医药代表的现场。",
       meta: [
         { label: "角色", value: "UX/UI 设计师" },
         { label: "客户", value: "AstraZeneca 阿斯利康" },
@@ -645,7 +645,7 @@ export const galleryConfig: GalleryConfig = {
       location: "上海",
       year: "2022",
       image: "images/cases/bk-ostore.jpg",
-      subtitle: "让系统适应销售，而不是让销售适应系统。",
+      subtitle: "让系统顺着销售的工作方式运转。",
       meta: [
         { label: "角色", value: "产品与体验设计" },
         { label: "客户", value: "HIKVISION 海康威视" },
@@ -689,7 +689,7 @@ export const galleryConfig: GalleryConfig = {
       location: "上海",
       year: "2026",
       image: "images/cases/ai-short-drama.jpg",
-      subtitle: "把「AI 起草，人定稿」亲手做成一条生产线。",
+      subtitle: "把「AI 起草，人定稿」做成一条可运行的生产线。",
       meta: [
         { label: "角色", value: "独立设计 & 全栈开发" },
         { label: "客户", value: "个人项目" },
@@ -773,25 +773,25 @@ export const mediumsConfig: MediumsConfig = {
       cn: "体验策略",
       en: "STRATEGY",
       description:
-        "用户与市场研究、旅程地图、服务蓝图、价值主张设计。把模糊的机会，变成团队能看懂、能拍板的方案。",
+        "用户与市场研究、旅程地图、服务蓝图、价值主张设计。把模糊的机会，变成团队能理解、能决策的方案。",
     },
     {
       cn: "企业 AI",
       en: "ENTERPRISE AI",
       description:
-        "场景筛选、人机协作流程、PoC 至 MVP 的路线图。目标始终如一：让 AI 真正融入组织的日常工作中。",
+        "场景筛选、人机协作流程、从 PoC 到 MVP 的路线图。让 AI 进入组织的日常工作，而不是停在演示里。",
     },
     {
       cn: "叙事沟通",
       en: "STORYTELLING",
       description:
-        "高管叙事、工作坊引导、复杂系统的可视化表达。把复杂的议题，讲成大家能一起讨论、一起拍板的语言。",
+        "高管叙事、工作坊引导、复杂系统的可视化表达。把复杂议题讲清楚，让团队能一起讨论、一起决策。",
     },
     {
       cn: "服务设计",
       en: "SERVICE DESIGN",
       description:
-        "端到端的服务概念设计与跨团队协同。从机会发现到 PoC 验证，推动方案真正落地。",
+        "端到端服务概念设计与跨团队协同。从发现机会到验证 PoC，推动方案进入真实业务。",
     },
   ],
 }
@@ -806,7 +806,7 @@ export const experienceConfig: ExperienceConfig = {
       role: "Senior Experience Designer",
       location: "上海",
       summary:
-        "面向财富 500 强客户的企业 AI 与数字化转型项目，覆盖制造、金融与保险行业。近两年聚焦两件事：企业 AI 工作流的体验设计，和 AI 创意工作流的搭建与优化——从机会发现到 PoC 验证，负责体验策略与产品设计。",
+        "面向财富 500 强客户开展企业 AI 与数字化转型项目，覆盖制造、金融和保险。近两年聚焦企业 AI 工作流体验设计，以及 AI 创意工作流的搭建与优化，从发现机会到验证 PoC，负责体验策略与产品设计。",
       logoPath: "images/logos/bcg.svg",
     },
     {
@@ -952,13 +952,13 @@ export const aboutConfig: AboutConfig = {
   contactCtaHref: "mailto:hualinfeng2020@gmail.com",
   teaserLabel: "经历 · EXPERIENCE",
   teaserTitle: "经历",
-  teaserLine: "从南京到上海，途经罗利与旧金山——职业履历之前，先有一段跨太平洋的旅程。",
+  teaserLine: "从南京到上海，途经罗利与旧金山。在职业履历之前，先有一段跨太平洋的旅程。",
   teaserCta: "走进我的旅程",
 }
 
 export const footerConfig: FooterConfig = {
   visionText:
-    "从业八年，我始终在意一种反馈：它无关「好看」，而是使用者近乎无声的「原来如此」。如果你也在做需要被真正使用的产品，期待与你交流。",
+    "做设计八年，我最在意的反馈从来不是「好看」，而是用户轻声说一句：「原来如此。」如果你也在做需要被真正使用的产品，期待和你聊聊。",
   brandName: "HUA LINFENG",
   columns: [
     {
