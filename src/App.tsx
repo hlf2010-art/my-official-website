@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, lazy, Suspense } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, lazy, Suspense } from 'react';
 import Lenis from 'lenis';
 import { lenisStore } from './lib/lenis';
 import gsap from 'gsap';
@@ -14,8 +14,11 @@ import PathConvergence from './sections/PathConvergence';
 import ImmersiveGallery from './sections/ImmersiveGallery';
 import Experience from './sections/Experience';
 import Footer from './sections/Footer';
-import { useConfigs } from './i18n-hooks';
+import { useConfigs, useLang } from './i18n-hooks';
 import { usePrefersReducedMotion } from './hooks/usePrefersReducedMotion';
+import RouteMeta from './components/RouteMeta';
+import { navigateTo, ROUTE_CHANGE_EVENT, routeFromLocation } from './lib/routes';
+import type { PortfolioRoute } from './lib/routes';
 
 /* Code-split: three.js (WebGL fluid) and the two secondary views leave the
  * entry chunk — the home page paints before they finish streaming. */
@@ -49,41 +52,54 @@ function StaticBackdrop() {
 
 function App() {
   const { getProjectById } = useConfigs();
+  const { lang } = useLang();
   const reducedMotion = usePrefersReducedMotion();
   const [fluidActive, setFluidActive] = useState(true);
   const [revealed, setRevealed] = useState(false);
-  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
-  const [aboutOpen, setAboutOpen] = useState(false);
+  const [route, setRoute] = useState<PortfolioRoute>(() => routeFromLocation());
   const lenisRef = useRef<Lenis | null>(null);
   const savedScrollRef = useRef(0);
   const pendingScrollRef = useRef<number | null>(null);
   const pendingSectionRef = useRef<string | null>(null);
+  const selectedProjectId = route.kind === 'work' ? route.projectId ?? null : null;
+  const aboutOpen = route.kind === 'about';
   const selectedProject = selectedProjectId ? getProjectById(selectedProjectId) : null;
 
-  const handleSelectProject = (id: string) => {
+  useEffect(() => {
+    const syncRoute = () => setRoute(routeFromLocation());
+    window.addEventListener('popstate', syncRoute);
+    window.addEventListener(ROUTE_CHANGE_EVENT, syncRoute);
+    if (window.location.pathname === '/') navigateTo({ kind: 'home', locale: 'zh' }, { replace: true });
+    return () => {
+      window.removeEventListener('popstate', syncRoute);
+      window.removeEventListener(ROUTE_CHANGE_EVENT, syncRoute);
+    };
+  }, []);
+
+  const handleSelectProject = useCallback((id: string) => {
     savedScrollRef.current = window.scrollY;
     pendingScrollRef.current = 0;
-    setSelectedProjectId(id);
-  };
+    navigateTo({ kind: 'work', locale: lang, projectId: id });
+  }, [lang]);
 
-  const handleBack = () => {
+  const handleBack = useCallback(() => {
     pendingScrollRef.current = savedScrollRef.current;
-    setSelectedProjectId(null);
-  };
+    navigateTo({ kind: 'home', locale: lang });
+  }, [lang]);
 
   /* The standalone About page reuses the same view-switch mechanics as the
    * project detail: save the home scroll position, land at the top, restore
    * on the way back. */
-  const handleOpenAbout = () => {
+  const handleOpenAbout = useCallback(() => {
     savedScrollRef.current = window.scrollY;
     pendingScrollRef.current = 0;
-    setAboutOpen(true);
-  };
+    navigateTo({ kind: 'about', locale: lang });
+  }, [lang]);
 
-  const handleBackAbout = () => {
+  const handleBackAbout = useCallback(() => {
     pendingScrollRef.current = savedScrollRef.current;
-    setAboutOpen(false);
-  };
+    navigateTo({ kind: 'home', locale: lang });
+  }, [lang]);
 
   /* Bridge for the AI twin's navigate actions: open a project detail page or
    * scroll to a home section (works from both the home and detail views). */
@@ -121,6 +137,27 @@ function App() {
       opts?.onComplete?.();
     }
   };
+
+  /* A copied chapter URL may load before the detail page has mounted its
+   * anchors. Re-run the fragment jump after the route paints so deep links
+   * land on the intended evidence block instead of the case hero. */
+  useEffect(() => {
+    if (!selectedProjectId || !window.location.hash) return;
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    let innerFrame = 0;
+    const outerFrame = requestAnimationFrame(() => {
+      innerFrame = requestAnimationFrame(() => {
+        const target = document.getElementById(id);
+        if (!target) return;
+        if (lenisRef.current) lenisRef.current.scrollTo(target, { offset: -72, immediate: true, force: true });
+        else window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - 72, behavior: 'instant' as ScrollBehavior });
+      });
+    });
+    return () => {
+      cancelAnimationFrame(outerFrame);
+      cancelAnimationFrame(innerFrame);
+    };
+  }, [selectedProjectId]);
 
   useEffect(() => {
     const scrollToSection = (id: string) => {
@@ -166,7 +203,7 @@ function App() {
       window.removeEventListener('linfeng-open-about', onOpenAbout);
       window.removeEventListener('linfeng-scroll-section', onScrollSection);
     };
-  }, [selectedProjectId, aboutOpen, getProjectById]);
+  }, [aboutOpen, getProjectById, handleBack, handleBackAbout, handleOpenAbout, handleSelectProject, selectedProjectId]);
 
   useLayoutEffect(() => {
     /* Returning home to a specific section takes priority over restoring
@@ -204,7 +241,7 @@ function App() {
         }
       });
     });
-  }, [selectedProjectId, aboutOpen]);
+  }, [selectedProjectId, aboutOpen, handleOpenAbout]);
 
   /* Lenis smooth scrolling is skipped entirely under prefers-reduced-motion:
    * native scrolling keeps full control with the user. */
@@ -265,13 +302,16 @@ function App() {
 
   /* Hidden /tokens route — design-token spec sheet. Bypasses loader, fluid
    * and home sections entirely; behaves like the other reading-first pages. */
-  if (window.location.pathname === '/tokens') {
+  if (route.kind === 'tokens') {
     return (
       <div style={{ position: 'relative' }}>
+        <RouteMeta route={route} />
         <StaticBackdrop />
-        <Suspense fallback={null}>
-          <TokensPage />
-        </Suspense>
+        <main id="main-content">
+          <Suspense fallback={null}>
+            <TokensPage />
+          </Suspense>
+        </main>
         <Cursor />
       </div>
     );
@@ -280,10 +320,13 @@ function App() {
   if (selectedProject) {
     return (
       <div style={{ position: 'relative' }}>
+        <RouteMeta route={route} />
         <StaticBackdrop />
-        <Suspense fallback={null}>
-          <ProjectDetail project={selectedProject} onBack={handleBack} />
-        </Suspense>
+        <main id="main-content">
+          <Suspense fallback={null}>
+            <ProjectDetail project={selectedProject} onBack={handleBack} />
+          </Suspense>
+        </main>
         <WorksIndex currentId={selectedProjectId} />
         <ChatWidget />
         <Cursor />
@@ -294,10 +337,13 @@ function App() {
   if (aboutOpen) {
     return (
       <div style={{ position: 'relative' }}>
+        <RouteMeta route={route} />
         <StaticBackdrop />
-        <Suspense fallback={null}>
-          <AboutPage onBack={handleBackAbout} />
-        </Suspense>
+        <main id="main-content">
+          <Suspense fallback={null}>
+            <AboutPage onBack={handleBackAbout} />
+          </Suspense>
+        </main>
         <WorksIndex currentId={selectedProjectId} />
         <ChatWidget />
         <Cursor />
@@ -307,6 +353,7 @@ function App() {
 
   return (
     <div style={{ position: 'relative' }}>
+      <RouteMeta route={route} />
       <Loader onReveal={() => setRevealed(true)} />
       <Suspense fallback={null}>
         <FluidBackground isActive={fluidActive} />
@@ -331,30 +378,32 @@ function App() {
       />
       <Navigation />
 
-      <div id="hero-section" style={{ position: 'relative', zIndex: 1 }}>
-        <HeroField revealed={revealed} />
-      </div>
-
-      <div id="philosophy" style={{ position: 'relative', zIndex: 2 }}>
-        <PhilosophyCarousel />
-      </div>
-
-      <div id="path" style={{ position: 'relative', zIndex: 2 }}>
-        <PathConvergence />
-      </div>
-
-      <div id="gallery" style={{ position: 'relative', zIndex: 3 }}>
-        <ImmersiveGallery onSelect={handleSelectProject} />
-      </div>
-
-      <div style={{ position: 'relative', zIndex: 50 }}>
-        <div id="experience">
-          <Experience />
+      <main id="main-content">
+        <div id="hero-section" style={{ position: 'relative', zIndex: 1 }}>
+          <HeroField revealed={revealed} />
         </div>
-        <div id="footer">
-          <Footer />
+
+        <div id="philosophy" style={{ position: 'relative', zIndex: 2 }}>
+          <PhilosophyCarousel />
         </div>
-      </div>
+
+        <div id="path" style={{ position: 'relative', zIndex: 2 }}>
+          <PathConvergence />
+        </div>
+
+        <div id="gallery" style={{ position: 'relative', zIndex: 3 }}>
+          <ImmersiveGallery onSelect={handleSelectProject} />
+        </div>
+
+        <div style={{ position: 'relative', zIndex: 50 }}>
+          <div id="experience">
+            <Experience />
+          </div>
+          <div id="footer">
+            <Footer />
+          </div>
+        </div>
+      </main>
       <WorksIndex currentId={selectedProjectId} />
       <ChatWidget />
       <Cursor />

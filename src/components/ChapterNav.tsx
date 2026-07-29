@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useConfigs } from '../i18n-hooks';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { lenisStore } from '../lib/lenis';
+import { useDialogFocus } from '../hooks/useDialogFocus';
 
 export interface Chapter {
   id: string;
@@ -25,13 +26,28 @@ export default function ChapterNav({ chapters }: Props) {
   const { worksIndexConfig } = useConfigs();
   const isMobile = useIsMobile();
   const reducedMotion = usePrefersReducedMotion();
-  const [activeId, setActiveId] = useState(chapters[0]?.id ?? '');
+  const [activeId, setActiveId] = useState(() => {
+    const hashId = typeof window === 'undefined' ? '' : decodeURIComponent(window.location.hash.slice(1));
+    return chapters.some((chapter) => chapter.id === hashId) ? hashId : chapters[0]?.id ?? '';
+  });
   const [railVisible, setRailVisible] = useState(false);
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [sheetIn, setSheetIn] = useState(false);
+  const sheetId = useId();
+  const sheetTriggerRef = useRef<HTMLButtonElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const firstChapterRef = useRef<HTMLButtonElement>(null);
 
   const chaptersKey = chapters.map((c) => c.id).join('|');
+
+  useDialogFocus({
+    open: sheetOpen,
+    containerRef: sheetRef,
+    initialFocusRef: firstChapterRef,
+    returnFocusRef: sheetTriggerRef,
+    onEscape: () => setSheetOpen(false),
+  });
 
   /* Scroll-spy: a chapter is "current" while it crosses the reading band
    * (upper-middle of the viewport). */
@@ -61,16 +77,20 @@ export default function ChapterNav({ chapters }: Props) {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  /* Keep the current chapter copyable without adding a history entry for
+   * every scroll-spy update. The URL is the reading receipt. */
+  useEffect(() => {
+    if (!activeId) return;
+    const hash = `#${encodeURIComponent(activeId)}`;
+    if (window.location.hash === hash) return;
+    window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}${hash}`);
+  }, [activeId]);
+
   useEffect(() => {
     if (!sheetOpen) return;
     const raf = requestAnimationFrame(() => requestAnimationFrame(() => setSheetIn(true)));
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSheetOpen(false);
-    };
-    window.addEventListener('keydown', onKey);
     return () => {
       cancelAnimationFrame(raf);
-      window.removeEventListener('keydown', onKey);
       setSheetIn(false);
     };
   }, [sheetOpen]);
@@ -96,8 +116,11 @@ export default function ChapterNav({ chapters }: Props) {
       <>
         <button
           onClick={() => setSheetOpen(true)}
+          ref={sheetTriggerRef}
           className="font-sans-body"
           aria-label={worksIndexConfig.chaptersLabel}
+          aria-expanded={sheetOpen}
+          aria-controls={sheetId}
           style={{
             position: 'fixed',
             /* bottom-left — the chat launcher owns bottom-right */
@@ -132,6 +155,8 @@ export default function ChapterNav({ chapters }: Props) {
 
         {sheetOpen && (
           <div
+            id={sheetId}
+            ref={sheetRef}
             role="dialog"
             aria-modal="true"
             aria-label={worksIndexConfig.chaptersLabel}
@@ -178,6 +203,7 @@ export default function ChapterNav({ chapters }: Props) {
                 return (
                   <button
                     key={c.id}
+                    ref={i === 0 ? firstChapterRef : undefined}
                     onClick={() => scrollToChapter(c.id)}
                     style={{
                       display: 'flex',

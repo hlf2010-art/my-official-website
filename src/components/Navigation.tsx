@@ -3,6 +3,7 @@ import { Menu, X } from 'lucide-react';
 import { useConfigs, useLang } from '../i18n-hooks';
 import type { Lang } from '../i18n-hooks';
 import { useIsMobile } from '../hooks/useIsMobile';
+import { useDialogFocus } from '../hooks/useDialogFocus';
 import { lenisStore } from '../lib/lenis';
 import Magnetic from './Magnetic';
 
@@ -70,7 +71,20 @@ export default function Navigation() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const navRef = useRef<HTMLElement>(null);
+  const menuTriggerRef = useRef<HTMLButtonElement>(null);
+  const menuDialogRef = useRef<HTMLDivElement>(null);
+  const menuFirstLinkRef = useRef<HTMLButtonElement>(null);
   const isMobile = useIsMobile();
+
+  const closeMenu = () => setMenuOpen(false);
+
+  useDialogFocus({
+    open: menuOpen,
+    containerRef: menuDialogRef,
+    initialFocusRef: menuFirstLinkRef,
+    returnFocusRef: menuTriggerRef,
+    onEscape: closeMenu,
+  });
 
   useEffect(() => {
     const onScroll = () => {
@@ -95,7 +109,7 @@ export default function Navigation() {
    * Exception: "作品" opens the works index — a direct jump to any case,
    * which the linear gallery scroll can't offer. */
   const handleNavClick = (id: string) => {
-    setMenuOpen(false);
+    closeMenu();
     if (id === 'gallery') {
       window.dispatchEvent(new CustomEvent('linfeng-open-works-index'));
       return;
@@ -104,7 +118,7 @@ export default function Navigation() {
   };
 
   const handleLogoClick = () => {
-    setMenuOpen(false);
+    closeMenu();
     if (lenisStore.current) {
       lenisStore.current.scrollTo(0, { duration: 1.4, force: true });
     } else {
@@ -197,8 +211,10 @@ export default function Navigation() {
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <LangToggle compact />
             <button
+              ref={menuTriggerRef}
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={menuOpen}
+              aria-controls="mobile-navigation-menu"
               onClick={() => setMenuOpen((v) => !v)}
               style={{
                 background: 'none',
@@ -219,7 +235,10 @@ export default function Navigation() {
       {/* Mobile full-screen menu overlay */}
       {isMobile && menuOpen && (
         <div
+          id="mobile-navigation-menu"
+          ref={menuDialogRef}
           role="dialog"
+          aria-modal="true"
           aria-label="Menu"
           style={{
             position: 'fixed',
@@ -239,6 +258,7 @@ export default function Navigation() {
             {navigationConfig.links.map((item, i) => (
               <button
                 key={item.targetId}
+                ref={i === 0 ? menuFirstLinkRef : undefined}
                 onClick={() => handleNavClick(item.targetId)}
                 className="font-serif-display"
                 style={{

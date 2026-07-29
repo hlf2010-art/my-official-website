@@ -714,7 +714,7 @@ export default function KoraBoard({ progress = 1 }: { progress?: number }) {
   const seekerIcons = [RadarIcon, FileUp, MessageSquare];
 
   return (
-    <StageFrame>
+    <StageFrame fullWidth>
     <div
       style={{
         position: 'relative',

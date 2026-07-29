@@ -21,10 +21,13 @@ export default function StageFrame({
   children,
   desktopWidth = 1120,
   mobileWidth = 360,
+  fullWidth = false,
 }: {
   children: ReactNode;
   desktopWidth?: number;
   mobileWidth?: number;
+  /** Let a parent-owned stage define the visual width instead of insetting it. */
+  fullWidth?: boolean;
 }) {
   const isMobile = useIsMobile();
   const designW = isMobile ? mobileWidth : desktopWidth;
@@ -60,7 +63,7 @@ export default function StageFrame({
       ref={outerRef}
       data-stage-frame={designW}
       style={{
-        width: '80%',
+        width: fullWidth ? '100%' : '80%',
         margin: '0 auto',
         height: geom.height > 0 ? geom.height : undefined,
         position: 'relative',

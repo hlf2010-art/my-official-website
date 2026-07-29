@@ -1,0 +1,161 @@
+{
+  "siteUrl": "https://hualinfeng.vercel.app",
+  "routes": [
+    {
+      "path": "/zh",
+      "locale": "zh",
+      "kind": "home",
+      "title": "华临风 HUA LINFENG — Senior Experience Designer @ BCG",
+      "description": "华临风，BCG 高级体验设计师的个人作品集。八年企业 AI 与商业转型体验设计，CCA 工业设计学士（辅修交互设计），现居上海。"
+    },
+    {
+      "path": "/en",
+      "locale": "en",
+      "kind": "home",
+      "title": "Linfeng Hua — Senior Experience Designer @ BCG",
+      "description": "Portfolio of Linfeng Hua, Senior Experience Designer at BCG. Eight years designing enterprise AI and business transformation experiences."
+    },
+    {
+      "path": "/zh/about",
+      "locale": "zh",
+      "kind": "about",
+      "title": "关于华临风｜体验设计师 @ BCG",
+      "description": "华临风的经历、教育与设计方法：从工业设计到企业 AI 与商业转型体验设计。"
+    },
+    {
+      "path": "/en/about",
+      "locale": "en",
+      "kind": "about",
+      "title": "About Linfeng Hua｜Experience Designer @ BCG",
+      "description": "Linfeng Hua's journey from industrial design to enterprise AI and business-transformation experience design."
+    },
+    {
+      "path": "/zh/work/manufacturing-copilot",
+      "locale": "zh",
+      "kind": "work",
+      "projectId": "manufacturing-copilot",
+      "title": "智造 Copilot｜华临风作品集",
+      "description": "两个问题，验证一种人机分工：面向智能制造的企业 AI 工作流设计。"
+    },
+    {
+      "path": "/en/work/manufacturing-copilot",
+      "locale": "en",
+      "kind": "work",
+      "projectId": "manufacturing-copilot",
+      "title": "Manufacturing Copilot｜Linfeng Hua Portfolio",
+      "description": "Two questions, one human-AI division of labor: enterprise AI workflow design for smart manufacturing."
+    },
+    {
+      "path": "/zh/work/briefing-agent",
+      "locale": "zh",
+      "kind": "work",
+      "projectId": "briefing-agent",
+      "title": "DeckBuddy｜华临风作品集",
+      "description": "从一句模糊需求，到一页经得起质询的片子。"
+    },
+    {
+      "path": "/en/work/briefing-agent",
+      "locale": "en",
+      "kind": "work",
+      "projectId": "briefing-agent",
+      "title": "DeckBuddy｜Linfeng Hua Portfolio",
+      "description": "From a vague request to a slide that stands up to scrutiny."
+    },
+    {
+      "path": "/zh/work/nora-hiring",
+      "locale": "zh",
+      "kind": "work",
+      "projectId": "nora-hiring",
+      "title": "海纳 HireNow｜华临风作品集",
+      "description": "同一份简历，两端的命运：跨境招聘平台的 AI 匹配体验设计。"
+    },
+    {
+      "path": "/en/work/nora-hiring",
+      "locale": "en",
+      "kind": "work",
+      "projectId": "nora-hiring",
+      "title": "HireNow｜Linfeng Hua Portfolio",
+      "description": "One résumé, two outcomes: AI matching experience design for cross-border hiring."
+    },
+    {
+      "path": "/zh/work/ux-metrics",
+      "locale": "zh",
+      "kind": "work",
+      "projectId": "ux-metrics",
+      "title": "体验指标体系｜华临风作品集",
+      "description": "让体验的价值第一次可以被衡量。"
+    },
+    {
+      "path": "/en/work/ux-metrics",
+      "locale": "en",
+      "kind": "work",
+      "projectId": "ux-metrics",
+      "title": "UX Metrics System｜Linfeng Hua Portfolio",
+      "description": "Making the value of experience measurable."
+    },
+    {
+      "path": "/zh/work/dg-portal",
+      "locale": "zh",
+      "kind": "work",
+      "projectId": "dg-portal",
+      "title": "数据治理门户｜华临风作品集",
+      "description": "让每个人，用上可信、可用的数据。"
+    },
+    {
+      "path": "/en/work/dg-portal",
+      "locale": "en",
+      "kind": "work",
+      "projectId": "dg-portal",
+      "title": "DG Portal｜Linfeng Hua Portfolio",
+      "description": "Trusted, actionable data — for everyone."
+    },
+    {
+      "path": "/zh/work/icustomer",
+      "locale": "zh",
+      "kind": "work",
+      "projectId": "icustomer",
+      "title": "医药代表 CRM｜华临风作品集",
+      "description": "把 CRM 装进医药代表的口袋。"
+    },
+    {
+      "path": "/en/work/icustomer",
+      "locale": "en",
+      "kind": "work",
+      "projectId": "icustomer",
+      "title": "iCustomer CRM｜Linfeng Hua Portfolio",
+      "description": "A CRM that fits in a medical rep's pocket."
+    },
+    {
+      "path": "/zh/work/bk-ostore",
+      "locale": "zh",
+      "kind": "work",
+      "projectId": "bk-ostore",
+      "title": "门店销售系统｜华临风作品集",
+      "description": "让系统适应销售，而不是让销售适应系统。"
+    },
+    {
+      "path": "/en/work/bk-ostore",
+      "locale": "en",
+      "kind": "work",
+      "projectId": "bk-ostore",
+      "title": "Ostore Retail System｜Linfeng Hua Portfolio",
+      "description": "A system that adapts to salespeople — not the other way around."
+    },
+    {
+      "path": "/zh/work/ai-short-drama",
+      "locale": "zh",
+      "kind": "work",
+      "projectId": "ai-short-drama",
+      "title": "剧创 AI｜华临风作品集",
+      "description": "把「AI 起草，人定稿」亲手做成一条生产线。"
+    },
+    {
+      "path": "/en/work/ai-short-drama",
+      "locale": "en",
+      "kind": "work",
+      "projectId": "ai-short-drama",
+      "title": "JuChuang AI｜Linfeng Hua Portfolio",
+      "description": "Turning AI drafts, humans finalize into a working production line."
+    }
+  ]
+}

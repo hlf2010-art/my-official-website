@@ -12,8 +12,9 @@
     "verify:copilot-shots": "node scripts/shot-copilot.mjs",
     "verify:touch": "node scripts/audit-touch-mobile.mjs",
     "verify:prod": "node scripts/probe-prod-back.mjs",
+    "verify:routes": "node scripts/verify-routes.mjs",
     "verify:all": "npm run verify:visual && npm run verify:about && npm run verify:stage-ar && npm run verify:copilot && npm run verify:copilot-shots",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/prerender-routes.mjs",
     "lint": "eslint .",
     "preview": "vite preview"
   },

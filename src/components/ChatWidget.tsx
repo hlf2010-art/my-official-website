@@ -3,6 +3,7 @@ import { X, Send, Sparkles, Copy, Check, Mail, Phone, Maximize2, Minimize2, File
 import { useConfigs, useLang } from '../i18n-hooks';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { lenisStore } from '../lib/lenis';
+import { useDialogFocus } from '../hooks/useDialogFocus';
 import { Markdown } from '../lib/markdown';
 import { OPEN_EVENT, SCROLL_SECTION_EVENT, openProjectById } from '../lib/chatEvents';
 import WeChatIcon from './icons/WeChatIcon';
@@ -233,9 +234,54 @@ export default function ChatWidget() {
   const lastQuestionRef = useRef('');
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const launcherRef = useRef<HTMLButtonElement>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+  const wasOpenRef = useRef(false);
+
+  const closePanel = () => {
+    setOpen(false);
+    setExpanded(false);
+  };
+
+  const openFromLauncher = () => {
+    returnFocusRef.current = launcherRef.current;
+    setOpen(true);
+  };
+
+  useDialogFocus({
+    open,
+    containerRef: dialogRef,
+    initialFocusRef: inputRef,
+    returnFocusRef,
+    onEscape: closePanel,
+  });
+
+  // The floating launcher deliberately unmounts while the panel is open. Give
+  // React one post-commit frame to remount it before returning keyboard focus.
+  // For event-driven opens, retain the original trigger when it still exists.
+  useEffect(() => {
+    if (open) {
+      wasOpenRef.current = true;
+      return;
+    }
+    if (!wasOpenRef.current) return;
+    const frame = requestAnimationFrame(() => {
+      const trigger = returnFocusRef.current;
+      if (trigger && document.contains(trigger)) {
+        trigger.focus();
+      } else {
+        launcherRef.current?.focus();
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [open]);
 
   useEffect(() => {
-    const onOpen = () => setOpen(true);
+    const onOpen = () => {
+      returnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      setOpen(true);
+    };
     const onScroll = () => setPillVisible(window.scrollY > window.innerHeight * 0.85);
     const onNavMenu = (e: Event) => setNavMenuOpen((e as CustomEvent<boolean>).detail);
     window.addEventListener(OPEN_EVENT, onOpen);
@@ -266,7 +312,6 @@ export default function ChatWidget() {
   useEffect(() => {
     if (open) {
       listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
-      setTimeout(() => inputRef.current?.focus(), 250);
     }
   }, [open]);
 
@@ -396,8 +441,7 @@ export default function ChatWidget() {
    * over to the page — the hand-off IS the magic moment, on every device. */
   const scheduleNavigate = (target: string) => {
     window.setTimeout(() => {
-      setOpen(false);
-      setExpanded(false);
+      closePanel();
       window.setTimeout(() => {
         if (target.startsWith('project:')) {
           openProjectById(target.slice('project:'.length));
@@ -415,7 +459,8 @@ export default function ChatWidget() {
       {/* Floating entry — appears after scrolling past hero */}
       {!open && !navMenuOpen && (
         <button
-          onClick={() => setOpen(true)}
+          ref={launcherRef}
+          onClick={openFromLauncher}
           className="font-sans-body chat-pill"
           style={{
             position: 'fixed',
@@ -459,11 +504,13 @@ export default function ChatWidget() {
       {open && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 300 }}>
           <div
-            onClick={() => setOpen(false)}
+            onClick={closePanel}
             style={{ position: 'absolute', inset: 0, background: 'rgba(2,5,8,0.55)' }}
           />
           <div
+            ref={dialogRef}
             role="dialog"
+            aria-modal="true"
             aria-label={chatConfig.panelTitle}
             style={{
               position: 'absolute',
@@ -554,8 +601,7 @@ export default function ChatWidget() {
                 )}
                 <button
                   onClick={() => {
-                    setOpen(false);
-                    setExpanded(false);
+                    closePanel();
                   }}
                   aria-label="Close"
                 style={{
@@ -956,6 +1002,7 @@ export default function ChatWidget() {
                     if (e.key === 'Enter' && !e.nativeEvent.isComposing) send(input);
                   }}
                   placeholder={chatConfig.placeholder}
+                  aria-label={chatConfig.placeholder}
                   className="font-sans-body"
                   style={{
                     flex: 1,

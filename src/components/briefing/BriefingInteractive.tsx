@@ -294,7 +294,7 @@ export default function BriefingInteractive() {
   const nextTime = () => fmtTime(t0 + (msgSeq++) * 60000);
 
   return (
-    <StageFrame>
+    <StageFrame fullWidth>
     <div
       style={{
         fontFamily: FONT,

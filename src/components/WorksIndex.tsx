@@ -4,6 +4,7 @@ import { useConfigs } from '../i18n-hooks';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { lenisStore } from '../lib/lenis';
+import { useDialogFocus } from '../hooks/useDialogFocus';
 
 interface Props {
   /* The case currently open in the detail view — marked in the list,
@@ -33,14 +34,12 @@ export default function WorksIndex({ currentId }: Props) {
   const [closing, setClosing] = useState(false);
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
-  const restoreFocusRef = useRef<HTMLElement | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const projects = galleryConfig.projects;
 
   useEffect(() => {
     const onOpen = () => {
-      restoreFocusRef.current = document.activeElement as HTMLElement | null;
       setClosing(false);
       setOpen(true);
     };
@@ -64,7 +63,6 @@ export default function WorksIndex({ currentId }: Props) {
     if (reducedMotion) {
       setOpen(false);
       setEntered(false);
-      restoreFocusRef.current?.focus?.();
       return;
     }
     setClosing(true);
@@ -72,29 +70,27 @@ export default function WorksIndex({ currentId }: Props) {
     window.setTimeout(() => {
       setOpen(false);
       setClosing(false);
-      restoreFocusRef.current?.focus?.();
     }, 320);
   }
 
-  /* Scroll lock + Esc + initial focus while the index owns the screen.
+  useDialogFocus({
+    open,
+    containerRef: rootRef,
+    initialFocusRef: closeRef,
+    onEscape: close,
+  });
+
+  /* Scroll lock while the index owns the screen.
    * Lenis must be paused too — otherwise it swallows wheel events and the
    * overlay can't scroll (same pattern as ChatWidget). */
   useEffect(() => {
     if (!open) return;
     document.documentElement.style.overflow = 'hidden';
     lenisStore.current?.stop();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') close();
-    };
-    window.addEventListener('keydown', onKey);
-    const t = window.setTimeout(() => closeRef.current?.focus(), 60);
     return () => {
       document.documentElement.style.overflow = '';
       lenisStore.current?.start();
-      window.removeEventListener('keydown', onKey);
-      window.clearTimeout(t);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   /* Nested Lenis on the overlay: the main instance is paused while the index
