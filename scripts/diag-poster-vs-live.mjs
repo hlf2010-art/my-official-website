@@ -12,7 +12,7 @@ import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const BASE = 'http://localhost:7100/';
+const BASE = process.env.DIAG_BASE || 'http://localhost:7100/';
 const CDP = 'http://127.0.0.1:9343';
 const OUT = join(ROOT, 'validation-shots');
 mkdirSync(OUT, { recursive: true });
