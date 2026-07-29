@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { ProjectData } from '../config';
 import { useConfigs } from '../i18n-hooks';
@@ -11,6 +11,7 @@ import FigPlate from '../components/figures/FigPlate';
 import ChapterNav from '../components/ChapterNav';
 import type { Chapter } from '../components/ChapterNav';
 import { publicAsset } from '../lib/publicAsset';
+import { lenisStore } from '../lib/lenis';
 
 interface Props {
   project: ProjectData;
@@ -61,6 +62,21 @@ export default function ProjectDetail({ project, onBack }: Props) {
      demo never makes the product surface appear to narrow. */
   const dramaDemoInset = project.id === 'ai-short-drama' && !isMobile;
   const iCustomerDemo = project.id === 'icustomer';
+
+  /* ProjectDetail is lazy-loaded, so App's route-level scroll reset can run
+     before this content exists. Confirm the landing position when the real
+     detail view mounts (and when switching directly between cases). Explicit
+     chapter deep links keep control of their own hash-based landing effect. */
+  useLayoutEffect(() => {
+    if (window.location.hash) return;
+    const landAtTop = () => {
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+      lenisStore.current?.scrollTo(0, { immediate: true, force: true });
+    };
+    landAtTop();
+    const frame = requestAnimationFrame(landAtTop);
+    return () => cancelAnimationFrame(frame);
+  }, [project.id]);
 
   /* The live demo a case can stage — at most one per project. The poster is
      the demo's own presentational board (its real UI as a still frame), so
@@ -231,7 +247,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
               <span className="fig-no-prefix">CASE.</span>
               {caseNo}
             </span>
-            {project.id} / {project.year}
+            {project.title} / {project.year}
           </div>
         )}
       </div>
@@ -276,7 +292,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
                 <span className="fig-no-prefix">CASE.</span>
                 {caseNo}
               </span>
-              {project.location} · {project.year} — {project.id}
+              {project.location} · {project.year} — {project.title}
             </div>
             <h1
               className="font-serif-display pd-rise"
@@ -473,14 +489,12 @@ export default function ProjectDetail({ project, onBack }: Props) {
               {demo && demoActive && (
                 <button
                   onClick={collapseDemo}
-                  className="font-sans-body"
+                  className="font-sans-body project-demo-close"
                   style={{
                     position: 'absolute', top: 10, right: 10, zIndex: 5,
                     padding: isMobile ? '10px 16px' : '7px 14px', borderRadius: 999,
-                    border: '1px solid rgba(255,255,255,0.25)',
-                    background: 'rgba(28,28,28,0.55)',
                     backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)',
-                    color: 'rgba(255,255,255,0.85)', fontSize: 10.5, letterSpacing: '0.12em',
+                    fontSize: 10.5, letterSpacing: '0.12em',
                     cursor: 'pointer',
                   }}
                 >

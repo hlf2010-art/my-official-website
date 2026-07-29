@@ -84,6 +84,12 @@ function App() {
 
   const handleSelectProject = useCallback((id: string) => {
     savedScrollRef.current = window.scrollY;
+    // Stop the long showcase track and any in-flight Lenis momentum before
+    // swapping it for a lazy-loaded detail view. Waiting until the new route
+    // paints is too late: Lenis can reapply the old deep-page position while
+    // the Suspense boundary is still empty.
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    lenisRef.current?.scrollTo(0, { immediate: true, force: true });
     pendingScrollRef.current = 0;
     navigateTo({ kind: 'work', locale: lang, projectId: id });
   }, [lang]);

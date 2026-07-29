@@ -200,6 +200,12 @@ export interface ChatConfig {
   retryLabel: string
   thinkingText: string
   disclaimer: string
+  privacyTitle: string
+  privacyTriggerLabel: string
+  privacySummary: string
+  privacyDetails: string[]
+  privacyPolicyLabel: string
+  privacyPolicyUrl: string
   caseCtaLabel: string
   resumeTitle: string
   resumeSubtitle: string
@@ -1080,7 +1086,7 @@ export const chatConfig: ChatConfig = {
   panelTitle: "Ask Linfeng",
   panelSubtitle: "AI 分身 · 基于真实资料回答",
   greeting:
-    "嗨，我是临风的 AI 分身。他的项目、经历、设计理念，随便问——答不上来的地方，我帮你喊他本人。",
+    "嗨，我是临风的 AI 分身。他的项目、经历、设计理念，随便问。现有资料没有写到的，我会明确说不知道，不替他补全。",
   placeholder: "问问他的经历、项目或理念…",
   suggestions: [
     { label: "他最擅长什么样的项目？", prompt: "他最擅长什么样的项目？" },
@@ -1088,16 +1094,26 @@ export const chatConfig: ChatConfig = {
     { label: "他的设计理念是什么？", prompt: "临风的设计理念是什么？它如何体现在项目里？" },
   ],
   leadTitle: "想直接联系他本人？",
-  leadBody: "招聘、合作或只是聊聊设计——临风通常会在一两天内回复。",
+  leadBody: "招聘、合作或聊聊设计，可以直接使用以下公开联系方式。",
   errorText: "网络有些不稳定，请再试一次。",
   retryLabel: "重试",
   thinkingText: "正在思考…",
-  disclaimer: "AI 基于临风的真实资料生成，仅供参考。",
+  disclaimer: "有据可答，无据拒答 · 请勿输入敏感信息",
+  privacyTitle: "消息与隐私",
+  privacyTriggerLabel: "隐私协议",
+  privacySummary: "页面内临时记忆 · 发送至 DeepSeek",
+  privacyDetails: [
+    "本站代码不把聊天写入数据库、Cookie 或浏览器存储；记录只存在于当前页面内存，刷新或关闭页面后从界面消失。",
+    "每次提问会把最近 12 条对话发送至 DeepSeek API，用于生成本轮回复。",
+    "本站不使用消息训练模型。DeepSeek 的公开政策允许其为改进服务或训练技术处理输入，但没有为本网站的 API 请求承诺固定保留期限；因此本站不能承诺上游会在具体多少天后删除。",
+  ],
+  privacyPolicyLabel: "查看 DeepSeek 隐私政策",
+  privacyPolicyUrl: "https://cdn.deepseek.com/policies/zh-CN/deepseek-privacy-policy.html",
   caseCtaLabel: "查看完整案例",
   resumeTitle: "华临风 · 完整简历",
   resumeSubtitle: "PDF · 英文版",
   resumeCtaLabel: "下载",
-  actionFallbackText: "好的，已为你安排好。",
+  actionFallbackText: "相关入口已放在下方。",
 }
 
 export function getProjectById(id: string): ProjectData | undefined {

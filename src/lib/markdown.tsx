@@ -5,7 +5,7 @@ import React from 'react';
 
 function renderInline(text: string): React.ReactNode[] {
   const nodes: React.ReactNode[] = [];
-  const regex = /(\*\*[^*]+\*\*)|(\[[^\]]+\]\([^)\s]+\))|(https?:\/\/[^\s)，。；]+)/g;
+  const regex = /(\*\*[^*]+\*\*)|(\[[^\]]+\]\([^)\s]+\))|(【来源：[^】]+】)|(【资料状态：[^】]+】)|(\[Source: [^\]]+\])|(\[Material status: [^\]]+\])|(https?:\/\/[^\s)，。；]+)/g;
   let last = 0;
   let k = 0;
   let m: RegExpExecArray | null;
@@ -17,6 +17,32 @@ function renderInline(text: string): React.ReactNode[] {
         <strong key={k++} style={{ fontWeight: 500, color: '#F2EDE4' }}>
           {tok.slice(2, -2)}
         </strong>
+      );
+    } else if (
+      tok.startsWith('【来源：') ||
+      tok.startsWith('【资料状态：') ||
+      tok.startsWith('[Source: ') ||
+      tok.startsWith('[Material status: ')
+    ) {
+      const isMissing =
+        tok.startsWith('【资料状态：') || tok.startsWith('[Material status: ');
+      nodes.push(
+        <span
+          key={k++}
+          style={{
+            display: 'inline-block',
+            marginLeft: 4,
+            padding: '1px 7px',
+            border: `1px solid ${isMissing ? 'rgba(224,168,126,0.35)' : 'rgba(200,199,187,0.28)'}`,
+            borderRadius: 999,
+            color: isMissing ? 'rgba(242,190,150,0.82)' : 'rgba(200,199,187,0.78)',
+            fontSize: '0.78em',
+            lineHeight: 1.6,
+            letterSpacing: '0.02em',
+          }}
+        >
+          {tok}
+        </span>
       );
     } else if (tok.startsWith('[')) {
       const mm = tok.match(/^\[([^\]]+)\]\(([^)]+)\)/);

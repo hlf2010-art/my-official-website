@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { X, Send, Sparkles, Copy, Check, Mail, Phone, Maximize2, Minimize2, FileText, Download, ArrowUpRight } from 'lucide-react';
+import { X, Send, Sparkles, Copy, Check, Mail, Phone, Maximize2, Minimize2, FileText, Download, ArrowUpRight, ShieldCheck, ChevronDown } from 'lucide-react';
 import { useConfigs, useLang } from '../i18n-hooks';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { lenisStore } from '../lib/lenis';
@@ -23,6 +23,7 @@ interface Msg {
 
 const LEAD_INTENT =
   /(联系|邮箱|微信|电话|招聘|合作|机会|共事|contact|email|e-mail|hire|hiring|collaborat|opportunit|wechat|phone|reach)/i;
+const CHAT_CONTEXT_MESSAGE_LIMIT = 12;
 
 /* Symbolic mark for the AI assistant — a spark inside a hairline disc.
    Extends the entry button's Sparkles + bone-silver language, and stays
@@ -232,6 +233,7 @@ export default function ChatWidget() {
   const [hoveredMsg, setHoveredMsg] = useState<number | null>(null);
   const [navMenuOpen, setNavMenuOpen] = useState(false);
   const [footerInView, setFooterInView] = useState(false);
+  const [privacyOpen, setPrivacyOpen] = useState(false);
   const lastQuestionRef = useRef('');
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -367,7 +369,7 @@ export default function ChatWidget() {
       const resp = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ lang, messages: next.slice(-12) }),
+        body: JSON.stringify({ lang, messages: next.slice(-CHAT_CONTEXT_MESSAGE_LIMIT) }),
       });
       if (!resp.ok || !resp.body) throw new Error('bad_response');
 
@@ -979,6 +981,7 @@ export default function ChatWidget() {
             {/* Input */}
             <div
               style={{
+                position: 'relative',
                 padding: '14px 16px',
                 paddingBottom: 'calc(14px + env(safe-area-inset-bottom, 0px))',
                 borderTop: '1px solid rgba(255,255,255,0.08)',
@@ -1007,6 +1010,7 @@ export default function ChatWidget() {
                   className="font-sans-body"
                   style={{
                     flex: 1,
+                    minWidth: 0,
                     background: 'none',
                     border: 'none',
                     outline: 'none',
@@ -1038,18 +1042,102 @@ export default function ChatWidget() {
                   <Send size={14} strokeWidth={1.8} />
                 </button>
               </div>
-              <p
-                className="font-sans-body"
+              <div
                 style={{
-                  margin: '10px 4px 0',
-                  fontSize: '10px',
-                  letterSpacing: '0.08em',
-                  color: 'rgba(242,237,228,0.52)',
-                  textAlign: 'center',
+                  marginTop: 5,
+                  display: 'flex',
+                  justifyContent: 'center',
                 }}
               >
-                {chatConfig.disclaimer}
-              </p>
+                <button
+                  type="button"
+                  onClick={() => setPrivacyOpen((value) => !value)}
+                  aria-expanded={privacyOpen}
+                  aria-label={`${chatConfig.privacyTitle}：${chatConfig.privacySummary}`}
+                  title={chatConfig.privacySummary}
+                  className="font-sans-body"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 4,
+                    padding: '2px 4px',
+                    border: 0,
+                    background: 'transparent',
+                    color: privacyOpen ? '#C8C7BB' : 'rgba(200,199,187,0.58)',
+                    cursor: 'pointer',
+                    fontSize: 9.5,
+                    fontWeight: 400,
+                    letterSpacing: '0.04em',
+                    transition: 'color 0.25s cubic-bezier(0.22,1,0.36,1)',
+                  }}
+                >
+                  <ShieldCheck size={10.5} strokeWidth={1.6} />
+                  <span>{chatConfig.privacyTriggerLabel}</span>
+                  <ChevronDown
+                    size={9}
+                    strokeWidth={1.5}
+                    style={{
+                      transform: privacyOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                      transition: 'transform 0.25s cubic-bezier(0.22,1,0.36,1)',
+                    }}
+                  />
+                </button>
+              </div>
+              {privacyOpen && (
+                <div
+                  role="note"
+                  className="font-sans-body"
+                  style={{
+                    position: 'absolute',
+                    left: 16,
+                    right: 16,
+                    bottom: 'calc(100% - 7px)',
+                    zIndex: 4,
+                    maxHeight: 'min(300px, 44vh)',
+                    overflowY: 'auto',
+                    padding: '14px 15px',
+                    border: '1px solid rgba(200,199,187,0.24)',
+                    borderRadius: 12,
+                    background: 'rgba(31,31,30,0.98)',
+                    boxShadow: '0 -4px 12px rgba(0,0,0,0.22), 0 16px 44px rgba(0,0,0,0.48)',
+                    color: 'rgba(242,237,228,0.62)',
+                    fontSize: 10.5,
+                    fontWeight: 300,
+                    lineHeight: 1.65,
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 9 }}>
+                    <ShieldCheck size={14} strokeWidth={1.6} color="#C8C7BB" style={{ flexShrink: 0 }} />
+                    <span style={{ color: '#F2EDE4', fontSize: 11.5, fontWeight: 500 }}>
+                      {chatConfig.privacyTitle}
+                    </span>
+                    <span style={{ color: 'rgba(242,237,228,0.42)', fontSize: 9.5 }}>
+                      {chatConfig.privacySummary}
+                    </span>
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
+                    {chatConfig.privacyDetails.map((detail) => (
+                      <p key={detail} style={{ margin: 0 }}>
+                        {detail}
+                      </p>
+                    ))}
+                  </div>
+                  <a
+                    href={chatConfig.privacyPolicyUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{
+                      display: 'inline-block',
+                      marginTop: 9,
+                      color: '#C8C7BB',
+                      textDecoration: 'none',
+                      borderBottom: '1px solid rgba(200,199,187,0.36)',
+                    }}
+                  >
+                    {chatConfig.privacyPolicyLabel}
+                  </a>
+                </div>
+              )}
             </div>
           </div>
         </div>

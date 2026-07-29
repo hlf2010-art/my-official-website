@@ -78,7 +78,7 @@ export default async function handler(req, res) {
     end: () => res.end(),
   };
   try {
-    await streamRelay(upstream, sink);
+    await streamRelay(upstream, sink, lang);
   } catch {
     try {
       res.end();

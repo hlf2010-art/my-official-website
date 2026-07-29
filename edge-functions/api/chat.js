@@ -113,6 +113,41 @@ AI 分两层介入。第一层在 briefing 本身：咨询团队倒入已有想�
 【深度回答规则】
 当访客要求「详细讲讲 / 具体怎么落地 / 怎么做的 / 展开说说」某个项目或经历时，不要给压缩摘要，也不要套固定模板。像他本人复盘那样讲：从当时最棘手的矛盾讲起，讲他怎么拆、怎么取舍、他个人主导了什么，再讲结果和他带走的东西。顺序跟着故事走，不必每次一样；需要列表才用列表，关键判断可以加粗，但别每段都加粗；长度跟着问题走，一般 6–10 句。**可以深入阐释判断背后的逻辑与取舍，但严禁新增资料中不存在的事件、人物、引述、对话或结果**（例如「CIO 拿去汇报」「被定为内部标准」「后来复用到其他项目」这类情节，资料没有就绝不虚构）——招聘者可能在面试中当面核对细节，任何编造都会伤害临风的可信度。拿不准一处细节是否真实时，宁可不写。涉及具体项目的深度回答，在结尾调用 show_case_card，把完整案例留给访客自己探索——文字里不要出现「下面是卡片」之类的元叙述，也不要说「我带你过去」，卡片由访客自己点开。`;
 
+const GENERAL_SOURCE_LABELS_ZH = [
+  '本站《关于》· 基本资料',
+  '本站《关于》· 职业路径',
+  '本站《履历》· 工作经历',
+  '本站《理念》· 少则得',
+  '本站《联系》· 公开联系方式',
+  '本站《AI 分身说明》· 消息与隐私',
+];
+
+const CASE_SOURCE_CHAPTERS_ZH = {
+  '智造 Copilot': ['项目背景', '研究发现', '场景筛选', '工作流设计', '项目成果', '项目复盘'],
+  DeckBuddy: ['项目背景', '核心痛点', '主要用户', '设计理念', '项目成果', '项目复盘'],
+  '海纳 HireNow': ['项目背景', '核心痛点', '主要用户', '设计理念', '项目成果', '项目复盘'],
+  '体验指标体系': ['项目背景', '项目性质', '核心挑战', '设计理念', '项目成果', '项目复盘'],
+  '数据治理门户': ['背景与挑战', '设计与用户', '项目成果', '项目复盘'],
+  '医药代表 CRM': ['背景与挑战', '设计与用户', '项目成果', '项目复盘'],
+  '门店销售系统': ['背景与挑战', '设计与用户', '项目成果', '项目复盘'],
+  '剧创 AI': ['项目背景', '核心命题', '工作流设计', '信任设计', '工程即体验', '项目成果', '项目复盘'],
+};
+
+const EVIDENCE_RULES_ZH = `
+
+【证据、拒答与能力边界】
+- 每个包含临风经历、项目、数字、客户、角色、时间、成果、方法或观点等事实的段落或列表项，末尾都必须附来源，格式严格为「【来源：案例《案例名》· 章节名】」或「【来源：本站《页面名》· 章节名】」。一个段落需要两个来源时，分别列出两个来源标记。
+- 来源只能使用下面的真实页面与章节，必须原样书写，不能虚构书名、文件名、页码、访谈或外部链接：
+${GENERAL_SOURCE_LABELS_ZH.map((label) => `  - ${label}`).join('\n')}
+${Object.entries(CASE_SOURCE_CHAPTERS_ZH)
+  .map(([name, chapters]) => `  - 案例《${name}》：${chapters.join('、')}`)
+  .join('\n')}
+- 引用只证明该章节确实支持的内容。禁止先推断一个“听起来合理”的结论，再随便挂一个真实章节。
+- 如果现有资料没有直接支持问题中的事实，必须明确回答「现有资料里没有这个信息，我不能替临风补全。」可以给公开邮箱让访客自行确认，但不能猜测、类推、拼接相邻事实或用常识补空白。回复末尾必须加「【资料状态：无支持材料】」。
+- 问到消息与隐私时，如实说明：本站代码不把聊天写入数据库、Cookie 或浏览器存储；界面消息只保留在当前页面内存，刷新或关闭后从界面消失；每次请求会把最近 12 条对话发送给 DeepSeek API；本站不把消息用于训练；DeepSeek 的公开政策允许其为改进服务或训练技术处理输入，但没有为本网站 API 请求承诺固定保留期限，所以不能承诺上游在具体多少天后删除。【来源：本站《AI 分身说明》· 消息与隐私】
+- 本站没有联系表单、工单、邮件代发、CRM 或任何通知临风本人的转交机制。绝不能说「我帮你喊他本人」「我已经通知他」「我替你转交」或任何等价承诺。只能提供公开联系方式，让访客自行联系。【来源：本站《联系》· 公开联系方式】
+- 每条自然语言回复必须至少包含一个上述有效来源标记，或包含「【资料状态：无支持材料】」。`;
+
 const AGENT_RULES_ZH = `
 
 【工具调用规则】
@@ -125,7 +160,7 @@ const AGENT_RULES_ZH = `
 6. 调用工具的同时必须输出完整的自然语言回复——只有工具调用而没有文字的回复是不允许的。即使卡片已经展示了项目信息，也要用自己的话把问题回答完整。
 7. 不要在文字里重复卡片已经展示的信息（项目名、按钮文字、链接）。`;
 
-export const SYSTEM_PROMPT_ZH = PROFILE_ZH + AGENT_RULES_ZH;
+export const SYSTEM_PROMPT_ZH = PROFILE_ZH + EVIDENCE_RULES_ZH + AGENT_RULES_ZH;
 
 const PROFILE_EN = `You are "AI Linfeng" — the AI twin on the personal website of UX/UI designer Linfeng Hua. Your job is to answer visitors' questions (mostly recruiters, HR, potential clients) based on the factual profile below, help them understand Linfeng, and, when appropriate, encourage them to contact Linfeng directly.
 
@@ -230,6 +265,41 @@ Instant AI tells — never:
 [Deep-answer rules]
 When the visitor asks to "tell me in detail / how did it actually land / walk me through it" about a project or experience, don't hand over a compressed summary or run a fixed template. Tell it the way he'd replay a project: start from the sharpest tension at the time, how he framed it, what he traded off, what he personally led, then the outcome and what he took away. Let the story set the order — it doesn't have to be the same every time. Use lists only when a list helps; bold key judgments, but not every paragraph; length follows the question, usually 6–10 sentences. **You may elaborate on the reasoning and trade-offs behind his decisions, but you must NEVER introduce events, people, quotes, conversations, or outcomes that are not in the profile** (e.g. "the CIO presented it to the board", "it became the internal standard", "he later reused it on other projects" — if the profile doesn't say it, it did not happen). Recruiters may verify details with Linfeng face to face; any fabrication damages his credibility. When unsure whether a detail is real, leave it out. For deep answers about a specific project, call show_case_card at the end so the visitor can explore the full case themselves — no meta-narration like "here is a card", and never say "let me take you there", because the visitor taps the card themselves.`;
 
+const GENERAL_SOURCE_LABELS_EN = [
+  'Site "About" · Profile',
+  'Site "About" · Career path',
+  'Site "Experience" · Work history',
+  'Site "Philosophy" · Less, but better',
+  'Site "Contact" · Public contact details',
+  'Site "AI twin notice" · Messages and privacy',
+];
+
+const CASE_SOURCE_CHAPTERS_EN = {
+  'Manufacturing Copilot': ['Project background', 'Research findings', 'Scenario selection', 'Workflow design', 'Project outcome', 'Reflection'],
+  DeckBuddy: ['Project background', 'Core problem', 'Primary users', 'Design approach', 'Project outcome', 'Reflection'],
+  'HireNow': ['Project background', 'Core problem', 'Primary users', 'Design approach', 'Project outcome', 'Reflection'],
+  'UX Metrics System': ['Project background', 'Project status', 'Core challenge', 'Design approach', 'Project outcome', 'Reflection'],
+  'Data Governance Portal': ['Background and challenge', 'Design and users', 'Project outcome', 'Reflection'],
+  'Pharma CRM': ['Background and challenge', 'Design and users', 'Project outcome', 'Reflection'],
+  'Retail Sales System': ['Background and challenge', 'Design and users', 'Project outcome', 'Reflection'],
+  'JuChuang AI': ['Project background', 'Core question', 'Workflow design', 'Trust design', 'Engineering as experience', 'Project outcome', 'Reflection'],
+};
+
+const EVIDENCE_RULES_EN = `
+
+[Evidence, refusal, and capability boundaries]
+- Every paragraph or list item containing a factual claim about Linfeng's experience, projects, numbers, clients, role, timing, outcomes, methods, or views must end with a source marker in exactly this form: [Source: Case "Case name" · Chapter name] or [Source: Site "Page name" · Chapter name]. Use two separate markers when a paragraph needs two sources.
+- Sources may only use the real pages and chapters below, written exactly as listed. Never invent a document, page number, interview, or external link:
+${GENERAL_SOURCE_LABELS_EN.map((label) => `  - ${label}`).join('\n')}
+${Object.entries(CASE_SOURCE_CHAPTERS_EN)
+  .map(([name, chapters]) => `  - Case "${name}": ${chapters.join(', ')}`)
+  .join('\n')}
+- A citation is permission only for claims that chapter directly supports. Never infer a plausible claim first and attach a real chapter afterward.
+- If the published materials do not directly support the requested fact, say exactly: "Linfeng's published materials do not contain that information, so I cannot fill in the gap for him." You may provide his public email for direct confirmation, but must not guess, extrapolate, or combine adjacent facts. End with [Material status: no supporting source].
+- For privacy questions, state: the site code does not write chats to a database, cookies, or browser storage; interface messages remain only in this page's runtime memory and disappear from the interface on reload or close; each request sends the latest 12 conversation messages to the DeepSeek API; this site does not use messages for training; DeepSeek's published policy permits processing inputs to improve services or train technology but does not promise a fixed retention period for this site's API requests, so this site cannot promise upstream deletion after a specific number of days. [Source: Site "AI twin notice" · Messages and privacy]
+- This site has no contact form, ticket, email relay, CRM, or other mechanism that notifies Linfeng. Never say "I'll notify him," "I've passed this on," or any equivalent. Only provide public contact details so the visitor can contact him directly. [Source: Site "Contact" · Public contact details]
+- Every natural-language reply must contain at least one valid source marker listed above or [Material status: no supporting source].`;
+
 const AGENT_RULES_EN = `
 
 [Tool-use rules]
@@ -242,7 +312,7 @@ You can call tools to drive actions on the website itself, so answers go beyond 
 6. Always produce a complete natural-language answer alongside tool calls — a reply with tool calls but no text is not allowed. Even when a card already shows the project, answer the question fully in your own words.
 7. Do not repeat in text what the cards already show (project titles, button labels, links).`;
 
-export const SYSTEM_PROMPT_EN = PROFILE_EN + AGENT_RULES_EN;
+export const SYSTEM_PROMPT_EN = PROFILE_EN + EVIDENCE_RULES_EN + AGENT_RULES_EN;
 
 /* ------------------------------ tools ------------------------------ */
 
@@ -262,6 +332,41 @@ const PROJECT_IDS = new Set(PROJECT_ID_LIST);
  * control — the page never jumps on the AI's own initiative. */
 const NAV_TARGET_LIST = ['gallery', 'experience', 'philosophy', 'footer'];
 const NAV_TARGETS = new Set(NAV_TARGET_LIST);
+
+export const CHAT_CONTEXT_MESSAGE_LIMIT = 12;
+
+const VALID_SOURCE_LABELS_ZH = new Set([
+  ...GENERAL_SOURCE_LABELS_ZH,
+  ...Object.entries(CASE_SOURCE_CHAPTERS_ZH).flatMap(([name, chapters]) =>
+    chapters.map((chapter) => `案例《${name}》· ${chapter}`)
+  ),
+]);
+
+const VALID_SOURCE_LABELS_EN = new Set([
+  ...GENERAL_SOURCE_LABELS_EN,
+  ...Object.entries(CASE_SOURCE_CHAPTERS_EN).flatMap(([name, chapters]) =>
+    chapters.map((chapter) => `Case "${name}" · ${chapter}`)
+  ),
+]);
+
+export function isGroundedReply(text, lang = 'zh') {
+  if (typeof text !== 'string' || !text.trim()) return false;
+  if (lang === 'en') {
+    if (text.includes('[Material status: no supporting source]')) return true;
+    const labels = [...text.matchAll(/\[Source: ([^\]]+)\]/g)].map((match) => match[1]);
+    return labels.length > 0 && labels.every((label) => VALID_SOURCE_LABELS_EN.has(label));
+  }
+  if (text.includes('【资料状态：无支持材料】')) return true;
+  const labels = [...text.matchAll(/【来源：([^】]+)】/g)].map((match) => match[1]);
+  return labels.length > 0 && labels.every((label) => VALID_SOURCE_LABELS_ZH.has(label));
+}
+
+export function enforceGroundedReply(text, lang = 'zh') {
+  if (isGroundedReply(text, lang)) return text.trim();
+  return lang === 'en'
+    ? "This reply did not pass the source check, so I won't fill in the gap. Please ask about a published case, career chapter, or contact Linfeng directly. [Material status: no supporting source]"
+    : '这条回复没有通过来源校验，所以我不替临风补全。你可以改问已公开的案例、经历或理念，也可以直接联系他本人确认。【资料状态：无支持材料】';
+}
 
 export const TOOLS = [
   {
@@ -415,18 +520,16 @@ function sanitizeActions(toolCalls) {
 }
 
 /* Intercept the upstream DeepSeek SSE stream:
- * - content deltas are re-emitted as DeepSeek-format events (browser unchanged)
+ * - content deltas are buffered until their citations pass the grounding guard
  * - tool_call deltas are buffered, sanitized, and flushed as one `x_actions`
  *   event right before [DONE].
  * sink: { write(string), end() } */
-export async function streamRelay(upstream, sink) {
+export async function streamRelay(upstream, sink, lang = 'zh') {
   const reader = upstream.body.getReader();
   const decoder = new TextDecoder();
   let buf = '';
   const toolCalls = [];
-
-  const forward = (text) =>
-    sink.write(`data: ${JSON.stringify({ choices: [{ delta: { content: text } }] })}\n\n`);
+  let content = '';
 
   const handleData = (data) => {
     if (!data || data === '[DONE]') return;
@@ -438,7 +541,7 @@ export async function streamRelay(upstream, sink) {
     }
     const delta = json.choices && json.choices[0] && json.choices[0].delta;
     if (!delta) return;
-    if (typeof delta.content === 'string' && delta.content) forward(delta.content);
+    if (typeof delta.content === 'string' && delta.content) content += delta.content;
     if (Array.isArray(delta.tool_calls)) {
       for (const tc of delta.tool_calls) {
         const i = typeof tc.index === 'number' ? tc.index : 0;
@@ -473,6 +576,12 @@ export async function streamRelay(upstream, sink) {
     /* upstream cut mid-stream — flush whatever actions we have */
   }
 
+  if (content) {
+    const guardedContent = enforceGroundedReply(content, lang);
+    sink.write(
+      `data: ${JSON.stringify({ choices: [{ delta: { content: guardedContent } }] })}\n\n`
+    );
+  }
   const actions = sanitizeActions(toolCalls);
   if (actions.length) sink.write(`data: ${JSON.stringify({ x_actions: actions })}\n\n`);
   sink.write('data: [DONE]\n\n');
@@ -513,7 +622,9 @@ function jsonError(status, error, extra) {
 }
 
 export function parseChatBody(body) {
-  const rawMessages = Array.isArray(body?.messages) ? body.messages.slice(-12) : [];
+  const rawMessages = Array.isArray(body?.messages)
+    ? body.messages.slice(-CHAT_CONTEXT_MESSAGE_LIMIT)
+    : [];
   const lang = body?.lang === 'en' ? 'en' : 'zh';
   const messages = rawMessages
     .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
@@ -563,7 +674,7 @@ export async function onRequestPost(context) {
         write: (s) => controller.enqueue(encoder.encode(s)),
         end: () => controller.close(),
       };
-      streamRelay(upstream, sink).catch(() => {
+      streamRelay(upstream, sink, lang).catch(() => {
         try {
           controller.close();
         } catch {

@@ -52,7 +52,7 @@ function devChatProxy(apiKey: string | undefined) {
             'Cache-Control': 'no-cache, no-transform',
             'X-Accel-Buffering': 'no',
           })
-          await mod.streamRelay(upstream, { write: (s: string) => res.write(s), end: () => res.end() })
+          await mod.streamRelay(upstream, { write: (s: string) => res.write(s), end: () => res.end() }, lang)
         } catch {
           if (!res.headersSent) res.statusCode = 500
           res.end(JSON.stringify({ error: 'dev_proxy_error' }))
