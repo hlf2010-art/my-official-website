@@ -54,7 +54,7 @@ export const philosophyConfig: PhilosophyConfig = {
   title: "Less is more.",
   body: "My training began in industrial design at CCA; today I practice experience strategy at BCG. Eight years on, the question remains the same: what do people truly need from an experience? In the age of AI the answer holds — with one added boundary: AI proposes, people decide. Good collaboration is nearly invisible — no wrestling with the machine, everything simply falls into place.",
   rollingWords: ["EMPATHY", "CLARITY", "RHYTHM", "SYSTEM", "DELIGHT"],
-  avatarPath: "images/avatar.jpg",
+  avatarPath: "/images/avatar.jpg",
 }
 
 export const pathConfig: PathConfig = {

@@ -242,7 +242,7 @@ export const philosophyConfig: PhilosophyConfig = {
   title: "少则得",
   body: "我的训练始于 CCA 的工业设计，如今在 BCG 从事体验策略。八年过去，关心的问题始终如一：人究竟需要什么样的体验。AI 时代的答案没有变，只是多了一条边界——AI 给出建议，人保留决定。好的协作不着痕迹，使用者不觉得在和机器周旋，只觉得一切顺理成章。",
   rollingWords: ["EMPATHY", "CLARITY", "RHYTHM", "SYSTEM", "DELIGHT"],
-  avatarPath: "images/avatar.jpg",
+  avatarPath: "/images/avatar.jpg",
 }
 
 /* 「来路」区块 —— 不是一次转身，而是十年汇聚：四段经历收敛为今天的方向 */
