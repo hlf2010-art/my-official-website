@@ -25,7 +25,7 @@ export interface HeroConfig {
   paletteHint: string
   chatLinkLabel: string
   /* the one work lit in the foyer */
-  exhibit: { no: string; title: string; kind: string; year: string; caption: string; image: string; imageAlt: string }
+  exhibit: { no: string; title: string; kind: string; year: string; caption: string; image: string; imageAlt: string; logo?: string }
 }
 
 export interface PhilosophyConfig {
@@ -304,7 +304,6 @@ export const siteConfig: SiteConfig = {
 export const navigationConfig: NavigationConfig = {
   brandMark: "华临风",
   links: [
-    { label: "Sympo", targetId: "sympo" },
     { label: "作品", targetId: "gallery" },
     { label: "工作方式", targetId: "method" },
     { label: "履历", targetId: "experience" },
@@ -321,8 +320,7 @@ export const heroConfig: HeroConfig = {
   paragraphs: [
     "工业设计出身，毕业于加州艺术学院（CCA），现任 BCG 资深体验设计师，专注企业级 AI 产品。",
     "在 BCG，我负责两个客户项目的体验设计：面向制造业排产与工艺调参的智造 Copilot，以及一个跨境开发者招聘平台。我还发起过内部产品 DeckBuddy，帮助顾问把模糊的需求整理成演示稿。",
-    "Sympo 是我独立完成的 AI 思考工具，目前做到浏览器可交互 demo。前端主要借助 Claude 开发，后端由 Codex 编写和审查。",
-    "下方可交互的作品都附有 demo。",
+    "Sympo 是我独立完成的 AI 思考工具，官网已经上线，macOS 桌面应用已可打包安装，另有浏览器可交互 demo。前端主要借助 Claude 开发，后端由 Codex 编写和审查。",
   ],
   ctaText: "查看 Sympo",
   ctaTargetId: "sympo",
@@ -334,6 +332,7 @@ export const heroConfig: HeroConfig = {
     kind: "独立产品",
     year: "2026",
     caption: "帮助个人梳理复杂决策的 AI 思考工具：AI 整理证据、提出方向，由使用者做决定。",
+    logo: "images/logos/sympo-mark.svg",
     image: "images/cases/sympo-board.jpg",
     imageAlt: "Sympo 的板子：左侧是收集到的证据，右侧是 AI 拆解出的若干方向",
   },
@@ -397,8 +396,8 @@ export const galleryConfig: GalleryConfig = {
         { label: "角色", value: "独立完成调研、交互、视觉与前端开发" },
         { label: "客户", value: "独立产品" },
         { label: "领域", value: "AI 思考工具，多 agent 协作" },
-        { label: "周期", value: "2026 年，尚未公开发布" },
-        { label: "成果", value: "浏览器可交互 demo，49 个组件的设计系统" },
+        { label: "周期", value: "2026 年至今" },
+        { label: "成果", value: "官网、macOS 桌面应用、浏览器 demo，以及 49 个组件的设计系统" },
       ],
       link: { label: "体验 demo", href: "https://sympo-demo.pages.dev/" },
       sections: [
@@ -464,7 +463,7 @@ export const galleryConfig: GalleryConfig = {
           label: "当前进展",
           tone: "reflection",
           paragraphs: [
-            "Sympo 尚未正式发布，macOS 与 Windows 版本正在开发中。浏览器 demo 可以直接体验：板子上是一个 AI 剪辑 agent 已经做出的决定，放入一条新的内测数据后，可以看到四个角色如何重新检查这项决定，最终由使用者决定保留还是重新开启。demo 回放的是一次真实运行的录制（本地 Qwen3.5 9B，2026 年 11 月 29 日），而非手写的模拟数据。",
+            "Sympo 的官网已经上线，macOS 桌面应用已可打包安装，Windows 版本正在开发中。浏览器 demo 可以直接体验：板子上是一个 AI 剪辑 agent 已经做出的决定，放入一条新的内测数据后，可以看到四个角色如何重新检查这项决定，最终由使用者决定保留还是重新开启。demo 回放的是一次真实运行的录制（本地 Qwen3.5 9B，2026 年 11 月 29 日），而非手写的模拟数据。",
           ],
         },
       ],
@@ -1212,7 +1211,7 @@ export const sympoConfig: SympoConfig = {
     { label: "角色", value: "独立完成调研、交互、视觉与前端开发" },
     { label: "开发", value: "前端主要借助 Claude，后端由 Codex 编写并审查" },
     { label: "模型", value: "本地 Qwen3.5 9B 与云端 API，按任务分配" },
-    { label: "状态", value: "尚未公开发布，提供浏览器可交互 demo" },
+    { label: "状态", value: "官网已上线，macOS 桌面应用可打包安装，另有浏览器 demo" },
   ],
   demoHref: "https://sympo-demo.pages.dev/",
   demoLabel: "体验 demo",

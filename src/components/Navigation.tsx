@@ -173,10 +173,9 @@ export default function Navigation() {
                 {item.label}
               </button>
             ))}
-            <button type="button" className="nav-palette font-sans-body" onClick={openPalette} title={lang === 'en' ? 'Search (command palette)' : '搜索（命令面板）'}>
-              <Search size={14} strokeWidth={1.6} aria-hidden="true" />
+            <button type="button" className="nav-palette font-sans-body" onClick={openPalette} title={lang === 'en' ? `Search (${paletteKeyLabel()})` : `搜索（${paletteKeyLabel()}）`}>
+              <Search size={15} strokeWidth={1.6} aria-hidden="true" />
               <span className="sr-only">{lang === 'en' ? 'Search' : '搜索'}</span>
-              <kbd className="kbd font-mono-label">{paletteKeyLabel()}</kbd>
             </button>
             <LangToggle />
           </div>

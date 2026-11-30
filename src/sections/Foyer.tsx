@@ -1,9 +1,8 @@
 import { useEffect, useRef } from 'react';
-import { ArrowDown, MessageCircle, Search } from 'lucide-react';
+import { ArrowDown, MessageCircle } from 'lucide-react';
 import { useConfigs } from '../i18n-hooks';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { publicAsset } from '../lib/publicAsset';
-import { openPalette, paletteKeyLabel } from '../lib/palette';
 import { openLinfengChat } from '../lib/chatEvents';
 
 /**
@@ -80,11 +79,6 @@ export default function Foyer({ revealed = true }: { revealed?: boolean }) {
             {heroConfig.ctaText}
             <ArrowDown size={15} strokeWidth={1.6} aria-hidden="true" />
           </button>
-          <button type="button" className="kbd-button font-sans-body" onClick={openPalette} title={heroConfig.paletteHint}>
-            <Search size={15} strokeWidth={1.6} aria-hidden="true" />
-            <span className="sr-only">{heroConfig.paletteHint}</span>
-            <kbd className="kbd font-mono-label">{paletteKeyLabel()}</kbd>
-          </button>
           <button type="button" className="text-link font-sans-body" onClick={openLinfengChat}>
             <MessageCircle size={14} strokeWidth={1.6} aria-hidden="true" />
             {heroConfig.chatLinkLabel}
@@ -115,7 +109,10 @@ export default function Foyer({ revealed = true }: { revealed?: boolean }) {
           </button>
           <figcaption className="placard">
             <span className="font-mono-label placard-no">{ex.no}</span>
-            <span className="placard-title font-serif-display">{ex.title}</span>
+            <span className="placard-title font-serif-display">
+              {ex.logo && <img className="placard-logo" src={publicAsset(ex.logo)} alt="" width={20} height={20} decoding="async" />}
+              {ex.title}
+            </span>
             <span className="font-mono-label placard-meta">
               <span>{ex.kind}</span>
               <span>{ex.year}</span>

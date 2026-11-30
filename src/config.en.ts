@@ -30,7 +30,6 @@ export const siteConfig: SiteConfig = {
 export const navigationConfig: NavigationConfig = {
   brandMark: "Linfeng Hua",
   links: [
-    { label: "Sympo", targetId: "sympo" },
     { label: "Work", targetId: "gallery" },
     { label: "How I work", targetId: "method" },
     { label: "Experience", targetId: "experience" },
@@ -47,8 +46,7 @@ export const heroConfig: HeroConfig = {
   paragraphs: [
     "Trained in industrial design at California College of the Arts (CCA). Senior Experience Designer at BCG, focused on enterprise AI products.",
     "At BCG I was responsible for the experience design of two client projects: Manufacturing Copilot, for production scheduling and process tuning, and a cross-border developer hiring platform. I also initiated DeckBuddy, an internal product that helped consultants turn a vague request into a presentation.",
-    "Sympo is an AI thinking tool I built on my own; it currently runs as an interactive browser demo. The front end is built mainly with Claude, and Codex writes and reviews the back end.",
-    "Projects below that have an interactive version link to a demo.",
+    "Sympo is an AI thinking tool I built on my own. Its website is live, the macOS desktop app can be packaged and installed, and there is an interactive browser demo. The front end is built mainly with Claude, and Codex writes and reviews the back end.",
   ],
   ctaText: "View Sympo",
   ctaTargetId: "sympo",
@@ -60,6 +58,7 @@ export const heroConfig: HeroConfig = {
     kind: "Independent product",
     year: "2026",
     caption: "An AI thinking tool for working through complex decisions. The AI gathers evidence and proposes directions; the person decides.",
+    logo: "images/logos/sympo-mark.svg",
     image: "images/cases/sympo-board-en.jpg",
     imageAlt: "The Sympo board: gathered evidence on the left, the directions the AI forked on the right",
   },
@@ -113,8 +112,8 @@ export const galleryConfig: GalleryConfig = {
         { label: "Role", value: "Research, interaction, visual design and front end, all done independently" },
         { label: "Client", value: "Independent product" },
         { label: "Field", value: "AI thinking tool, multi-agent collaboration" },
-        { label: "Timeline", value: "2026, not yet released" },
-        { label: "Outcome", value: "An interactive browser demo and a 49-component design system" },
+        { label: "Timeline", value: "2026 to present" },
+        { label: "Outcome", value: "A website, a macOS desktop app, a browser demo and a 49-component design system" },
       ],
       link: { label: "Try the demo", href: "https://sympo-demo.pages.dev/" },
       sections: [
@@ -180,7 +179,7 @@ export const galleryConfig: GalleryConfig = {
           label: "Current status",
           tone: "reflection",
           paragraphs: [
-            "Sympo is not yet released; macOS and Windows versions are in development. The browser demo is available now: the board holds a decision an AI video-editing agent has already made. Add a new piece of beta data and watch the four roles re-examine that decision, then choose whether to keep it or reopen it. The demo replays a real recorded run (local Qwen3.5 9B, 29 November 2026), not hand-written mock data.",
+            "Sympo's website is live and the macOS desktop app can be packaged and installed; a Windows version is in development. The browser demo is available now: the board holds a decision an AI video-editing agent has already made. Add a new piece of beta data and watch the four roles re-examine that decision, then choose whether to keep it or reopen it. The demo replays a real recorded run (local Qwen3.5 9B, 29 November 2026), not hand-written mock data.",
           ],
         },
       ],
@@ -889,7 +888,7 @@ export const sympoConfig: SympoConfig = {
     { label: "Role", value: "Research, interaction, visual design and front end, all done independently" },
     { label: "Development", value: "Front end mainly with Claude; back end written and reviewed by Codex" },
     { label: "Models", value: "Local Qwen3.5 9B and cloud APIs, assigned by task" },
-    { label: "Status", value: "Not yet released; interactive demo in the browser" },
+    { label: "Status", value: "Website live; macOS desktop app; browser demo" },
   ],
   demoHref: "https://sympo-demo.pages.dev/",
   demoLabel: "Try the demo",
