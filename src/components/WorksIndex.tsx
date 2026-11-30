@@ -15,8 +15,8 @@ interface Props {
 /* Choreography borrowed from full-screen studio indexes: flat near-black
  * surface (no gradient — the list itself is the texture), outQuint entrances,
  * outQuad exits, rows staggering in at 55ms and collapsing back in reverse. */
-const EASE_IN = 'cubic-bezier(0.23, 1, 0.32, 1)';
-const EASE_OUT = 'cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+const EASE_IN = 'var(--ease-expo)';
+const EASE_OUT = 'var(--ease-swift)';
 
 /**
  * Works index — the global quick navigation for the seven cases.
@@ -209,7 +209,7 @@ export default function WorksIndex({ currentId }: Props) {
             fontSize: 10,
             letterSpacing: '0.3em',
             textTransform: 'uppercase',
-            color: 'rgba(255,255,255,0.5)',
+            color: 'rgba(255,255,255,0.6)',
           }}
         >
           {worksIndexConfig.indexLabel} — {String(projects.length).padStart(2, '0')}
@@ -257,7 +257,7 @@ export default function WorksIndex({ currentId }: Props) {
                 fontSize: 10,
                 letterSpacing: '0.3em',
                 textTransform: 'uppercase',
-                color: 'rgba(255,255,255,0.42)',
+                color: 'rgba(255,255,255,0.6)',
                 paddingTop: gi === 0 ? 0 : isMobile ? 30 : '4vh',
                 paddingBottom: isMobile ? 8 : '1vh',
                 ...rowMotion(rowIdx++),
@@ -365,7 +365,7 @@ export default function WorksIndex({ currentId }: Props) {
                     className="font-serif-display"
                     style={{
                       fontSize: isMobile ? 18 : 24,
-                      color: hovered ? '#C8C7BB' : 'rgba(255,255,255,0.55)',
+                      color: hovered ? '#C8C7BB' : 'rgba(255,255,255,0.66)',
                       transform: hovered ? 'translateX(6px)' : 'translateX(0)',
                       transition: `color 0.4s ease, transform 0.45s ${EASE_IN}`,
                     }}
@@ -401,12 +401,12 @@ export default function WorksIndex({ currentId }: Props) {
               fontSize: 11,
               letterSpacing: '0.22em',
               textTransform: 'uppercase',
-              color: 'rgba(255,255,255,0.55)',
+              color: 'rgba(255,255,255,0.6)',
               cursor: 'pointer',
               transition: 'color 0.35s ease',
             }}
             onMouseEnter={(e) => (e.currentTarget.style.color = '#C8C7BB')}
-            onMouseLeave={(e) => (e.currentTarget.style.color = 'rgba(255,255,255,0.55)')}
+            onMouseLeave={(e) => (e.currentTarget.style.color = 'rgba(255,255,255,0.6)')}
           >
             {worksIndexConfig.browseGalleryLabel} <span aria-hidden="true">→</span>
           </button>

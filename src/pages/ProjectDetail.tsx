@@ -8,6 +8,7 @@ import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import caseAtAGlance from '../content/case-at-a-glance.json';
 import CaseFigure from '../components/figures/CaseFigures';
 import FigPlate from '../components/figures/FigPlate';
+import PageLinks from '../components/PageLinks';
 import ChapterNav from '../components/ChapterNav';
 import type { Chapter } from '../components/ChapterNav';
 import { publicAsset } from '../lib/publicAsset';
@@ -229,27 +230,9 @@ export default function ProjectDetail({ project, onBack }: Props) {
             {worksIndexConfig.indexLabel}
           </button>
         </div>
-        {/* Case index / year — desktop only; on mobile the space belongs
-            to the back control and the works index. CASE.NN matches the
-            catalog number shown in the works index and gallery archive. */}
-        {!isMobile && (
-          <div
-            className="font-sans-body"
-            style={{
-              fontSize: 10,
-              letterSpacing: '0.3em',
-              color: 'rgba(255,255,255,0.65)',
-              textTransform: 'uppercase',
-              textShadow,
-            }}
-          >
-            <span className="fig-no" style={{ marginRight: 16 }}>
-              <span className="fig-no-prefix">CASE.</span>
-              {caseNo}
-            </span>
-            {project.title} / {project.year}
-          </div>
-        )}
+        {/* Site destinations + language — the case number and year already
+            lead the hero below, so the bar carries navigation instead. */}
+        <PageLinks />
       </div>
 
       {/* Chapter quick nav — tick rail on desktop, floating pill on mobile */}
@@ -283,7 +266,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
                 fontSize: 11,
                 letterSpacing: '0.3em',
                 textTransform: 'uppercase',
-                color: 'rgba(255,255,255,0.55)',
+                color: 'rgba(255,255,255,0.6)',
                 textShadow,
                 marginBottom: '3.2vh',
               }}
@@ -379,6 +362,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
             <div
               id="project-demo"
               ref={facadeRef}
+              data-chat-hide={hasDemo ? '' : undefined}
               style={{
                 position: 'relative',
                 /* Demo UI is deliberately narrower than the reading column on
@@ -392,7 +376,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
                    placard meta below; demo facades stay transform-free. */
                 overflow: 'hidden',
                 height: frameHeight,
-                transition: reducedMotion ? 'none' : 'height 0.55s cubic-bezier(0.22, 1, 0.36, 1)',
+                transition: reducedMotion ? 'none' : 'height 0.55s var(--ease-expo)',
                 boxShadow: 'var(--shd-3)',
                 background: 'rgba(255,255,255,0.02)',
               }}
@@ -456,7 +440,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
                       color: '#ffffff', fontSize: 13, letterSpacing: '0.14em',
                       cursor: 'pointer',
                       boxShadow: '0 4px 24px rgba(0,0,0,0.35)',
-                      transition: 'transform 0.3s cubic-bezier(0.22,1,0.36,1), background-color 0.3s ease',
+                      transition: 'transform 0.3s var(--ease-expo), background-color 0.3s ease',
                     }}
                     onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.05)'; e.currentTarget.style.background = 'rgba(200,199,187,0.85)'; }}
                     onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1)'; e.currentTarget.style.background = 'rgba(28,28,28,0.72)'; }}
@@ -538,7 +522,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
                   fontSize: 10,
                   letterSpacing: '0.28em',
                   textTransform: 'uppercase',
-                  color: 'rgba(255,255,255,0.52)',
+                  color: 'rgba(255,255,255,0.6)',
                 }}
               >
                 {m.label}
@@ -560,7 +544,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
         </div>
         {caseSummary && (
           <section aria-label={lang === 'zh' ? '案例速览' : 'Case at a glance'} style={{ borderTop: '1px solid rgba(255,255,255,0.16)', paddingTop: isMobile ? 24 : 30 }}>
-            <div className="font-sans-body" style={{ fontSize: 10, letterSpacing: '0.28em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.52)', marginBottom: 18 }}>
+            <div className="font-sans-body" style={{ fontSize: 10, letterSpacing: '0.28em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.6)', marginBottom: 18 }}>
               {lang === 'zh' ? '90 秒案例速览' : '90-second case read'}
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(4, 1fr)', gap: isMobile ? 18 : 22 }}>
@@ -626,6 +610,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
             <section
               key={section.label}
               id={`pd-sec-${i}`}
+              aria-labelledby={`pd-sec-${i}-title`}
               style={{
                 ...grid12,
                 rowGap: isMobile ? 16 : 0,
@@ -642,7 +627,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
                   style={{
                     fontSize: 11,
                     letterSpacing: '0.2em',
-                    color: 'rgba(255,255,255,0.52)',
+                    color: 'rgba(255,255,255,0.6)',
                   }}
                 >
                   {String(i + 1).padStart(2, '0')}
@@ -655,18 +640,22 @@ export default function ProjectDetail({ project, onBack }: Props) {
                     margin: '12px 0',
                   }}
                 />
-                <div
-                  className="font-sans-body"
+                {/* chapter heading — a real H2 so the case has an outline */}
+                <h2
+                  id={`pd-sec-${i}-title`}
+                  className="font-mono-label"
                   style={{
-                    fontSize: 10,
-                    letterSpacing: '0.3em',
+                    margin: 0,
+                    fontSize: 12,
+                    fontWeight: 400,
+                    letterSpacing: '0.16em',
                     textTransform: 'uppercase',
-                    color: 'rgba(255,255,255,0.55)',
+                    color: 'var(--stone)',
                     textShadow,
                   }}
                 >
                   {section.label}
-                </div>
+                </h2>
               </div>
               <div style={{ gridColumn: isMobile ? 'auto' : '4 / 10' }}>
                 {section.statement && (
@@ -746,19 +735,21 @@ export default function ProjectDetail({ project, onBack }: Props) {
             prefix="LOG."
             caption={worksIndexConfig.decisionsEntryLabel}
           >
-          <div
-            className="font-sans-body"
+          <h2
+            className="font-mono-label"
             style={{
-              fontSize: 10,
-              letterSpacing: '0.3em',
+              margin: 0,
+              fontSize: 12,
+              fontWeight: 400,
+              letterSpacing: '0.16em',
               textTransform: 'uppercase',
-              color: 'rgba(255,255,255,0.55)',
+              color: 'var(--stone)',
               marginBottom: isMobile ? 30 : 40,
               textShadow,
             }}
           >
             {projectDetailConfig.decisionsLabel}
-          </div>
+          </h2>
           <div>
             {project.decisions.map((d, i) => (
               <div
@@ -781,14 +772,15 @@ export default function ProjectDetail({ project, onBack }: Props) {
                     fontSize: 'clamp(26px, 2.6vw, 40px)',
                     fontWeight: 300,
                     lineHeight: 1.1,
-                    color: 'rgba(255,255,255,0.35)',
+                    color: 'rgba(255,255,255,0.6)',
                   }}
                 >
                   {String(i + 1).padStart(2, '0')}
                 </div>
-                <div
+                <h3
                   className="font-serif-display"
                   style={{
+                    margin: 0,
                     gridColumn: isMobile ? 'auto' : '3 / 7',
                     fontSize: 20,
                     fontWeight: 300,
@@ -800,7 +792,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
                   }}
                 >
                   {d.title}
-                </div>
+                </h3>
                 <p
                   className="font-sans-body"
                   style={{
@@ -837,7 +829,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
             fontSize: 10,
             letterSpacing: '0.3em',
             textTransform: 'uppercase',
-            color: 'rgba(255,255,255,0.5)',
+            color: 'rgba(255,255,255,0.6)',
             marginBottom: '3.5vh',
             textShadow,
           }}
@@ -883,7 +875,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
             fontSize: 12,
             letterSpacing: '0.2em',
             textTransform: 'uppercase',
-            color: 'rgba(255,255,255,0.55)',
+            color: 'rgba(255,255,255,0.6)',
           }}
         >
           {projectDetailConfig.backLabel}

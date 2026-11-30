@@ -2,6 +2,7 @@ import type {
   SiteConfig,
   NavigationConfig,
   HeroConfig,
+  AgentMethodConfig,
   PhilosophyConfig,
   PathConfig,
   GalleryConfig,
@@ -27,8 +28,8 @@ export const siteConfig: SiteConfig = {
 export const navigationConfig: NavigationConfig = {
   brandMark: "华",
   links: [
-    { label: "Philosophy", targetId: "philosophy" },
     { label: "Works", targetId: "gallery" },
+    { label: "Method", targetId: "method" },
     { label: "Experience", targetId: "experience" },
     { label: "About", targetId: "about" },
     { label: "Contact", targetId: "footer" },
@@ -37,16 +38,18 @@ export const navigationConfig: NavigationConfig = {
 
 export const heroConfig: HeroConfig = {
   wordmarkText: "LINFENG HUA",
-  eyebrow: "Senior Experience Designer @ BCG",
-  titleLine1: "Business ends in experience.",
-  titleLine2: "Experience at its best is invisible.",
-  titleLine3: "And the invisible is by design.",
-  descriptionLine1: "Eight years designing enterprise experiences, focused on AI and business transformation.",
-  descriptionLine2: "Making complex systems feel simple.",
+  eyebrow: "Senior Experience Designer @ BCG · AI Product Design",
+  titleLine1: "AI proposes,",
+  titleLine2: "people decide.",
+  titleLine3: "",
+  descriptionLine1: "Eight years of enterprise experience design. Lately, agent products: turning broad GenAI briefs into concrete tasks and a clear division of labour between people and models, then into interfaces the front line actually trusts.",
+  descriptionLine2: "",
   credsLabel: "AI CERTIFICATIONS",
   creds: ["NVIDIA GenAI LLMs", "Azure AI Fundamentals"],
   ctaText: "View Works",
   ctaTargetId: "gallery",
+  ledgerLabel: "Recent AI products · Role",
+  ledgerProjectIds: ["manufacturing-copilot", "briefing-agent", "nora-hiring", "ai-short-drama"],
 }
 
 export const philosophyConfig: PhilosophyConfig = {
@@ -76,8 +79,13 @@ export const pathConfig: PathConfig = {
 }
 
 export const galleryConfig: GalleryConfig = {
-  sectionLabel: "FEATURED WORKS",
-  title: "Works",
+  sectionLabel: "SELECTED WORK",
+  title: "Four AI products, one thread",
+  lede: "AI drafts, people sign off. The first one runs live below: scroll, and the demo plays along.",
+  exhibitIds: ["briefing-agent", "nora-hiring", "ai-short-drama"],
+  exhibitDemoLabel: "Try the demo",
+  exhibitReadLabel: "Read the case",
+  exhibitRoleLabel: "Role",
   archiveLabel: "MORE PROJECTS",
   archiveTitle: "More projects",
   projects: [
@@ -797,36 +805,38 @@ export const copilotShowcaseConfig: CopilotShowcaseConfig = {
   skipLabel: "Skip demo",
 }
 
-export const briefingShowcaseConfig: CopilotShowcaseConfig = {
-  sectionLabel: "AI Workflow · Presentation Production / Leading consultancy",
-  title: "DeckBuddy, drafting live",
-  caption: "Keep scrolling — watch a fuzzy ask get clarified and confirmed before it grows into an executive narrative.",
-  scenes: [
-    "The consultant pours in existing thinking and material — notes, sheets, screenshots, voice memos.",
-    "The agent tags each piece with its source — and asks before it writes.",
-    "With the brief confirmed, an outline assembles page by page; the narrative arc emerges.",
-    "High-value pages are flagged for human review.",
-    "Layout A or B — a person chooses, not the AI.",
-    "Confirmed. Export a first draft that stays fully editable.",
+export const agentMethodConfig: AgentMethodConfig = {
+  eyebrow: "METHOD · HOW I DESIGN AGENTS",
+  title: "How I design agents",
+  intro: "My job is not training models; it is drawing the line between what the AI does and what people decide. Each of the six principles below is a design decision from a real project.",
+  loopLabel: "One trustworthy human–AI loop",
+  loop: [
+    { key: "Context", detail: "Pull the data, documents and past cases" },
+    { key: "Propose", detail: "Attach evidence, confidence and risk" },
+    { key: "Decide", detail: "A person adopts, probes or rejects" },
+    { key: "Learn", detail: "Every call is logged; the system sharpens" },
   ],
-  ctaLabel: "View Full Case Study",
-  skipLabel: "Skip demo",
-}
-
-export const koraShowcaseConfig: CopilotShowcaseConfig = {
-  sectionLabel: "Cross-border Hiring Platform · AI Matching / Hillhouse-backed startup",
-  title: "HireNow, matching across borders",
-  caption: "One last scroll — the employer's pick first, then the seeker's side of the same match.",
-  scenes: [
-    "One overseas JD in — the AI searches China's tech talent pool.",
-    "Candidates arrive ranked — the score is the AI's confidence.",
-    "Open, reject — every judgment teaches the model.",
-    "On the other side: a seeker sees their competitiveness first.",
-    "HireNow has already sent 10+ applications on their behalf.",
-    "The conversation continues — offers are on the way.",
+  sourceLabel: "From",
+  principles: [
+    { projectId: "manufacturing-copilot", decision: "Overridable, therefore adoptable" },
+    { projectId: "nora-hiring", decision: "Rejection is training" },
+    { projectId: "ai-short-drama", decision: "Drafts are not facts" },
+    { projectId: "briefing-agent", decision: "Rework starts as unclear communication" },
+    { projectId: "manufacturing-copilot", decision: "Progress is a promise" },
+    { projectId: "ai-short-drama", decision: "Fail honestly" },
   ],
-  ctaLabel: "View Full Case Study",
-  skipLabel: "Skip demo",
+  toolkitLabel: "AI TOOLKIT · HANDS-ON",
+  toolkitTitle: "You only know the edges by using it",
+  toolkitIntro: "Each model gets the job it is best at; no single-model bets.",
+  toolkit: [
+    { name: "Codex", detail: "Reviews backend code." },
+    { name: "Claude", detail: "My daily driver, used heavily; it builds the frontend. For design I load two skills, Impeccable and frontend-design. They act as a design system for the agent: left unconstrained it reinvents components and every page drifts in size and colour; with rules in place the output stays consistent, and I make the final calls." },
+    { name: "Gemini", detail: "Writes copy." },
+    { name: "Harness · Skills", detail: "I regularly write plugins on a DeepSeek harness. The model sets the ceiling; the tools, skills and permissions wired into the harness decide what an agent can actually do." },
+    { name: "Local models", detail: "I deploy and run open-weight models myself, and favour mixture-of-experts: each token activates only a few experts, so inference stays fast, and with quantization and experts offloaded to system RAM it runs on mid-range GPUs." },
+    { name: "ComfyUI", detail: "Node-based workflows for image and video generation pipelines." },
+    { name: "JuChuang AI", detail: "Designed and built full-stack, solo: from a single line of text to a playable short drama.", projectId: "ai-short-drama" },
+  ],
 }
 
 export const interludeConfig: InterludeConfig = {

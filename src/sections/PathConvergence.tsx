@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useConfigs } from '../i18n-hooks';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
+import { DUR, EASE, RISE } from '../lib/motion';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -29,12 +30,12 @@ export default function PathConvergence() {
       gsap.utils.toArray<HTMLElement>('[data-path-reveal]').forEach((el, i) => {
         gsap.fromTo(
           el,
-          { opacity: 0, y: 28 },
+          { opacity: 0, y: RISE.lg },
           {
             opacity: 1,
             y: 0,
-            duration: 0.9,
-            ease: 'power3.out',
+            duration: DUR.enter,
+            ease: EASE.arrive,
             delay: (i % 4) * 0.06,
             scrollTrigger: { trigger: el, start: 'top 88%' },
           }
@@ -46,8 +47,8 @@ export default function PathConvergence() {
           { scaleY: 0 },
           {
             scaleY: 1,
-            duration: 0.8,
-            ease: 'power2.out',
+            duration: DUR.enter,
+            ease: EASE.arrive,
             scrollTrigger: { trigger: el, start: 'top 90%' },
           }
         );
@@ -151,7 +152,7 @@ export default function PathConvergence() {
                     style={{
                       fontSize: 20,
                       fontWeight: 400,
-                      color: last ? ACCENT : 'rgba(242,237,228,0.52)',
+                      color: last ? ACCENT : 'rgba(242,237,228,0.62)',
                       lineHeight: 1,
                       paddingTop: 2,
                     }}
@@ -194,7 +195,7 @@ export default function PathConvergence() {
                       style={{
                         fontSize: 11.5,
                         letterSpacing: '0.12em',
-                        color: 'rgba(242,237,228,0.52)',
+                        color: 'rgba(242,237,228,0.6)',
                         textTransform: 'uppercase',
                         textShadow,
                       }}

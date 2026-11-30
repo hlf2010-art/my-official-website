@@ -86,6 +86,15 @@ for (const route of manifest.routes) {
 const zhHome = manifest.routes.find((route) => route.path === '/zh');
 if (zhHome) await writeFile(path.join(dist, 'index.html'), renderRoute(zhHome));
 
+/* Unknown paths: Vercel serves 404.html with a 404 status. The SPA boots on
+   it, sees an unmatched route and renders its own not-found view. */
+await writeFile(
+  path.join(dist, '404.html'),
+  template
+    .replace('<head>', '<head>\n    <meta name="robots" content="noindex" />')
+    .replace(/<title>[^<]*<\/title>/, '<title>页面不存在 · Page not found</title>'),
+);
+
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${manifest.routes
   .map((route) => `  <url><loc>${siteUrl}${route.path}</loc></url>`)
   .join('\n')}\n</urlset>\n`;

@@ -14,7 +14,7 @@ interface Props {
   chapters: Chapter[];
 }
 
-const EASE_IN = 'cubic-bezier(0.23, 1, 0.32, 1)';
+const EASE_IN = 'var(--ease-expo)';
 
 /**
  * Chapter navigation for the long case-study read.
@@ -32,6 +32,7 @@ export default function ChapterNav({ chapters }: Props) {
   });
   const [railVisible, setRailVisible] = useState(false);
   const [hoverId, setHoverId] = useState<string | null>(null);
+  const [railOpen, setRailOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [sheetIn, setSheetIn] = useState(false);
   const sheetId = useId();
@@ -264,15 +265,28 @@ export default function ChapterNav({ chapters }: Props) {
         alignItems: 'flex-start',
         opacity: railVisible ? 1 : 0,
         pointerEvents: railVisible ? 'auto' : 'none',
-        transition: reducedMotion ? 'none' : 'opacity 0.5s ease',
+        transition: reducedMotion ? 'none' : 'opacity 0.5s ease, background-color 0.35s ease',
+        /* opening the rail lays a scrim behind the full table of contents,
+           so the labels never fight the page's own label column */
+        padding: '14px 22px 14px 12px',
+        marginLeft: -12,
+        borderRadius: 4,
+        backgroundColor: railOpen ? 'rgba(20,19,18,0.92)' : 'transparent',
+      }}
+      onMouseEnter={() => setRailOpen(true)}
+      onMouseLeave={() => setRailOpen(false)}
+      onFocus={() => setRailOpen(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) setRailOpen(false);
       }}
     >
       {chapters.map((c) => {
         const active = c.id === activeId;
         const hovered = hoverId === c.id;
-        /* Ticks are the persistent layer — the active one extends and turns
-         * bone. Labels appear on hover only: a persistent label would sit on
-         * top of the page's own label column (both start near the left edge). */
+        /* Ticks are the persistent layer — the active one extends and takes
+         * the signal colour. Hovering or focusing the rail opens the whole
+         * table of contents at once (on its own scrim), so the rail reads as
+         * navigation the first time, not as decoration. */
         return (
           <button
             key={c.id}
@@ -297,21 +311,20 @@ export default function ChapterNav({ chapters }: Props) {
                 display: 'block',
                 width: active ? 26 : 14,
                 height: 1,
-                background: active ? '#C8C7BB' : hovered ? 'rgba(255,255,255,0.75)' : 'rgba(255,255,255,0.28)',
+                background: active ? 'var(--signal-hi)' : hovered ? 'rgba(255,255,255,0.75)' : 'rgba(255,255,255,0.36)',
                 transition: reducedMotion ? 'none' : `width 0.35s ${EASE_IN}, background-color 0.3s ease`,
               }}
             />
             <span
-              className="font-sans-body"
+              className="font-mono-label"
               style={{
-                fontSize: 10,
-                letterSpacing: '0.18em',
+                fontSize: 11,
+                letterSpacing: '0.12em',
                 textTransform: 'uppercase',
                 whiteSpace: 'nowrap',
-                color: hovered ? '#C8C7BB' : 'rgba(255,255,255,0.75)',
-                textShadow: '0 2px 12px rgba(0,0,0,0.75)',
-                opacity: hovered ? 1 : 0,
-                transform: hovered ? 'translateX(0)' : 'translateX(-4px)',
+                color: active ? 'var(--paper)' : hovered ? 'var(--stone)' : 'rgba(255,255,255,0.68)',
+                opacity: railOpen ? 1 : 0,
+                transform: railOpen ? 'translateX(0)' : 'translateX(-4px)',
                 transition: reducedMotion ? 'none' : `opacity 0.3s ease, transform 0.35s ${EASE_IN}`,
               }}
             >

@@ -18,7 +18,7 @@ function BrandLogo({ size }: { size: number }) {
   );
 }
 
-function LangToggle({ compact }: { compact?: boolean }) {
+export function LangToggle({ compact }: { compact?: boolean }) {
   const { lang, setLang } = useLang();
   return (
     <div
@@ -48,14 +48,15 @@ function LangToggle({ compact }: { compact?: boolean }) {
             opacity: lang === l ? 1 : 0.55,
             fontSize: compact ? '11px' : '11px',
             letterSpacing: '0.08em',
-            padding: compact ? '0 12px' : '4px 10px',
-            /* compact (mobile) segments grow to a real touch target */
-            minHeight: compact ? 36 : undefined,
+            padding: compact ? '0 12px' : '0 12px',
+            /* segments are real touch targets on every viewport */
+            minHeight: compact ? 36 : 32,
+            minWidth: 36,
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
             cursor: 'pointer',
-            transition: 'background-color 0.3s cubic-bezier(0.22,1,0.36,1), color 0.3s cubic-bezier(0.22,1,0.36,1), opacity 0.3s cubic-bezier(0.22,1,0.36,1)',
+            transition: 'background-color 0.3s var(--ease-expo), color 0.3s var(--ease-expo), opacity 0.3s var(--ease-expo)',
           }}
         >
           {l === 'zh' ? '中' : 'EN'}
@@ -173,7 +174,7 @@ export default function Navigation() {
 
         {/* Desktop: inline links + language toggle */}
         {!isMobile && (
-          <div style={{ display: 'flex', gap: '36px', alignItems: 'center' }}>
+          <div style={{ display: 'flex', gap: '20px', alignItems: 'center' }}>
             {navigationConfig.links.map((item) => (
               <button
                 key={item.targetId}
@@ -183,18 +184,19 @@ export default function Navigation() {
                   background: 'none',
                   border: 'none',
                   color: '#FFFFFF',
-                  opacity: 0.6,
+                  opacity: 0.72,
                   fontSize: '14px',
                   letterSpacing: '0.08em',
                   cursor: 'pointer',
                   transition: 'opacity 0.4s ease',
-                  padding: 0,
+                  /* 44px-tall hit area; the visible type stays the same size */
+                  padding: '12px 8px',
                 }}
                 onMouseEnter={(e) => {
-                  (e.target as HTMLElement).style.opacity = '1';
+                  e.currentTarget.style.opacity = '1';
                 }}
                 onMouseLeave={(e) => {
-                  (e.target as HTMLElement).style.opacity = '0.6';
+                  e.currentTarget.style.opacity = '0.72';
                 }}
               >
                 {item.label}
@@ -251,7 +253,7 @@ export default function Navigation() {
             flexDirection: 'column',
             justifyContent: 'center',
             padding: '0 10vw',
-            animation: 'navOverlayIn 0.4s ease',
+            animation: 'fade-in var(--dur-hover) var(--ease-expo)',
           }}
         >
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -276,7 +278,7 @@ export default function Navigation() {
                   padding: '18px 0',
                   cursor: 'pointer',
                   opacity: 0,
-                  animation: `navItemIn 0.55s cubic-bezier(0.22,1,0.36,1) ${0.08 + i * 0.07}s forwards`,
+                  animation: `rise var(--dur-enter) var(--ease-expo) ${0.08 + i * 0.07}s forwards`,
                 }}
               >
                 {item.label}

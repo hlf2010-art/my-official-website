@@ -68,6 +68,10 @@ const YearOdometer = forwardRef<YearOdometerHandle, Props>(function YearOdometer
             overflow: 'hidden',
             width: '0.66em',
             textAlign: 'center',
+            /* feathered window: a digit mid-roll fades out at the edge like a
+               real counter wheel instead of being sliced by a hard line */
+            maskImage: 'linear-gradient(180deg, transparent 0, #000 22%, #000 78%, transparent 100%)',
+            WebkitMaskImage: 'linear-gradient(180deg, transparent 0, #000 22%, #000 78%, transparent 100%)',
           }}
         >
           <div

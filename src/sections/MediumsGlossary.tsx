@@ -5,6 +5,7 @@ import type { MediumItem } from '../config';
 import { useConfigs } from '../i18n-hooks';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
+import { EASE } from '../lib/motion';
 
 function GooeyTextRow({ item, filterId, isMobile, children, onHover, onLeaveHover }: { item: MediumItem; filterId: string; isMobile?: boolean; children?: ReactNode; onHover: () => void; onLeaveHover: () => void }) {
   const rowRef = useRef<HTMLDivElement>(null);
@@ -67,14 +68,14 @@ function GooeyTextRow({ item, filterId, isMobile, children, onHover, onLeaveHove
     // text_1 slide right
     tl.to(text1Ref.current, {
       duration: 1,
-      ease: 'Power2.easeInOut',
+      ease: EASE.travel,
       x: 8,
     }, 0);
 
     // text_2 slide from left
     tl.to(text2Ref.current, {
       duration: 1,
-      ease: 'Power2.easeInOut',
+      ease: EASE.travel,
       startAt: { x: -8 },
       x: 0,
     }, 0);
@@ -180,7 +181,7 @@ function GooeyTextRow({ item, filterId, isMobile, children, onHover, onLeaveHove
             x="0"
             y="35"
             fill="#C8C7BB"
-            fontFamily="'Inter', 'Noto Sans SC', Helvetica, sans-serif"
+            fontFamily="'Instrument Sans', 'Noto Sans SC', sans-serif"
             fontSize="28"
             fontWeight="700"
             letterSpacing="0.12em"
@@ -229,7 +230,7 @@ export default function MediumsGlossary({ embedded = false }: { embedded?: boole
         style={{
           fontSize: 'var(--fs-eyebrow)',
           letterSpacing: '0.2em',
-          color: 'rgba(242,237,228,0.52)',
+          color: 'rgba(242,237,228,0.6)',
           textTransform: 'uppercase',
           marginBottom: embedded ? '28px' : '48px',
         }}
