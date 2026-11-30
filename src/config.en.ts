@@ -42,13 +42,13 @@ export const navigationConfig: NavigationConfig = {
 export const heroConfig: HeroConfig = {
   wordmarkText: "LINFENG HUA",
   eyebrow: "Product designer, based in Shanghai",
-  titleLine1: "Every project here",
-  titleLine2: "holds up to questions.",
+  titleLine1: "I design how people",
+  titleLine2: "and AI share the work.",
   paragraphs: [
     "Trained in industrial design at California College of the Arts (CCA). Senior Experience Designer at BCG, focused on enterprise AI products.",
-    "Most of my recent work is AI products. At BCG I was responsible for the experience design of two client projects: Manufacturing Copilot, for production scheduling and process tuning, and a cross-border developer hiring platform. I also initiated DeckBuddy, an internal product that helped consultants turn a vague request into a presentation.",
-    "Sympo is an AI thinking tool I started and built on my own, from concept to interactive demo. Claude carries most of the front end; Codex writes and reviews the back end.",
-    "Every project below that can be interactive comes with a demo.",
+    "At BCG I was responsible for the experience design of two client projects: Manufacturing Copilot, for production scheduling and process tuning, and a cross-border developer hiring platform. I also initiated DeckBuddy, an internal product that helped consultants turn a vague request into a presentation.",
+    "Sympo is an AI thinking tool I built on my own; it currently runs as an interactive browser demo. The front end is built mainly with Claude, and Codex writes and reviews the back end.",
+    "Projects below that have an interactive version link to a demo.",
   ],
   ctaText: "View Sympo",
   ctaTargetId: "sympo",
@@ -59,7 +59,7 @@ export const heroConfig: HeroConfig = {
     title: "Sympo",
     kind: "Independent product",
     year: "2026",
-    caption: "An AI thinking tool for working through complex decisions. The AI brings evidence and options; the decision stays with the person.",
+    caption: "An AI thinking tool for working through complex decisions. The AI gathers evidence and proposes directions; the person decides.",
     image: "images/cases/sympo-board-en.jpg",
     imageAlt: "The Sympo board: gathered evidence on the left, the directions the AI forked on the right",
   },
@@ -77,7 +77,7 @@ export const pathConfig: PathConfig = {
   eyebrow: "THE PATH",
   title: "Career path",
   intro:
-    "My move into AI products came about gradually, over several years. Industrial design gave me a lasting working habit: build a prototype early and test it in the setting where it will be used. I went on to service design, digital product management and enterprise work at BCG. The subject matter changed; the habit did not.",
+    "My move into AI products came about gradually, over several years. Industrial design gave me a lasting working habit: build a prototype early and test it in the setting where it will be used. I went on to service design, digital product management and enterprise work at BCG. The subject matter changed over the years, and I kept the habit.",
   stages: [
     { discipline: "Industrial Design", org: "California College of the Arts", gained: "Advancing design through prototypes tested in real settings" },
     { discipline: "UX & Service Design", org: "CBi ChinaBridge", gained: "Extending the view from a single product to the full service and its stakeholders" },
@@ -108,7 +108,7 @@ export const galleryConfig: GalleryConfig = {
       location: "Shanghai",
       year: "2026",
       image: "images/cases/sympo-board-en.jpg",
-      subtitle: "An AI thinking tool for working through complex decisions. The AI brings evidence and options; the decision stays with the person.",
+      subtitle: "An AI thinking tool for working through complex decisions. The AI gathers evidence and proposes directions; the person decides.",
       meta: [
         { label: "Role", value: "Research, interaction, visual design and front end, all done independently" },
         { label: "Client", value: "Independent product" },
@@ -123,12 +123,12 @@ export const galleryConfig: GalleryConfig = {
           statement: "The longer I thought through a problem with AI, the more the thread came apart.",
           paragraphs: [
             "A chat only scrolls in one direction. Settled conclusions, rejected options and the reasons behind them sink beneath hundreds of messages, and in a new window the same suggestions come back.",
-            "What I needed was a worktable: evidence laid out, a few directions side by side, and a clear record of which ones were rejected and why. Sympo is that worktable, built for a person working alone, with AI in the role of the team.",
+            "What I needed was a worktable: evidence laid out, a few directions side by side, and a clear record of which ones were rejected and why. Sympo is that worktable, built for a person working alone, with AI taking the roles of team members.",
           ],
         },
         {
           label: "Four AI roles",
-          statement: "The AI may object. A person makes the decision.",
+          statement: "Each role has one job, and reads a brief on the current stage before it speaks.",
           paragraphs: [
             "Scout verifies evidence, Strategist forks directions, Wright builds prototypes, and Critic reviews against the sources. Each role keeps to its own job, and before speaking each receives a brief: the current stage, what is settled, what is open, and how strong each piece of evidence is.",
             "The four roles are orchestrated by Copilot. It decides which roles a request needs, assigns at most two, and writes each a task; every subagent receives only the context its role requires. In planning mode, or when I ask for a review, a subagent's draft is handed to Critic to check against the sources on the board. Copilot then combines the reports into a single answer.",
@@ -154,7 +154,7 @@ export const galleryConfig: GalleryConfig = {
         },
         {
           label: "How Critic reviews",
-          statement: "A critic is only useful if it can genuinely disagree.",
+          statement: "Critic reaches its own verdict first, and objects only when it disagrees with Strategist.",
           paragraphs: [
             "When new evidence arrives and a decision may need revisiting, Critic reads the board and writes its own verdict before seeing Strategist's. When they agree it stays silent; it objects only when they differ. An objection must point to specific cards and offer a check the person can carry out, or it is not shown.",
             "Critic has its own evaluation set: half the boards are deliberately misread (for example, treating a single forum post as evidence that overturns a decision) and half are read correctly, to test whether it catches the wrong readings and lets the right ones pass. Two of the boards are in Chinese.",
@@ -173,7 +173,7 @@ export const galleryConfig: GalleryConfig = {
           statement: "49 components, one tokens.json.",
           paragraphs: [
             "Colour, type and spacing all come from a single tokens.json, and every body-text colour meets WCAG AA contrast. Several scripts check that the app and the design system stay in sync, and that no two semantic colours sit too close together.",
-            "The product site is built from the app's own cards, connectors and colours rather than screenshots: A to D mark directions only, green and red mean only support and objection, and abandoned ideas sit under a translucent layer of vellum, still visible, with the reason written on top.",
+            "The product site is built from the app's own cards, connectors and colours, with no screenshots: A to D mark directions only, green and red mean only support and objection, and abandoned ideas sit under a translucent layer of vellum, still visible, with the reason written on top.",
           ],
         },
         {
@@ -188,7 +188,7 @@ export const galleryConfig: GalleryConfig = {
         { title: "Drafts by default", rationale: "AI-generated cards take effect only once a person keeps them; on kept content the AI may suggest edits but not change it." },
         { title: "Failed directions stay on the board", rationale: "A failed test records its result and reason for later reference, and enters memory so the AI does not repeat the proposal." },
         { title: "Critic judges independently first", rationale: "It reads the board and writes its verdict before seeing Strategist's; it stays silent when they agree, and any objection must cite cards and offer a check." },
-        { title: "No always-on agent for now", rationale: "Local-first, with a person present. Background operation adds cost and privacy concerns and can feel out of control; to be reassessed when genuinely needed." },
+        { title: "No always-on agent for now", rationale: "Local-first, with a person present. Background operation adds cost and privacy concerns and can feel out of control; to be reassessed if a real need appears." },
         { title: "Heavy tasks in the cloud, light tasks local", rationale: "The local 9B model handles conversation and tagging; forking and synthesis go to the cloud under a daily budget with a quarter reserved for heavy work." },
       ],
     },
@@ -211,57 +211,61 @@ export const galleryConfig: GalleryConfig = {
           label: "Background",
           statement: "The client's initial question was where generative AI could improve production. It was too broad to design from directly.",
           paragraphs: [
-            "The client was a leading global EMS manufacturer. In early 2024, as product types, equipment, and processes grew ever more complex, a production system long carried by senior staff's experience began to strain — the client wanted to explore where generative AI could help, but the brief they brought was wide open: it named no role to serve, no task to solve, no data required, and no responsibility for the AI.",
-            "As UX Lead, the first move I helped make was turning a technology-centered question into a task-centered one: which role, completing which task, is slowed by which gap in information or judgment — and is AI the right answer to that gap?",
+            "The client was a leading global EMS manufacturer. In early 2024, as product types, equipment, and processes grew ever more complex, a production system long carried by senior staff's experience began to strain. The client wanted to explore where generative AI could help, but the brief was wide open: it named no role to serve, no task to solve, no data required, and no responsibility for the AI.",
+            "As UX Lead, I worked with the team first to turn a technology-centered question into a task-centered one: which role, doing which task, is slowed by which gap in information or judgment, and is AI the right answer to that gap?",
           ],
         },
         {
           label: "Research Findings",
           statement: "Several weeks of field research showed that the main bottleneck was incomplete information for the people making decisions.",
           paragraphs: [
-            "Weeks of field research covered front-line operators, engineers, production managers, and maintenance crews. The findings converged on four points — mutually exclusive, jointly covering every link in why production judgment is hard: first, fragmented data and knowledge — production data, equipment information, process documents, and past experience scattered across sources, with no unified task context; second, experience locked in individuals — critical judgment held by a few senior staff, resisting systematic reuse; third, a long incident chain — anomalies relayed across operators, engineers, maintenance, and managers, with information degrading at every handoff; fourth, the learning-cost constraint — the front line cannot absorb a complex tool, so anything new must embed inside existing tasks rather than add a process on top.",
+            "Field research ran for several weeks, with front-line operators, engineers, production managers and maintenance staff. We drew four findings from it.",
+            "Fragmented data and knowledge: production data, equipment information, process documents and past experience sit in many sources, with no context organised around the task.",
+            "Experience held by individuals: critical judgment rests with a few senior staff and is hard to reuse systematically.",
+            "A long incident chain: an anomaly is relayed across operators, engineers, maintenance staff and managers, and information is lost at each handoff.",
+            "Limited capacity to learn new tools: front-line staff cannot take on a complex tool, so anything new has to fit inside existing tasks without adding a separate process.",
           ],
         },
         {
           label: "Scenario Selection",
           statement: "We assessed candidate scenarios on four dimensions and selected production scheduling and process tuning as pilots.",
           paragraphs: [
-            "The framework asks only two groups of questions. Is it worth doing: user task value — is it frequent, clearly inefficient, experience-dependent; and business value — can it cut downtime and rework, can it scale across lines. Can it be done: data maturity — is the data accessible, usable, and linkable to real production context; and technical & risk feasibility — is the error cost containable, can a human review the output. Priorities were confirmed jointly by business, technology, and project teams.",
-            "The conclusion was a complementary pair of pilots: production scheduling validates a plan-recommendation Copilot — a multi-constraint coordination task where the AI gathers context, flags conflicts, generates candidate plans, and explains the trade-offs; process tuning validates a knowledge-assistance Copilot — an experience-dense knowledge task where the AI retrieves similar cases and proposes parameter ranges with their evidence. One answers macro resource coordination, the other micro process optimization — together testing whether a production Copilot can extend to more tasks.",
-            "What we chose not to do matters just as much: automatic line-stops and direct equipment control were out of the first phase. The PoC focused on whether AI could offer advice that is credible, reviewable, and embedded in the existing workflow.",
+            "The framework asks two groups of questions. The first is whether it is worth doing. User task value: is the task frequent, clearly inefficient, dependent on experience? Business value: can it cut downtime and rework, and can it be reused across lines? The second is whether it can be done. Data maturity: is the data accessible, usable, and linkable to real production context? Technical and risk feasibility: is the cost of an error containable, and can a person review the output? Priorities were confirmed jointly by business, technology, and project teams.",
+            "The result was two complementary pilots. Production scheduling tests a plan-recommendation Copilot on a multi-constraint coordination task: the AI gathers context, flags conflicts, generates candidate plans and explains the trade-offs. Process tuning tests a knowledge-assistance Copilot on an experience-heavy task: the AI retrieves similar cases and proposes parameter ranges with their evidence. The first covers resource coordination across the plant, the second process optimization at the machine, and together they test whether a production Copilot can extend to more tasks.",
+            "The first phase deliberately excluded automatic line-stops and direct equipment control. The PoC focused on whether AI could offer advice that is credible, reviewable, and embedded in the existing workflow.",
           ],
         },
         {
           label: "Workflow Design",
           statement: "The AI gathers information and proposes options; a person makes the final decision.",
           paragraphs: [
-            "Take equipment fault diagnosis. Traditionally, one anomaly travels a long chain — describe the problem, reach an engineer, pull equipment documentation, hunt for historical cases, check machine state, propose candidate causes, decide the repair. The redesigned Copilot workflow cuts that chain in half: the AI aggregates machine and task context, retrieves documents and past cases, generates candidate causes with a troubleshooting order, and shows its evidence and sources; the human verifies conditions on the floor, judges whether the advice applies, approves any repair or parameter change, and owns the final production decision.",
-            "Conversation is only the entry point; the interface also carries task context, source citations, risk warnings, blast radius, human confirmation steps, and decision records — every acceptance and rejection, with its reason, flows back into the knowledge base as reusable organizational experience. Without these elements, the product would be a general chat tool unable to support production work.",
+            "Take equipment fault diagnosis. Traditionally, one anomaly passes through a long sequence: describe the problem, reach an engineer, pull equipment documentation, look for past cases, check machine state, propose candidate causes, and decide the repair. The redesigned Copilot workflow splits that sequence into two parts. The AI aggregates machine and task context, retrieves documents and past cases, generates candidate causes with a troubleshooting order, and shows its evidence and sources. The person verifies conditions on the floor, judges whether the advice applies, approves any repair or parameter change, and owns the final production decision.",
+            "Conversation is only the entry point. The interface also needs task context, source citations, risk warnings, scope of impact, human confirmation steps and decision records; every acceptance or rejection, with its reason, goes back into the knowledge base as experience the organization can reuse. Without these elements, the product would be a general chat tool unable to support production work.",
           ],
         },
         {
           label: "Outcomes",
           statement: "The PoC tested whether the front line would accept this division of work and whether it could be implemented. Business metrics were outside its scope.",
           paragraphs: [
-            "The validation converges on three points: front-line users understood and accepted the \"AI advises, humans decide\" collaboration model; the core workflow held up in near-real tasks; and the prerequisites for scaling — data quality, context completeness, system integration, permission governance, and continuous evaluation — were mapped one by one.",
-            "The deliverable was a product blueprint of five priority scenarios — new-model tuning, mass-production tuning, production scheduling, equipment fault diagnosis, and a production app hub — together with a potential-value estimate built from business interviews and scenario assumptions. That estimate exists to compare opportunity priorities: it is a projection, not post-launch performance.",
-            "The final answer came from the client: the PoC passed validation and the project was formally greenlit into MVP. The three-month pilot established a model of human–AI collaboration that can be extended step by step.",
+            "The validation produced three conclusions: front-line users understood and accepted the \"AI advises, humans decide\" model; the core workflow held up in near-real tasks; and the prerequisites for scaling were identified one by one, including data quality, context completeness, system integration, permission governance and continuous evaluation.",
+            "The deliverables were a product blueprint covering five priority scenarios (new-model tuning, mass-production tuning, production scheduling, equipment fault diagnosis and a production app hub) and a potential-value estimate built from business interviews and scenario assumptions. The estimate is for comparing opportunities; it is a projection, not post-launch performance.",
+            "The PoC passed client validation, and the project was formally approved to move into MVP.",
           ],
         },
         {
           label: "Reflections",
           tone: "reflection",
           paragraphs: [
-            "The project left me with one conviction: the difficulty in enterprise AI lies in answering four questions. Does the AI have the context the task requires? Can the user understand and verify its evidence? Which decisions must stay with people? And how does the system turn every use into reusable organizational knowledge?",
+            "The project left me with a view that the difficulty in enterprise AI comes down to four questions. Does the AI have the context the task requires? Can the user understand and verify its evidence? Which decisions must stay with people? And how does the system turn every use into reusable organizational knowledge?",
           ],
         },
       ],
       decisions: [
         { title: "Conversation beside the floor", rationale: "The two-pane structure keeps the workbench and the agent side by side: as the dialogue deepens, machine data, charts, and task state update in step. Every recommendation is supported by live data from the floor." },
-        { title: "Verdict first, evidence second", rationale: "Every alert card leads with the conclusion, followed by the KPI and the trend line — with card heights and information hierarchy deliberately aligned, so the front line knows which card to act on at a glance." },
-        { title: "Actions live in context", rationale: "Each suggested action sits directly inside the conversation flow instead of a menu. On the floor, staff have no time to search through menus, so the next action must be immediately available." },
-        { title: "Progress is a promise", rationale: "Task state and progress indication stay visible at all times, so people know which step the AI is on and how many remain. Our research found that a loss of control was the main reason the front line resisted AI." },
-        { title: "Overridable, therefore adoptable", rationale: "Every recommendation defaults to human confirmation and costs nothing to overturn. Advice that is explainable, traceable and overridable is a precondition for acceptance on the floor." },
+        { title: "Verdict first, evidence second", rationale: "Every alert card leads with the conclusion, followed by the KPI and the trend line. Card heights and information hierarchy are aligned so the front line knows which card to act on at a glance." },
+        { title: "Action buttons sit in the conversation", rationale: "Each suggested action sits directly inside the conversation flow instead of a menu. On the floor, staff have no time to search through menus, so the next action must be immediately available." },
+        { title: "Progress is always visible", rationale: "Task state and progress indication stay visible at all times, so people know which step the AI is on and how many remain. Our research found that a loss of control was the main reason the front line resisted AI." },
+        { title: "Every recommendation can be rejected", rationale: "Every recommendation defaults to human confirmation, and rejecting it takes no extra effort. Advice that is explainable, traceable and overridable is a precondition for acceptance on the floor." },
       ],
     },
     {
@@ -297,15 +301,15 @@ export const galleryConfig: GalleryConfig = {
           label: "AI depth by role",
           statement: "One tool, three kinds of user, and a different depth of AI involvement for each.",
           paragraphs: [
-            "The three groups want very different things. Associates need to bring a deck whose direction is already set up to a deliverable standard quickly. Consultants need to turn their insights into well-structured pages: choosing templates, visualising data and making the pages connect logically. PLs and Principals care whether the narrative and angle are persuasive enough for the client.",
+            "The three groups want different things. Associates need to bring a deck whose direction is already set up to a deliverable standard quickly. Consultants need to turn their insights into well-structured pages: choosing templates, visualising data and making the pages connect logically. PLs and Principals care whether the narrative and angle are persuasive enough for the client.",
             "The AI's first job is the brief. Users bring their existing ideas and material, and the AI asks for what is missing: who the page is for, what argument it supports, where the data lives. The result is a structured brief both sides confirm. Only then does the AI organise the narrative around the core argument and generate an editable first draft aligned to the firm's templates. From there, for Associates it handles basic layout and language polish; for Consultants it recommends page templates and visualisations and maps the logic between pages; for PLs and Principals it provides a clear narrative skeleton to refine.",
           ],
         },
         {
           label: "Human confirmation points",
-          statement: "Key judgements are always made by people.",
+          statement: "Four human confirmation points appear in the interface.",
           paragraphs: [
-            "The core argument is confirmed by the consultant; high-value pages are flagged for human confirmation; layouts are chosen by a person from the AI's options; the final deck is quality-checked by a designer. These checkpoints appear directly in the interface rather than in a process document.",
+            "The core argument is confirmed by the consultant; high-value pages are flagged for human confirmation; layouts are chosen by a person from the AI's options; the final deck is quality-checked by a designer. These checkpoints are built into the interface rather than written in a process document.",
           ],
         },
         {
@@ -313,14 +317,14 @@ export const galleryConfig: GalleryConfig = {
           tone: "reflection",
           paragraphs: [
             "DeckBuddy was later stopped. General-purpose LLMs caught up quickly: clarifying requests, structuring a narrative and drafting pages were things a general model could now do, and a dedicated vertical agent no longer justified itself.",
-            "The experience left me with a working principle: a vertical agent's value depends on the capability gap between it and general-purpose models. Designing a vertical AI product means deciding not only what to build, but also when it stops being worth building. The list of what stays with people and what goes to the AI still holds, and it became the starting point for every AI product I have designed since.",
+            "The experience left me with a working principle: a vertical agent's value depends on the capability gap between it and general-purpose models. Once that gap narrows, the vertical product no longer has a reason to exist on its own. The list of what stays with people and what goes to the AI still applies, and it is where I start when designing AI products now.",
           ],
         },
       ],
       decisions: [
         { title: "Ask who you are first", rationale: "Associates, Consultants, and PLs and Principals have three different needs. The role chosen at the start sets the AI's depth of involvement: basic polish, structured expression or narrative skeleton." },
-        { title: "Clarify before generating", rationale: "Rework comes from unclear communication, so the AI's first step is to ask about the request rather than produce a draft. Clarity comes before production, not after delivery." },
-        { title: "People choose the layout", rationale: "The AI offers A and B layouts with its reasoning; a person makes the choice. Professional judgement stays with professionals." },
+        { title: "Clarify before generating", rationale: "Rework comes from unclear communication, so the AI's first step is to ask about the request rather than produce a draft." },
+        { title: "People choose the layout", rationale: "The AI offers A and B layouts with its reasoning, and a person chooses which to use." },
       ],
     },
     {
@@ -341,29 +345,29 @@ export const galleryConfig: GalleryConfig = {
           label: "Background",
           statement: "Overseas employers struggled to find suitable candidates, and candidates' applications often went unanswered.",
           paragraphs: [
-            "The platform set out to fix matching efficiency in overseas tech hiring: employers abroad struggled to reach the right Chinese tech talent, and seekers' résumés vanished into silence.",
+            "The platform set out to fix matching efficiency in overseas tech hiring: employers abroad struggled to reach the right Chinese tech talent, and candidates' résumés often went unanswered.",
           ],
         },
         {
           label: "The Challenge",
           statement: "The two sides of the platform depend on each other: a poor experience on either side drives users away on the other.",
           paragraphs: [
-            "A two-sided platform connects employers on one side and job seekers on the other. The hard part is that both experiences must hold at once — imbalance on one side starves the other of supply.",
+            "The employer and candidate experiences have to work at the same time; if one side falls out of balance, supply on the other side shrinks.",
           ],
         },
         {
           label: "The Users",
           statement: "Employers and candidates have very different needs, and each side required its own design.",
           paragraphs: [
-            "The concerns of the two sides differ considerably. On the employer side are overseas hiring teams: screening is expensive, and candidates from China sit behind a natural layer of distance — they need recommendations accompanied by reasoning they can understand. On the seeker side are Chinese tech professionals: applications vanish without a word, they don't know where they fall short or how to improve — they need visible progress and a clear direction for improvement. The design had to earn the trust of both sides.",
+            "The two sides have different concerns. Employers are overseas hiring teams: screening is expensive and they have little basis for trusting candidates from China, so they need recommendations with reasoning they can understand. Candidates are Chinese tech professionals: applications go unanswered and they do not know where they fall short or how to improve, so they need visible progress and a clear direction. The design had to earn the trust of both sides.",
           ],
         },
         {
           label: "Design Approach",
           statement: "Explain each recommendation to employers, and show candidates the progress of their applications.",
           paragraphs: [
-            "On the employer side, I designed around explainable matching: every candidate arrives with a match score and its reasoning. Employers can open a profile or reject with one tap — every rejection flows back to train the recommendation model. For the first time, the hiring funnel (invited / pending / not a fit) is visible in real time. On the seeker side, the goal was to make waiting transparent: a Skill Map radar shows people where they stand, the AI agent auto-applies and tracks every application's state, and the career agent helps candidates clarify where to apply through conversation.",
-            "Human judgment stays at the center of the system: the match score expresses the AI's confidence and is not a final decision; every acceptance and rejection from employers defines the model's next round of recommendations.",
+            "On the employer side, I designed around explainable matching: every candidate arrives with a match score and its reasoning. Employers can open a profile or reject with one tap, and the reason for a rejection adjusts the dimension weights for later recommendations. The hiring funnel (invited / pending / not a fit) is visible in real time. On the seeker side, the goal was to make waiting transparent: a Skill Map radar shows candidates where they stand, the AI agent auto-applies and tracks every application's state, and the career agent helps candidates clarify where to apply through conversation.",
+            "The match score expresses the AI's confidence and is not a final decision; each acceptance and rejection from employers affects the next round of recommendations.",
           ],
         },
         {
@@ -382,12 +386,12 @@ export const galleryConfig: GalleryConfig = {
         },
       ],
       decisions: [
-        { title: "Confidence, not a decision", rationale: "The score is derived in real time from six weighted dimensions — hard skills, soft skills, experience, timezone overlap, English, and compensation fit — and every dimension bar in the profile is the score's reasoning made visible. A 'Confidence, not a decision' note always accompanies the score." },
-        { title: "Rejection is training", rationale: "'Not a Fit' demands a reason, and each reason maps to a dimension's weight: 'Rate too high' raises compensation fit, 'Not senior enough' raises experience, 'Timezone mismatch' raises timezone overlap — while similar profiles are trimmed on that dimension. Scores re-rank across the pool in real time, the bars themselves shift, and a 'Agent learned' note states exactly what the model took away." },
+        { title: "The score shows confidence only", rationale: "The score is derived in real time from six weighted dimensions (hard skills, soft skills, experience, timezone overlap, English and compensation fit), and each dimension bar in the profile shows part of the reasoning behind it. A 'Confidence, not a decision' note always accompanies the score." },
+        { title: "Rejection reasons adjust the weights", rationale: "'Not a Fit' requires a reason, and each reason raises the weight of one dimension: 'Rate too high' raises compensation fit, 'Not senior enough' raises experience, 'Timezone mismatch' raises timezone overlap, and similar profiles are trimmed on that dimension. Scores re-rank across the pool in real time, the bars shift, and an 'Agent learned' note states what was adjusted." },
         { title: "Deal-breakers, front-loaded", rationale: "Timezone overlap, visa status, and availability surface on the first layer of cards and profiles, with visa-free marked green. In cross-border hiring, rejections often turn on these facts, so showing them early saves both sides time." },
-        { title: "Never break the screening flow", rationale: "Inside the profile drawer, ← / → flips to the next candidate and Esc closes, with the order strictly following the live ranking. Screening is frequent and continuous, so returning to the list should be avoided wherever possible." },
-        { title: "Decisions are relative", rationale: "Compare mode puts two candidates side by side: tornado bars make each dimension's winner obvious, and the overall leader is explicitly marked. Hiring decisions are usually a comparison between candidates." },
-        { title: "Density is a choice", rationale: "List and grid views: dense rows for scanning, full cards for reading closely. The user chooses the density that suits the task at hand." },
+        { title: "Screen without returning to the list", rationale: "Inside the profile drawer, ← / → flips to the next candidate and Esc closes, with the order strictly following the live ranking. Screening is frequent and continuous, so returning to the list should be avoided wherever possible." },
+        { title: "Compare two candidates", rationale: "Compare mode puts two candidates side by side: tornado bars show the gap on each dimension, and the overall leader is marked. Hiring decisions are usually a comparison between candidates." },
+        { title: "The user picks the density", rationale: "List and grid views: dense rows for scanning, full cards for reading closely. The user chooses the density that suits the task at hand." },
       ],
     },
     {
@@ -408,14 +412,14 @@ export const galleryConfig: GalleryConfig = {
           label: "Background",
           statement: "Business teams lacked a shared definition of good experience, so leadership could not compare them.",
           paragraphs: [
-            "In 2023, the research arm of a global digital technology company set out to build a measurement system for a core product in strategic transition — one that could hold business goals and user experience in the same frame. Teams lacked a shared definition of good experience: metrics, data sources, and evaluation methods were all local. Leadership could not compare experience performance across teams, and product teams had no common evidence for spotting problems or validating redesigns.",
+            "In 2023, the research arm of a global digital technology company set out to build a measurement system for a core product in strategic transition, covering both business goals and user experience. Teams lacked a shared definition of good experience: metrics, data sources, and evaluation methods were all local. Leadership could not compare experience performance across teams, and product teams had no common evidence for spotting problems or validating redesigns.",
           ],
         },
         {
           label: "Scope & Status",
           statement: "This project ended at the proposal stage and was not implemented.",
           paragraphs: [
-            "This was a four-week strategic engagement: as senior UX strategy consultant, I led stakeholder interviews, research synthesis, the experience-metrics framework, and the pilot plan. The engagement ended at the proposal stage when the client's budget priorities shifted — so this case presents a complete strategic proposal and its reasoning, not a shipped system.",
+            "This was a four-week strategic engagement: as senior UX strategy consultant, I led stakeholder interviews, research synthesis, the experience-metrics framework, and the pilot plan. The engagement ended at the proposal stage when the client's budget priorities shifted, so this case presents a strategic proposal and its reasoning, not a shipped system.",
           ],
         },
         {
@@ -429,8 +433,8 @@ export const galleryConfig: GalleryConfig = {
           label: "Design Approach",
           statement: "The proposal used two layers of metrics and a causal chain linking experience to business results.",
           paragraphs: [
-            "The proposal was a two-layer UX measurement framework: universal metrics keep businesses comparable, contextual metrics preserve each business's specifics. The layers connect through a causal chain — product-level metrics as independent variables, driving short-term experience satisfaction, predicting long-term satisfaction, and finally converting into business value — with generalized linear models providing explainable relationships.",
-            "To ground the framework, we ran a sprint of desk research and expert interviews: decomposing benchmark products' core scenarios, metrics and tracking design, business models and internal decision flows — building a metric pool across business, satisfaction and product dimensions, then grading each entry as an outcome metric or a key lever. Red lines came before optimization: whatever the commercial goal, certain experience floors are non-negotiable and were written into the system.",
+            "The proposal was a two-layer UX measurement framework: universal metrics keep businesses comparable, contextual metrics preserve each business's specifics. The layers connect through a causal chain: product-level metrics act as independent variables that drive short-term experience satisfaction, which is used to predict long-term satisfaction and is finally converted into business value. Generalized linear models keep the relationships explainable.",
+            "Before building the framework, we ran desk research and expert interviews: we broke down benchmark products' core scenarios, metrics and tracking design, business models and internal decision flows, then built a metric pool across business, satisfaction and product dimensions, then grading each entry as an outcome metric or a key lever. The system also sets out a few experience floors that do not change with commercial goals.",
           ],
         },
         {
@@ -449,11 +453,11 @@ export const galleryConfig: GalleryConfig = {
         },
       ],
       decisions: [
-        { title: "One unit, or no trade-off", rationale: "Experience and business metrics may be many, but the model's final output must converge on a single unit — monetary value. Only with a common unit can trade-offs between experience and revenue be justified." },
-        { title: "Short-term signals, long-term churn", rationale: "Experience-driven churn is a slow drift over three to six months; by the time long-term metrics move, it is too late. The model reads short-term signals to predict long-term churn, moving the alarm to a moment when intervention still helps." },
-        { title: "One system, every business", rationale: "Every team with its own definitions means no cross-team comparison and no story for leadership. A single framework covers all businesses and cohorts, with the metric pool graded into outcome metrics and levers to keep complexity shippable." },
-        { title: "Same metric, different weights", rationale: "Losing a young high-value user and losing a dormant user cost very different amounts. The value model applies different value factors per cohort — applying one weight to every cohort would distort the result." },
-        { title: "Red lines before optimization", rationale: "The system also sets experience floors that may not be crossed: no homepage pop-ups, one consistent browsing surface, restrained marketing pushes. These floors are written into the system rather than left to each release team." },
+        { title: "Convert to a common unit", rationale: "Experience and business metrics may be many, but the model's final output must converge on a single unit, such as monetary value. Only with a common unit can trade-offs between experience and revenue be justified." },
+        { title: "Short-term signals predict long-term churn", rationale: "Experience-driven churn is a slow drift over three to six months; by the time long-term metrics move, it is too late. The model reads short-term signals to predict long-term churn, moving the alarm to a moment when intervention still helps." },
+        { title: "One system for every business", rationale: "Every team with its own definitions means no cross-team comparison and no story for leadership. A single framework covers all businesses and cohorts, with the metric pool graded into outcome metrics and levers to keep complexity shippable." },
+        { title: "Different weights for different cohorts", rationale: "Losing a young high-value user and losing a dormant user cost very different amounts. The value model applies different value factors per cohort, because applying one weight to every cohort would distort the result." },
+        { title: "Experience floors are written in", rationale: "The system also sets experience floors that may not be crossed: no homepage pop-ups, one consistent browsing surface, restrained marketing pushes. These floors are written into the system rather than left to each release team." },
       ],
     },
     {
@@ -474,21 +478,21 @@ export const galleryConfig: GalleryConfig = {
           label: "Background & Challenge",
           statement: "Company data was spread across 56 sources, and staff spent much of their time locating and verifying it.",
           paragraphs: [
-            "L'ORÉAL's enterprise data lived across 56 sources and 20+ datasets with inconsistent business logic — employees spent hours every month collecting, cleaning, and reconciling. The mandate was clear: build on a Shared Domain Data Set (SDDS) and get employees across the company to actually use data in their daily work.",
+            "L'ORÉAL's enterprise data lived across 56 sources and 20+ datasets with inconsistent business logic, and employees spent hours every month collecting, cleaning, and reconciling. The mandate was clear: build on a Shared Domain Data Set (SDDS) and get employees across the company to use data in their daily work.",
           ],
         },
         {
           label: "Design & Users",
           statement: "Training was built directly into the portal's Learning Center.",
           paragraphs: [
-            "I segmented users into three groups — business users, power users, and data specialists — and designed personalized learning paths embedded directly into the platform's Learning Center.",
+            "I segmented users into three groups (business users, power users and data specialists) and designed personalized learning paths embedded directly into the platform's Learning Center.",
           ],
         },
         {
           label: "Outcomes",
           statement: "After launch, monthly data-handling time per person fell from 8 hours to 4.",
           paragraphs: [
-            "The result was one portal across 18 data domains, built on three core functions: Learning Center, Data Catalog, and Data Quality. Monthly data-handling time dropped from 8 to 4 hours per person — savings of up to 50%.",
+            "The result was one portal across 18 data domains, built on three core functions: Learning Center, Data Catalog, and Data Quality. Monthly data-handling time dropped from 8 to 4 hours per person, a saving of up to 50%.",
           ],
         },
         {
@@ -518,14 +522,14 @@ export const galleryConfig: GalleryConfig = {
           label: "Background & Challenge",
           statement: "Representatives spent most of their time visiting clients, but the existing system worked only on desktop.",
           paragraphs: [
-            "In 2021, AstraZeneca Shanghai engaged our team to build a mobile CRM for medical sales reps. The existing system ran on a PC-based Salesforce architecture — reps couldn't check client information on the road, schedules were opaque, and approvals vanished into a black box. The rep's core work scenario was precisely nowhere near a desk.",
+            "In 2021, AstraZeneca Shanghai engaged our team to build a mobile CRM for medical sales reps. The existing system ran on a PC-based Salesforce architecture: reps could not check client information on the road, schedules were unclear, and approval status was not visible. Yet most of a rep's work happens away from a desk.",
           ],
         },
         {
           label: "Design & Users",
           statement: "The design followed a representative's working day and organized features by when they are needed.",
           paragraphs: [
-            "We ran a full design audit of the legacy system, distilled four core pain points, then designed complete journeys and flows for 14 user types across 5 business units — validating and iterating with stakeholders through multiple rounds. The final design orbits a rep's day: a home page aggregating KPIs and frequent actions, client management with pinning and potential grading, and two-way transparent approvals — plus a help center built for a high-turnover team.",
+            "We ran a full design audit of the legacy system, identified four main pain points, then designed complete journeys and flows for 14 user types across 5 business units, validating and iterating with stakeholders over several rounds. The final design is organised around a rep's day: a home page aggregating KPIs and frequent actions, client management with pinning and potential grading, and approvals whose status is visible to both sides, plus a help center for a high-turnover team.",
           ],
         },
         {
@@ -570,7 +574,7 @@ export const galleryConfig: GalleryConfig = {
           label: "Design & Users",
           statement: "SAP and WMS remain in the back end; the front end follows the sales workflow of quotation, ordering, payment and shipping.",
           paragraphs: [
-            "Starting from a gap analysis, we re-layered the architecture — front-end sales scenarios, a central data platform, and the SAP/WMS back end — then mapped end-to-end journeys and information architecture along the three main flows: quotation, ordering, and fulfillment. Four principles governed the design: minimalism, efficiency, readability, and modularity — only what matters on each screen, everything readable at a glance.",
+            "Starting from a gap analysis, we re-layered the architecture into front-end sales scenarios, a central data platform and the SAP/WMS back end, then mapped end-to-end journeys and information architecture along the three main flows: quotation, ordering, and fulfillment. Four principles governed the design: minimalism, efficiency, readability and modularity. Each screen keeps only what the current task needs.",
           ],
         },
         {
@@ -599,25 +603,25 @@ export const mediumsConfig: MediumsConfig = {
       cn: "Experience Strategy",
       en: "STRATEGY",
       description:
-        "User and market research, journey maps, service blueprints, value proposition design — translating ambiguous opportunities into decisions a team can act on.",
+        "User and market research, journey maps, service blueprints, value proposition design. I turn ambiguous opportunities into proposals a team can understand and decide on.",
     },
     {
       cn: "Enterprise AI",
       en: "AI",
       description:
-        "Use-case selection, human–AI workflows, PoC-to-MVP roadmaps — with one constant goal: AI that truly becomes part of how an organization works.",
+        "Use-case selection, human–AI workflows, PoC-to-MVP roadmaps, so that AI becomes part of an organization's daily work.",
     },
     {
       cn: "Narrative & Storytelling",
       en: "NARRATIVE",
       description:
-        "Executive narratives, workshop facilitation, and the visualization of complex systems — turning complexity into a language everyone can decide in.",
+        "Executive narratives, workshop facilitation, and the visualization of complex systems, so that teams can discuss complex issues and decide together.",
     },
     {
       cn: "Service Design",
       en: "SERVICE",
       description:
-        "End-to-end service concepts and cross-team orchestration — from opportunity discovery to PoC validation, carrying proposals into real business operations.",
+        "End-to-end service concepts and cross-team coordination, from opportunity discovery to PoC validation and into real business operations.",
     },
   ],
 }
@@ -818,7 +822,7 @@ export const copilotShowcaseConfig: CopilotShowcaseConfig = {
     "Retrieve process curves, search past cases and check the process window.",
     "Every recommendation comes with evidence: hit rate, scope, risks.",
     "Operators can ask follow-up questions, and the AI responds with answers they can verify.",
-    "Each acceptance or rejection is recorded for future use; the final decision rests with a person.",
+    "A person accepts or rejects; each decision and its reason goes back into the knowledge base.",
   ],
   ctaLabel: "View Full Case Study",
   skipLabel: "Skip demo",
@@ -844,7 +848,7 @@ export const agentMethodConfig: AgentMethodConfig = {
     },
     {
       title: "People must always be able to say no",
-      body: "Every Manufacturing Copilot recommendation waits for human confirmation, shows its evidence, and costs nothing to reject. Operators adopt it once they trust that they can overrule it.",
+      body: "Every Manufacturing Copilot recommendation waits for human confirmation, shows its evidence, and takes no extra effort to reject. Operators adopt the recommendations once they are sure they can overrule them.",
       projectId: "manufacturing-copilot",
     },
     {
@@ -876,10 +880,10 @@ export const sympoConfig: SympoConfig = {
   projectId: "sympo",
   eyebrow: "No. 01   Independent product   2026",
   title: "Sympo",
-  tagline: "An AI thinking tool for working through complex decisions. The AI brings evidence and options; the decision stays with the person.",
+  tagline: "An AI thinking tool for working through complex decisions. The AI gathers evidence and proposes directions; the person decides.",
   lede: [
     "The project began with a problem of my own. When I used AI to think through something complex, long conversations lost their thread. A chat only scrolls in one direction: settled conclusions and rejected options sink into the history, and in a new window the same suggestions come back.",
-    "Sympo moves the thinking onto a board where evidence, claims and directions sit side by side. Four AI subagents, orchestrated by Copilot, verify evidence, fork directions, build prototypes and critique, and a person makes the final call. Rejected directions are kept along with the reasons; when new evidence arrives, the system asks whether a decision should be revisited.",
+    "Sympo moves the thinking onto a board where evidence, claims and directions sit side by side. Four AI subagents, orchestrated by Copilot, verify evidence, fork directions, build prototypes and critique. Rejected directions are kept along with the reasons; when new evidence arrives, the system asks whether a decision should be revisited.",
   ],
   facts: [
     { label: "Role", value: "Research, interaction, visual design and front end, all done independently" },
@@ -897,7 +901,7 @@ export const sympoConfig: SympoConfig = {
   boardAlt: "The Sympo board: evidence, claims and directions laid out by stage",
   boardCaption: "The Sympo board is organised in four zones: Gather, Explore, Prototype and Snapshot.",
   crewLabel: "Four AI roles",
-  crewTitle: "The AI may object. A person makes the decision.",
+  crewTitle: "Each role has one job, and reads a brief on the current stage before it speaks.",
   crew: [
     { name: "Scout", job: "Verifies evidence", line: "“These two bad reviews came from the same person.”" },
     { name: "Strategist", job: "Forks directions", line: "“If B is right, editors keep 9 in 10 rough cuts.”" },
@@ -920,7 +924,7 @@ export const sympoConfig: SympoConfig = {
   orchOut: { label: "Synthesis", name: "One answer", body: "Copilot combines the subagents' reports into a single answer." },
   orchFoot: "Drawn from the dispatch logic in Sympo's code. The interface for orchestration is still being built and will replace this diagram.",
   rulesLabel: "Rules for the AI",
-  rulesTitle: "Written as a contract. A feature that breaks it is treated as a defect, however clever.",
+  rulesTitle: "These rules are written down as a contract. Any AI feature that breaks it is treated as a defect.",
   rules: [
     "Whatever the AI generates is a draft until a person keeps it.",
     "On kept content, the AI may suggest edits but may not change or delete it.",
@@ -944,12 +948,12 @@ export const sympoConfig: SympoConfig = {
     {
       date: "Critic",
       title: "Judge independently first",
-      body: "A critic is only useful if it can genuinely disagree. Critic reads the board and writes its own verdict before seeing Strategist's. When they agree it stays silent; an objection must point to specific cards and give a check the person can carry out. Critic has its own evaluation set, half of whose boards are deliberately misread.",
+      body: "Critic reads the board and writes its own verdict before seeing Strategist's. When they agree it stays silent; an objection must point to specific cards and give a check the person can carry out. Critic has its own evaluation set, half of whose boards are deliberately misread.",
     },
   ],
   systemLabel: "Design system",
   systemTitle: "49 components, one tokens.json",
-  systemBody: "Colour, type and spacing all come from a single tokens.json, and every body-text colour meets WCAG AA contrast. A script checks that the app and the design system stay in sync. The product site is built from the app's own card and connector components rather than screenshots.",
+  systemBody: "Colour, type and spacing all come from a single tokens.json, and every body-text colour meets WCAG AA contrast. A script checks that the app and the design system stay in sync. The product site is built from the app's own card and connector components, with no screenshots.",
   systemStats: [
     { value: "49", label: "components" },
     { value: "4", label: "AI roles" },
