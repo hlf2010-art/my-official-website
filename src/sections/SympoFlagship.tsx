@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { ArrowRightLeft, ArrowUpRight, Github, MessageSquareText, Network, Play, Video } from 'lucide-react';
+import { ArrowRightLeft, ArrowUpRight, Github, Globe, MessageSquareText, Network, Play, Video } from 'lucide-react';
 import { LabelGlyph, NameGlyph } from '../lib/labelIcons';
 import { useConfigs } from '../i18n-hooks';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
@@ -56,6 +56,13 @@ export default function SympoFlagship() {
               {c.caseLabel}
               <ArrowUpRight size={14} strokeWidth={1.6} aria-hidden="true" />
             </button>
+            {c.siteHref && (
+              <a className="text-link font-sans-body" href={c.siteHref} target="_blank" rel="noopener noreferrer">
+                <Globe size={14} strokeWidth={1.6} aria-hidden="true" />
+                {c.siteLabel}
+                <ArrowUpRight size={13} strokeWidth={1.6} aria-hidden="true" />
+              </a>
+            )}
             <a className="text-link font-sans-body" href={c.sourceHref} target="_blank" rel="noopener noreferrer">
               <Github size={14} strokeWidth={1.6} aria-hidden="true" />
               {c.sourceLabel}
