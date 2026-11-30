@@ -231,6 +231,20 @@ export interface SympoConfig {
   crewTitle: string
   crew: { name: string; job: string; line: string }[]
   crewFoot: string
+  /** How Copilot orchestrates the four subagents. Drawn as a diagram until the
+   * real interface exists: set orchImage (a path under public/) and orchAlt to
+   * show a screenshot or recording of it instead. */
+  orchLabel: string
+  orchTitle: string
+  orchHub: { label: string; name: string; body: string }
+  orchRoles: { name: string; scope: string }[]
+  orchScopeLabel: string
+  orchHandoff: string
+  orchHandoffTag: string
+  orchOut: { label: string; name: string; body: string }
+  orchFoot: string
+  orchImage?: string
+  orchAlt?: string
   rulesLabel: string
   rulesTitle: string
   rules: string[]
@@ -380,7 +394,7 @@ export const galleryConfig: GalleryConfig = {
       image: "images/cases/sympo-board.jpg",
       subtitle: "帮助个人梳理复杂决策的 AI 思考工具。AI 提供证据与方向，决定权始终在使用者手中。",
       meta: [
-        { label: "角色", value: "独立完成：调研、交互、视觉与前端开发" },
+        { label: "角色", value: "独立完成调研、交互、视觉与前端开发" },
         { label: "客户", value: "独立产品" },
         { label: "领域", value: "AI 思考工具，多 agent 协作" },
         { label: "周期", value: "2026 年，尚未公开发布" },
@@ -401,6 +415,7 @@ export const galleryConfig: GalleryConfig = {
           statement: "AI 可以提出异议，决定由人做出。",
           paragraphs: [
             "Scout 负责核查证据，Strategist 负责拆解方向，Wright 负责制作原型，Critic 负责对照来源进行审查。每个角色只承担自己的职责；发言之前，都会先收到一份简报：当前处于哪个阶段、哪些事项已经确定、哪些尚未确定、各项证据的可靠程度如何。",
+            "四个角色由 Copilot 统一编排。Copilot 根据请求判断需要哪些角色，最多指派两个，并为每个写明任务；每个子 Agent 只接收与其职责相关的上下文。在规划模式下或我要求审查时，子 Agent 的草稿交由 Critic 对照板上的来源复核。最后，Copilot 整合各方报告，形成一条回答。",
             "阶段由板子上的内容自动推算，而非手动切换：尚无经人认可的判断时处于「收集」；有判断但未选定方向时处于「探索」；选定方向后进入「原型」；原型冻结后进入「快照」。每个阶段由谁主导、谁不应介入，我写成了一份约定。任何 AI 功能违反这份约定，都按缺陷处理。",
           ],
         },
@@ -1187,10 +1202,10 @@ export const sympoConfig: SympoConfig = {
   tagline: "帮助个人梳理复杂决策的 AI 思考工具。AI 提供证据与方向，决定权始终在使用者手中。",
   lede: [
     "这个项目源于我自己的使用痛点：借助 AI 思考复杂问题时，对话一长，脉络就会失控。聊天界面只能线性滚动，已确定的结论与已否决的方案被淹没在记录中，换一个对话窗口，同样的建议又会被重新提出。",
-    "Sympo 将思考过程搬到一块板子上，证据、判断与方向并列呈现。四个 AI 角色分别负责核查证据、拆解方向、制作原型和批判性审查，最终决定由人做出。被否决的方向连同理由一并保留；出现新证据时，系统会提示是否需要重新评估。",
+    "Sympo 将思考过程搬到一块板子上，证据、判断与方向并列呈现。四个 AI 子 Agent 由 Copilot 统一编排，分别负责核查证据、拆解方向、制作原型和批判性审查，最终决定由人做出。被否决的方向连同理由一并保留；出现新证据时，系统会提示是否需要重新评估。",
   ],
   facts: [
-    { label: "角色", value: "独立完成：调研、交互、视觉与前端开发" },
+    { label: "角色", value: "独立完成调研、交互、视觉与前端开发" },
     { label: "开发", value: "前端主要借助 Claude，后端由 Codex 编写并审查" },
     { label: "模型", value: "本地 Qwen3.5 9B 与云端 API，按任务分配" },
     { label: "状态", value: "尚未公开发布，提供浏览器可交互 demo" },
@@ -1213,6 +1228,20 @@ export const sympoConfig: SympoConfig = {
     { name: "Critic", job: "对照来源审查", line: "“没有任何证据说明，剪辑师想要一键成片。”" },
   ],
   crewFoot: "引文为官网示例台词，场景是一个 AI 剪辑 agent 的产品决策。",
+  orchLabel: "协作架构",
+  orchTitle: "Copilot 负责编排，每个子 Agent 只接收与职责相关的上下文。",
+  orchHub: { label: "编排者", name: "Copilot", body: "根据请求判断需要哪些角色，最多指派两个，并为每个写明任务。使用者点名某个角色时，只由该角色处理。" },
+  orchRoles: [
+    { name: "Scout", scope: "证据卡片、相关文档与已接入的外部资料" },
+    { name: "Strategist", scope: "判断、方向与已采纳的方案" },
+    { name: "Wright", scope: "已采纳的方向与待制作的对象" },
+    { name: "Critic", scope: "所选卡片及其来源、已观察到的证据" },
+  ],
+  orchScopeLabel: "可见上下文",
+  orchHandoffTag: "复核交接的草稿",
+  orchHandoff: "交接复核：在规划模式下或使用者要求审查时，子 Agent 的草稿交由 Critic 对照板上的来源复核。",
+  orchOut: { label: "汇总", name: "一条回答", body: "Copilot 整合各子 Agent 的报告，形成一条回答。" },
+  orchFoot: "示意图依据 Sympo 代码中的调度逻辑整理。编排过程的界面尚在开发，完成后将以实际界面替换此图。",
   rulesLabel: "AI 行为规范",
   rulesTitle: "这些规则写成了一份约定。违反它的功能，无论多聪明，都按缺陷处理。",
   rules: [

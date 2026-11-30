@@ -110,7 +110,7 @@ export const galleryConfig: GalleryConfig = {
       image: "images/cases/sympo-board-en.jpg",
       subtitle: "An AI thinking tool for working through complex decisions. The AI brings evidence and options; the decision stays with the person.",
       meta: [
-        { label: "Role", value: "Built independently: research, interaction, visual design and front end" },
+        { label: "Role", value: "Research, interaction, visual design and front end, all done independently" },
         { label: "Client", value: "Independent product" },
         { label: "Field", value: "AI thinking tool, multi-agent collaboration" },
         { label: "Timeline", value: "2026, not yet released" },
@@ -131,6 +131,7 @@ export const galleryConfig: GalleryConfig = {
           statement: "The AI may object. A person makes the decision.",
           paragraphs: [
             "Scout verifies evidence, Strategist forks directions, Wright builds prototypes, and Critic reviews against the sources. Each role keeps to its own job, and before speaking each receives a brief: the current stage, what is settled, what is open, and how strong each piece of evidence is.",
+            "The four roles are orchestrated by Copilot. It decides which roles a request needs, assigns at most two, and writes each a task; every subagent receives only the context its role requires. In planning mode, or when I ask for a review, a subagent's draft is handed to Critic to check against the sources on the board. Copilot then combines the reports into a single answer.",
             "The stage is derived from the board rather than switched by hand: with no claim yet endorsed by the person, it is Gather; with claims but no chosen direction, Explore; once a direction is chosen, Prototype; once the prototype is frozen, Snapshot. Who leads at each stage, and who must stay out, is written as a contract. Any AI feature that breaks it is treated as a defect.",
           ],
         },
@@ -877,10 +878,10 @@ export const sympoConfig: SympoConfig = {
   tagline: "An AI thinking tool for working through complex decisions. The AI brings evidence and options; the decision stays with the person.",
   lede: [
     "The project began with a problem of my own. When I used AI to think through something complex, long conversations lost their thread. A chat only scrolls in one direction: settled conclusions and rejected options sink into the history, and in a new window the same suggestions come back.",
-    "Sympo moves the thinking onto a board where evidence, claims and directions sit side by side. Four AI roles verify evidence, fork directions, build prototypes and critique, and a person makes the final call. Rejected directions are kept along with the reasons; when new evidence arrives, the system asks whether a decision should be revisited.",
+    "Sympo moves the thinking onto a board where evidence, claims and directions sit side by side. Four AI subagents, orchestrated by Copilot, verify evidence, fork directions, build prototypes and critique, and a person makes the final call. Rejected directions are kept along with the reasons; when new evidence arrives, the system asks whether a decision should be revisited.",
   ],
   facts: [
-    { label: "Role", value: "Built independently: research, interaction, visual design and front end" },
+    { label: "Role", value: "Research, interaction, visual design and front end, all done independently" },
     { label: "Development", value: "Front end mainly with Claude; back end written and reviewed by Codex" },
     { label: "Models", value: "Local Qwen3.5 9B and cloud APIs, assigned by task" },
     { label: "Status", value: "Not yet released; interactive demo in the browser" },
@@ -903,6 +904,20 @@ export const sympoConfig: SympoConfig = {
     { name: "Critic", job: "Reviews against sources", line: "“Nothing here says editors want one click.”" },
   ],
   crewFoot: "Quotes are sample lines from the Sympo site, set around a product decision for an AI video-editing agent.",
+  orchLabel: "Orchestration",
+  orchTitle: "Copilot orchestrates. Each subagent sees only the context its role needs.",
+  orchHub: { label: "Orchestrator", name: "Copilot", body: "Decides which roles a request needs, assigns at most two, and writes each a task. When the person names a role, only that role works." },
+  orchRoles: [
+    { name: "Scout", scope: "Evidence cards, relevant documents and connected sources" },
+    { name: "Strategist", scope: "Claims, directions and what has been adopted" },
+    { name: "Wright", scope: "The adopted direction and what is to be built" },
+    { name: "Critic", scope: "The selected cards, their sources and observed evidence" },
+  ],
+  orchScopeLabel: "Context it sees",
+  orchHandoffTag: "Reviews handed-off drafts",
+  orchHandoff: "Handoff review: in planning mode, or when a review is requested, a subagent's draft goes to Critic to be checked against the sources on the board.",
+  orchOut: { label: "Synthesis", name: "One answer", body: "Copilot combines the subagents' reports into a single answer." },
+  orchFoot: "Drawn from the dispatch logic in Sympo's code. The interface for orchestration is still being built and will replace this diagram.",
   rulesLabel: "Rules for the AI",
   rulesTitle: "Written as a contract. A feature that breaks it is treated as a defect, however clever.",
   rules: [

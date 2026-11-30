@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { ArrowUpRight, Github, Play, Video } from 'lucide-react';
+import { ArrowRightLeft, ArrowUpRight, Github, MessageSquareText, Network, Play, Video } from 'lucide-react';
 import { LabelGlyph, NameGlyph } from '../lib/labelIcons';
 import { useConfigs } from '../i18n-hooks';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
@@ -109,6 +109,53 @@ export default function SympoFlagship() {
           ))}
         </ol>
         <p className="crew-foot font-sans-body">{c.crewFoot}</p>
+      </div>
+
+      {/* Orchestration: Copilot assigns, each subagent sees its own slice of the board.
+          A diagram for now; orchImage swaps in the real interface once it exists. */}
+      <div className="sympo-block" data-reveal>
+        <div className="sympo-block-head">
+          <p className="font-mono-label section-eyebrow">{c.orchLabel}</p>
+          <h3 className="sympo-h3 font-serif-display">{c.orchTitle}</h3>
+        </div>
+        <figure className="orch">
+          {c.orchImage ? (
+            <img className="orch-shot" src={publicAsset(c.orchImage)} alt={c.orchAlt ?? ''} loading="lazy" decoding="async" />
+          ) : (
+            <div className="orch-diagram">
+              <div className="orch-node orch-hub">
+                <span className="font-mono-label orch-kicker"><Network size={14} strokeWidth={1.5} aria-hidden="true" />{c.orchHub.label}</span>
+                <strong className="orch-name font-serif-display">{c.orchHub.name}</strong>
+                <p className="font-sans-body">{c.orchHub.body}</p>
+              </div>
+              <div className="orch-roles-wrap">
+                <p className="font-mono-label orch-scope-label">{c.orchScopeLabel}</p>
+                <ol className="orch-roles">
+                  {c.orchRoles.map((r) => (
+                    <li key={r.name} className={`orch-role${r.name === 'Critic' ? ' is-review' : ''}`}>
+                      <span className="font-mono-label orch-role-name"><NameGlyph name={r.name} size={15} />{r.name}</span>
+                      <span className="font-sans-body orch-scope">
+                        {r.scope}
+                        {r.name === 'Critic' && (
+                          <span className="font-mono-label orch-tag"><ArrowRightLeft size={12} strokeWidth={1.5} aria-hidden="true" />{c.orchHandoffTag}</span>
+                        )}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+              <div className="orch-node orch-out">
+                <span className="font-mono-label orch-kicker"><MessageSquareText size={14} strokeWidth={1.5} aria-hidden="true" />{c.orchOut.label}</span>
+                <strong className="orch-name font-serif-display">{c.orchOut.name}</strong>
+                <p className="font-sans-body">{c.orchOut.body}</p>
+              </div>
+            </div>
+          )}
+          <figcaption className="orch-caption">
+            <p className="font-sans-body orch-handoff">{c.orchHandoff}</p>
+            <p className="font-sans-body orch-foot">{c.orchFoot}</p>
+          </figcaption>
+        </figure>
       </div>
 
       {/* Rules and the decision log, side by side on a wide screen */}

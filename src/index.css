@@ -2267,3 +2267,92 @@ html { scrollbar-color: rgba(237, 234, 227, 0.18) transparent; scrollbar-width: 
 @media (max-width: 767px) {
   .exhibit-facts dl > div { display: block; }
 }
+
+/* ── ORCHESTRATION — Copilot hub, four scoped subagents, one answer ───── */
+.orch { margin: 64px 0 0; }
+.orch-diagram {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr) minmax(0, 1fr);
+  column-gap: 56px;
+  align-items: center;
+}
+.orch-node { position: relative; padding: 22px 0; border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); }
+.orch-kicker { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; letter-spacing: 0.06em; color: var(--paper-low); }
+.orch-name { display: block; margin-top: 10px; font-size: clamp(24px, 2.2vw, 30px); font-weight: 500; line-height: 1.1; color: var(--paper); }
+.orch-node p { margin: 12px 0 0; font-size: 13px; line-height: 1.7; color: var(--paper-mid); }
+/* connectors: hub → bracket → roles → bracket → answer */
+.orch-hub::after,
+.orch-out::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 28px;
+  border-top: 1px solid var(--paper-low);
+  opacity: 0.6;
+}
+.orch-hub::after { right: -28px; }
+.orch-out::before { left: -28px; }
+.orch-roles-wrap { position: relative; }
+.orch-scope-label { position: absolute; top: -26px; left: 28px; margin: 0; font-size: 10px; letter-spacing: 0.08em; color: var(--paper-low); }
+.orch-roles { list-style: none; margin: 0; padding: 0; }
+.orch-role {
+  position: relative;
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  gap: 16px;
+  align-items: baseline;
+  padding: 15px 28px;
+  border-top: 1px solid var(--hairline);
+}
+.orch-role:last-child { border-bottom: 1px solid var(--hairline); }
+/* the brackets: a vertical rule on each side, ticked into every row */
+.orch-role::before,
+.orch-role::after {
+  content: '';
+  position: absolute;
+  width: 28px;
+  top: 0;
+  bottom: 0;
+  opacity: 0.6;
+  background:
+    linear-gradient(var(--paper-low), var(--paper-low)) 0 50% / 100% 1px no-repeat,
+    linear-gradient(var(--paper-low), var(--paper-low)) var(--bx) 0 / 1px 100% no-repeat;
+}
+.orch-role::before { left: -28px; --bx: 0; }
+.orch-role::after { right: -28px; --bx: 100%; }
+.orch-role:first-child::before,
+.orch-role:first-child::after { background-size: 100% 1px, 1px 50%; background-position: 0 50%, var(--bx) 100%; }
+.orch-role:last-child::before,
+.orch-role:last-child::after { background-size: 100% 1px, 1px 50%; background-position: 0 50%, var(--bx) 0; }
+.orch-role-name { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; letter-spacing: 0.06em; color: var(--paper); }
+.orch-role-name .name-glyph { color: var(--paper-low); transition: color var(--dur-hover) ease; }
+.orch-role:hover .orch-role-name .name-glyph { color: var(--signal-hi); }
+.orch-scope { font-size: 13.5px; line-height: 1.6; color: var(--paper-mid); }
+.orch-role.is-review { border-top: 1px dashed rgba(219, 114, 85, 0.45); }
+.orch-tag { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 11px; letter-spacing: 0.04em; color: var(--signal-hi); }
+.orch-shot { display: block; width: 100%; height: auto; border: 1px solid var(--hairline); }
+.orch-caption { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; margin-top: 28px; }
+.orch-caption p { margin: 0; font-size: 12.5px; line-height: 1.7; color: var(--paper-low); }
+.orch-caption .orch-handoff { color: var(--paper-mid); }
+:lang(zh) .orch-caption p,
+:lang(zh) .orch-node p { line-break: strict; }
+
+@media (max-width: 1023px) {
+  .orch-diagram { grid-template-columns: minmax(0, 1fr); row-gap: 28px; }
+  .orch { margin-top: 40px; }
+  .orch-role::before,
+  .orch-role::after { display: none; }
+  .orch-hub::after,
+  .orch-out::before { left: 7px; right: auto; width: 0; height: 28px; border-top: 0; border-left: 1px solid var(--paper-low); }
+  .orch-hub::after { top: 100%; }
+  .orch-out::before { top: auto; bottom: 100%; }
+  .orch-role { padding: 15px 0; }
+  .orch-scope-label { position: static; margin: 0 0 10px; }
+  .orch-caption { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+}
+@media (max-width: 767px) {
+  .orch-role { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+}
+/* Product marks stay in the type colour and brighten on hover, never take the signal red */
+.name-glyph.brand-mark { color: var(--paper-mid); }
+.toolkit-row:hover .name-glyph.brand-mark { color: var(--paper); }
