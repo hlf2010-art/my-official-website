@@ -1176,7 +1176,7 @@ export const agentMethodConfig: AgentMethodConfig = {
     { name: "DeepSeek harness", detail: "常用于编写插件。模型决定能力上限，harness 提供的工具与权限，决定它实际能完成多少工作。" },
     { name: "本地模型", detail: "自行部署，选型偏好混合专家（MoE）架构：每个 token 只激活少量专家，推理速度快；配合量化，并将部分专家卸载至内存，中端显卡也能运行。Sympo 的本地模型是运行在 Mac mini 上的 Qwen3.5 9B。" },
     { name: "ComfyUI", detail: "用节点搭建图像与视频生成工作流。" },
-    { name: "交叉验证", detail: "重要判断不依赖单一模型。任何模型都可能出错，因此我会让多个模型分别给出判断并相互核对，以显著降低出错的概率。" },
+    { name: "交叉验证", detail: "重要判断不依赖单一模型。任何模型都可能出错，因此我会让多个模型分别独立判断，再相互核对。" },
   ],
 }
 

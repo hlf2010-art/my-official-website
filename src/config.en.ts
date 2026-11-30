@@ -866,7 +866,7 @@ export const agentMethodConfig: AgentMethodConfig = {
     { name: "DeepSeek harness", detail: "Used mainly for writing plugins. The model sets the upper limit of capability; the tools and permissions the harness provides determine how much work it can actually complete." },
     { name: "Local models", detail: "Self-hosted, with a preference for mixture-of-experts (MoE) models: only a few experts activate per token, so inference is fast, and with quantization and some experts offloaded to system memory they run on mid-range GPUs. Sympo's local model is Qwen3.5 9B on a Mac mini." },
     { name: "ComfyUI", detail: "Node-based workflows for image and video generation." },
-    { name: "Cross-checking", detail: "I do not rely on a single model for important judgments. Any model can be wrong, so I have several models assess the same question independently and compare their answers, which considerably reduces the chance of error." },
+    { name: "Cross-checking", detail: "I do not rely on a single model for important judgments. Any model can be wrong, so I have several models assess the same question independently and then compare their answers." },
   ],
 }
 
