@@ -1105,7 +1105,7 @@ export const agentMethodConfig: AgentMethodConfig = {
     { name: "Claude", detail: "每天重度使用的主力工具，负责前端开发。设计时常加载 Impeccable 与 frontend-design 两个 skill，相当于给 agent 一套设计系统：不加约束，它会重复造轮子，字号、颜色一页一个样；有了规则，产出才前后一致，我只做取舍与定稿。" },
     { name: "Gemini", detail: "写文案。" },
     { name: "Harness · Skills", detail: "经常用 DeepSeek harness 编写插件。模型给出能力上限，harness 里的工具、skills 与权限，决定 agent 实际能做什么。" },
-    { name: "本地模型", detail: "自己部署并运行开源模型，不只停留在调用 API。" },
+    { name: "本地模型", detail: "自己部署并运行开源模型。选型偏好混合专家（MoE）：每个 token 只激活少数专家，推理快；配合量化，把部分专家放到内存里，中端显卡也跑得动。" },
     { name: "ComfyUI", detail: "用节点工作流搭建生图与视频生成管线。" },
     { name: "剧创 AI", detail: "独立设计并全栈开发：从一句话到可播放短剧的完整闭环。", projectId: "ai-short-drama" },
   ],

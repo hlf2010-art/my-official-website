@@ -833,7 +833,7 @@ export const agentMethodConfig: AgentMethodConfig = {
     { name: "Claude", detail: "My daily driver, used heavily; it builds the frontend. For design I load two skills, Impeccable and frontend-design. They act as a design system for the agent: left unconstrained it reinvents components and every page drifts in size and colour; with rules in place the output stays consistent, and I make the final calls." },
     { name: "Gemini", detail: "Writes copy." },
     { name: "Harness · Skills", detail: "I regularly write plugins on a DeepSeek harness. The model sets the ceiling; the tools, skills and permissions wired into the harness decide what an agent can actually do." },
-    { name: "Local models", detail: "I deploy and run open-weight models myself, not just call APIs." },
+    { name: "Local models", detail: "I deploy and run open-weight models myself, and favour mixture-of-experts: each token activates only a few experts, so inference stays fast, and with quantization and experts offloaded to system RAM it runs on mid-range GPUs." },
     { name: "ComfyUI", detail: "Node-based workflows for image and video generation pipelines." },
     { name: "JuChuang AI", detail: "Designed and built full-stack, solo: from a single line of text to a playable short drama.", projectId: "ai-short-drama" },
   ],
