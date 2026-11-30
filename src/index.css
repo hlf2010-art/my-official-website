@@ -2378,3 +2378,22 @@ html { scrollbar-color: rgba(237, 234, 227, 0.18) transparent; scrollbar-width: 
 .mount img { border-radius: 7px; }
 .placard-title { display: inline-flex; align-items: center; gap: 9px; }
 .placard-logo { width: 20px; height: 20px; flex-shrink: 0; }
+
+/* Hero credentials: what a recruiter scans first. */
+.foyer-body { margin-top: 26px; }
+.foyer-facts { margin: 22px 0 0; max-width: 34em; border-top: 1px solid var(--hairline); }
+.foyer-fact { display: grid; grid-template-columns: 5.5rem 1fr; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--hairline); }
+:lang(en) .foyer-fact { grid-template-columns: 6.5rem 1fr; }
+.foyer-fact dt { padding-top: 2px; font-size: 11px; letter-spacing: 0.08em; color: var(--paper-low); }
+.foyer-fact dd { margin: 0; font-size: 14px; line-height: 1.6; color: var(--paper); }
+.foyer-availability { display: flex; align-items: center; gap: 10px; margin: 18px 0 0; font-size: 14px; color: var(--paper-mid); }
+.foyer-availability-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: #6FBF8B; box-shadow: 0 0 0 4px rgba(111, 191, 139, 0.14); }
+.foyer-actions { margin-top: 28px; }
+@media (max-width: 640px) {
+  .foyer-fact { grid-template-columns: 4.5rem 1fr; gap: 12px; }
+  :lang(en) .foyer-fact { grid-template-columns: 5.5rem 1fr; }
+  .foyer-fact dd { font-size: 13.5px; word-break: keep-all; overflow-wrap: anywhere; }
+  :lang(en) .foyer-fact dd { word-break: normal; }
+}
+.foyer-availability { align-items: flex-start; }
+.foyer-availability-dot { margin-top: 0.62em; }

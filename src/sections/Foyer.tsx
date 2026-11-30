@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { ArrowDown, MessageCircle } from 'lucide-react';
+import { ArrowDown, Download, MessageCircle } from 'lucide-react';
 import { useConfigs } from '../i18n-hooks';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { publicAsset } from '../lib/publicAsset';
@@ -13,7 +13,7 @@ import { openLinfengChat } from '../lib/chatEvents';
  * closely. The lights come up once, after the loader lifts.
  */
 export default function Foyer({ revealed = true }: { revealed?: boolean }) {
-  const { heroConfig } = useConfigs();
+  const { heroConfig, experienceConfig } = useConfigs();
   const reduced = usePrefersReducedMotion();
   const stageRef = useRef<HTMLDivElement>(null);
   const ex = heroConfig.exhibit;
@@ -74,11 +74,33 @@ export default function Foyer({ revealed = true }: { revealed?: boolean }) {
             </p>
           ))}
         </div>
+        {heroConfig.facts && (
+          <dl className="foyer-facts font-sans-body foyer-in" style={{ ['--i' as string]: 4 }}>
+            {heroConfig.facts.map((f) => (
+              <div key={f.label} className="foyer-fact">
+                <dt className="font-mono-label">{f.label}</dt>
+                <dd>{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        {heroConfig.availability && (
+          <p className="foyer-availability font-sans-body foyer-in" style={{ ['--i' as string]: 5 }}>
+            <span className="foyer-availability-dot" aria-hidden="true" />
+            {heroConfig.availability}
+          </p>
+        )}
         <div className="foyer-actions foyer-in" style={{ ['--i' as string]: 6 }}>
           <button type="button" className="cta-signal font-sans-body" onClick={() => go(heroConfig.ctaTargetId)}>
             {heroConfig.ctaText}
             <ArrowDown size={15} strokeWidth={1.6} aria-hidden="true" />
           </button>
+          {heroConfig.resumeLabel && (
+            <a className="ghost-button font-sans-body" href={publicAsset(experienceConfig.resumePath)} target="_blank" rel="noopener noreferrer">
+              <Download size={14} strokeWidth={1.6} aria-hidden="true" />
+              {heroConfig.resumeLabel}
+            </a>
+          )}
           <button type="button" className="text-link font-sans-body" onClick={openLinfengChat}>
             <MessageCircle size={14} strokeWidth={1.6} aria-hidden="true" />
             {heroConfig.chatLinkLabel}

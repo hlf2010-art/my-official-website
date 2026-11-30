@@ -20,6 +20,10 @@ export interface HeroConfig {
   titleLine1: string
   titleLine2: string
   paragraphs: string[]
+  /* scannable credentials under the lead line: label + value */
+  facts?: { label: string; value: string }[]
+  availability?: string
+  resumeLabel?: string
   ctaText: string
   ctaTargetId: string
   paletteHint: string
@@ -320,11 +324,17 @@ export const heroConfig: HeroConfig = {
   titleLine1: "我设计 AI 产品中",
   titleLine2: "人与 AI 的分工。",
   paragraphs: [
-    "工业设计出身，毕业于加州艺术学院（CCA），现任 BCG 资深体验设计师，专注企业级 AI 产品。",
-    "在 BCG，我负责两个客户项目的体验设计：面向制造业排产与工艺调参的智造 Copilot，以及一个跨境开发者招聘平台。我还发起过内部产品 DeckBuddy，帮助顾问把模糊的需求整理成演示稿。",
-    "Sympo 是我独立完成的多 Agent Copilot，官网已经上线，macOS 桌面应用已可打包安装，另有浏览器可交互 demo。前端主要借助 Claude 开发，后端由 Codex 编写和审查。",
+    "7 年产品与体验设计经验，专注 AI Agent 产品。从研究、策略到交互、视觉与前端，我都能独立完成。",
   ],
-  ctaText: "查看 Sympo",
+  facts: [
+    { label: "现任", value: "BCG 资深体验设计师，负责企业级 AI 产品的体验设计" },
+    { label: "此前", value: "Capgemini 高级数字产品经理，带领 4 人跨职能团队" },
+    { label: "独立产品", value: "Sympo，多 Agent Copilot，官网已上线，macOS 应用可安装" },
+    { label: "教育", value: "加州艺术学院（CCA）工业设计" },
+  ],
+  availability: "正在寻找 AI 原生公司的设计负责人或产品负责人职位",
+  resumeLabel: "下载简历",
+  ctaText: "查看作品",
   ctaTargetId: "sympo",
   paletteHint: "搜索作品",
   chatLinkLabel: "向我的 AI 分身提问",
