@@ -1102,7 +1102,7 @@ export const agentMethodConfig: AgentMethodConfig = {
   toolkitIntro: "按任务给模型分工，而不是押注一个模型。",
   toolkit: [
     { name: "Codex", detail: "审阅后端代码。" },
-    { name: "Claude", detail: "每天重度使用的主力工具，负责前端开发。做设计时常加载 Impeccable 与 frontend-design 两个 skill：先给 Claude 一套设计标准再让它动手，最后由我取舍、定稿。" },
+    { name: "Claude", detail: "每天重度使用的主力工具，负责前端开发。设计时常加载 Impeccable 与 frontend-design 两个 skill，相当于给 agent 一套设计系统：不加约束，它会重复造轮子，字号、颜色一页一个样；有了规则，产出才前后一致，我只做取舍与定稿。" },
     { name: "Gemini", detail: "写文案。" },
     { name: "Harness · Skills", detail: "经常用 DeepSeek harness 编写插件。模型给出能力上限，harness 里的工具、skills 与权限，决定 agent 实际能做什么。" },
     { name: "本地模型", detail: "自己部署并运行开源模型，不只停留在调用 API。" },

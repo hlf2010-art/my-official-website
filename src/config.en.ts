@@ -830,7 +830,7 @@ export const agentMethodConfig: AgentMethodConfig = {
   toolkitIntro: "Each model gets the job it is best at; no single-model bets.",
   toolkit: [
     { name: "Codex", detail: "Reviews backend code." },
-    { name: "Claude", detail: "My daily driver, used heavily; it builds the frontend. For design work I usually load two skills, Impeccable and frontend-design, so Claude works to a design standard before it writes a line. I make the final calls." },
+    { name: "Claude", detail: "My daily driver, used heavily; it builds the frontend. For design I load two skills, Impeccable and frontend-design. They act as a design system for the agent: left unconstrained it reinvents components and every page drifts in size and colour; with rules in place the output stays consistent, and I make the final calls." },
     { name: "Gemini", detail: "Writes copy." },
     { name: "Harness · Skills", detail: "I regularly write plugins on a DeepSeek harness. The model sets the ceiling; the tools, skills and permissions wired into the harness decide what an agent can actually do." },
     { name: "Local models", detail: "I deploy and run open-weight models myself, not just call APIs." },
