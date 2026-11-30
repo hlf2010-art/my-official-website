@@ -35,8 +35,13 @@ export function pathForRoute(route: PortfolioRoute) {
   return `/${route.locale}`;
 }
 
+/* The static preview build keeps the route in memory: it may be served from
+   any path, so it never reads or writes the address bar. */
+const STATIC_PREVIEW = import.meta.env.VITE_STATIC_PREVIEW === '1';
+let previewPath = '/zh';
+
 export function routeFromLocation(location = window.location): PortfolioRoute {
-  const pathname = normalizePathname(location.pathname);
+  const pathname = STATIC_PREVIEW ? previewPath : normalizePathname(location.pathname);
   if (pathname === '/') return { kind: 'home', locale: 'zh' };
   if (pathname === '/tokens') return { kind: 'tokens', locale: 'zh' };
 
@@ -75,6 +80,11 @@ export function routeForLocale(route: PortfolioRoute, locale: Locale): Portfolio
 
 export function navigateTo(route: PortfolioRoute, options: { replace?: boolean; hash?: string } = {}) {
   const url = `${pathForRoute(route)}${options.hash ?? ''}`;
+  if (STATIC_PREVIEW) {
+    previewPath = pathForRoute(route);
+    window.dispatchEvent(new CustomEvent(ROUTE_CHANGE_EVENT));
+    return;
+  }
   const state = { ...(window.history.state ?? {}), portfolioRoute: true };
   if (options.replace) window.history.replaceState(state, '', url);
   else window.history.pushState(state, '', url);

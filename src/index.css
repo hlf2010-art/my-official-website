@@ -2379,21 +2379,134 @@ html { scrollbar-color: rgba(237, 234, 227, 0.18) transparent; scrollbar-width: 
 .placard-title { display: inline-flex; align-items: center; gap: 9px; }
 .placard-logo { width: 20px; height: 20px; flex-shrink: 0; }
 
-/* Hero credentials: what a recruiter scans first. */
-.foyer-body { margin-top: 26px; }
-.foyer-facts { margin: 22px 0 0; max-width: 34em; border-top: 1px solid var(--hairline); }
-.foyer-fact { display: grid; grid-template-columns: 5.5rem 1fr; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--hairline); }
-:lang(en) .foyer-fact { grid-template-columns: 6.5rem 1fr; }
-.foyer-fact dt { padding-top: 2px; font-size: 11px; letter-spacing: 0.08em; color: var(--paper-low); }
-.foyer-fact dd { margin: 0; font-size: 14px; line-height: 1.6; color: var(--paper); }
-.foyer-availability { display: flex; align-items: center; gap: 10px; margin: 18px 0 0; font-size: 14px; color: var(--paper-mid); }
-.foyer-availability-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: #6FBF8B; box-shadow: 0 0 0 4px rgba(111, 191, 139, 0.14); }
-.foyer-actions { margin-top: 28px; }
-@media (max-width: 640px) {
-  .foyer-fact { grid-template-columns: 4.5rem 1fr; gap: 12px; }
-  :lang(en) .foyer-fact { grid-template-columns: 5.5rem 1fr; }
-  .foyer-fact dd { font-size: 13.5px; word-break: keep-all; overflow-wrap: anywhere; }
-  :lang(en) .foyer-fact dd { word-break: normal; }
+/* ——— Foyer, centred statement (2026-11-30) ———
+   Motion language taken from Mars's reference and redrawn for this site:
+   1 words rise through their line masks; 2 credentials draw in on hairlines;
+   3 the Sympo board rises out of the dark with a warm bloom, tilted back like
+   a sheet on a drafting table, and straightens as you scroll toward it. */
+.foyer.foyer-center {
+  display: block;
+  min-height: 0;
+  padding: clamp(120px, 15vh, 168px) 5vw 72px;
+  text-align: center;
 }
-.foyer-availability { align-items: flex-start; }
-.foyer-availability-dot { margin-top: 0.62em; }
+.foyer-center .foyer-copy { display: flex; flex-direction: column; align-items: center; max-width: 1120px; margin: 0 auto; }
+.foyer-center .foyer-eyebrow { margin-bottom: 26px; }
+.foyer-center .foyer-title,
+:lang(en) .foyer-center .foyer-title {
+  align-items: center;
+  font-size: clamp(44px, 6.2vw, 100px);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+:lang(zh) .foyer-center .foyer-title { line-height: 1.12; letter-spacing: -0.02em; }
+.foyer-center .foyer-body { max-width: 40em; margin: 28px auto 0; }
+.foyer-center .foyer-body p { font-size: 17px; line-height: 1.75; color: var(--paper-mid); }
+
+.foyer-center .foyer-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 100%;
+  max-width: 1080px;
+  margin: 40px auto 0;
+  text-align: left;
+}
+.foyer-fact { position: relative; display: block; padding: 16px 20px 0 0; }
+.foyer-fact::before { content: ''; position: absolute; left: 0; right: 20px; top: 0; height: 1px; background: var(--hairline-strong); transform: scaleX(0); transform-origin: left; }
+.foyer-fact dt { margin-bottom: 6px; font-size: 11px; letter-spacing: 0.08em; color: var(--paper-low); }
+.foyer-fact dd { margin: 0; font-size: 14px; line-height: 1.55; color: var(--paper); }
+.foyer-fact dt,
+.foyer-fact dd { opacity: 0; transform: translateY(8px); }
+.foyer.is-lit .foyer-fact::before { animation: draw-x 900ms var(--ease-expo) calc(820ms + var(--f, 0) * 90ms) both; }
+.foyer.is-lit .foyer-fact dt,
+.foyer.is-lit .foyer-fact dd { animation: rise-sm 700ms var(--ease-expo) calc(920ms + var(--f, 0) * 90ms) both; }
+
+.foyer-availability { display: flex; align-items: flex-start; gap: 10px; margin: 30px 0 0; font-size: 14px; color: var(--paper-mid); }
+.foyer-center .foyer-availability { justify-content: center; }
+.foyer-availability-dot { flex: none; width: 7px; height: 7px; margin-top: 0.62em; border-radius: 50%; background: #6FBF8B; box-shadow: 0 0 0 4px rgba(111, 191, 139, 0.14); }
+.foyer-center .foyer-actions { justify-content: center; margin-top: 22px; }
+.foyer-availability.foyer-in { animation-delay: 1300ms !important; }
+.foyer-actions.foyer-in { animation-delay: 1400ms !important; }
+
+/* words rising through masks */
+.mask-line { display: block; overflow: hidden; padding-bottom: 0.1em; margin-bottom: -0.1em; }
+.mw { display: inline-block; transform: translateY(112%); }
+.foyer.is-lit .mw { animation: mask-up 1050ms var(--ease-expo) calc(180ms + var(--w, 0) * 55ms) both; }
+@keyframes mask-up { from { transform: translateY(112%); } to { transform: none; } }
+@keyframes draw-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes rise-sm { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* the board */
+.foyer-center .foyer-stage { max-width: 1160px; margin: 64px auto 0; perspective: 1600px; text-align: left; }
+.foyer-center .lamp { left: -10%; top: -30%; width: 120%; height: 130%; }
+.foyer-exhibit {
+  transform-origin: 50% 0%;
+  transform: rotateX(calc((1 - var(--flat, 1)) * 24deg)) scale(calc(0.9 + var(--flat, 1) * 0.1));
+  will-change: transform;
+}
+.foyer.is-lit .foyer-exhibit .mount { animation: board-in 1500ms var(--ease-expo) 600ms both; }
+@keyframes board-in { from { opacity: 0; transform: translateY(160px); } 40% { opacity: 1; } to { opacity: 1; transform: none; } }
+.foyer-glow {
+  position: absolute;
+  inset: -6% 4% 20%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgba(214, 104, 64, 0.6), rgba(214, 104, 64, 0.16) 55%, transparent 100%);
+  filter: blur(48px);
+  opacity: 0;
+}
+.foyer.is-lit .foyer-glow { animation: bloom 2600ms var(--ease-expo) 760ms both; }
+@keyframes bloom { 0% { opacity: 0; transform: scale(0.6); } 40% { opacity: 1; } 100% { opacity: 0.45; transform: scale(1); } }
+.foyer-center .placard { margin-top: 24px; }
+
+@media (max-width: 1023px) {
+  .foyer-center .foyer-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 18px; max-width: 640px; }
+}
+@media (max-width: 640px) {
+  .foyer.foyer-center { padding: 112px 20px 48px; text-align: left; }
+  .foyer-center .foyer-copy { align-items: stretch; }
+  .foyer-center .foyer-title,
+  :lang(en) .foyer-center .foyer-title { align-items: flex-start; font-size: clamp(34px, 10vw, 46px); }
+  .foyer-center .foyer-body { margin-top: 20px; }
+  .foyer-center .foyer-body p { font-size: 15px; line-height: 1.7; }
+  .foyer-center .foyer-facts { margin-top: 28px; column-gap: 0; }
+  .foyer-fact { padding-right: 14px; }
+  .foyer-fact::before { right: 14px; }
+  .foyer-fact dd { font-size: 13.5px; }
+  .foyer-center .foyer-availability,
+  .foyer-center .foyer-actions { justify-content: flex-start; }
+  .foyer-center .foyer-stage { margin-top: 40px; perspective: 900px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mw,
+  .foyer-fact dt,
+  .foyer-fact dd,
+  .foyer-fact::before { opacity: 1 !important; transform: none !important; animation: none !important; }
+  .foyer-glow { opacity: 0.4 !important; animation: none !important; }
+  .foyer-exhibit { transform: none; }
+}
+.foyer-center .foyer-title,
+:lang(en) .foyer-center .foyer-title { font-size: clamp(44px, 5.7vw, 92px); }
+.foyer-center .foyer-body p,
+.foyer-fact dd { text-wrap: pretty; }
+:lang(zh) .foyer-fact dd { word-break: keep-all; overflow-wrap: anywhere; }
+.foyer-center .foyer-facts { margin-top: 36px; }
+.foyer-center .foyer-stage { margin-top: 52px; }
+@media (max-width: 640px) {
+  .foyer-center .foyer-title,
+  :lang(en) .foyer-center .foyer-title { font-size: clamp(32px, 9.4vw, 44px); }
+}
+@media (min-width: 1024px) and (max-height: 780px) {
+  .foyer.foyer-center { padding-top: 100px; }
+  .foyer-center .foyer-eyebrow { margin-bottom: 18px; }
+  .foyer-center .foyer-title,
+  :lang(en) .foyer-center .foyer-title { font-size: clamp(40px, 4.8vw, 72px); }
+  .foyer-center .foyer-body { margin-top: 18px; }
+  .foyer-center .foyer-body p { font-size: 16px; line-height: 1.65; }
+  .foyer-center .foyer-facts { margin-top: 24px; }
+  .foyer-fact { padding-top: 12px; }
+  .foyer-center .foyer-availability { margin-top: 18px; }
+  .foyer-center .foyer-actions { margin-top: 16px; }
+  .foyer-center .foyer-stage { margin-top: 40px; }
+}

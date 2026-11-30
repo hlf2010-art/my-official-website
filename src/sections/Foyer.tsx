@@ -55,17 +55,45 @@ export default function Foyer({ revealed = true }: { revealed?: boolean }) {
     };
   }, [reduced]);
 
+  /* The board arrives tilted back, like a sheet propped on a drafting table,
+     and straightens as it scrolls up toward you. Progress goes to a CSS
+     variable; no layout work per frame. */
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage || reduced) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const vh = window.innerHeight;
+      const top = stage.getBoundingClientRect().top;
+      const start = vh * 0.72;
+      const end = vh * 0.14;
+      const p = Math.min(1, Math.max(0, (start - top) / (start - end)));
+      stage.style.setProperty('--flat', p.toFixed(3));
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [reduced]);
+
   const go = (id: string) => window.dispatchEvent(new CustomEvent('linfeng-scroll-section', { detail: id }));
 
   return (
-    <section className={`foyer${revealed ? ' is-lit' : ''}`} aria-labelledby="foyer-title">
+    <section className={`foyer foyer-center${revealed ? ' is-lit' : ''}`} aria-labelledby="foyer-title">
       <div className="foyer-copy">
         <p className="font-mono-label foyer-eyebrow foyer-in" style={{ ['--i' as string]: 0 }}>
           {heroConfig.eyebrow}
         </p>
-        <h1 id="foyer-title" className="foyer-title font-serif-display">
-          <span className="foyer-in" style={{ ['--i' as string]: 1 }}>{heroConfig.titleLine1}</span>
-          <span className="foyer-in" style={{ ['--i' as string]: 2 }}>{heroConfig.titleLine2}</span>
+        <h1 id="foyer-title" className="foyer-title font-serif-display" aria-label={`${heroConfig.titleLine1}${heroConfig.titleLine2}`}>
+          {maskLines([heroConfig.titleLine1, heroConfig.titleLine2])}
         </h1>
         <div className="foyer-body font-sans-body">
           {heroConfig.paragraphs.map((p, i) => (
@@ -75,9 +103,9 @@ export default function Foyer({ revealed = true }: { revealed?: boolean }) {
           ))}
         </div>
         {heroConfig.facts && (
-          <dl className="foyer-facts font-sans-body foyer-in" style={{ ['--i' as string]: 4 }}>
-            {heroConfig.facts.map((f) => (
-              <div key={f.label} className="foyer-fact">
+          <dl className="foyer-facts font-sans-body">
+            {heroConfig.facts.map((f, i) => (
+              <div key={f.label} className="foyer-fact" style={{ ['--f' as string]: i }}>
                 <dt className="font-mono-label">{f.label}</dt>
                 <dd>{f.value}</dd>
               </div>
@@ -111,6 +139,7 @@ export default function Foyer({ revealed = true }: { revealed?: boolean }) {
       <div ref={stageRef} className="foyer-stage">
         <div className="lamp" aria-hidden="true" />
         <figure className="foyer-exhibit">
+          <span className="foyer-glow" aria-hidden="true" />
           <button
             type="button"
             className="mount"
@@ -145,4 +174,27 @@ export default function Foyer({ revealed = true }: { revealed?: boolean }) {
       </div>
     </section>
   );
+}
+
+/* Each title line sits in a mask; its words rise up through the line one
+   after another. Whitespace stays plain text so lines wrap normally. */
+function maskLines(lines: string[]) {
+  let w = 0;
+  const seg = typeof Intl !== 'undefined' && 'Segmenter' in Intl ? new Intl.Segmenter(undefined, { granularity: 'word' }) : null;
+  return lines.map((line, li) => {
+    const parts = seg ? Array.from(seg.segment(line), (x) => x.segment) : [line];
+    return (
+      <span key={li} className="mask-line" aria-hidden="true">
+        {parts.map((p, pi) =>
+          /^\s+$/.test(p) ? (
+            p
+          ) : (
+            <span key={pi} className="mw" style={{ ['--w' as string]: w++ }}>
+              {p}
+            </span>
+          ),
+        )}
+      </span>
+    );
+  });
 }

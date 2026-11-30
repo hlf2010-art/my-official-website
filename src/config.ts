@@ -327,9 +327,9 @@ export const heroConfig: HeroConfig = {
     "7 年产品与体验设计经验，专注 AI Agent 产品。从研究、策略到交互、视觉与前端，我都能独立完成。",
   ],
   facts: [
-    { label: "现任", value: "BCG 资深体验设计师，负责企业级 AI 产品的体验设计" },
-    { label: "此前", value: "Capgemini 高级数字产品经理，带领 4 人跨职能团队" },
-    { label: "独立产品", value: "Sympo，多 Agent Copilot，官网已上线，macOS 应用可安装" },
+    { label: "现任", value: "BCG 资深体验设计师" },
+    { label: "此前", value: "Capgemini 高级数字产品经理，带领 4 人团队" },
+    { label: "独立产品", value: "Sympo，官网已上线，macOS 应用可安装" },
     { label: "教育", value: "加州艺术学院（CCA）工业设计" },
   ],
   availability: "正在寻找 AI 原生公司的设计负责人或产品负责人职位",
