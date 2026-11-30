@@ -8,7 +8,7 @@ const CSS = `
   --ink: #1C1C1C; --paper: #F2EDE4; --beige: #C8C7BB;
   --line: rgba(242,237,228,0.14);
   color: var(--paper);
-  font-family: 'Inter', 'Noto Sans SC', 'Helvetica Neue', Arial, sans-serif;
+  font-family: 'Instrument Sans', 'Noto Sans SC', 'PingFang SC', sans-serif;
   font-size: 15px; line-height: 1.75; letter-spacing: 0.02em;
   padding: 96px 6vw 120px; max-width: 1080px; margin: 0 auto;
   position: relative; z-index: 1; min-height: 100vh;
@@ -31,7 +31,7 @@ const CSS = `
 .tk-root .sw .chip { height: 84px; }
 .tk-root .sw .info { padding: 12px 14px; font-size: 12px; }
 .tk-root .sw .name { font-weight: 600; font-size: 13px; margin-bottom: 2px; }
-.tk-root .sw .hex { font-family: 'SF Mono', Consolas, monospace; color: rgba(242,237,228,0.6); }
+.tk-root .sw .hex { font-family: 'IBM Plex Mono', 'SF Mono', monospace; color: rgba(242,237,228,0.6); }
 .tk-root .sw .use { color: rgba(242,237,228,0.52); margin-top: 6px; line-height: 1.6; }
 .tk-root table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .tk-root th {
@@ -40,7 +40,7 @@ const CSS = `
   padding: 10px 12px; border-bottom: 1px solid var(--line);
 }
 .tk-root td { padding: 12px; border-bottom: 1px solid rgba(242,237,228,0.07); vertical-align: middle; }
-.tk-root .ratio { font-family: 'SF Mono', Consolas, monospace; font-weight: 600; }
+.tk-root .ratio { font-family: 'IBM Plex Mono', 'SF Mono', monospace; font-weight: 600; }
 .tk-root .badge {
   display: inline-block; font-size: 10.5px; letter-spacing: 0.1em; font-weight: 600;
   padding: 3px 10px; border-radius: 100px;
@@ -48,7 +48,7 @@ const CSS = `
 .tk-root .aaa { background: var(--beige); color: var(--ink); }
 .tk-root .aa { border: 1px solid var(--beige); color: var(--beige); }
 .tk-root code {
-  font-family: 'SF Mono', Consolas, monospace; font-size: 12.5px;
+  font-family: 'IBM Plex Mono', 'SF Mono', monospace; font-size: 12.5px;
   background: rgba(242,237,228,0.07); padding: 1px 6px; border-radius: 3px;
 }
 .tk-root ul { padding-left: 1.2em; color: rgba(242,237,228,0.75); }
@@ -136,8 +136,8 @@ export default function TokensPage() {
           <tr><td><span style={{ color: '#F2EDE4' }}>正文 Aa</span></td><td><code>#F2EDE4</code></td><td className="ratio">14.62:1</td><td><span className="badge aaa">AAA</span></td><td>正文、标题</td></tr>
           <tr><td><span style={{ color: 'rgba(242,237,228,0.8)' }}>次级 Aa</span></td><td><code>rgba(242,237,228,0.8)</code></td><td className="ratio">9.71:1</td><td><span className="badge aaa">AAA</span></td><td>段落副文、摘要</td></tr>
           <tr><td><span style={{ color: 'rgba(242,237,228,0.6)' }}>三级 Aa</span></td><td><code>rgba(242,237,228,0.6)</code></td><td className="ratio">6.00:1</td><td><span className="badge aa">AA</span></td><td>辅助说明、图注</td></tr>
-          <tr><td><span style={{ color: 'rgba(242,237,228,0.52)' }}>弱化 Aa</span></td><td><code>rgba(242,237,228,0.52)</code></td><td className="ratio">5.48:1</td><td><span className="badge aa">AA</span></td><td>小字标签底线——不得低于此值</td></tr>
-          <tr><td><span style={{ color: 'rgba(255,255,255,0.35)', fontSize: 20 }}>装饰 01</span></td><td><code>rgba(255,255,255,0.35)</code></td><td className="ratio">3.20:1</td><td><span className="badge aa">AA 大字</span></td><td>仅限 ≥24px 装饰性大字/序号</td></tr>
+          <tr><td><span style={{ color: 'rgba(242,237,228,0.6)' }}>弱化 Aa</span></td><td><code>rgba(242,237,228,0.52)</code></td><td className="ratio">5.48:1</td><td><span className="badge aa">AA</span></td><td>小字标签底线——不得低于此值</td></tr>
+          <tr><td><span style={{ color: 'rgba(255,255,255,0.6)', fontSize: 20 }}>装饰 01</span></td><td><code>rgba(255,255,255,0.35)</code></td><td className="ratio">3.20:1</td><td><span className="badge aa">AA 大字</span></td><td>仅限 ≥24px 装饰性大字/序号</td></tr>
         </tbody>
       </table>
 

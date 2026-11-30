@@ -3,17 +3,17 @@ import { ArrowUpRight } from 'lucide-react';
 import { useConfigs } from '../i18n-hooks';
 import { useIsMobile } from '../hooks/useIsMobile';
 import FloatingPreview from '../components/FloatingPreview';
+import AgentExhibits from './AgentExhibits';
 
 interface Props {
   onSelect: (id: string) => void;
 }
 
-/* Each interactive demo carries a dense application surface. Keep all three
-   out of the entry chunk and only ask for a module shortly before its stage
-   enters the viewport. */
+/* The live demo carries a dense application surface. Keep it out of the
+   entry chunk and only ask for the module shortly before its stage enters
+   the viewport. One live demo on the home page; the other AI products are
+   editorial exhibits that open their demo on the case page. */
 const CopilotShowcase = lazy(() => import('./CopilotShowcase'));
-const BriefingShowcase = lazy(() => import('./BriefingShowcase'));
-const KoraShowcase = lazy(() => import('./KoraShowcase'));
 
 function DeferredLiveDemo({
   component: Component,
@@ -51,15 +51,15 @@ function DeferredLiveDemo({
   );
 }
 
-/* These three already have scroll-driven live demos with their own CTAs —
- * showing rectangular cards for them again would be redundant. */
-const LIVE_DEMO_IDS = ['manufacturing-copilot', 'briefing-agent', 'nora-hiring'];
+/* The live demo and the exhibits already present these — the archive list
+ * below carries everything else. */
+const FEATURED_IDS = ['manufacturing-copilot'];
 
 export default function ImmersiveGallery({ onSelect }: Props) {
   const { galleryConfig } = useConfigs();
   const textShadow = '0 2px 24px rgba(14,11,8,0.5)';
   const PROJECTS = galleryConfig.projects;
-  const archiveProjects = PROJECTS.filter((p) => !LIVE_DEMO_IDS.includes(p.id));
+  const archiveProjects = PROJECTS.filter((p) => !FEATURED_IDS.includes(p.id) && !galleryConfig.exhibitIds.includes(p.id));
   /* CASE.NN numbering runs across the whole catalog: the three live demos
      hold 01–03, the archive rows carry 04+. Same numbers as the works index. */
   const caseNos = new Map(PROJECTS.map((p, idx) => [p.id, String(idx + 1).padStart(2, '0')]));
@@ -93,54 +93,26 @@ export default function ImmersiveGallery({ onSelect }: Props) {
       }}
     >
       {/* Section header */}
-      <div
-        style={{
-          padding: '0 2rem',
-          marginBottom: isMobile ? '6vh' : '10vh',
-        }}
-      >
-        <div
-          className="font-sans-body"
-          style={{
-            fontSize: 'var(--fs-eyebrow)',
-            letterSpacing: '0.25em',
-            color: 'rgba(242,237,228,0.6)',
-            textTransform: 'uppercase',
-            marginBottom: 16,
-            textShadow,
-          }}
-        >
-          {galleryConfig.sectionLabel}
-        </div>
-        <h2
-          className="font-serif-display"
-          style={{
-            fontSize: 'clamp(28px, 4vw, 48px)',
-            fontWeight: 300,
-            color: '#F2EDE4',
-            letterSpacing: '0.015em',
-            lineHeight: 1.2,
-            margin: 0,
-            textShadow,
-          }}
-        >
-          {galleryConfig.title}
-        </h2>
+      <header style={{ padding: '0 6vw', marginBottom: isMobile ? '6vh' : '9vh', maxWidth: 1100 }}>
+        <p className="font-mono-label section-eyebrow" style={{ textShadow }}>{galleryConfig.sectionLabel}</p>
+        <h2 className="font-serif-display section-title" style={{ textShadow }}>{galleryConfig.title}</h2>
+        {galleryConfig.lede && <p className="font-sans-body section-lede" style={{ textShadow }}>{galleryConfig.lede}</p>}
+      </header>
+
+      {/* Lead exhibit — the one scroll-driven live demo */}
+      <div id="live-demos" data-chat-hide>
+        <DeferredLiveDemo component={CopilotShowcase} onSelect={onSelect} />
       </div>
 
-      {/* Lead exhibits — scroll-driven live demos */}
-      <div id="live-demos">
-        <DeferredLiveDemo component={CopilotShowcase} onSelect={onSelect} />
-        <DeferredLiveDemo component={BriefingShowcase} onSelect={onSelect} />
-        <DeferredLiveDemo component={KoraShowcase} onSelect={onSelect} />
-      </div>
+      {/* The other AI products — editorial spreads */}
+      <AgentExhibits />
 
       {/* Archive projects — the ones without live demos get the classic cards */}
       <div
         style={{
           position: 'relative',
-          padding: '0 2rem',
-          marginTop: isMobile ? '8vh' : '14vh',
+          padding: '0 6vw',
+          marginTop: isMobile ? '12vh' : '18vh',
         }}
       >
         {/* Archive sub-header */}
@@ -184,7 +156,17 @@ export default function ImmersiveGallery({ onSelect }: Props) {
               <div
                 key={project.id}
                 data-cursor="view"
+                role="link"
+                tabIndex={0}
                 onClick={() => onSelect(project.id)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onSelect(project.id);
+                  }
+                }}
+                onFocus={() => setHoveredId(project.id)}
+                onBlur={() => setHoveredId(null)}
                 onMouseEnter={() => setHoveredId(project.id)}
                 onMouseLeave={() => setHoveredId(null)}
                 style={{
@@ -198,7 +180,7 @@ export default function ImmersiveGallery({ onSelect }: Props) {
                   borderBottom: '1px solid rgba(242,237,228,0.14)',
                   cursor: 'pointer',
                   background: hovered ? 'rgba(242,237,228,0.05)' : 'transparent',
-                  transition: 'background 0.4s cubic-bezier(0.22,1,0.36,1)',
+                  transition: 'background 0.4s var(--ease-expo)',
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: isMobile ? 10 : 16, flexWrap: 'wrap' }}>
@@ -216,7 +198,7 @@ export default function ImmersiveGallery({ onSelect }: Props) {
                       margin: 0,
                       textShadow,
                       transform: hovered ? 'translateX(6px)' : 'translateX(0)',
-                      transition: 'transform 0.45s cubic-bezier(0.22,1,0.36,1)',
+                      transition: 'transform 0.45s var(--ease-expo)',
                     }}
                   >
                     {project.title}
@@ -247,7 +229,7 @@ export default function ImmersiveGallery({ onSelect }: Props) {
                     style={{
                       fontSize: 11,
                       fontWeight: 300,
-                      color: 'rgba(242,237,228,0.52)',
+                      color: 'rgba(242,237,228,0.6)',
                       letterSpacing: '0.08em',
                       textShadow,
                     }}
@@ -263,7 +245,7 @@ export default function ImmersiveGallery({ onSelect }: Props) {
                       opacity: hovered || isMobile ? 1 : 0,
                       transform: hovered || isMobile ? 'translate(0, 0)' : 'translate(-4px, 4px)',
                       transition:
-                        'opacity 0.4s cubic-bezier(0.22,1,0.36,1), transform 0.4s cubic-bezier(0.22,1,0.36,1)',
+                        'opacity 0.4s var(--ease-expo), transform 0.4s var(--ease-expo)',
                     }}
                   />
                 </div>

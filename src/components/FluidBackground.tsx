@@ -716,6 +716,7 @@ export default function FluidBackground({ isActive = true }: FluidBackgroundProp
   return (
     <div
       ref={containerRef}
+      aria-hidden="true"
       style={{
         position: 'fixed',
         top: 0,

@@ -205,6 +205,10 @@ export default function PhilosophyCarousel() {
               perspective: '1000px',
               perspectiveOrigin: '50% 55%',
               overflow: 'hidden',
+              /* words entering and leaving the ring dissolve at the rim
+                 instead of being cut mid-glyph by the container edge */
+              maskImage: 'linear-gradient(180deg, transparent 4%, #000 26%, #000 74%, transparent 96%)',
+              WebkitMaskImage: 'linear-gradient(180deg, transparent 4%, #000 26%, #000 74%, transparent 96%)',
             }}
           >
             <div

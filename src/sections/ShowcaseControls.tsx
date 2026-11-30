@@ -4,6 +4,8 @@ import { useIsMobile } from '../hooks/useIsMobile';
 interface Props {
   /** 0..1 narrative progress of the pinned demo */
   progress: number;
+  /** true only while the track is actually pinned on screen */
+  active?: boolean;
   /** accent color for the progress fill + skip hover */
   accent: string;
   skipLabel: string;
@@ -16,7 +18,7 @@ interface Props {
  * that lands past the pinned track. Complements the thin top rule, which
  * alone was too subtle to orient visitors inside a ~600vh narrative.
  */
-export default function ShowcaseControls({ progress, accent, skipLabel, onSkip }: Props) {
+export default function ShowcaseControls({ progress, active = true, accent, skipLabel, onSkip }: Props) {
   const { lang } = useLang();
   const isMobile = useIsMobile();
   const pct = Math.round(progress * 100);
@@ -25,7 +27,7 @@ export default function ShowcaseControls({ progress, accent, skipLabel, onSkip }
      ride below the visible area exactly when guidance matters most.
      Visible only while the pinned narrative owns the viewport; the finale
      CTAs take over near the end. */
-  const visible = progress > 0.001 && progress < 0.97;
+  const visible = active && progress > 0.001 && progress < 0.97;
 
   return (
     <div
@@ -86,7 +88,7 @@ export default function ShowcaseControls({ progress, accent, skipLabel, onSkip }
           style={{
             fontSize: 11,
             letterSpacing: '0.08em',
-            color: 'rgba(255,255,255,0.55)',
+            color: 'rgba(255,255,255,0.6)',
             fontVariantNumeric: 'tabular-nums',
             minWidth: 34,
           }}

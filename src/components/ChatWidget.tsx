@@ -8,6 +8,7 @@ import { Markdown } from '../lib/markdown';
 import { OPEN_EVENT, SCROLL_SECTION_EVENT, openProjectById } from '../lib/chatEvents';
 import WeChatIcon from './icons/WeChatIcon';
 import { publicAsset } from '../lib/publicAsset';
+import { ROUTE_CHANGE_EVENT } from '../lib/routes';
 
 type ChatAction =
   | { type: 'navigate'; target: string }
@@ -74,7 +75,7 @@ function CaseCard({ id }: { id: string }) {
         padding: '10px 12px',
         cursor: 'pointer',
         transition:
-          'border-color 0.3s cubic-bezier(0.22,1,0.36,1), background-color 0.3s cubic-bezier(0.22,1,0.36,1)',
+          'border-color 0.3s var(--ease-expo), background-color 0.3s var(--ease-expo)',
       }}
       onMouseEnter={(e) => {
         e.currentTarget.style.borderColor = 'rgba(200,199,187,0.55)';
@@ -119,7 +120,7 @@ function CaseCard({ id }: { id: string }) {
             fontSize: '11px',
             fontWeight: 300,
             letterSpacing: '0.04em',
-            color: 'rgba(242,237,228,0.5)',
+            color: 'rgba(242,237,228,0.6)',
             whiteSpace: 'nowrap',
             overflow: 'hidden',
             textOverflow: 'ellipsis',
@@ -164,7 +165,7 @@ function ResumeCard() {
         borderRadius: '14px',
         padding: '12px 14px',
         transition:
-          'border-color 0.3s cubic-bezier(0.22,1,0.36,1), background-color 0.3s cubic-bezier(0.22,1,0.36,1)',
+          'border-color 0.3s var(--ease-expo), background-color 0.3s var(--ease-expo)',
       }}
       onMouseEnter={(e) => {
         e.currentTarget.style.borderColor = 'rgba(200,199,187,0.6)';
@@ -189,7 +190,7 @@ function ResumeCard() {
             fontSize: '11px',
             fontWeight: 300,
             letterSpacing: '0.05em',
-            color: 'rgba(242,237,228,0.5)',
+            color: 'rgba(242,237,228,0.6)',
           }}
         >
           {chatConfig.resumeSubtitle}
@@ -233,6 +234,7 @@ export default function ChatWidget() {
   const [hoveredMsg, setHoveredMsg] = useState<number | null>(null);
   const [navMenuOpen, setNavMenuOpen] = useState(false);
   const [footerInView, setFooterInView] = useState(false);
+  const [demoInView, setDemoInView] = useState(false);
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const lastQuestionRef = useRef('');
   const listRef = useRef<HTMLDivElement>(null);
@@ -310,6 +312,42 @@ export default function ChatWidget() {
     );
     observer.observe(footer);
     return () => observer.disconnect();
+  }, []);
+
+  /* Step aside while a live demo holds the middle of the screen: the demo
+   * has its own input, send button, skip and progress controls in exactly
+   * the corner the pill occupies. Any element marked [data-chat-hide]
+   * counts; the set is re-scanned after each route change because demos
+   * mount lazily. */
+  useEffect(() => {
+    if (!('IntersectionObserver' in window)) return;
+    const inView = new Set<Element>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => (e.isIntersecting ? inView.add(e.target) : inView.delete(e.target)));
+        setDemoInView(inView.size > 0);
+      },
+      { rootMargin: '-30% 0px -30% 0px' }
+    );
+    let timer = 0;
+    const scan = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        observer.disconnect();
+        inView.clear();
+        setDemoInView(false);
+        document.querySelectorAll('[data-chat-hide]').forEach((el) => observer.observe(el));
+      }, 250);
+    };
+    scan();
+    window.addEventListener(ROUTE_CHANGE_EVENT, scan);
+    window.addEventListener('popstate', scan);
+    return () => {
+      window.clearTimeout(timer);
+      observer.disconnect();
+      window.removeEventListener(ROUTE_CHANGE_EVENT, scan);
+      window.removeEventListener('popstate', scan);
+    };
   }, []);
 
   useEffect(() => {
@@ -455,6 +493,8 @@ export default function ChatWidget() {
     }, 900);
   };
 
+  const pillShown = pillVisible && !footerInView && !demoInView;
+
   const contactEntries = footerConfig.columns.find((c) => /联系|contact/i.test(c.heading))?.entries ?? [];
 
   return (
@@ -485,11 +525,11 @@ export default function ChatWidget() {
             letterSpacing: '0.12em',
             cursor: 'pointer',
             boxShadow: '0 2px 6px rgba(0,0,0,0.3), 0 10px 28px rgba(0,0,0,0.35)',
-            opacity: pillVisible && !footerInView ? 1 : 0,
-            transform: pillVisible && !footerInView ? 'translateY(0)' : 'translateY(16px)',
-            pointerEvents: pillVisible && !footerInView ? 'auto' : 'none',
+            opacity: pillShown ? 1 : 0,
+            transform: pillShown ? 'translateY(0)' : 'translateY(16px)',
+            pointerEvents: pillShown ? 'auto' : 'none',
             transition:
-              'opacity 0.5s cubic-bezier(0.22,1,0.36,1), transform 0.5s cubic-bezier(0.22,1,0.36,1), border-color 0.3s ease',
+              'opacity 0.5s var(--ease-expo), transform 0.5s var(--ease-expo), border-color 0.3s ease',
           }}
           onMouseEnter={(e) => {
             e.currentTarget.style.borderColor = 'rgba(200,199,187,0.7)';
@@ -525,7 +565,7 @@ export default function ChatWidget() {
               width: isMobile ? '100%' : expanded ? 'min(880px, 94vw)' : '400px',
               height: isMobile ? '100dvh' : expanded ? 'min(820px, 92dvh)' : 'min(640px, 84vh)',
               transition:
-                'width 0.55s cubic-bezier(0.22,1,0.36,1), height 0.55s cubic-bezier(0.22,1,0.36,1), right 0.55s cubic-bezier(0.22,1,0.36,1), bottom 0.55s cubic-bezier(0.22,1,0.36,1), transform 0.55s cubic-bezier(0.22,1,0.36,1)',
+                'width 0.55s var(--ease-expo), height 0.55s var(--ease-expo), right 0.55s var(--ease-expo), bottom 0.55s var(--ease-expo), transform 0.55s var(--ease-expo)',
               background: 'rgba(28,28,28,0.9)',
               backdropFilter: 'blur(24px)',
               WebkitBackdropFilter: 'blur(24px)',
@@ -535,7 +575,7 @@ export default function ChatWidget() {
               flexDirection: 'column',
               overflow: 'hidden',
               boxShadow: '0 4px 12px rgba(0,0,0,0.35), 0 24px 72px rgba(0,0,0,0.45)',
-              animation: 'chatPanelIn 0.45s cubic-bezier(0.22,1,0.36,1)',
+              animation: 'rise var(--dur-move) var(--ease-expo)',
             }}
           >
             {/* Header */}
@@ -572,7 +612,7 @@ export default function ChatWidget() {
                       fontSize: '10px',
                       letterSpacing: '0.2em',
                       textTransform: 'uppercase',
-                      color: 'rgba(242,237,228,0.52)',
+                      color: 'rgba(242,237,228,0.6)',
                     }}
                   >
                     {chatConfig.panelSubtitle}
@@ -590,7 +630,7 @@ export default function ChatWidget() {
                       color: 'rgba(242,237,228,0.6)',
                       cursor: 'pointer',
                       padding: '4px',
-                      transition: 'color 0.3s cubic-bezier(0.22,1,0.36,1), transform 0.2s cubic-bezier(0.22,1,0.36,1)',
+                      transition: 'color 0.3s var(--ease-expo), transform 0.2s var(--ease-expo)',
                     }}
                     onMouseEnter={(e) => {
                       e.currentTarget.style.color = '#F2EDE4';
@@ -670,7 +710,7 @@ export default function ChatWidget() {
                         fontWeight: 400,
                         letterSpacing: '0.03em',
                         cursor: 'pointer',
-                        transition: 'border-color 0.3s cubic-bezier(0.22,1,0.36,1), background-color 0.3s cubic-bezier(0.22,1,0.36,1), color 0.3s cubic-bezier(0.22,1,0.36,1)',
+                        transition: 'border-color 0.3s var(--ease-expo), background-color 0.3s var(--ease-expo), color 0.3s var(--ease-expo)',
                       }}
                       onMouseEnter={(e) => {
                         e.currentTarget.style.borderColor = 'rgba(200,199,187,0.6)';
@@ -728,7 +768,7 @@ export default function ChatWidget() {
                           </span>
                           <span
                             className="font-sans-body"
-                            style={{ fontSize: '12px', fontWeight: 300, color: 'rgba(242,237,228,0.52)', letterSpacing: '0.05em' }}
+                            style={{ fontSize: '12px', fontWeight: 300, color: 'rgba(242,237,228,0.6)', letterSpacing: '0.05em' }}
                           >
                             {chatConfig.thinkingText}
                           </span>
@@ -790,7 +830,7 @@ export default function ChatWidget() {
                             display: 'flex',
                             alignItems: 'center',
                             opacity: isMobile || hoveredMsg === i || copiedKey === `msg-${i}` ? 1 : 0,
-                            transition: 'opacity 0.3s cubic-bezier(0.22,1,0.36,1)',
+                            transition: 'opacity 0.3s var(--ease-expo)',
                           }}
                         >
                           <button
@@ -810,7 +850,7 @@ export default function ChatWidget() {
                             {copiedKey === `msg-${i}` ? (
                               <Check size={13} strokeWidth={2} color="#C8C7BB" />
                             ) : (
-                              <Copy size={13} strokeWidth={1.5} color="rgba(242,237,228,0.45)" />
+                              <Copy size={13} strokeWidth={1.5} color="rgba(242,237,228,0.6)" />
                             )}
                           </button>
                         </div>
@@ -847,7 +887,7 @@ export default function ChatWidget() {
                         color: 'rgba(242,237,228,0.75)',
                         cursor: 'pointer',
                         transition:
-                          'border-color 0.3s cubic-bezier(0.22,1,0.36,1), background-color 0.3s cubic-bezier(0.22,1,0.36,1), color 0.3s cubic-bezier(0.22,1,0.36,1)',
+                          'border-color 0.3s var(--ease-expo), background-color 0.3s var(--ease-expo), color 0.3s var(--ease-expo)',
                       }}
                       onMouseEnter={(e) => {
                         e.currentTarget.style.borderColor = 'rgba(200,199,187,0.6)';
@@ -887,7 +927,7 @@ export default function ChatWidget() {
                       color: '#C8C7BB',
                       cursor: 'pointer',
                       letterSpacing: '0.06em',
-                      transition: 'background-color 0.3s cubic-bezier(0.22,1,0.36,1)',
+                      transition: 'background-color 0.3s var(--ease-expo)',
                     }}
                     onMouseEnter={(e) => {
                       e.currentTarget.style.background = 'rgba(200,199,187,0.1)';
@@ -909,7 +949,7 @@ export default function ChatWidget() {
                     borderRadius: '14px',
                     padding: '18px',
                     background: 'rgba(255,255,255,0.04)',
-                    animation: 'chatPanelIn 0.5s cubic-bezier(0.22,1,0.36,1)',
+                    animation: 'rise var(--dur-move) var(--ease-expo)',
                   }}
                 >
                   <p
@@ -931,7 +971,7 @@ export default function ChatWidget() {
                       fontSize: '12.5px',
                       lineHeight: 1.8,
                       fontWeight: 400,
-                      color: 'rgba(242,237,228,0.55)',
+                      color: 'rgba(242,237,228,0.6)',
                     }}
                   >
                     {chatConfig.leadBody}
@@ -968,7 +1008,7 @@ export default function ChatWidget() {
                           {copiedKey === key ? (
                             <Check size={13} strokeWidth={2} color="#C8C7BB" />
                           ) : (
-                            <Copy size={13} strokeWidth={1.5} color="rgba(242,237,228,0.4)" />
+                            <Copy size={13} strokeWidth={1.5} color="rgba(242,237,228,0.6)" />
                           )}
                         </button>
                       );
@@ -1035,7 +1075,7 @@ export default function ChatWidget() {
                     alignItems: 'center',
                     justifyContent: 'center',
                     cursor: busy || !input.trim() ? 'default' : 'pointer',
-                    transition: 'background-color 0.3s cubic-bezier(0.22,1,0.36,1), color 0.3s cubic-bezier(0.22,1,0.36,1), transform 0.2s cubic-bezier(0.22,1,0.36,1)',
+                    transition: 'background-color 0.3s var(--ease-expo), color 0.3s var(--ease-expo), transform 0.2s var(--ease-expo)',
                     flexShrink: 0,
                   }}
                 >
@@ -1065,10 +1105,10 @@ export default function ChatWidget() {
                     background: 'transparent',
                     color: privacyOpen ? '#C8C7BB' : 'rgba(200,199,187,0.58)',
                     cursor: 'pointer',
-                    fontSize: 9.5,
+                    fontSize: 10,
                     fontWeight: 400,
                     letterSpacing: '0.04em',
-                    transition: 'color 0.25s cubic-bezier(0.22,1,0.36,1)',
+                    transition: 'color 0.25s var(--ease-expo)',
                   }}
                 >
                   <ShieldCheck size={10.5} strokeWidth={1.6} />
@@ -1078,7 +1118,7 @@ export default function ChatWidget() {
                     strokeWidth={1.5}
                     style={{
                       transform: privacyOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-                      transition: 'transform 0.25s cubic-bezier(0.22,1,0.36,1)',
+                      transition: 'transform 0.25s var(--ease-expo)',
                     }}
                   />
                 </button>
@@ -1111,7 +1151,7 @@ export default function ChatWidget() {
                     <span style={{ color: '#F2EDE4', fontSize: 11.5, fontWeight: 500 }}>
                       {chatConfig.privacyTitle}
                     </span>
-                    <span style={{ color: 'rgba(242,237,228,0.42)', fontSize: 9.5 }}>
+                    <span style={{ color: 'rgba(242,237,228,0.6)', fontSize: 10 }}>
                       {chatConfig.privacySummary}
                     </span>
                   </div>

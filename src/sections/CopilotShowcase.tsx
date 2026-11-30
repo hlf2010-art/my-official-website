@@ -40,6 +40,7 @@ export default function CopilotShowcase({ onSelect }: { onSelect: (id: string) =
   const smoothRef = useRef(0);
   const [progress, setProgress] = useState(0);
   const [shift, setShift] = useState(0);
+  const [pinned, setPinned] = useState(false);
 
   useLayoutEffect(() => {
     const el = trackRef.current;
@@ -51,8 +52,22 @@ export default function CopilotShowcase({ onSelect }: { onSelect: (id: string) =
       onUpdate: (self) => {
         targetRef.current = self.progress;
       },
+      onToggle: (self) => setPinned(self.isActive),
     });
-    return () => st.kill();
+    /* The track now sits right under the hero, so anything above it that
+       settles late (fonts, the lazy hero ledger, image decode) shifts its
+       start. Re-measure whenever the document height changes. */
+    let t = 0;
+    const ro = new ResizeObserver(() => {
+      window.clearTimeout(t);
+      t = window.setTimeout(() => ScrollTrigger.refresh(), 120);
+    });
+    ro.observe(document.body);
+    return () => {
+      window.clearTimeout(t);
+      ro.disconnect();
+      st.kill();
+    };
   }, []);
 
   /* cache board geometry via ResizeObserver — reading offsetHeight inside the
@@ -127,7 +142,7 @@ export default function CopilotShowcase({ onSelect }: { onSelect: (id: string) =
         position: 'relative',
         /* lengthened by 1/STORY_END so the story keeps its absolute scroll
            pacing and the tail is a dedicated upward glide */
-        height: isMobile ? '753vh' : '776vh',
+        height: isMobile ? '520vh' : '540vh',
       }}
     >
       <div
@@ -159,8 +174,9 @@ export default function CopilotShowcase({ onSelect }: { onSelect: (id: string) =
         />
 
         <ShowcaseControls
+          active={pinned}
           progress={p}
-          accent="#2FD4A7"
+          accent="#C8C7BB"
           skipLabel={copilotShowcaseConfig.skipLabel}
           onSkip={handleSkip}
         />
@@ -252,7 +268,8 @@ export default function CopilotShowcase({ onSelect }: { onSelect: (id: string) =
             label={copilotShowcaseConfig.ctaLabel}
             progress={storyP}
             start={0.95}
-            accent="#2FD4A7"
+            accent="#A84B32"
+            hoverText="#F2EDE4"
             onClick={() => onSelect('manufacturing-copilot')}
           />
         </div>

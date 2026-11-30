@@ -1,3 +1,4 @@
+import PageLinks from '../../components/PageLinks';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Download, Mail } from 'lucide-react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -142,17 +143,7 @@ export default function AboutPage({ onBack }: Props) {
           <ArrowLeft size={13} strokeWidth={1.5} />
           {aboutConfig.backLabel}
         </button>
-        <span
-          className="font-sans-body"
-          style={{
-            fontSize: 11,
-            letterSpacing: '0.3em',
-            textTransform: 'uppercase',
-            color: 'rgba(242,237,228,0.52)',
-          }}
-        >
-          {aboutConfig.bioLabel}
-        </span>
+        <PageLinks current="about" />
       </div>
 
       {/* ——— The journey: pinned map + rolling year ——— */}
@@ -213,7 +204,7 @@ export default function AboutPage({ onBack }: Props) {
               style={{
                 fontSize: 11,
                 letterSpacing: '0.3em',
-                color: 'rgba(242,237,228,0.52)',
+                color: 'rgba(242,237,228,0.6)',
                 textTransform: 'uppercase',
                 margin: 0,
                 marginBottom: 14,
@@ -247,7 +238,7 @@ export default function AboutPage({ onBack }: Props) {
                   paddingBottom: odometerSize * 0.12,
                   opacity: present ? 1 : 0,
                   transform: present ? 'translateY(0)' : 'translateY(6px)',
-                  transition: 'opacity 0.6s ease, transform 0.6s cubic-bezier(0.22,1,0.36,1)',
+                  transition: 'opacity 0.6s ease, transform 0.6s var(--ease-expo)',
                   whiteSpace: 'nowrap',
                 }}
               >
@@ -288,7 +279,7 @@ export default function AboutPage({ onBack }: Props) {
                   fontSize: 13,
                   lineHeight: 1.9,
                   fontWeight: 300,
-                  color: 'rgba(242,237,228,0.55)',
+                  color: 'rgba(242,237,228,0.6)',
                   margin: 0,
                   marginTop: 8,
                   maxWidth: 320,
@@ -371,7 +362,7 @@ export default function AboutPage({ onBack }: Props) {
               />
               <span
                 className="font-sans-body"
-                style={{ fontSize: 11, letterSpacing: '0.2em', color: 'rgba(242,237,228,0.52)' }}
+                style={{ fontSize: 11, letterSpacing: '0.2em', color: 'rgba(242,237,228,0.6)' }}
               >
                 {aboutConfig.scrollHint}
               </span>
@@ -408,7 +399,7 @@ export default function AboutPage({ onBack }: Props) {
               style={{
                 fontSize: 12,
                 letterSpacing: '0.3em',
-                color: 'rgba(242,237,228,0.52)',
+                color: 'rgba(242,237,228,0.6)',
                 textTransform: 'uppercase',
                 margin: 0,
                 marginBottom: 16,
@@ -451,7 +442,7 @@ export default function AboutPage({ onBack }: Props) {
                     fontSize: 11,
                     letterSpacing: '0.25em',
                     textTransform: 'uppercase',
-                    color: 'rgba(242,237,228,0.52)',
+                    color: 'rgba(242,237,228,0.6)',
                   }}
                 >
                   华临风 · Linfeng Hua
@@ -485,7 +476,7 @@ export default function AboutPage({ onBack }: Props) {
                 style={{
                   fontSize: 11,
                   letterSpacing: '0.3em',
-                  color: 'rgba(242,237,228,0.52)',
+                  color: 'rgba(242,237,228,0.6)',
                   textTransform: 'uppercase',
                   margin: 0,
                   marginBottom: 20,
@@ -524,7 +515,7 @@ export default function AboutPage({ onBack }: Props) {
                   </span>
                   <span
                     className="font-sans-body"
-                    style={{ fontSize: 13, color: 'rgba(242,237,228,0.5)', letterSpacing: '0.05em' }}
+                    style={{ fontSize: 13, color: 'rgba(242,237,228,0.6)', letterSpacing: '0.05em' }}
                   >
                     {edu.detail}
                   </span>
@@ -549,7 +540,7 @@ export default function AboutPage({ onBack }: Props) {
           style={{
             fontSize: 12,
             letterSpacing: '0.3em',
-            color: 'rgba(242,237,228,0.52)',
+            color: 'rgba(242,237,228,0.6)',
             textTransform: 'uppercase',
             marginBottom: 16,
           }}
@@ -597,7 +588,7 @@ export default function AboutPage({ onBack }: Props) {
                 style={{
                   fontSize: 11,
                   letterSpacing: '0.25em',
-                  color: i === 0 ? '#C8C7BB' : 'rgba(242,237,228,0.45)',
+                  color: i === 0 ? '#C8C7BB' : 'rgba(242,237,228,0.62)',
                   textTransform: 'uppercase',
                   margin: 0,
                   marginBottom: 10,
@@ -649,7 +640,7 @@ export default function AboutPage({ onBack }: Props) {
                   fontSize: 14,
                   lineHeight: 1.9,
                   fontWeight: 300,
-                  color: 'rgba(242,237,228,0.55)',
+                  color: 'rgba(242,237,228,0.6)',
                   margin: 0,
                   maxWidth: 560,
                 }}
@@ -687,7 +678,7 @@ export default function AboutPage({ onBack }: Props) {
             style={{
               fontSize: 11,
               letterSpacing: '0.3em',
-              color: 'rgba(242,237,228,0.52)',
+              color: 'rgba(242,237,228,0.6)',
               textTransform: 'uppercase',
               margin: 0,
               marginBottom: 10,
@@ -726,7 +717,7 @@ export default function AboutPage({ onBack }: Props) {
                 </p>
                 <p
                   className="font-sans-body"
-                  style={{ fontSize: 11, letterSpacing: '0.15em', color: 'rgba(242,237,228,0.52)', margin: 0 }}
+                  style={{ fontSize: 11, letterSpacing: '0.15em', color: 'rgba(242,237,228,0.6)', margin: 0 }}
                 >
                   {client.industry}
                 </p>
