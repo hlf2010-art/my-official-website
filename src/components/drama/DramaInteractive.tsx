@@ -114,7 +114,7 @@ function Bubble({
         }}
       >
         <div style={{
-          fontFamily: `'Cormorant Garamond', serif`,
+          fontFamily: `'Geist', 'Noto Sans SC', 'PingFang SC', sans-serif`,
           fontSize: 11, fontWeight: 600, letterSpacing: '0.04em', marginBottom: 3,
           color: isUser ? D.textLow : D.accent,
           display: 'flex', alignItems: 'baseline', gap: 6,

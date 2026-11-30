@@ -60,10 +60,10 @@ export default function Experience() {
       style={{
         position: 'relative',
         width: '100%',
-        background: '#1C1C1C',
+        background: '#141413',
         zIndex: 4,
         padding: isMobile ? '12vh 8vw' : '16vh 8vw',
-        borderTop: '1px solid rgba(242,237,228,0.06)',
+        borderTop: '1px solid rgba(237, 234, 227,0.06)',
       }}
     >
       <div
@@ -80,7 +80,7 @@ export default function Experience() {
             style={{
               fontSize: 'var(--fs-eyebrow)',
               letterSpacing: '0.2em',
-              color: 'rgba(242,237,228,0.6)',
+              color: 'rgba(237, 234, 227,0.6)',
               textTransform: 'uppercase',
               margin: '0 0 16px',
             }}
@@ -92,9 +92,9 @@ export default function Experience() {
             className="font-serif-display"
             style={{
               fontSize: 'clamp(28px, 4vw, 48px)',
-              fontWeight: 300,
-              color: '#F2EDE4',
-              letterSpacing: '0.05em',
+              fontWeight: 520,
+              color: '#EDEAE3',
+              letterSpacing: '-0.02em',
               margin: 0,
             }}
           >
@@ -106,7 +106,7 @@ export default function Experience() {
               fontSize: '14px',
               lineHeight: 1.9,
               fontWeight: 300,
-              color: 'rgba(242,237,228,0.6)',
+              color: 'rgba(237, 234, 227,0.6)',
               margin: isMobile ? '24px 0 0' : '28px 0 0',
               maxWidth: '360px',
             }}
@@ -125,7 +125,7 @@ export default function Experience() {
               borderRadius: '40px',
               border: '1px solid rgba(200,199,187,0.5)',
               background: 'rgba(200,199,187,0.08)',
-              color: '#F2EDE4',
+              color: '#EDEAE3',
               fontSize: '13px',
               letterSpacing: '0.15em',
               cursor: 'pointer',
@@ -192,7 +192,7 @@ export default function Experience() {
           <li
             key={city.id}
             style={{
-              borderTop: '1px solid rgba(242,237,228,0.19)',
+              borderTop: '1px solid rgba(237, 234, 227,0.19)',
               paddingTop: '14px',
             }}
           >
@@ -201,7 +201,7 @@ export default function Experience() {
               style={{
                 fontSize: '10px',
                 letterSpacing: '0.2em',
-                color: index === aboutConfig.cities.length - 1 ? 'rgba(200,199,187,0.92)' : 'rgba(242,237,228,0.64)',
+                color: index === aboutConfig.cities.length - 1 ? 'rgba(200,199,187,0.92)' : 'rgba(237, 234, 227,0.64)',
                 margin: 0,
               }}
             >
@@ -211,9 +211,9 @@ export default function Experience() {
               className="font-serif-display"
               style={{
                 fontSize: isMobile ? '22px' : 'clamp(22px, 2vw, 30px)',
-                fontWeight: 300,
-                color: '#F2EDE4',
-                letterSpacing: '0.04em',
+                fontWeight: 520,
+                color: '#EDEAE3',
+                letterSpacing: '-0.02em',
                 lineHeight: 1.2,
                 margin: '10px 0 0',
               }}
@@ -225,7 +225,7 @@ export default function Experience() {
               style={{
                 fontSize: '12px',
                 lineHeight: 1.7,
-                color: 'rgba(242,237,228,0.6)',
+                color: 'rgba(237, 234, 227,0.6)',
                 margin: '9px 0 0',
                 maxWidth: '220px',
               }}

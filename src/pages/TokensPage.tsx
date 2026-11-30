@@ -8,7 +8,7 @@ const CSS = `
   --ink: #1C1C1C; --paper: #F2EDE4; --beige: #C8C7BB;
   --line: rgba(242,237,228,0.14);
   color: var(--paper);
-  font-family: 'Instrument Sans', 'Noto Sans SC', 'PingFang SC', sans-serif;
+  font-family: 'Geist', 'Noto Sans SC', 'PingFang SC', sans-serif;
   font-size: 15px; line-height: 1.75; letter-spacing: 0.02em;
   padding: 96px 6vw 120px; max-width: 1080px; margin: 0 auto;
   position: relative; z-index: 1; min-height: 100vh;
@@ -16,7 +16,7 @@ const CSS = `
 }
 .tk-root .label { font-size: 11px; letter-spacing: 0.28em; text-transform: uppercase; color: rgba(242,237,228,0.52); }
 .tk-root h1 {
-  font-family: 'Cormorant Garamond', 'Noto Serif SC', 'Georgia', serif;
+  font-family: 'Geist', 'Noto Sans SC', 'PingFang SC', sans-serif;
   font-size: clamp(40px, 6vw, 72px); font-weight: 400; letter-spacing: -0.01em;
   line-height: 1.05; margin: 16px 0 12px;
 }
@@ -31,7 +31,7 @@ const CSS = `
 .tk-root .sw .chip { height: 84px; }
 .tk-root .sw .info { padding: 12px 14px; font-size: 12px; }
 .tk-root .sw .name { font-weight: 600; font-size: 13px; margin-bottom: 2px; }
-.tk-root .sw .hex { font-family: 'IBM Plex Mono', 'SF Mono', monospace; color: rgba(242,237,228,0.6); }
+.tk-root .sw .hex { font-family: 'Geist Mono', 'SF Mono', monospace; color: rgba(242,237,228,0.6); }
 .tk-root .sw .use { color: rgba(242,237,228,0.52); margin-top: 6px; line-height: 1.6; }
 .tk-root table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .tk-root th {
@@ -40,7 +40,7 @@ const CSS = `
   padding: 10px 12px; border-bottom: 1px solid var(--line);
 }
 .tk-root td { padding: 12px; border-bottom: 1px solid rgba(242,237,228,0.07); vertical-align: middle; }
-.tk-root .ratio { font-family: 'IBM Plex Mono', 'SF Mono', monospace; font-weight: 600; }
+.tk-root .ratio { font-family: 'Geist Mono', 'SF Mono', monospace; font-weight: 600; }
 .tk-root .badge {
   display: inline-block; font-size: 10.5px; letter-spacing: 0.1em; font-weight: 600;
   padding: 3px 10px; border-radius: 100px;
@@ -48,7 +48,7 @@ const CSS = `
 .tk-root .aaa { background: var(--beige); color: var(--ink); }
 .tk-root .aa { border: 1px solid var(--beige); color: var(--beige); }
 .tk-root code {
-  font-family: 'IBM Plex Mono', 'SF Mono', monospace; font-size: 12.5px;
+  font-family: 'Geist Mono', 'SF Mono', monospace; font-size: 12.5px;
   background: rgba(242,237,228,0.07); padding: 1px 6px; border-radius: 3px;
 }
 .tk-root ul { padding-left: 1.2em; color: rgba(242,237,228,0.75); }

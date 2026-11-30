@@ -185,7 +185,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
           transition: 'background-color 0.5s ease',
           backdropFilter: scrolled ? 'blur(8px)' : 'none',
           WebkitBackdropFilter: scrolled ? 'blur(8px)' : 'none',
-          backgroundColor: scrolled ? 'rgba(28,28,28,0.7)' : 'transparent',
+          backgroundColor: scrolled ? 'rgba(20,20,19,0.7)' : 'transparent',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 14 : 22 }}>
@@ -282,8 +282,8 @@ export default function ProjectDetail({ project, onBack }: Props) {
               style={{
                 ...rise(0.16),
                 fontSize: 'clamp(46px, 7.2vw, 104px)',
-                fontWeight: 300,
-                letterSpacing: '0.02em',
+                fontWeight: 520,
+                letterSpacing: '-0.02em',
                 lineHeight: 1.06,
                 margin: 0,
                 color: '#ffffff',
@@ -297,8 +297,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
               style={{
                 ...rise(0.3),
                 fontSize: 'clamp(17px, 1.5vw, 23px)',
-                fontWeight: 300,
-                fontStyle: 'italic',
+                fontWeight: 520,
                 lineHeight: 1.7,
                 color: 'rgba(255,255,255,0.78)',
                 margin: '3.4vh 0 0',
@@ -435,7 +434,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
                       minHeight: 44,
                       padding: '13px 30px', borderRadius: 999,
                       border: '1px solid rgba(255,255,255,0.2)',
-                      background: 'rgba(28,28,28,0.72)',
+                      background: 'rgba(20,20,19,0.72)',
                       backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)',
                       color: '#ffffff', fontSize: 13, letterSpacing: '0.14em',
                       cursor: 'pointer',
@@ -443,7 +442,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
                       transition: 'transform 0.3s var(--ease-expo), background-color 0.3s ease',
                     }}
                     onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.05)'; e.currentTarget.style.background = 'rgba(200,199,187,0.85)'; }}
-                    onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1)'; e.currentTarget.style.background = 'rgba(28,28,28,0.72)'; }}
+                    onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1)'; e.currentTarget.style.background = 'rgba(20,20,19,0.72)'; }}
                   >
                     <span style={{ fontSize: 11 }}>▶</span> {projectDetailConfig.playLabel}
                   </button>
@@ -591,8 +590,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
                       className="font-serif-display"
                       style={{
                         fontSize: 'clamp(19px, 1.8vw, 25px)',
-                        fontStyle: 'italic',
-                        fontWeight: 300,
+                        fontWeight: 520,
                         lineHeight: 1.9,
                         color: 'rgba(255,255,255,0.88)',
                         margin: idx === 0 ? 0 : '1.4em 0 0',
@@ -770,7 +768,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
                   style={{
                     gridColumn: isMobile ? 'auto' : '1 / 3',
                     fontSize: 'clamp(26px, 2.6vw, 40px)',
-                    fontWeight: 300,
+                    fontWeight: 520,
                     lineHeight: 1.1,
                     color: 'rgba(255,255,255,0.6)',
                   }}
@@ -783,8 +781,8 @@ export default function ProjectDetail({ project, onBack }: Props) {
                     margin: 0,
                     gridColumn: isMobile ? 'auto' : '3 / 7',
                     fontSize: 20,
-                    fontWeight: 300,
-                    letterSpacing: '0.03em',
+                    fontWeight: 520,
+                    letterSpacing: '-0.02em',
                     lineHeight: 1.5,
                     color: '#ffffff',
                     paddingRight: isMobile ? 0 : 24,

@@ -29,7 +29,7 @@ const T = '#C8C7BB'; /* the signal */
 const TF = 'rgba(200,199,187,0.16)'; /* signal fill */
 const F = 'rgba(255,255,255,0.05)'; /* object surface */
 const F2 = 'rgba(255,255,255,0.08)'; /* lifted surface */
-const MONO = "'IBM Plex Mono','SF Mono',Menlo,monospace";
+const MONO = "'Geist Mono','SF Mono',Menlo,monospace";
 
 interface FigProps {
   active: boolean;

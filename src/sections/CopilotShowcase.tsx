@@ -200,8 +200,8 @@ export default function CopilotShowcase({ onSelect }: { onSelect: (id: string) =
             className="font-serif-display"
             style={{
               fontSize: isMobile ? 'clamp(26px, 6.4vw, 38px)' : 'clamp(34px, 3.8vw, 56px)',
-              fontWeight: 300,
-              letterSpacing: '0.06em',
+              fontWeight: 520,
+              letterSpacing: '-0.02em',
               lineHeight: 1.15,
               margin: 0,
               marginBottom: 12,
@@ -269,7 +269,7 @@ export default function CopilotShowcase({ onSelect }: { onSelect: (id: string) =
             progress={storyP}
             start={0.95}
             accent="#A84B32"
-            hoverText="#F2EDE4"
+            hoverText="#EDEAE3"
             onClick={() => onSelect('manufacturing-copilot')}
           />
         </div>

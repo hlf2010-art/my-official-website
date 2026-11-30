@@ -19,19 +19,13 @@ export interface HeroConfig {
   eyebrow: string
   titleLine1: string
   titleLine2: string
-  titleLine3: string
-  descriptionLine1: string
-  descriptionLine2: string
-  /* quiet credential line under the description — substantiates the AI
-     claim at the exact point the claim is made. Plain text, no pills. */
-  credsLabel: string
-  creds: string[]
+  paragraphs: string[]
   ctaText: string
   ctaTargetId: string
-  /* proof ledger under the hero: recent AI products, each row reads its
-     title / year / role straight from galleryConfig so nothing is duplicated */
-  ledgerLabel: string
-  ledgerProjectIds: string[]
+  paletteHint: string
+  chatLinkLabel: string
+  /* the one work lit in the foyer */
+  exhibit: { no: string; title: string; kind: string; year: string; caption: string; image: string; imageAlt: string }
 }
 
 export interface PhilosophyConfig {
@@ -196,11 +190,57 @@ export interface AgentMethodConfig {
   loopLabel: string
   loop: { key: string; detail: string }[]
   sourceLabel: string
-  principles: { projectId: string; decision: string }[]
+  principles: { title: string; body: string; projectId: string }[]
   toolkitLabel: string
   toolkitTitle: string
   toolkitIntro: string
   toolkit: { name: string; detail: string; projectId?: string }[]
+}
+
+export interface PaletteConfig {
+  placeholder: string
+  ariaLabel: string
+  empty: string
+  groups: { work: string; go: string; contact: string; settings: string }
+  sections: { id: string; label: string; hint: string }[]
+  copyEmail: string
+  copied: string
+  resume: string
+  chat: string
+  switchLang: string
+  footHint: string
+}
+
+export interface SympoConfig {
+  projectId: string
+  eyebrow: string
+  title: string
+  tagline: string
+  lede: string[]
+  facts: { label: string; value: string }[]
+  demoHref: string
+  demoLabel: string
+  demoNote: string
+  sourceHref: string
+  sourceLabel: string
+  caseLabel: string
+  boardImage: string
+  boardAlt: string
+  boardCaption: string
+  crewLabel: string
+  crewTitle: string
+  crew: { name: string; job: string; line: string }[]
+  crewFoot: string
+  rulesLabel: string
+  rulesTitle: string
+  rules: string[]
+  logLabel: string
+  logTitle: string
+  log: { date: string; title: string; body: string }[]
+  systemLabel: string
+  systemTitle: string
+  systemBody: string
+  systemStats: { value: string; label: string }[]
 }
 
 export interface InterludeConfig {
@@ -242,16 +282,17 @@ export interface ChatConfig {
 
 export const siteConfig: SiteConfig = {
   language: "zh-CN",
-  siteTitle: "华临风 HUA LINFENG — Senior Experience Designer @ BCG",
+  siteTitle: "华临风 HUA LINFENG — 产品设计师 · AI 产品",
   siteDescription:
-    "华临风，BCG 高级体验设计师的个人作品集。八年企业 AI 与商业转型体验设计，CCA 工业设计学士（辅修交互设计），现居上海。",
+    "华临风的作品集。工业设计出身，现在在 BCG 做企业 AI 项目，也自己从零做了一个叫 Sympo 的 AI 思考工具。现居上海。",
 }
 
 export const navigationConfig: NavigationConfig = {
-  brandMark: "华",
+  brandMark: "华临风",
   links: [
+    { label: "Sympo", targetId: "sympo" },
     { label: "作品", targetId: "gallery" },
-    { label: "方法", targetId: "method" },
+    { label: "工作方式", targetId: "method" },
     { label: "履历", targetId: "experience" },
     { label: "关于", targetId: "about" },
     { label: "联系", targetId: "footer" },
@@ -259,19 +300,28 @@ export const navigationConfig: NavigationConfig = {
 }
 
 export const heroConfig: HeroConfig = {
-  wordmarkText: "LINFENG 华临风",
-  eyebrow: "资深体验设计师 @ BCG · AI 产品设计",
-  titleLine1: "AI 提供建议，",
-  titleLine2: "人做决定。",
-  titleLine3: "",
-  descriptionLine1: "八年企业级体验设计。近年专注 Agent 产品：把宽泛的 GenAI 命题拆成具体任务与清楚的人机分工，再做成一线敢用的界面。",
-  descriptionLine2: "",
-  credsLabel: "技术认证",
-  creds: ["NVIDIA GenAI LLMs", "Azure AI Fundamentals"],
-  ctaText: "查看作品",
-  ctaTargetId: "gallery",
-  ledgerLabel: "近期 AI 产品 · 角色",
-  ledgerProjectIds: ["manufacturing-copilot", "briefing-agent", "nora-hiring", "ai-short-drama"],
+  wordmarkText: "华临风 HUA LINFENG",
+  eyebrow: "华临风 · 产品设计师 · 上海",
+  titleLine1: "做过的每个项目，",
+  titleLine2: "都不怕你追问。",
+  paragraphs: [
+    "我学工业设计出身，在 CCA 学了五年怎么做东西，现在在 BCG 做企业 AI 项目。",
+    "这几年做的几乎都是 AI 产品。在 BCG 做过两个客户项目：给工厂排产和调参用的智造 Copilot，还有跨境招聘平台 HireNow。DeckBuddy 帮顾问把一句说不清的需求变成演示稿。另外一个是我自己的，叫 Sympo，从想法到能玩的 demo 都是我一个人推的，代码大部分是我带着 Claude 写的。",
+    "往下翻就是它们。能点开玩的，我都放了 demo。",
+  ],
+  ctaText: "先看 Sympo",
+  ctaTargetId: "sympo",
+  paletteHint: "找别的",
+  chatLinkLabel: "或者问我的 AI 分身",
+  exhibit: {
+    no: "No. 01",
+    title: "Sympo",
+    kind: "自己的产品",
+    year: "2026",
+    caption: "一块让 AI 帮你把事情想清楚的板子。拍板的只能是你。",
+    image: "images/cases/sympo-board.jpg",
+    imageAlt: "Sympo 的板子：左边一列是收集来的证据，右边是 AI 拆出来的几个方向",
+  },
 }
 
 export const philosophyConfig: PhilosophyConfig = {
@@ -294,26 +344,26 @@ export interface PathConfig {
 
 export const pathConfig: PathConfig = {
   eyebrow: "来路 · THE PATH",
-  title: "不是一次转身，而是十年汇聚",
+  title: "怎么走到这儿的",
   intro:
-    "我不是在某一个节点转向 AI 设计。回头看，更像一条慢慢汇合的路：岗位一直在变，解决的问题始终没变，把复杂技术、业务目标和真实人的需要，变成能理解、能验证、能落地的产品体验。",
+    "我没有哪天突然转行做 AI。工业设计教会我一件事：先做个原型，放到真实场景里试。后来做服务设计、做产品经理、到 BCG 做企业项目，手上的东西一直在换，这个习惯没变。",
   stages: [
-    { discipline: "工业设计", org: "CCA · 加州艺术学院", gained: "系统思考、快速原型、在真实场景里验证的习惯" },
-    { discipline: "用户体验与服务设计", org: "CBi ChinaBridge", gained: "从单个产品，走向用户旅程与服务系统" },
-    { discipline: "数字产品设计与管理", org: "Capgemini 凯捷咨询", gained: "协调业务、产品、技术与组织之间的关系" },
-    { discipline: "企业 AI 体验与工作流设计", org: "BCG 波士顿咨询", gained: "定义模型如何进入真实业务：AI 负责什么，人负责什么" },
+    { discipline: "工业设计", org: "CCA · 加州艺术学院", gained: "动手做原型，拿到真实场景里试" },
+    { discipline: "用户体验与服务设计", org: "CBi ChinaBridge", gained: "从一个产品，看到整段服务和背后的人" },
+    { discipline: "数字产品设计与管理", org: "Capgemini 凯捷咨询", gained: "在业务、技术和组织之间来回协调" },
+    { discipline: "企业 AI 体验与工作流设计", org: "BCG 波士顿咨询", gained: "想清楚哪些事交给 AI，哪些留给人" },
   ],
   nowLabel: "现在",
   statements: [
-    "在 BCG，我开始真正面对企业数字化中最难的部分：一线愿不愿意用，管理层是否相信它能创造价值，IT 与数据团队能否支撑，以及哪些事该由 AI 辅助，哪些决定必须交还给人。",
-    "我的工作不是训练模型，而是厘清 AI 和人的分工：用户怎样理解模型输出，何时需要人工判断，系统如何建立信任、收集反馈、持续改进。面对能力仍在变化的模型，我会先做原型，观察人和模型如何协作，再不断调整两者的边界。这套方法来自工业设计，至今仍然有效。",
+    "到了 BCG，我才真正碰到企业里最难的部分：一线的人愿不愿意用，老板信不信它能带来价值，IT 和数据撑不撑得住，还有哪些事可以交给 AI、哪些必须留给人。",
+    "我做的是把 AI 和人的分工想清楚：用户怎么看懂模型给的东西，什么时候必须有人拍板，出了错怎么收回来。模型能力天天在变，所以我习惯先做个原型，看人和模型实际怎么配合，再慢慢调整边界。",
   ],
 }
 
 export const galleryConfig: GalleryConfig = {
-  sectionLabel: "精选作品 · SELECTED WORK",
-  title: "四个 AI 产品，一条线索",
-  lede: "AI 起草，人定稿。第一个可以直接看它运转：向下滚动，演示随之推进。",
+  sectionLabel: "其他作品 · WORK",
+  title: "在 BCG 和之前做的",
+  lede: "第一个是智造 Copilot，BCG 的客户项目，可以直接看它跑：往下滚，演示跟着走。客户的名字我都隐去了。",
   exhibitIds: ["briefing-agent", "nora-hiring", "ai-short-drama"],
   exhibitDemoLabel: "上手试玩",
   exhibitReadLabel: "阅读案例",
@@ -322,15 +372,104 @@ export const galleryConfig: GalleryConfig = {
   archiveTitle: "更多项目",
   projects: [
     {
+      id: "sympo",
+      title: "Sympo",
+      location: "上海",
+      year: "2026",
+      image: "images/cases/sympo-board.jpg",
+      subtitle: "一块让 AI 帮你把事情想清楚的板子。拍板的只能是你。",
+      meta: [
+        { label: "角色", value: "独立主导：调研、设计、产品、前端" },
+        { label: "客户", value: "自己的产品" },
+        { label: "领域", value: "AI 思考工具 · 多 agent 协作" },
+        { label: "周期", value: "2026，内测前" },
+        { label: "成果", value: "能在浏览器里试玩的 demo，49 个组件的设计系统" },
+      ],
+      link: { label: "试玩 demo", href: "https://sympo-demo.pages.dev/" },
+      sections: [
+        {
+          label: "为什么做",
+          statement: "我用 AI 想事情，聊着聊着就乱了。",
+          paragraphs: [
+            "聊天框只会往下滚。三天前定下的事、否掉的方案、当时的理由，全埋在几百条消息里。换个窗口重新问，它又从头给我推荐一遍。",
+            "我想要的是一张桌子：证据摊开，几个方向并排放着，哪个被否了、为什么被否，一眼看得到。Sympo 就是这张桌子，给一个人用，没有同事，AI 当团队。",
+          ],
+        },
+        {
+          label: "四个 AI 角色",
+          statement: "它们可以反对我，但拍板只能是我。",
+          paragraphs: [
+            "Scout 核查证据，Strategist 拆出几个方向，Wright 做原型验证，Critic 对照来源挑刺。每个角色只干自己那份活，说话时都会先拿到一段简报：现在在哪个阶段、什么已经定了、什么还没定、证据分别有多硬。",
+            "阶段是从板子上算出来的，不是我手动切的：还没有我认可的判断，就是收集；有判断没选方向，就是探索；选了方向就进原型；原型冻结了，就是快照。不同阶段谁带头、谁不该插手，我写成了一份合同，任何一个 AI 功能违反了它，就算 bug，再聪明也不行。",
+          ],
+        },
+        {
+          label: "我给 AI 定的规矩",
+          statement: "AI 做出来的东西，默认都是草稿。",
+          paragraphs: [
+            "它生成的卡片我点了保留才算数。我已经保留的东西，它只能提修改建议，不能直接改，更不能删。",
+            "失败的方向不删。测试没通过，就在卡片底下写上结果和原因，压在板子上，以后还能回去。这个结果也会进它的记忆，下次它就不会再把同样的方案推给我。",
+            "它的看法只能标成「提议」，不能标成「观察到的」。真实世界的证据得我去拿：它可以帮我准备访谈问题、落地页、怎么测，但测试由我来跑。",
+          ],
+        },
+        {
+          label: "本地和云端",
+          statement: "轻活留在本地，重活交给云端，每天有预算。",
+          paragraphs: [
+            "我的 Mac mini 上跑着 Qwen3.5 9B。聊天、追问、打标签这种轻活它够用，但拆方向、做综合、核查来源这种重活，小模型差得远。",
+            "所以 Auto 模式下，重活先走云端 API，轻活留在本地。云端每天有调用额度，最后四分之一留给重活，或者用来重做本地没通过检查的草稿。云端坏了（没额度、key 被拒）就明说，不拿内置规则冒充模型的回答。",
+          ],
+        },
+        {
+          label: "Critic 怎么挑刺",
+          statement: "我不想要一个什么都说「有道理」的 Critic。",
+          paragraphs: [
+            "新证据进来、决定可能要重看的时候，Critic 先自己读一遍板子，写下它的结论，然后才看 Strategist 的判断。两边一致，它就不说话；只有意见不同，才提反对。反对必须指到具体的卡片，还得给一个我能做的检查，不然就不显示。",
+            "Critic 有单独的评测：一组板子，一半是故意读错的（比如把一条论坛帖子当成推翻决定的证据），一半是读对的，看它能不能抓出错的、放过对的。其中两块板子是中文。",
+          ],
+        },
+        {
+          label: "没做的事",
+          statement: "11 月 18 日，我决定先不做 24 小时在线的 agent。",
+          paragraphs: [
+            "我读到一份讲 always-on agent 的指南：事件收件箱、定时器、长期记忆、需要批准才继续的权限。很完整。但 Sympo 是本地优先、人在场的工具，阶段规则本身就是不让 AI 抢在人前面动手。后台自己跑，费钱，有隐私问题，还容易吓人一跳。",
+            "我拿走的是它的分工思路，大部分在 Sympo 里已经有对应的东西：草稿就是「停下来等批准」，回来时的简报就是「发件箱」。唯一值得做的定时器，是测试上的一个「几号回来看结果」。哪天真有任务必须在 app 关着的时候跑，再说。",
+          ],
+        },
+        {
+          label: "设计系统",
+          statement: "49 个组件，一份 tokens.json。",
+          paragraphs: [
+            "颜色、字号、间距都从一份 tokens.json 来，正文颜色全部过 WCAG AA。几个脚本会检查 app 和设计系统有没有对不上，两个语义色是不是挨得太近。",
+            "官网也是用 app 自己的卡片、连线和颜色搭的，不用截图：A 到 D 只给方向用，绿和红只表示支持和反对，被放弃的想法压在一层半透明的 vellum 下面，还能看见，理由写在上面。",
+          ],
+        },
+        {
+          label: "现在到哪了",
+          tone: "reflection",
+          paragraphs: [
+            "还没正式发布，macOS 和 Windows 版在做。浏览器里的 demo 能玩：板子上是一个 AI 剪辑 agent 已经做好的决定，你把一条新的内测数据放进去，看四个角色怎么重新检查这个决定，最后由你决定保留还是重开。demo 回放的是一次真实录下来的运行（本地 Qwen3.5 9B，2026 年 11 月 29 日），不是手写的假数据。",
+          ],
+        },
+      ],
+      decisions: [
+        { title: "AI 交上来的，默认是草稿", rationale: "它生成的卡片我点了保留才算数；我保留的东西，它只能提建议，不能直接改。" },
+        { title: "失败的方向留在板子上", rationale: "测试没过就写上结果和原因，以后还能回去；这个结果进记忆，它不会再推同样的方案。" },
+        { title: "Critic 先自己下结论", rationale: "先读板子、写结论，再看 Strategist；一致就不说话，反对必须指到卡片、给出能做的检查。" },
+        { title: "先不做 24 小时在线的 agent", rationale: "本地优先、人在场。后台自己跑费钱、有隐私问题，还容易吓人。等真有必要再说。" },
+        { title: "重活上云，轻活留本地", rationale: "9B 本地模型够聊天和打标签，拆方向和做综合交给云端；每天有预算，留四分之一给重活。" },
+      ],
+    },
+    {
       id: "manufacturing-copilot",
       title: "智造 Copilot",
       location: "上海",
       year: "2024",
       image: "images/cases/factory-ai-copilot.jpg",
-      subtitle: "两个问题，验证一种人机分工。",
+      subtitle: "排产和调参，工厂里最靠老师傅经验的两件活。",
       meta: [
         { label: "角色", value: "UX Lead" },
-        { label: "客户", value: "某头部 EMS 制造商" },
+        { label: "客户", value: "BCG 客户项目 · 某头部 EMS 制造商" },
         { label: "领域", value: "企业 AI · 智能制造" },
         { label: "周期", value: "3 个月" },
         { label: "成果", value: "PoC 通过客户验证并被正式立项" },
@@ -338,7 +477,7 @@ export const galleryConfig: GalleryConfig = {
       sections: [
         {
           label: "项目背景",
-          statement: "「GenAI 可以改善哪些生产场景？」——这个命题缺少用户、任务与责任边界，无法直接进入设计。",
+          statement: "客户一开始只问了一句：GenAI 能改善哪些生产场景？这句话没法直接拿来设计。",
           paragraphs: [
             "客户是一家全球头部 EMS 制造商。2024 年初，产品类型、生产设备与制造流程日益复杂，长期依赖资深人员经验的生产管理方式开始吃紧——客户希望探索生成式 AI 的切入点，但带来的命题非常宽泛：没有指明服务哪类角色、解决哪个任务、需要什么数据、AI 承担什么责任。",
             "作为 UX Lead，我参与做的第一件事，是把「以技术为中心」的提问转化为「以任务为中心」的提问：哪个角色在完成哪个任务时，因为什么信息或判断缺口而低效，AI 是否是合适的解法？",
@@ -346,14 +485,14 @@ export const galleryConfig: GalleryConfig = {
         },
         {
           label: "研究发现",
-          statement: "真正的瓶颈不是缺少问答工具，而是判断者拿不到完整、可信的任务上下文。",
+          statement: "现场研究做了几周。卡住大家的，是做判断的人手里拿不到完整的信息。",
           paragraphs: [
             "数周的现场研究覆盖了一线操作员、工程师、生产管理与设备维修人员。发现收敛为四条，彼此独立、合起来覆盖了生产判断的全部环节：其一，数据与知识分散——生产数据、设备信息、流程文档与历史经验散落在多个来源，缺少统一的任务上下文；其二，经验高度依赖个人——关键判断掌握在少数资深员工手中，难以系统化复用；其三，问题处理链路复杂——现场异常需要操作员、工程师、维修人员与管理者接力，信息在传递中层层损耗；其四，学习成本约束——一线无法承担复杂软件的学习曲线，新工具必须嵌入现有工作任务，而不是增加一套额外流程。",
           ],
         },
         {
           label: "场景筛选",
-          statement: "按四维框架而非技术亮点排序，排产与调参成为互补的双试点。",
+          statement: "试点按四个维度打分来挑，最后留下排产和调参。",
           paragraphs: [
             "评估框架只回答两组问题。值不值得做：用户任务价值——是否高频、是否明显低效、是否依赖经验；业务价值——能否减少停机与返工、能否跨产线复用。能不能做：数据成熟度——数据是否可及、可用、可关联到具体生产上下文；技术与风险可行性——错误后果是否可控、输出能否人工复核。场景优先级由业务、技术与项目团队共同确认。",
             "结论是一个互补的双试点：生产排产验证「方案推荐型 Copilot」——多约束协调任务，AI 汇总上下文、识别冲突、生成候选方案并解释取舍；工艺调参验证「专业知识辅助型 Copilot」——经验密集型知识任务，AI 检索相似案例、给出参数区间与依据。一个回答宏观资源协调，一个回答微观工艺优化，共同验证生产 Copilot 能否向更多任务扩展。",
@@ -362,7 +501,7 @@ export const galleryConfig: GalleryConfig = {
         },
         {
           label: "工作流设计",
-          statement: "工作流被切成清晰的两半：AI 对上下文负责，人对决定负责。",
+          statement: "AI 负责把信息找齐，人负责拍板。",
           paragraphs: [
             "以设备故障诊断为例。传统流程里，一次异常要经过描述问题、联系工程师、查设备资料、找历史案例、检查状态、提出候选原因、决定维修动作的长链条；重新设计的 Copilot 工作流把这条链分成两半——AI 聚合设备与任务上下文、检索文档与历史案例、生成候选原因与排查顺序、展示依据与来源；人核实现场情况、判断建议是否适用、批准维修或调参动作，并对最终生产决策负责。",
             "对话只是入口，不是产品的全部。界面上还必须有任务上下文、来源引用、风险提示、影响范围、人工确认节点与结果留痕——每一次采纳与否决连同理由回填知识库，沉淀为组织可复用的经验。否则用户得到的只是一个看起来聪明、却无法承担生产任务的通用问答工具。",
@@ -370,7 +509,7 @@ export const galleryConfig: GalleryConfig = {
         },
         {
           label: "项目成果",
-          statement: "PoC 验证的是协作方式与实施可行性，而不是业务数字。",
+          statement: "PoC 只回答一件事：车间认不认这种分工，能不能落地。业务数字不在这次的范围里。",
           paragraphs: [
             "验证收敛为三点：一线用户理解并认可「AI 建议、人来决策」的协作方式；核心工作流在接近真实的任务中可行；规模化的前置条件——数据质量、上下文完整性、系统集成、权限治理与持续评测——被逐一明确。",
             "产出是一张五类优先场景的产品蓝图——智能新模调参、智能量产调参、智能生产调度、设备故障诊断与生产智能应用中心——以及一份基于业务访谈与场景假设的潜在价值估算。这份估算用于比较机会优先级：它是预估，而非上线后的实际绩效。",
@@ -399,7 +538,7 @@ export const galleryConfig: GalleryConfig = {
       location: "上海",
       year: "2026",
       image: "images/project-4.jpg",
-      subtitle: "从一句说不清的需求，到一页经得起质询的演示稿。",
+      subtitle: "先把需求问清楚，再出演示稿。",
       meta: [
         { label: "角色", value: "Product Lead" },
         { label: "客户", value: "头部咨询公司 · 内部产品" },
@@ -409,28 +548,28 @@ export const galleryConfig: GalleryConfig = {
       sections: [
         {
           label: "项目背景",
-          statement: "返工的根源不在执行，而在需求从未被说清楚。",
+          statement: "返工多，大多是因为一开始需求就没说清楚。",
           paragraphs: [
             "项目源于内部制作团队的真实痛点：咨询团队提需求时常常说不清楚——是改格式、做美化，还是整页重做，设计师只能靠猜，于是反复返工，甚至收到投诉。",
           ],
         },
         {
           label: "核心痛点",
-          statement: "时间的去向揭示了答案：最耗时的不是构思，而是重复执行。",
+          statement: "看时间都花在哪：大头是重复的制作，构思反倒占得少。",
           paragraphs: [
             "我由此展开内部访谈，进一步发现：演示文稿生产中最耗时的并非内容构思，而是需求简报、版式调整、截图重建与质量检查等重复性工作。",
           ],
         },
         {
           label: "主要用户",
-          statement: "一个工具要服务三类人，而他们对同一个 AI 的期待天然不同。",
+          statement: "Associate、Consultant 和 PL 都要用它，可三个人想让 AI 干的事完全不一样。",
           paragraphs: [
             "调研中我还发现，这个工具难在要同时服务三类诉求完全不同的人。初级的 Associate 只想把 PL 定好方向的片子，快速打磨到能上台的程度——他们的日常就是写片子、做美化这些基础活；稍有阅历的 Consultant 想把自己的洞察快速变成一页结构清楚的片子——单页用什么模板、数据怎么可视化、多页之间逻辑怎么咬合——好让 PL 满意；而更高阶的 PL（项目负责人）和 Principal，背着业绩指标、握着资源分配权，他们在意的是叙事和切入点够不够有说服力，能不能让客户买单、回单，回应合伙人的要求。三类人站在不同的维度上思考，对同一个 AI 的期待天然不同——设计必须把三种需求分别照顾好，而不是给一个谁都不太满意的平均答案。",
           ],
         },
         {
           label: "设计理念",
-          statement: "AI 介入沟通与执行，人保留判断与拍板。",
+          statement: "沟通和制作让 AI 多干点，判断和拍板留给人。",
           paragraphs: [
             "AI 的第一层介入在 briefing 本身：咨询团队只需倒入已有的想法与素材，AI 会主动澄清缺失信息——这页给谁看、要支撑什么论点、数据在哪里——把模糊需求整理成一份双方确认的结构化简报。返工的根源是沟通不清，那就让「说清楚」发生在动手之前。",
             "简报确认后进入生成层：AI 以核心论点先行组织叙事，把咨询团队的既有洞察展开为结构清晰、逻辑缜密、内容饱满的一页初稿，版式自动对齐企业模板库，且全程可继续编辑——不是替人写完，而是让人从一个 80 分的起点开始改。三类人的需求在这里分别得到照顾：对 Associate，AI 接管版式与语言的基础打磨；对 Consultant，AI 推荐合适的单页模板与数据可视化形式，并梳理多页之间的逻辑关系；对 PL 与 Principal，AI 呈现清晰的叙事骨架，供其打磨切入点与信服力。",
@@ -439,7 +578,7 @@ export const galleryConfig: GalleryConfig = {
         },
         {
           label: "项目成果",
-          statement: "交付的不是一个工具，而是一种可复制的生产能力。",
+          statement: "最后交付的是概念方案和 PoC 路线图，别的团队也能照着用。",
           paragraphs: [
             "从产品概念、服务模型到概念验证（PoC）路线图，均由我主导。它的价值在于可复制——设计产能与交付一致性，不再依赖某个人的状态。",
           ],
@@ -466,38 +605,38 @@ export const galleryConfig: GalleryConfig = {
       location: "上海",
       year: "2024",
       image: "images/cases/nora-hiring.jpg",
-      subtitle: "同一份简历，雇主与求职者看到不同的可能。",
+      subtitle: "雇主想知道为什么推荐这个人，求职者想知道自己的简历到哪了。",
       meta: [
         { label: "角色", value: "产品体验设计" },
-        { label: "客户", value: "海纳 HireNow · 高瓴资本领投初创" },
+        { label: "客户", value: "BCG 客户项目 · 海纳 HireNow（高瓴资本领投初创）" },
         { label: "领域", value: "双边平台 · AI 匹配" },
         { label: "成果", value: "双边核心体验从 0 到 1 落地" },
       ],
       sections: [
         {
           label: "项目背景",
-          statement: "匹配效率的缺失是双边的：雇主触达不到人，求职者等不到回音。",
+          statement: "两边都卡：雇主找不到人，求职者投了没回音。",
           paragraphs: [
             "海纳 HireNow 想解决的是海外技术岗招聘里的匹配效率：海外雇主很难触达合适的中国技术人才，而求职者的简历往往石沉大海。",
           ],
         },
         {
           label: "核心痛点",
-          statement: "双边平台的体验必须两端同时成立——一端失衡，另一端就会枯竭。",
+          statement: "双边平台，哪一边体验差，另一边的人很快也会走。",
           paragraphs: [
             "所谓双边平台，就是一边连着雇主、一边连着求职者。它最难的地方在于：两端的体验必须同时成立，任何一端失衡，另一端的供给就会枯竭。",
           ],
         },
         {
           label: "主要用户",
-          statement: "两端的焦虑完全不同：雇主要的不是更多简历，求职者要的不是更多渠道。",
+          statement: "雇主不缺简历，求职者不缺投递渠道，两边缺的东西不一样。",
           paragraphs: [
             "两端的人，焦虑完全不同。雇主侧是海外招聘团队：筛人成本高，面对来自中国的候选人天然隔着一层信任——他们需要的不是更多简历，而是看得懂判断依据的推荐；求职者侧是中国技术人才：简历投出后杳无音讯、不知道差距在哪、也不知道该往哪努力——他们需要的不是又一个投递渠道，而是透明与方向感。设计必须让两端同时被说服。",
           ],
         },
         {
           label: "设计理念",
-          statement: "可解释换雇主的信任，透明换求职者的耐心。",
+          statement: "给雇主讲清楚为什么推荐，给求职者看清楚进度。",
           paragraphs: [
             "雇主端，我围绕「可解释的匹配」设计：每位候选人都附带匹配分与依据，雇主可以查看档案，也可以一键否决——每一次否决都在回流训练推荐模型；招聘漏斗（已邀请 / 待回复 / 不合适）第一次变得实时可见。求职者端，核心是让等待变得透明：Skill Map 竞争力雷达让人看清自己的位置，海纳自动代投并追踪每份申请的状态，职业 Agent 则把「海投」变成一场有方向的对话。",
             "人的判断始终是系统的中心：匹配分是 AI 的把握，而不是 AI 的决定——雇主的每一次采纳与否决，都在定义模型的下一轮推荐。",
@@ -505,7 +644,7 @@ export const galleryConfig: GalleryConfig = {
         },
         {
           label: "项目成果",
-          statement: "从 0 到 1 落地的双边体验：雇主敢信，求职者敢等。",
+          statement: "从 0 到 1，把两端的核心体验做上线了。",
           paragraphs: [
             "双边核心体验由此从 0 到 1 落地：雇主端看得懂每个推荐的理由，求职者端看得见每份申请的状态。",
           ],
@@ -533,7 +672,7 @@ export const galleryConfig: GalleryConfig = {
       location: "上海",
       year: "2023",
       image: "images/cases/ux-metrics.jpg",
-      subtitle: "让体验价值有据可量。",
+      subtitle: "帮客户把「体验好不好」变成能比较的东西。",
       meta: [
         { label: "角色", value: "高级体验策略顾问" },
         { label: "客户", value: "某全球数字科技企业 · 研究院" },
@@ -543,28 +682,28 @@ export const galleryConfig: GalleryConfig = {
       sections: [
         {
           label: "项目背景",
-          statement: "「好的体验」没有统一定义——管理层无法横向比较，团队没有共同证据。",
+          statement: "每个团队对「体验好」的说法都不一样，管理层没法横着比。",
           paragraphs: [
             "2023 年，一家全球数字科技企业旗下的研究院，希望为一款处于战略转型期的核心产品，建立一套兼顾业务目标与用户体验的衡量体系。当时不同业务团队对「好的用户体验」缺乏统一定义——指标、数据来源与评价方法各自为政，管理层无法横向判断体验表现，产品团队也没有统一的证据来识别问题、验证改版。",
           ],
         },
         {
           label: "项目性质",
-          statement: "本案例呈现的是一套完整的策略思考，而非上线成果——边界必须先说清楚。",
+          statement: "先说清楚：这个项目停在提案，没有上线。",
           paragraphs: [
             "这是一段为期约 4 周的阶段性战略交付：我作为高级体验策略顾问，负责利益相关者访谈、研究洞察归纳、体验指标框架设计与试点方案设计。项目最终因客户预算调整止步于提案阶段，未进入实施与追踪——因此本案例呈现的是一套完整的策略思考，而非上线成果。",
           ],
         },
         {
           label: "核心挑战",
-          statement: "四个难点必须同时成立：可比、长期、统一、差异。",
+          statement: "难在四件事要同时满足：能横比，能长期跟，口径统一，又照顾到各业务的差别。",
           paragraphs: [
             "要建立这样一套体系，需要同时克服四个难点。可比性：体验的收益与成本必须换算成统一的单位，权衡才谈得上合理；长期性：A/B 测试与用户调研只能看到短期行为变化，而体验恶化导致的流失，是长达数月的潜移默化；统一性：一套体系要覆盖所有业务与人群，又不能因指标过多而无法落地、监测与整改；差异性：流失一个高价值用户与流失一个低活跃用户，代价完全不同。",
           ],
         },
         {
           label: "设计理念",
-          statement: "双层框架加一条传导链，把体验翻译成商业价值。",
+          statement: "两层指标，再加一条线，把体验连到商业结果上。",
           paragraphs: [
             "方案是一套双层 UX 衡量框架：通用指标保证跨业务可比，场景化指标保留各业务的特殊性。两层之间由一条传导链组织——产品维度指标作为自变量，影响短期体验满意度，预测长期体验满意度，最终折算为商业价值；用经典的广义线性模型建立可解释的量化关系，而不是一个黑盒分数。",
             "为了让框架站在扎实的起点上，我们先做了一轮密集的桌面研究与专家访谈：拆解国内外对标产品的核心场景、关联指标与埋点方式，梳理其商业模式与内部决策流程，建起覆盖业务指标、体验满意度指标与产品指标的指标池，再按「结果指标」与「重要抓手指标」分级。红线先于优化：无论商业目标如何，总有一些不会被动摇的体验底线，被明确写进体系。",
@@ -572,7 +711,7 @@ export const galleryConfig: GalleryConfig = {
         },
         {
           label: "项目成果",
-          statement: "4 周交付完整框架与看板示例，但未经真实数据验证——这是本案例诚实的边界。",
+          statement: "4 周交了框架和看板示例。后来客户预算调整没往下做，也没用真实数据验证过。",
           paragraphs: [
             "4 周内交付了完整的双层指标框架、对标产品指标池分析、关键洞察归纳，以及商业价值与产品维度的数据看板示例（示意界面，数据已脱敏）。项目止步于提案阶段，指标体系未经真实数据验证。",
           ],
@@ -599,7 +738,7 @@ export const galleryConfig: GalleryConfig = {
       location: "上海",
       year: "2022",
       image: "images/cases/dg-portal.jpg",
-      subtitle: "让可信的数据，真正进入每个人的工作。",
+      subtitle: "56 个数据源、好几套口径，先让员工别再把时间花在核对上。",
       meta: [
         { label: "角色", value: "产品与体验设计" },
         { label: "客户", value: "L'ORÉAL 欧莱雅" },
@@ -609,21 +748,21 @@ export const galleryConfig: GalleryConfig = {
       sections: [
         {
           label: "背景与挑战",
-          statement: "数据分散在 56 个来源，员工的时间花在收集与核对上，而不是用数据做决策。",
+          statement: "数据散在 56 个来源，员工的时间都花在找数据、对数据上。",
           paragraphs: [
             "欧莱雅的企业数据分散在 56 个来源、20 余套口径不一的数据集里，员工每月要花费大量时间收集、清洗与核对。项目目标很明确：以共享域数据集（SDDS）为底座，让全公司的员工真正把数据用起来。",
           ],
         },
         {
           label: "设计与用户",
-          statement: "数据素养不是平台之外的事——培训体系被直接植入产品。",
+          statement: "培训直接做进了门户，就是里面的学习中心。",
           paragraphs: [
             "我把用户分为三类——普通业务用户、进阶用户与数据专家——并为每类人设计了个性化的学习路径，将培训体系直接植入平台的学习中心（Learning Center）。数据素养不再是平台之外的事。",
           ],
         },
         {
           label: "项目成果",
-          statement: "统一门户上线后，每人每月的数据处理时间减半。",
+          statement: "门户上线后，每人每月花在处理数据上的时间从 8 小时降到 4 小时。",
           paragraphs: [
             "最终交付是一个承载 18 个数据域的统一门户，Learning Center、Data Catalog 与 Data Quality 三大核心功能各司其职。上线后，每人每月的数据处理时间从 8 小时降至 4 小时，最高节省 50%。",
           ],
@@ -643,7 +782,7 @@ export const galleryConfig: GalleryConfig = {
       location: "上海",
       year: "2021",
       image: "images/cases/icustomer.jpg",
-      subtitle: "把 CRM 带到医药代表的现场。",
+      subtitle: "医药代表整天在外面跑，CRM 得能在手机上用。",
       meta: [
         { label: "角色", value: "UX/UI 设计师" },
         { label: "客户", value: "AstraZeneca 阿斯利康" },
@@ -653,21 +792,21 @@ export const galleryConfig: GalleryConfig = {
       sections: [
         {
           label: "背景与挑战",
-          statement: "代表的核心工作场景不在办公桌前，而系统恰恰只活在 PC 上。",
+          statement: "代表大部分时间在外面拜访，系统却只能在电脑上用。",
           paragraphs: [
             "2021 年，阿斯利康上海找到我们，希望为医药代表打造一款移动 CRM。当时的系统建在 PC 端 Salesforce 架构上：外出拜访时查不了客户、日程不明、审批进度不透明——代表的核心工作场景，恰恰都不在办公桌前。",
           ],
         },
         {
           label: "设计与用户",
-          statement: "方案围绕代表真实的一天展开，而不是围绕系统的功能清单。",
+          statement: "设计从代表的一天出发，按他们什么时候需要什么来排，功能清单往后放。",
           paragraphs: [
             "我们对旧系统做了完整的设计走查，提炼出四大痛点，随后为 5 个核心业务部、14 类用户设计了完整的用户旅程与功能流程，并与利益相关者反复验证、迭代。最终方案围绕代表的一天展开：个人主页聚合 KPI 与常用功能，客户管理支持置顶与潜力分级，待办审批双向透明；再加上面向高流动团队的帮助中心。",
           ],
         },
         {
           label: "项目成果",
-          statement: "第一次，代表的核心工作在手机上就能完成。",
+          statement: "上线后，代表的核心工作在手机上就能做完。",
           paragraphs: [
             "阿斯利康由此第一次拥有了统一的移动业务平台。",
           ],
@@ -687,7 +826,7 @@ export const galleryConfig: GalleryConfig = {
       location: "上海",
       year: "2022",
       image: "images/cases/bk-ostore.jpg",
-      subtitle: "让系统顺着销售的工作方式运转。",
+      subtitle: "SAP 是为管控建的，销售每天都在跟它较劲。",
       meta: [
         { label: "角色", value: "产品与体验设计" },
         { label: "客户", value: "HIKVISION 海康威视" },
@@ -697,7 +836,7 @@ export const galleryConfig: GalleryConfig = {
       sections: [
         {
           label: "背景与挑战",
-          statement: "系统为管控而建，销售被迫适应系统，断点与返工每天都在发生。",
+          statement: "系统按管控的逻辑建，销售只能迁就它，每天都有断点和返工。",
           paragraphs: [
             "这套门店系统服务于波罗的海三国的本地团队，却沿用了以运营管控为主的 SAP 使用方式。系统的重心在运营审核、流程管控和后台数据维护，页面与节点也按内部职能来组织；销售到门店前、与客户沟通时和成交后，面对的却是一条连续的业务链。报价、下单、支付和发货彼此相连，但必要的信息和动作分散在不同环节，销售必须在系统规则、客户问题和现场节奏之间来回切换。",
             "一线员工觉得这套系统难用，并非只因操作步骤多。任何信息不完整、状态不同步或审批滞后，都会卡住后续动作，销售需要重复核对、补填和追问，客户又看不到下一步会发生什么。为了完成一笔订单，销售不得不先理解后台式的界面和流程语言，系统没有帮助他们推进交易，反而增加了每天的沟通与返工成本。",
@@ -705,14 +844,14 @@ export const galleryConfig: GalleryConfig = {
         },
         {
           label: "设计与用户",
-          statement: "把复杂的 SAP/WMS 留在后台，前端围绕销售任务来组织。",
+          statement: "SAP 和 WMS 留在后台，前台按销售手上的活来排：报价、下单、付款、发货。",
           paragraphs: [
             "设计的切入点，是将 SAP 与 WMS 的复杂规则和数据能力留在后台，转化为波罗的海三国销售人员看得懂、用得顺的销售前端。我们从差距分析入手，重新梳理前台销售场景、中台数据能力与后端系统的分工，再沿着报价、下单、支付与发货三条主线，绘制以销售工作节奏为中心的端到端旅程与信息架构。每个页面只保留当前任务需要的信息，让关键内容一屏读完。",
           ],
         },
         {
           label: "项目成果",
-          statement: "销售流程第一次围绕「帮销售成单」而非「替公司管人」运转。",
+          statement: "重新梳理后的流程，出发点是帮销售把单子做成。",
           paragraphs: [
             "断点与返工，不再每天发生。",
           ],
@@ -732,7 +871,7 @@ export const galleryConfig: GalleryConfig = {
       location: "上海",
       year: "2026",
       image: "images/cases/ai-short-drama.jpg",
-      subtitle: "把「AI 起草，人定稿」做成一条可运行的生产线。",
+      subtitle: "一句话进去，出来一部能播的短剧。每一步 AI 先起草，我点头才往下走。",
       meta: [
         { label: "角色", value: "独立设计 & 全栈开发" },
         { label: "客户", value: "个人项目" },
@@ -743,7 +882,7 @@ export const galleryConfig: GalleryConfig = {
       sections: [
         {
           label: "项目背景",
-          statement: "在企业项目里，我画了八年人机分工的边界——这一次，我想亲手把它做成能跑的产品。",
+          statement: "企业项目里，我一直在画人和 AI 的分工。这次想自己动手，做一个能跑起来的东西。",
           paragraphs: [
             "AI 短剧是我长期关注的内容形态：生成式模型让「一个人做一部剧」第一次变得可以想象，但市面上的工具大多停留在单次生成——输入提示词，得到一段视频，然后呢？真正的短剧生产是一个连续过程：故事、角色、分镜、镜头、时间线、导出，每一步都建立在上一步的结果之上。",
             "咨询项目的交付通常止步于方案与 PoC，边界画在文档和原型里。这个个人项目是我的自证：「AI 起草，人定稿」这套方法论，能不能由一个人端到端地做成真实产品——从一句话的故事想法，到一支可播放的 60 秒短剧。",
@@ -751,7 +890,7 @@ export const galleryConfig: GalleryConfig = {
         },
         {
           label: "核心命题",
-          statement: "真正的问题不是「AI 能不能生成画面」，而是「生成的内容如何进入一条可控的生产线」。",
+          statement: "让 AI 生成画面不难，难的是把生成的东西放进一条管得住的流水线。",
           paragraphs: [
             "AI 生成天然不确定：同一个提示词，每次结果都不同。而生产要求确定：版本不可变、修改可比较、失败可恢复、每次变更可审计。矛盾就在这里——把不确定的模型，直接接进需要确定性的生产过程，得到的不是生产力，是混乱。",
             "所以产品的骨架不是生成模型，而是围绕模型建立的生产秩序：Brief、方案、角色、分镜、时间线、导出，全部是不可变的版本实体；任务机制保证不重复执行、不丢失、可恢复；每一次批准、否决与回滚都留痕。模型可以随时更换，秩序不变。",
@@ -759,7 +898,7 @@ export const galleryConfig: GalleryConfig = {
         },
         {
           label: "工作流设计",
-          statement: "整条流水线被切成五道人工批准门：AI 负责起草每一道工序，人决定是否放行。",
+          statement: "流水线有五道关，每道 AI 先起草，我批了才往下走。",
           paragraphs: [
             "闭环从一句话开始：故事想法写入不可变的 Brief 版本，AI 生成三幕八镜的导演方案，人确认假设后批准（G1）；AI 生成角色候选，人锁定形象（G2）；分镜与动态 Storyboard 逐镜确认（G3）；多轨 Timeline 合成 Preview，整片 QC 后批准（G4）；权利确认与积分预留通过，才允许导出正式 MP4（G5）。",
             "规则只有一条：未批准的候选，不能进入正式 Timeline。修改同样受控——Revision 先做影响分析，再生成不可变的新版本；版本之间可比较、可批准、可回滚。流水线的速度由人控制，而不是由模型控制。",
@@ -775,7 +914,7 @@ export const galleryConfig: GalleryConfig = {
         },
         {
           label: "工程即体验",
-          statement: "在创意工具里，工程的正确性就是体验的可信度。",
+          statement: "失败要报出来，任务断了要能接着跑。这些工程上的事，直接决定你敢不敢信它。",
           paragraphs: [
             "一次视频生成可能要十分钟。用户敢不敢把这段时间交给系统，取决于系统的每个承诺是否被兑现：任务中心把「已用时」与「参考预估」分开展示——一个是每秒更新的真实计时，一个是明确标注的猜想；进度通过 SSE 持续推送，断线可续传；取消与失败时，实体状态和积分预留安全恢复。",
             "进程重启后任务自动恢复，同一份输入产出同一份结果的确定性 Mock 让全链路可测试。这些用户看不见的工程决定，最终都变成用户看得见的信任。",
@@ -783,7 +922,7 @@ export const galleryConfig: GalleryConfig = {
         },
         {
           label: "项目成果",
-          statement: "一个人，一套方法论，一条跑通的生产线。",
+          statement: "MVP 跑通了，从一句话到一部能播的短剧。现在是本地单用户，还在改。",
           paragraphs: [
             "交付物是一个可运行的本地工作台：不配任何外部密钥，确定性 Mock 也能走通完整闭环，输出真实可播放的 H.264/AAC MP4；配置火山方舟密钥后，即可切换 Seedream 图像与 Seedance 视频的真实模型。Workflow v2 在此之上扩展了 Story Bible、多角色视觉圣经、动态 Storyboard、六轨 Timeline 与多平台导出矩阵；界面提供标准、专注、影院三种视觉密度。",
             "它的边界同样被如实记录：本地单用户，音频类 Provider 仍是确定性 Mock，权利预检仅用于演示——说清没做什么，和说清做了什么一样重要。",
@@ -849,7 +988,7 @@ export const experienceConfig: ExperienceConfig = {
       role: "Senior Experience Designer",
       location: "上海",
       summary:
-        "面向财富 500 强客户开展企业 AI 与数字化转型项目，覆盖制造、金融和保险。近两年聚焦企业 AI 工作流体验设计，以及 AI 创意工作流的搭建与优化，从发现机会到验证 PoC，负责体验策略与产品设计。",
+        "给大企业做 AI 和数字化项目，客户大多是世界 500 强，行业有制造、金融和保险。最近两年主要做两件事：企业 AI 工作流的体验设计，和 AI 创意工作流的搭建。从找机会到做出能验证的 PoC，体验策略和产品设计归我。",
       logoPath: "images/logos/bcg.svg",
     },
     {
@@ -858,7 +997,7 @@ export const experienceConfig: ExperienceConfig = {
       role: "高级数字产品经理 II",
       location: "上海",
       summary:
-        "主导四个多市场企业数字产品的发现与交付，横跨地产、汽车、零售与医药行业。入职 18 个月晋升，并主持公司年会。",
+        "带了四个企业数字产品，从需求发现一直做到交付，行业有地产、汽车、零售和医药，每个都跨好几个市场。进去 18 个月升了一级，还主持过一次公司年会。",
       logoPath: "images/logos/capgemini.svg",
     },
     {
@@ -867,7 +1006,7 @@ export const experienceConfig: ExperienceConfig = {
       role: "UX 与服务设计策略师",
       location: "上海",
       summary:
-        "以用户研究、旅程地图与服务蓝图驱动 B2B 创新，主持跨职能共创工作坊，完成从概念到原型验证的闭环。",
+        "做用户研究、旅程地图和服务蓝图，帮客户做 B2B 的新业务。主持跨部门的共创工作坊，从概念做到原型验证。",
       logoPath: "images/logos/cbi.png",
     },
     {
@@ -876,7 +1015,7 @@ export const experienceConfig: ExperienceConfig = {
       role: "设计实习生",
       location: "美国",
       summary:
-        "大三暑假，在传奇设计工作室 frog 实习，参与产品与体验设计项目，第一次接受真正的职业化设计训练。",
+        "大三暑假在 frog 实习，参与产品和体验设计项目。第一次看到职业设计师是怎么干活的。",
       logoPath: "images/logos/frog.svg",
     },
   ],
@@ -938,15 +1077,15 @@ export interface AboutConfig {
 export const aboutConfig: AboutConfig = {
   backLabel: "返回",
   eyebrow: "经历 · EXPERIENCE",
-  heroTitle: "从秦淮河边，到黄浦江畔",
-  scrollHint: "向下滚动，沿这条路走一遍",
+  heroTitle: "南京，罗利，旧金山，上海",
+  scrollHint: "往下滚",
   cities: [
     {
       id: "nanjing",
       name: "南京",
       latin: "NANJING",
       year: 1994,
-      caption: "起点。故事开始的地方。",
+      caption: "在这儿出生，长到 17 岁。",
       coords: "32.06°N 118.80°E",
     },
     {
@@ -954,7 +1093,7 @@ export const aboutConfig: AboutConfig = {
       name: "罗利",
       latin: "RALEIGH",
       year: 2011,
-      caption: "第一次远行，落在美国东岸。",
+      caption: "17 岁来这儿读高中。",
       coords: "35.78°N 78.64°W",
     },
     {
@@ -962,7 +1101,7 @@ export const aboutConfig: AboutConfig = {
       name: "旧金山",
       latin: "SAN FRANCISCO",
       year: 2013,
-      caption: "CCA 的工业设计训练：系统思考，快速原型。",
+      caption: "在 CCA 读工业设计，辅修交互。",
       coords: "37.77°N 122.42°W",
     },
     {
@@ -970,7 +1109,7 @@ export const aboutConfig: AboutConfig = {
       name: "上海",
       latin: "SHANGHAI",
       year: 2018,
-      caption: "回来，把设计带进真实的商业世界。",
+      caption: "2018 年回国，在上海工作到现在。",
       coords: "31.23°N 121.47°E",
     },
   ],
@@ -979,9 +1118,9 @@ export const aboutConfig: AboutConfig = {
   bioLabel: "关于 · ABOUT",
   bioTitle: "华临风",
   bioParagraphs: [
-    "旅美多年的设计师，现就职于 BCG。八年里，设计的对象从实体产品变成了组织与人机协作的方式，但尺度从未改变——始终以人为尺度，把复杂的系统变成人能够理解、信任、并真正愿意使用的体验。",
-    "辗转于南京与美国东西两岸之间，我身上长出了两种看世界的方式：东方教我整体与分寸——体察关系、尊重留白；西方教我实证与坦率——追问逻辑、让每一个声音被听见。它们在我身上不是折中，而是互为校准。",
-    "这种双重性也落进了我的设计观：既敬畏系统的复杂，也坚持人的具体。我相信好的体验像好的待客之道，周到而克制；技术越强大，越应该让人从容，而不是让人渺小。如今专注企业 AI 体验与工作流设计，正是这个信念最具体的实践——让 AI 与人各就其位。",
+    "我 1994 年生在南京，17 岁去美国读高中，后来在旧金山的 CCA 读工业设计，辅修交互。大三暑假在 frog 实习，第一次见识到职业设计师是怎么干活的。",
+    "2018 年回到上海，先做服务设计，再做数字产品经理，2022 年进了 BCG。设计的对象从实体产品、App，慢慢变成一个组织里的人怎么和 AI 一起干活。",
+    "工作之外，我在自己的 Mac mini 上跑本地模型、搭 ComfyUI 工作流，也在做 Sympo。我还是喜欢把东西做出来，摆在桌上看。",
   ],
   eduLabel: "教育 · EDUCATION",
   eduItems: [
@@ -995,13 +1134,13 @@ export const aboutConfig: AboutConfig = {
   contactCtaHref: "mailto:hualinfeng2020@gmail.com",
   teaserLabel: "经历 · EXPERIENCE",
   teaserTitle: "经历",
-  teaserLine: "从南京到上海，途经罗利与旧金山。在职业履历之前，先有一段跨太平洋的旅程。",
-  teaserCta: "走进我的旅程",
+  teaserLine: "我在南京长大，17 岁去美国，读完书 2018 年回到上海。",
+  teaserCta: "看这条路线",
 }
 
 export const footerConfig: FooterConfig = {
   visionText:
-    "做设计八年，我最在意的反馈从来不是「好看」，而是用户轻声说一句：「原来如此。」如果你也在做需要被真正使用的产品，期待和你聊聊。",
+    "如果你在做 agent 产品，缺一个能把事情想清楚、也愿意自己动手的设计负责人，可以聊聊。",
   brandName: "HUA LINFENG",
   columns: [
     {
@@ -1062,52 +1201,137 @@ export const worksIndexConfig: WorksIndexConfig = {
 }
 
 export const copilotShowcaseConfig: CopilotShowcaseConfig = {
-  sectionLabel: "企业 AI · 智能制造 / 某头部 EMS 制造商",
-  title: "智造 Copilot，正在运转",
-  caption: "向下滚动，看一个宽泛的命题，如何落成一次可信的人机协作。",
+  sectionLabel: "BCG 客户项目 · 智能制造 / 某头部 EMS 制造商",
+  title: "智造 Copilot 演示",
+  caption: "往下滚，演示会一步步走：从一个很宽的问题，到车间里一条能被确认、也能被否掉的建议。",
   scenes: [
-    "客户的命题很宽泛：GenAI 能改善哪些生产场景？",
-    "四维框架筛出试点——调参，是经验最密集的一环。",
-    "调取工艺曲线、检索历史案例、比对工艺窗口。",
-    "建议附带依据——命中率、影响范围、风险提示。",
-    "一线可以追问，AI 必须给出可验证的回答。",
-    "采纳与否决都留痕回流——决定，永远在人手上。",
+    "客户最开始问得很宽：GenAI 能改善哪些生产场景？",
+    "按四个维度筛试点，选中调参，它最靠老师傅的经验。",
+    "调出工艺曲线，翻历史案例，对一下工艺窗口。",
+    "每条建议都带依据：命中率、影响范围、风险提示。",
+    "一线可以追问，AI 得给出能核对的回答。",
+    "采纳还是否掉都记下来，下次用得上。拍板的是人。",
   ],
   ctaLabel: "查看完整案例",
   skipLabel: "跳过演示",
 }
 
 export const agentMethodConfig: AgentMethodConfig = {
-  eyebrow: "方法 · HOW I DESIGN AGENTS",
-  title: "我如何设计 Agent",
-  intro: "我的工作不是训练模型，而是厘清 AI 和人的分工。下面六条原则，每一条都是真实项目里的一个设计决策。",
-  loopLabel: "一次可信的人机协作",
+  eyebrow: "工作方式 · HOW I WORK",
+  title: "我做 AI 产品的几条土规矩",
+  intro: "我不训练模型。我花时间最多的，是想清楚哪些事交给 AI、哪些必须留给人，再把这条线做进界面里。下面几条都是在真实项目里撞出来的。",
+  loopLabel: "AI 提议，人决定，结果再回到下一轮",
   loop: [
-    { key: "上下文", detail: "调取数据、文档与历史案例" },
-    { key: "建议", detail: "附带依据、把握与风险" },
-    { key: "判断", detail: "人来采纳、追问或否决" },
-    { key: "回流", detail: "每次决定留痕，系统变准" },
+    { key: "上下文", detail: "先让它知道现在到哪一步、什么已经定了" },
+    { key: "提议", detail: "它给选项，附上依据" },
+    { key: "决定", detail: "人来拍板，可以否掉" },
+    { key: "回流", detail: "采纳和否决都记下来，下一轮用得上" },
   ],
   sourceLabel: "出自",
   principles: [
-    { projectId: "manufacturing-copilot", decision: "能否决，才敢采纳" },
-    { projectId: "nora-hiring", decision: "否决即训练" },
-    { projectId: "ai-short-drama", decision: "草稿与事实分离" },
-    { projectId: "briefing-agent", decision: "返工的根源是沟通不清" },
-    { projectId: "manufacturing-copilot", decision: "进度是可预期的承诺" },
-    { projectId: "ai-short-drama", decision: "失败要诚实" },
+    {
+      title: "AI 交上来的，默认是草稿",
+      body: "剧创 AI 里的分镜、Sympo 里的卡片，AI 做出来的东西都先进草稿区，我点了保留才算数。已经保留的东西，它只能提修改建议。",
+      projectId: "sympo",
+    },
+    {
+      title: "得让人能说不",
+      body: "智造 Copilot 的每一条建议都要等人确认，否掉不花任何成本，还能看到它为什么这么建议。车间的人知道自己能否决，才敢真的用。",
+      projectId: "manufacturing-copilot",
+    },
+    {
+      title: "失败了就说失败",
+      body: "剧创 AI 调不到外部模型，就明着报错，不拿本地规则装成 AI 的输出。口型同步失败就保留原视频，写清楚为什么降级。假的成功比失败更伤人。",
+      projectId: "ai-short-drama",
+    },
+    {
+      title: "进度别骗人",
+      body: "生成一段视频可能要十分钟。剧创 AI 把「已经用了多久」和「大概还要多久」分开显示：一个是真实计时，一个明确标成估计。",
+      projectId: "ai-short-drama",
+    },
   ],
-  toolkitLabel: "AI 工作台 · HANDS-ON",
-  toolkitTitle: "亲手用过，才知道边界在哪里",
-  toolkitIntro: "按任务给模型分工，而不是押注一个模型。",
+  toolkitLabel: "手边的工具 · TOOLKIT",
+  toolkitTitle: "每天在用的",
+  toolkitIntro: "不同的活给不同的模型。",
   toolkit: [
-    { name: "Codex", detail: "审阅后端代码。" },
-    { name: "Claude", detail: "每天重度使用的主力工具，负责前端开发。设计时常加载 Impeccable 与 frontend-design 两个 skill，相当于给 agent 一套设计系统：不加约束，它会重复造轮子，字号、颜色一页一个样；有了规则，产出才前后一致，我只做取舍与定稿。" },
-    { name: "Gemini", detail: "写文案。" },
-    { name: "Harness · Skills", detail: "经常用 DeepSeek harness 编写插件。模型给出能力上限，harness 里的工具、skills 与权限，决定 agent 实际能做什么。" },
-    { name: "本地模型", detail: "自己部署并运行开源模型。选型偏好混合专家（MoE）：每个 token 只激活少数专家，推理快；配合量化，把部分专家放到内存里，中端显卡也跑得动。" },
-    { name: "ComfyUI", detail: "用节点工作流搭建生图与视频生成管线。" },
-    { name: "剧创 AI", detail: "独立设计并全栈开发：从一句话到可播放短剧的完整闭环。", projectId: "ai-short-drama" },
+    { name: "Claude", detail: "每天都在用，前端基本交给它。做设计时我会加载 Impeccable 和 frontend-design 两个 skill。不给约束的话，AI 很容易重复造轮子，字号大大小小，颜色也不统一，两个页面做出来长得不一样；有了这套规矩，它出的东西才前后一致。" },
+    { name: "Codex", detail: "主要拿来审后端代码。" },
+    { name: "Gemini", detail: "文案主要交给它。" },
+    { name: "DeepSeek harness", detail: "经常在上面写插件。模型决定能力上限，harness 里给了它什么工具、什么权限，决定它实际能干多少活。" },
+    { name: "本地模型", detail: "自己部署。选型喜欢混合专家（MoE）：每个 token 只激活少数专家，推理快；再做量化，把一部分专家放到内存里，中端显卡也跑得动。Sympo 本地跑的是 Mac mini 上的 Qwen3.5 9B。" },
+    { name: "ComfyUI", detail: "用节点搭生图、生视频的工作流。" },
+  ],
+}
+
+export const sympoConfig: SympoConfig = {
+  projectId: "sympo",
+  eyebrow: "No. 01 · 自己的产品 · 2026",
+  title: "Sympo",
+  tagline: "一块让 AI 帮你把事情想清楚的板子。拍板的只能是你。",
+  lede: [
+    "起因很简单：我用 AI 想事情，聊着聊着就乱了。聊天框只会往下滚，前几天刚否掉的方案，它今天又推荐一遍。",
+    "所以我做了一块板子。证据、判断、方向都摊在上面。四个 AI 角色分别帮我找资料、拆方向、做原型、挑刺，但拍板只能是我。否掉的方向不删，理由留着；后来有新证据进来，它会提醒我要不要回头再看。",
+  ],
+  facts: [
+    { label: "我的角色", value: "从想法到 demo，自己推：调研、交互、视觉、前端" },
+    { label: "代码", value: "大部分是我带着 Claude 写的" },
+    { label: "模型", value: "本地 Qwen3.5 9B + 云端 API，按活分配" },
+    { label: "状态", value: "内测前，浏览器里可以试玩" },
+  ],
+  demoHref: "https://sympo-demo.pages.dev/",
+  demoLabel: "试玩 demo",
+  demoNote: "demo 回放的是一次真实录下来的运行：本地 Qwen3.5 9B，2026 年 11 月 29 日。",
+  sourceHref: "https://github.com/hlf2010-art/Vellum",
+  sourceLabel: "GitHub",
+  caseLabel: "读完整案例",
+  boardImage: "images/cases/sympo-board.jpg",
+  boardAlt: "Sympo 的板子：证据、判断和几个方向按阶段排开",
+  boardCaption: "Sympo 的板子。按阶段分成收集、探索、原型、快照四个区。",
+  crewLabel: "四个 AI 角色",
+  crewTitle: "它们可以反对我，但拍板只能是我。",
+  crew: [
+    { name: "Scout", job: "核查证据", line: "“这两条差评，其实是同一个人发的。”" },
+    { name: "Strategist", job: "拆出几个方向", line: "“如果 B 成立，10 个粗剪能留下 9 个。”" },
+    { name: "Wright", job: "做原型验证", line: "“B 方案的原型好了，要保留吗？”" },
+    { name: "Critic", job: "对照来源挑刺", line: "“没有任何证据说明，剪辑师想要一键成片。”" },
+  ],
+  crewFoot: "引号里是官网上的示例台词，场景是一个 AI 剪辑 agent 的决定。",
+  rulesLabel: "我给 AI 定的规矩",
+  rulesTitle: "写成了一份合同。违反它的功能，再聪明也算 bug。",
+  rules: [
+    "AI 做出来的东西，默认都是草稿，我点了保留才算数。",
+    "我保留的东西，它只能提修改建议，不能直接改，更不能删。",
+    "失败的方向不删。结果和原因写在卡片上，以后还能回去。",
+    "它的看法只能标成「提议」。真实世界的证据得我自己去拿。",
+    "每个问题都留一行给我自己写，选项只是建议。",
+  ],
+  logLabel: "决策记录",
+  logTitle: "几个我想得最久的决定",
+  log: [
+    {
+      date: "2026.11.18",
+      title: "先不做 24 小时在线的 agent",
+      body: "我读到一份讲 always-on agent 的指南，很完整。但 Sympo 是本地优先、人在场的工具，后台自己跑费钱、有隐私问题，还容易吓人一跳。只拿走它的分工思路，真有任务必须在 app 关着时跑，再说。",
+    },
+    {
+      date: "路由",
+      title: "轻活留本地，重活上云",
+      body: "9B 的本地模型聊天、打标签够用，拆方向、做综合差得远。Auto 模式下重活先走云端，云端每天有额度，最后四分之一留给重活。云端挂了就明说，不拿规则冒充模型。",
+    },
+    {
+      date: "Critic",
+      title: "先自己下结论，再看别人的",
+      body: "我不想要一个什么都说「有道理」的 Critic。它先读板子、写下自己的结论，再看 Strategist 的判断；一致就不说话，反对必须指到具体卡片、给出我能做的检查。它有单独的评测，一半板子是故意读错的。",
+    },
+  ],
+  systemLabel: "设计系统",
+  systemTitle: "49 个组件，一份 tokens.json",
+  systemBody: "颜色、字号、间距都从一份 tokens.json 来，正文颜色全部过 WCAG AA。脚本会检查 app 和设计系统有没有对不上。官网也是用 app 自己的卡片和连线搭的，不用截图。",
+  systemStats: [
+    { value: "49", label: "个组件" },
+    { value: "4", label: "个 AI 角色" },
+    { value: "AA", label: "正文对比度" },
+    { value: "2", label: "种语言（中英）" },
   ],
 }
 
@@ -1127,7 +1351,7 @@ export const chatConfig: ChatConfig = {
   suggestions: [
     { label: "他最擅长什么样的项目？", prompt: "他最擅长什么样的项目？" },
     { label: "「智造 Copilot」是怎么落地的？", prompt: "详细讲讲「智造 Copilot」这个项目是怎么落地的？" },
-    { label: "他的设计理念是什么？", prompt: "临风的设计理念是什么？它如何体现在项目里？" },
+    { label: "Sympo 是怎么做出来的？", prompt: "讲讲 Sympo：他为什么做、怎么设计 AI 角色的分工？" },
   ],
   leadTitle: "想直接联系他本人？",
   leadBody: "招聘、合作或聊聊设计，可以直接使用以下公开联系方式。",
@@ -1154,4 +1378,25 @@ export const chatConfig: ChatConfig = {
 
 export function getProjectById(id: string): ProjectData | undefined {
   return galleryConfig.projects.find((p) => p.id === id)
+}
+
+export const paletteConfig: PaletteConfig = {
+  placeholder: "找作品、跳到某一段，或者直接联系我…",
+  ariaLabel: "命令面板",
+  empty: "没找到。换个词试试，或者直接问我的 AI 分身。",
+  groups: { work: "作品", go: "跳到", contact: "联系", settings: "设置" },
+  sections: [
+    { id: "sympo", label: "Sympo", hint: "自己的产品" },
+    { id: "gallery", label: "其他作品", hint: "BCG 和之前" },
+    { id: "method", label: "工作方式", hint: "土规矩和工具" },
+    { id: "experience", label: "履历", hint: "2016 至今" },
+    { id: "about", label: "关于我", hint: "从南京到上海" },
+    { id: "footer", label: "联系方式", hint: "邮件、微信、电话" },
+  ],
+  copyEmail: "复制邮箱",
+  copied: "已复制",
+  resume: "下载简历（PDF）",
+  chat: "问我的 AI 分身",
+  switchLang: "Switch to English",
+  footHint: "↑↓ 选择 · ↵ 打开 · esc 关闭",
 }

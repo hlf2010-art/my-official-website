@@ -8,8 +8,9 @@ import WorksIndex from './components/WorksIndex';
 import ChatWidget from './components/ChatWidget';
 import Cursor from './components/Cursor';
 import Loader from './components/Loader';
-import HeroField from './sections/HeroField';
-import PhilosophyCarousel from './sections/PhilosophyCarousel';
+import Foyer from './sections/Foyer';
+import SympoFlagship from './sections/SympoFlagship';
+import CommandPalette from './components/CommandPalette';
 import PathConvergence from './sections/PathConvergence';
 import ImmersiveGallery from './sections/ImmersiveGallery';
 import Experience from './sections/Experience';
@@ -23,7 +24,6 @@ import type { PortfolioRoute } from './lib/routes';
 
 /* Code-split: three.js (WebGL fluid) and the two secondary views leave the
  * entry chunk — the home page paints before they finish streaming. */
-const FluidBackground = lazy(() => import('./components/FluidBackground'));
 const ProjectDetail = lazy(() => import('./pages/ProjectDetail'));
 const AboutPage = lazy(() => import('./pages/about/AboutPage'));
 const TokensPage = lazy(() => import('./pages/TokensPage'));
@@ -46,7 +46,7 @@ function StaticBackdrop() {
         background:
           'radial-gradient(120% 90% at 85% 0%, rgba(200,199,187,0.07), transparent 55%),' +
           'radial-gradient(100% 80% at 8% 100%, rgba(200,199,187,0.05), transparent 60%),' +
-          '#1C1C1C',
+          '#141413',
       }}
     />
   );
@@ -56,7 +56,6 @@ function App() {
   const { getProjectById } = useConfigs();
   const { lang } = useLang();
   const reducedMotion = usePrefersReducedMotion();
-  const [fluidActive, setFluidActive] = useState(true);
   const [revealed, setRevealed] = useState(false);
   const [route, setRoute] = useState<PortfolioRoute>(() => routeFromLocation());
   const lenisRef = useRef<Lenis | null>(null);
@@ -293,35 +292,6 @@ function App() {
     };
   }, [reducedMotion]);
 
-  useEffect(() => {
-    if (selectedProject || aboutOpen) return;
-    const heroEl = document.getElementById('hero-section');
-    const philEl = document.getElementById('philosophy');
-    const galleryEl = document.getElementById('gallery');
-    const demosEl = document.getElementById('live-demos');
-    if (!heroEl || !philEl || !galleryEl) return;
-
-    const visibility = { hero: true, phil: false, gallery: false, demos: false };
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.target === heroEl) visibility.hero = entry.isIntersecting;
-          if (entry.target === philEl) visibility.phil = entry.isIntersecting;
-          if (entry.target === galleryEl) visibility.gallery = entry.isIntersecting;
-          if (entry.target === demosEl) visibility.demos = entry.isIntersecting;
-        });
-        /* fluid WebGL pauses while the live demos play — frees the main thread */
-        setFluidActive(visibility.hero || visibility.phil || (visibility.gallery && !visibility.demos));
-      },
-      { threshold: 0.05 }
-    );
-
-    observer.observe(heroEl);
-    observer.observe(philEl);
-    observer.observe(galleryEl);
-    if (demosEl) observer.observe(demosEl);
-    return () => observer.disconnect();
-  }, [selectedProject, aboutOpen]);
 
   /* Hidden /tokens route — design-token spec sheet. Bypasses loader, fluid
    * and home sections entirely; behaves like the other reading-first pages. */
@@ -367,6 +337,7 @@ function App() {
         </main>
         <WorksIndex currentId={selectedProjectId} />
         <ChatWidget />
+        <CommandPalette />
         <Cursor />
       </div>
     );
@@ -384,6 +355,7 @@ function App() {
         </main>
         <WorksIndex currentId={selectedProjectId} />
         <ChatWidget />
+        <CommandPalette />
         <Cursor />
       </div>
     );
@@ -393,34 +365,17 @@ function App() {
     <div style={{ position: 'relative' }}>
       <RouteMeta route={route} />
       <Loader onReveal={() => setRevealed(true)} />
-      {revealed && (
-        <Suspense fallback={null}>
-          <FluidBackground isActive={fluidActive} />
-        </Suspense>
-      )}
-      {/* Readability scrim — the "mask" over the current. Sits above the WebGL
-       * canvas (both zIndex 0, painted later) and below every content layer,
-       * so type stays legible where silk lanes bunch bright. Deepest at
-       * the top (nav zone) and along the left column (hero type); the center
-       * keeps just enough dim to hold white text without flattening the
-       * water. Tune the alpha stops here, not in the shader. */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: 'fixed',
-          inset: 0,
-          zIndex: 0,
-          pointerEvents: 'none',
-          background:
-            'linear-gradient(180deg, rgba(12,10,8,0.32) 0%, rgba(12,10,8,0.10) 16%, rgba(12,10,8,0.12) 42%, rgba(12,10,8,0.18) 78%, rgba(12,10,8,0.36) 100%),' +
-            'linear-gradient(100deg, rgba(12,10,8,0.22) 0%, rgba(12,10,8,0.10) 34%, transparent 60%)',
-        }}
-      />
+      <div className="room-light" aria-hidden="true" />
       <Navigation />
 
       <main id="main-content">
         <div id="hero-section" style={{ position: 'relative', zIndex: 1 }}>
-          <HeroField revealed={revealed} />
+          <Foyer revealed={revealed} />
+        </div>
+
+        {/* The flagship gets its own room. */}
+        <div id="sympo" style={{ position: 'relative', zIndex: 2 }}>
+          <SympoFlagship />
         </div>
 
         {/* Work first: the evidence leads, the story follows. */}
@@ -436,10 +391,6 @@ function App() {
           <PathConvergence />
         </div>
 
-        <div id="philosophy" style={{ position: 'relative', zIndex: 2 }}>
-          <PhilosophyCarousel />
-        </div>
-
         <div style={{ position: 'relative', zIndex: 50 }}>
           <div id="experience">
             <Experience />
@@ -451,6 +402,7 @@ function App() {
       </main>
       <WorksIndex currentId={selectedProjectId} />
       <ChatWidget />
+      <CommandPalette />
       <Cursor />
     </div>
   );

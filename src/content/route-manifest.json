@@ -5,29 +5,45 @@
       "path": "/zh",
       "locale": "zh",
       "kind": "home",
-      "title": "华临风 HUA LINFENG — Senior Experience Designer @ BCG",
-      "description": "华临风，BCG 高级体验设计师的个人作品集。八年企业 AI 与商业转型体验设计，CCA 工业设计学士（辅修交互设计），现居上海。"
+      "title": "华临风 HUA LINFENG — 产品设计师 · AI 产品",
+      "description": "华临风的作品集。工业设计出身，现在在 BCG 做企业 AI 项目，也自己从零做了一个叫 Sympo 的 AI 思考工具。现居上海。"
     },
     {
       "path": "/en",
       "locale": "en",
       "kind": "home",
-      "title": "Linfeng Hua — Senior Experience Designer @ BCG",
-      "description": "Portfolio of Linfeng Hua, Senior Experience Designer at BCG. Eight years designing enterprise AI and business transformation experiences."
+      "title": "Linfeng Hua — Product Designer · AI products",
+      "description": "Linfeng Hua's portfolio. Trained in industrial design, now on enterprise AI projects at BCG, and the person behind Sympo, an AI thinking tool built from scratch. Based in Shanghai."
     },
     {
       "path": "/zh/about",
       "locale": "zh",
       "kind": "about",
-      "title": "关于华临风｜体验设计师 @ BCG",
-      "description": "华临风的经历、教育与设计方法：从工业设计到企业 AI 与商业转型体验设计。"
+      "title": "关于华临风｜产品设计师",
+      "description": "华临风的经历：CCA 工业设计，回上海做服务设计和数字产品，2022 年进 BCG 做企业 AI 项目，业余在做 Sympo。"
     },
     {
       "path": "/en/about",
       "locale": "en",
       "kind": "about",
-      "title": "About Linfeng Hua｜Experience Designer @ BCG",
-      "description": "Linfeng Hua's journey from industrial design to enterprise AI and business-transformation experience design."
+      "title": "About Linfeng Hua｜Product Designer",
+      "description": "Linfeng Hua's path: industrial design at CCA, service design and digital product in Shanghai, enterprise AI projects at BCG since 2022, and Sympo on the side."
+    },
+    {
+      "path": "/zh/work/sympo",
+      "locale": "zh",
+      "kind": "work",
+      "projectId": "sympo",
+      "title": "Sympo｜华临风作品集",
+      "description": "Sympo 是我自己从零做的 AI 思考工具：四个 AI 角色帮你把事情想清楚，拍板只能是你。有可以在浏览器里试玩的 demo。"
+    },
+    {
+      "path": "/en/work/sympo",
+      "locale": "en",
+      "kind": "work",
+      "projectId": "sympo",
+      "title": "Sympo｜Linfeng Hua Portfolio",
+      "description": "Sympo is an AI thinking tool I built from scratch: four AI roles help you think something through, and only you get to decide. There's a demo you can play in the browser."
     },
     {
       "path": "/zh/work/manufacturing-copilot",

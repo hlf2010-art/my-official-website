@@ -6,14 +6,15 @@ import { useIsMobile } from '../hooks/useIsMobile';
 import { useDialogFocus } from '../hooks/useDialogFocus';
 import { lenisStore } from '../lib/lenis';
 import Magnetic from './Magnetic';
+import { openPalette, paletteKeyLabel } from '../lib/palette';
 
 function BrandLogo({ size }: { size: number }) {
   return (
     /* 个人 Logo「LF 风蚀字母」：L 的主干与脚落地，F 的两条横臂被风吹离 —— 风不在图里，风在断裂处 */
     <svg width={size} height={size} viewBox="0 0 48 48" fill="none">
-      <path d="M16 12 V 31.5 C 16 34.5, 17.5 35.5, 20 35.5" stroke="#F2EDE4" strokeWidth="3" strokeLinecap="round" />
-      <path className="logo-wind logo-wind-1" d="M25.5 18 C 30.5 18, 35.5 17.3, 41 16" stroke="#F2EDE4" strokeWidth="3" strokeLinecap="round" />
-      <path className="logo-wind logo-wind-2" d="M25.5 28.5 C 30.5 28.5, 35.5 27.8, 41 26.5" stroke="#F2EDE4" strokeWidth="3" strokeLinecap="round" />
+      <path d="M16 12 V 31.5 C 16 34.5, 17.5 35.5, 20 35.5" stroke="#EDEAE3" strokeWidth="3" strokeLinecap="round" />
+      <path className="logo-wind logo-wind-1" d="M25.5 18 C 30.5 18, 35.5 17.3, 41 16" stroke="#EDEAE3" strokeWidth="3" strokeLinecap="round" />
+      <path className="logo-wind logo-wind-2" d="M25.5 28.5 C 30.5 28.5, 35.5 27.8, 41 26.5" stroke="#EDEAE3" strokeWidth="3" strokeLinecap="round" />
     </svg>
   );
 }
@@ -44,7 +45,7 @@ export function LangToggle({ compact }: { compact?: boolean }) {
             background: lang === l ? 'rgba(255,255,255,0.9)' : 'transparent',
             border: 'none',
             borderRadius: '14px',
-            color: lang === l ? '#1C1C1C' : '#FFFFFF',
+            color: lang === l ? '#141413' : '#FFFFFF',
             opacity: lang === l ? 1 : 0.55,
             fontSize: compact ? '11px' : '11px',
             letterSpacing: '0.08em',
@@ -149,14 +150,14 @@ export default function Navigation() {
           alignItems: 'center',
           justifyContent: 'space-between',
           transition: 'background-color 0.5s ease',
-          backgroundColor: scrolled || menuOpen ? 'rgba(28, 28, 28, 0.7)' : 'transparent',
+          backgroundColor: scrolled || menuOpen ? 'rgba(20, 20, 19, 0.7)' : 'transparent',
           backdropFilter: scrolled || menuOpen ? 'blur(8px)' : 'none',
           WebkitBackdropFilter: scrolled || menuOpen ? 'blur(8px)' : 'none',
         }}
       >
         <Magnetic strength={7} radius={70}>
           <button
-            aria-label={lang === 'en' ? 'Back to top' : `${navigationConfig.brandMark} · 回到顶部`}
+            aria-label={lang === 'en' ? `${navigationConfig.brandMark} · Back to top` : `${navigationConfig.brandMark} · 回到顶部`}
             className="nav-logo"
             onClick={handleLogoClick}
             style={{
@@ -168,13 +169,14 @@ export default function Navigation() {
               alignItems: 'center',
             }}
           >
-            <BrandLogo size={isMobile ? 30 : 34} />
+            <BrandLogo size={isMobile ? 28 : 30} />
+            <span className="nav-brand-name font-sans-body" style={{ marginLeft: 6 }}>{navigationConfig.brandMark}</span>
           </button>
         </Magnetic>
 
         {/* Desktop: inline links + language toggle */}
         {!isMobile && (
-          <div style={{ display: 'flex', gap: '20px', alignItems: 'center' }}>
+          <div style={{ display: 'flex', gap: '14px', alignItems: 'center' }}>
             {navigationConfig.links.map((item) => (
               <button
                 key={item.targetId}
@@ -183,10 +185,10 @@ export default function Navigation() {
                 style={{
                   background: 'none',
                   border: 'none',
-                  color: '#FFFFFF',
+                  color: '#EDEAE3',
                   opacity: 0.72,
-                  fontSize: '14px',
-                  letterSpacing: '0.08em',
+                  fontSize: '13.5px',
+                  letterSpacing: '0',
                   cursor: 'pointer',
                   transition: 'opacity 0.4s ease',
                   /* 44px-tall hit area; the visible type stays the same size */
@@ -202,9 +204,11 @@ export default function Navigation() {
                 {item.label}
               </button>
             ))}
-            <div style={{ marginLeft: '12px' }}>
-              <LangToggle />
-            </div>
+            <button type="button" className="nav-palette font-sans-body" onClick={openPalette} title={lang === 'en' ? 'Open the command palette' : '打开命令面板'}>
+              {lang === 'en' ? 'Search' : '搜索'}
+              <kbd className="kbd font-mono-label">{paletteKeyLabel()}</kbd>
+            </button>
+            <LangToggle />
           </div>
         )}
 
@@ -223,7 +227,7 @@ export default function Navigation() {
                 border: 'none',
                 padding: '11px',
                 cursor: 'pointer',
-                color: '#F2EDE4',
+                color: '#EDEAE3',
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -246,7 +250,7 @@ export default function Navigation() {
             position: 'fixed',
             inset: 0,
             zIndex: 90,
-            background: 'rgba(28,28,28,0.92)',
+            background: 'rgba(20,20,19,0.92)',
             backdropFilter: 'blur(24px)',
             WebkitBackdropFilter: 'blur(24px)',
             display: 'flex',
@@ -271,7 +275,7 @@ export default function Navigation() {
                       ? 'none'
                       : '1px solid rgba(255,255,255,0.08)',
                   textAlign: 'left',
-                  color: '#F2EDE4',
+                  color: '#EDEAE3',
                   fontSize: 'clamp(30px, 8vw, 42px)',
                   fontWeight: 300,
                   letterSpacing: '0.06em',

@@ -97,7 +97,7 @@ function AgentLoop({ steps, label }: { steps: { key: string; detail: string }[];
               cy={C + R * Math.sin(a)}
               r={human ? 6 : 4.5}
               fill={lit ? (human ? 'var(--signal)' : 'var(--paper)') : 'var(--ink)'}
-              stroke={human ? 'var(--signal)' : 'rgba(242,237,228,0.6)'}
+              stroke={human ? 'var(--signal)' : 'rgba(237, 234, 227,0.6)'}
               strokeWidth="1"
               style={{ transition: 'fill 0.4s var(--ease-expo)' }}
             />
@@ -125,13 +125,10 @@ export default function AgentMethod() {
   const reduced = usePrefersReducedMotion();
   const listRef = useRef<HTMLOListElement>(null);
 
-  const principles = cfg.principles
-    .map(({ projectId, decision }) => {
-      const project = galleryConfig.projects.find((p) => p.id === projectId);
-      const d = project?.decisions?.find((x) => x.title === decision);
-      return project && d ? { projectId, projectTitle: project.title, title: d.title, rationale: d.rationale } : null;
-    })
-    .filter((p): p is NonNullable<typeof p> => Boolean(p));
+  const principles = cfg.principles.map((p) => ({
+    ...p,
+    projectTitle: galleryConfig.projects.find((x) => x.id === p.projectId)?.title ?? '',
+  }));
 
   /* Rows rise as they arrive — once, no scrubbing. */
   useEffect(() => {
@@ -176,7 +173,7 @@ export default function AgentMethod() {
               <span className="font-mono-label principle-no">{String(i + 1).padStart(2, '0')}</span>
               <div>
                 <h3 className="font-serif-display principle-title">{p.title}</h3>
-                <p className="font-sans-body principle-body">{p.rationale}</p>
+                <p className="font-sans-body principle-body">{p.body}</p>
                 <button type="button" className="font-mono-label principle-source" onClick={() => openProject(p.projectId)}>
                   {cfg.sourceLabel} · {p.projectTitle}
                   <ArrowUpRight size={12} strokeWidth={1.5} aria-hidden="true" />

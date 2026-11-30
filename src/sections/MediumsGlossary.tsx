@@ -132,7 +132,7 @@ function GooeyTextRow({ item, filterId, isMobile, children, onHover, onLeaveHove
       onMouseLeave={onLeave}
       style={{
         cursor: 'pointer',
-        borderBottom: '1px solid rgba(242,237,228,0.08)',
+        borderBottom: '1px solid rgba(237, 234, 227,0.08)',
         padding: '28px 0',
         transition: 'border-color 0.4s',
         display: 'flex',
@@ -168,8 +168,8 @@ function GooeyTextRow({ item, filterId, isMobile, children, onHover, onLeaveHove
             ref={text1Ref}
             x="0"
             y="35"
-            fill="#F2EDE4"
-            fontFamily="'Cormorant Garamond', 'Noto Serif SC', Georgia, serif"
+            fill="#EDEAE3"
+            fontFamily="'Geist', 'Noto Sans SC', 'PingFang SC', sans-serif"
             fontSize="32"
             fontWeight="300"
             letterSpacing="0.08em"
@@ -181,7 +181,7 @@ function GooeyTextRow({ item, filterId, isMobile, children, onHover, onLeaveHove
             x="0"
             y="35"
             fill="#C8C7BB"
-            fontFamily="'Instrument Sans', 'Noto Sans SC', sans-serif"
+            fontFamily="'Geist', 'Noto Sans SC', 'PingFang SC', sans-serif"
             fontSize="28"
             fontWeight="700"
             letterSpacing="0.12em"
@@ -219,7 +219,7 @@ export default function MediumsGlossary({ embedded = false }: { embedded?: boole
           ? {}
           : {
               minHeight: '80vh',
-              background: '#1C1C1C',
+              background: '#141413',
               zIndex: 4,
               padding: isMobile ? '14vh 8vw' : '16vh 8vw',
             }),
@@ -230,7 +230,7 @@ export default function MediumsGlossary({ embedded = false }: { embedded?: boole
         style={{
           fontSize: 'var(--fs-eyebrow)',
           letterSpacing: '0.2em',
-          color: 'rgba(242,237,228,0.6)',
+          color: 'rgba(237, 234, 227,0.6)',
           textTransform: 'uppercase',
           marginBottom: embedded ? '28px' : '48px',
         }}
@@ -255,7 +255,7 @@ export default function MediumsGlossary({ embedded = false }: { embedded?: boole
                 flex: 1,
                 fontSize: isMobile ? '14px' : '14.5px',
                 lineHeight: 1.9,
-                color: hoveredIndex === idx ? 'rgba(242,237,228,0.9)' : 'rgba(242,237,228,0.55)',
+                color: hoveredIndex === idx ? 'rgba(237, 234, 227,0.9)' : 'rgba(237, 234, 227,0.55)',
                 fontWeight: 300,
                 margin: isMobile ? '4px 0 0' : 0,
                 maxWidth: isMobile ? '560px' : 'none',

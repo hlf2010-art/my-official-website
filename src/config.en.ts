@@ -14,22 +14,25 @@ import type {
   WorksIndexConfig,
   CopilotShowcaseConfig,
   InterludeConfig,
+  SympoConfig,
+  PaletteConfig,
   ChatConfig,
   ProjectData,
 } from './config'
 
 export const siteConfig: SiteConfig = {
   language: "en",
-  siteTitle: "Linfeng Hua — Senior Experience Designer @ BCG",
+  siteTitle: "Linfeng Hua — Product Designer · AI products",
   siteDescription:
-    "Portfolio of Linfeng Hua, Senior Experience Designer at BCG. Eight years designing enterprise AI and business transformation experiences. BFA Industrial Design, CCA. Based in Shanghai.",
+    "Linfeng Hua's portfolio. Trained in industrial design, now on enterprise AI projects at BCG, and the person behind Sympo, an AI thinking tool built from scratch. Based in Shanghai.",
 }
 
 export const navigationConfig: NavigationConfig = {
-  brandMark: "华",
+  brandMark: "Linfeng Hua",
   links: [
-    { label: "Works", targetId: "gallery" },
-    { label: "Method", targetId: "method" },
+    { label: "Sympo", targetId: "sympo" },
+    { label: "Work", targetId: "gallery" },
+    { label: "How I work", targetId: "method" },
     { label: "Experience", targetId: "experience" },
     { label: "About", targetId: "about" },
     { label: "Contact", targetId: "footer" },
@@ -38,18 +41,27 @@ export const navigationConfig: NavigationConfig = {
 
 export const heroConfig: HeroConfig = {
   wordmarkText: "LINFENG HUA",
-  eyebrow: "Senior Experience Designer @ BCG · AI Product Design",
-  titleLine1: "AI proposes,",
-  titleLine2: "people decide.",
-  titleLine3: "",
-  descriptionLine1: "Eight years of enterprise experience design. Lately, agent products: turning broad GenAI briefs into concrete tasks and a clear division of labour between people and models, then into interfaces the front line actually trusts.",
-  descriptionLine2: "",
-  credsLabel: "AI CERTIFICATIONS",
-  creds: ["NVIDIA GenAI LLMs", "Azure AI Fundamentals"],
-  ctaText: "View Works",
-  ctaTargetId: "gallery",
-  ledgerLabel: "Recent AI products · Role",
-  ledgerProjectIds: ["manufacturing-copilot", "briefing-agent", "nora-hiring", "ai-short-drama"],
+  eyebrow: "Linfeng Hua · Product designer · Shanghai",
+  titleLine1: "Every project here,",
+  titleLine2: "ask me anything about it.",
+  paragraphs: [
+    "I trained as an industrial designer, five years at CCA learning how to make things. These days I work on enterprise AI projects at BCG.",
+    "Almost everything I've done lately is an AI product. Two were BCG client projects: Manufacturing Copilot, for factory scheduling and process tuning, and HireNow, a cross-border hiring platform. DeckBuddy turns a vague request into a deck a consultant can defend. And one of them is mine. It's called Sympo. I took it from idea to a playable demo on my own, and wrote most of the code with Claude.",
+    "They're all below. Wherever there's something to play with, I've put up a demo.",
+  ],
+  ctaText: "Start with Sympo",
+  ctaTargetId: "sympo",
+  paletteHint: "Find anything",
+  chatLinkLabel: "or ask my AI twin",
+  exhibit: {
+    no: "No. 01",
+    title: "Sympo",
+    kind: "My own product",
+    year: "2026",
+    caption: "A board where AI helps you think something through. Only you get to decide.",
+    image: "images/cases/sympo-board-en.jpg",
+    imageAlt: "The Sympo board: gathered evidence on the left, the directions the AI forked on the right",
+  },
 }
 
 export const philosophyConfig: PhilosophyConfig = {
@@ -62,26 +74,26 @@ export const philosophyConfig: PhilosophyConfig = {
 
 export const pathConfig: PathConfig = {
   eyebrow: "THE PATH",
-  title: "Not a pivot — a decade of convergence",
+  title: "How I got here",
   intro:
-    "I never switched into AI design at one dramatic moment. In hindsight it was a gradually converging path — the titles kept changing, but the problem stayed the same: turning complex technology, business goals, and real human needs into product experiences that can be understood, validated, and shipped.",
+    "I didn't wake up one day and switch to AI. Industrial design taught me one thing: build a prototype and try it where it will be used. Service design, product management, then enterprise work at BCG; what I worked on kept changing, that habit didn't.",
   stages: [
-    { discipline: "Industrial Design", org: "California College of the Arts", gained: "Systems thinking, rapid prototyping, validating in real contexts" },
-    { discipline: "UX & Service Design", org: "CBi ChinaBridge", gained: "From single products to user journeys and service systems" },
-    { discipline: "Digital Product Design & Management", org: "Capgemini", gained: "Aligning business, product, technology, and organization" },
-    { discipline: "Enterprise AI Experience & Workflow Design", org: "BCG", gained: "Defining how models enter real workflows — what AI owns, what people own" },
+    { discipline: "Industrial Design", org: "California College of the Arts", gained: "Build a prototype, test it in the real setting" },
+    { discipline: "UX & Service Design", org: "CBi ChinaBridge", gained: "Seeing the whole service, and the people behind it" },
+    { discipline: "Digital Product Design & Management", org: "Capgemini", gained: "Going back and forth between business, tech and the org" },
+    { discipline: "Enterprise AI Experience & Workflow Design", org: "BCG", gained: "Working out what goes to the AI and what stays with people" },
   ],
   nowLabel: "NOW",
   statements: [
-    "The real turn happened at BCG. The hardest questions in enterprise transformation were never whether the technology worked — but whether frontline teams would use it, whether leadership believed it created value, whether IT and data could support it, and where AI should replace, assist, or hand decisions back to people.",
-    "So my work isn't training models — it's defining the boundary between model and human: how people read model output, when human judgment steps in, and how the system earns trust, feedback, and continuous improvement. Facing uncertain model capability, the answer isn't designing a 'perfect AI' in one shot — it's prototyping fast, watching how people and models collaborate, and adjusting the boundary between them. Industrial design taught me that method, and it still works.",
+    "BCG is where I ran into the hard part of enterprise work: whether the front line will use it, whether leadership believes it pays off, whether IT and data can hold it up, and which jobs can go to AI and which have to stay with people.",
+    "What I do is work out the split between AI and people: how someone reads what the model gives them, when a person has to sign off, how you take it back when it's wrong. Model capability changes every month, so I prototype first, watch how people and the model actually work together, and move the line from there.",
   ],
 }
 
 export const galleryConfig: GalleryConfig = {
-  sectionLabel: "SELECTED WORK",
-  title: "Four AI products, one thread",
-  lede: "AI drafts, people sign off. The first one runs live below: scroll, and the demo plays along.",
+  sectionLabel: "WORK",
+  title: "At BCG and before",
+  lede: "First up is Manufacturing Copilot, a BCG client project, and you can watch it run: scroll, and the demo follows. Client names are left out.",
   exhibitIds: ["briefing-agent", "nora-hiring", "ai-short-drama"],
   exhibitDemoLabel: "Try the demo",
   exhibitReadLabel: "Read the case",
@@ -90,15 +102,104 @@ export const galleryConfig: GalleryConfig = {
   archiveTitle: "More projects",
   projects: [
     {
+      id: "sympo",
+      title: "Sympo",
+      location: "Shanghai",
+      year: "2026",
+      image: "images/cases/sympo-board-en.jpg",
+      subtitle: "A board where AI helps you think something through. Only you get to decide.",
+      meta: [
+        { label: "Role", value: "Led it alone: research, design, product, front end" },
+        { label: "Client", value: "My own product" },
+        { label: "Field", value: "AI thinking tool · multi-agent" },
+        { label: "Timeline", value: "2026, pre-release" },
+        { label: "Outcome", value: "A demo you can play in the browser, a 49-component design system" },
+      ],
+      link: { label: "Try the demo", href: "https://sympo-demo.pages.dev/" },
+      sections: [
+        {
+          label: "Why I built it",
+          statement: "I'd think things through with AI, and a few hours in it would all turn to mush.",
+          paragraphs: [
+            "A chat only scrolls down. What we decided three days ago, the options I'd turned down, why I'd turned them down, all of it buried under hundreds of messages. Open a new window and it recommends the same things from scratch.",
+            "What I wanted was a table: the evidence laid out, a few directions side by side, and at a glance which one got rejected and why. Sympo is that table, for one person with no teammates, where the AI is the team.",
+          ],
+        },
+        {
+          label: "Four AI roles",
+          statement: "They can argue with me. Only I get to decide.",
+          paragraphs: [
+            "Scout weighs the evidence, Strategist forks it into directions, Wright builds the proof, Critic checks it against the sources. Each one sticks to its job, and before any of them speaks it gets a short brief: what stage we're in, what's decided, what's still open, how solid each piece of evidence is.",
+            "The stage is worked out from the board, I don't switch it by hand: no claim I've kept yet means Gather; a claim but no chosen direction means Explore; a chosen direction means Prototype; a frozen proof means Snapshot. Who leads at each stage and who should stay out of it, I wrote down as a contract. Any AI feature that breaks it is a bug, however clever it is.",
+          ],
+        },
+        {
+          label: "The rules I gave the AI",
+          statement: "Whatever the AI makes is a draft by default.",
+          paragraphs: [
+            "A card it makes only counts once I keep it. Anything I've already kept, it can only suggest changes to. It can't edit it, and it certainly can't delete it.",
+            "Failed directions stay. If a test fails, the result and the reason go at the foot of the card and it stays on the board, so I can always go back. The result also goes into its memory, so it won't pitch me the same idea again.",
+            "Its opinions can only be marked Proposal, never Observed. Real-world evidence has to come from me: it can draft the interview questions, the landing page, the test plan, but I run the test.",
+          ],
+        },
+        {
+          label: "Local and cloud",
+          statement: "Light work stays local, heavy work goes to the cloud, on a daily budget.",
+          paragraphs: [
+            "My Mac mini runs Qwen3.5 9B. It's fine for chat, follow-up questions and labels. For forking directions, synthesis or checking sources, a small model falls well short.",
+            "So in Auto, heavy work goes to the cloud API first and light work stays local. The cloud has a daily call budget, and the last quarter of it is kept for heavy work or for redoing a local draft that failed its checks. When the cloud is down (out of credit, key refused) the app says so, instead of passing off built-in rules as a model's answer.",
+          ],
+        },
+        {
+          label: "How Critic pushes back",
+          statement: "I didn't want a Critic that says \"good point\" to everything.",
+          paragraphs: [
+            "When new evidence comes in and a decision might need another look, Critic reads the board first and writes down its own verdict, and only then sees Strategist's reading. If they agree, it stays quiet. Only when they disagree does it object, and the objection has to point at specific cards and come with a check I can actually do, or it isn't shown.",
+            "Critic has its own eval: a set of boards where half the readings are wrong on purpose (one forum post treated as reason to reopen a decision, for example) and half are sound, to see whether it catches the wrong ones and leaves the sound ones alone. Two of the boards are in Chinese.",
+          ],
+        },
+        {
+          label: "What I didn't build",
+          statement: "On 18 November I decided not to build a 24/7 agent, for now.",
+          paragraphs: [
+            "I'd read a guide to always-on agents: an event inbox, timers, durable memory, permissions that stop and wait for approval. Very thorough. But Sympo is local-first with the person present, and its stage rules exist precisely to stop the AI acting ahead of you. Background work costs money, raises privacy questions, and surprises people.",
+            "What I took from it is the separation of concerns, and most of it already has a home in Sympo: drafts are the stop-and-wait-for-approval step, the return briefing is the outbox. The one timer worth building is a \"check back on this date\" on a test. If a task ever has to run while the app is closed, I'll revisit it.",
+          ],
+        },
+        {
+          label: "Design system",
+          statement: "49 components, one tokens.json.",
+          paragraphs: [
+            "Colour, type and spacing all come from one tokens.json, and every text colour passes WCAG AA. A few scripts check that the app and the design system haven't drifted apart, and that no two semantic colours sit too close.",
+            "The website is built from the app's own cards, lines and colours rather than screenshots: A to D are only for directions, green and red only mean supports and counters, and set-aside ideas sit under a sheet of vellum, still readable, with the reason on top.",
+          ],
+        },
+        {
+          label: "Where it is now",
+          tone: "reflection",
+          paragraphs: [
+            "Not released yet; macOS and Windows builds are in the works. The browser demo is playable: the board holds a decision an AI video-editing agent has already made. You add a new piece of beta evidence, watch the four roles re-check the decision, then decide whether to keep it or reopen it. The demo replays one real recorded run (local Qwen3.5 9B, 29 November 2026), not hand-written fake data.",
+          ],
+        },
+      ],
+      decisions: [
+        { title: "What the AI makes is a draft", rationale: "A card only counts once I keep it; anything I've kept, it can only suggest changes to." },
+        { title: "Failed directions stay on the board", rationale: "A failed test gets its result and reason, and I can always go back. It joins memory, so the same idea isn't pitched again." },
+        { title: "Critic forms its own view first", rationale: "Read the board, write a verdict, then see Strategist's. Agree and stay quiet; an objection must cite cards and give a check I can do." },
+        { title: "No 24/7 agent, for now", rationale: "Local-first, person present. Background work costs money, raises privacy questions and surprises people. Revisit when it's needed." },
+        { title: "Heavy work to the cloud, light work local", rationale: "A 9B local model handles chat and labels; forking and synthesis go to the cloud, on a daily budget with a quarter kept for heavy work." },
+      ],
+    },
+    {
       id: "manufacturing-copilot",
       title: "Manufacturing Copilot",
       location: "Shanghai",
       year: "2024",
       image: "images/cases/factory-ai-copilot.jpg",
-      subtitle: "Two problems, one human–machine contract.",
+      subtitle: "Scheduling and process tuning: the two jobs in the factory that lean hardest on veterans.",
       meta: [
         { label: "Role", value: "UX Lead" },
-        { label: "Client", value: "Leading EMS manufacturer" },
+        { label: "Client", value: "BCG client project · Leading EMS manufacturer" },
         { label: "Domain", value: "Enterprise AI · Smart Manufacturing" },
         { label: "Duration", value: "3 months" },
         { label: "Outcome", value: "PoC validated by the client and formally greenlit" },
@@ -106,7 +207,7 @@ export const galleryConfig: GalleryConfig = {
       sections: [
         {
           label: "Background",
-          statement: "\"Where can GenAI improve production?\" — the question named no user, no task, and no boundary of responsibility, so design could not begin from it directly.",
+          statement: "The client opened with one question: where can GenAI improve production? You can't design from that.",
           paragraphs: [
             "The client was a leading global EMS manufacturer. In early 2024, as product types, equipment, and processes grew ever more complex, a production system long carried by senior staff's experience began to strain — the client wanted to explore where generative AI could help, but the brief they brought was wide open: it named no role to serve, no task to solve, no data required, and no responsibility for the AI.",
             "As UX Lead, the first move I helped make was turning a technology-centered question into a task-centered one: which role, completing which task, is slowed by which gap in information or judgment — and is AI the right answer to that gap?",
@@ -114,14 +215,14 @@ export const galleryConfig: GalleryConfig = {
         },
         {
           label: "Research Findings",
-          statement: "The real bottleneck was not the absence of a Q&A tool — it was that decision-makers could not assemble a complete, trustworthy task context.",
+          statement: "We spent weeks on the floor. What held people back: whoever made the call never had the full picture in front of them.",
           paragraphs: [
             "Weeks of field research covered front-line operators, engineers, production managers, and maintenance crews. The findings converged on four points — mutually exclusive, jointly covering every link in why production judgment is hard: first, fragmented data and knowledge — production data, equipment information, process documents, and past experience scattered across sources, with no unified task context; second, experience locked in individuals — critical judgment held by a few senior staff, resisting systematic reuse; third, a long incident chain — anomalies relayed across operators, engineers, maintenance, and managers, with information degrading at every handoff; fourth, the learning-cost constraint — the front line cannot absorb a complex tool, so anything new must embed inside existing tasks rather than add a process on top.",
           ],
         },
         {
           label: "Scenario Selection",
-          statement: "Ranked by a four-dimension framework rather than technical novelty, scheduling and process tuning emerged as two complementary pilots.",
+          statement: "We scored candidate pilots on four dimensions. Scheduling and process tuning made the cut.",
           paragraphs: [
             "The framework asks only two groups of questions. Is it worth doing: user task value — is it frequent, clearly inefficient, experience-dependent; and business value — can it cut downtime and rework, can it scale across lines. Can it be done: data maturity — is the data accessible, usable, and linkable to real production context; and technical & risk feasibility — is the error cost containable, can a human review the output. Priorities were confirmed jointly by business, technology, and project teams.",
             "The conclusion was a complementary pair of pilots: production scheduling validates a plan-recommendation Copilot — a multi-constraint coordination task where the AI gathers context, flags conflicts, generates candidate plans, and explains the trade-offs; process tuning validates a knowledge-assistance Copilot — an experience-dense knowledge task where the AI retrieves similar cases and proposes parameter ranges with their evidence. One answers macro resource coordination, the other micro process optimization — together testing whether a production Copilot can extend to more tasks.",
@@ -130,7 +231,7 @@ export const galleryConfig: GalleryConfig = {
         },
         {
           label: "Workflow Design",
-          statement: "The workflow was split cleanly in two: the AI owns the context, the human owns the decision.",
+          statement: "The AI gathers the context. A person makes the call.",
           paragraphs: [
             "Take equipment fault diagnosis. Traditionally, one anomaly travels a long chain — describe the problem, reach an engineer, pull equipment documentation, hunt for historical cases, check machine state, propose candidate causes, decide the repair. The redesigned Copilot workflow cuts that chain in half: the AI aggregates machine and task context, retrieves documents and past cases, generates candidate causes with a troubleshooting order, and shows its evidence and sources; the human verifies conditions on the floor, judges whether the advice applies, approves any repair or parameter change, and owns the final production decision.",
             "Conversation is the entry point, not the product. The interface also carries task context, source citations, risk warnings, blast radius, human confirmation steps, and decision records — every acceptance and rejection, with its reason, flows back into the knowledge base as reusable organizational experience. Anything less would be a clever-looking chat window that cannot carry a production task.",
@@ -138,7 +239,7 @@ export const galleryConfig: GalleryConfig = {
         },
         {
           label: "Outcomes",
-          statement: "What the PoC validated was the collaboration model and implementation feasibility — not business numbers.",
+          statement: "The PoC answered one thing: would the floor accept this split, and could it actually be built. Business numbers were out of scope.",
           paragraphs: [
             "The validation converges on three points: front-line users understood and accepted the \"AI advises, humans decide\" collaboration model; the core workflow held up in near-real tasks; and the prerequisites for scaling — data quality, context completeness, system integration, permission governance, and continuous evaluation — were mapped one by one.",
             "The deliverable was a product blueprint of five priority scenarios — new-model tuning, mass-production tuning, production scheduling, equipment fault diagnosis, and a production app hub — together with a potential-value estimate built from business interviews and scenario assumptions. That estimate exists to compare opportunity priorities: it is a projection, not post-launch performance.",
@@ -167,7 +268,7 @@ export const galleryConfig: GalleryConfig = {
       location: "Shanghai",
       year: "2026",
       image: "images/project-4.jpg",
-      subtitle: "From a vague request to a slide that holds up under scrutiny.",
+      subtitle: "Get the request straight first, then make the deck.",
       meta: [
         { label: "Role", value: "Product Lead" },
         { label: "Client", value: "Leading consultancy · Internal product" },
@@ -177,28 +278,28 @@ export const galleryConfig: GalleryConfig = {
       sections: [
         {
           label: "Background",
-          statement: "Rework's root cause was not execution — it was that requirements were never made clear.",
+          statement: "Most rework happens because the request was never clear to begin with.",
           paragraphs: [
             "The project grew out of a real pain point inside the internal production team: consultants often couldn't say clearly whether they wanted reformatting, polishing, or a full rebuild — designers were left guessing, rework piled up, and complaints followed.",
           ],
         },
         {
           label: "The Challenge",
-          statement: "Where the time went revealed the answer: the sink was never ideation, but repetitive execution.",
+          statement: "Look at where the hours go: mostly repetitive production. Coming up with the idea takes far less.",
           paragraphs: [
             "I ran internal interviews and found the deeper pattern: the real time sink in presentation production was never ideation — it was the repetitive work of briefing, layout adjustment, screenshot reconstruction, and quality checks.",
           ],
         },
         {
           label: "The Users",
-          statement: "One tool must serve three audiences whose expectations of the same AI diverge by nature.",
+          statement: "Associates, consultants and PLs all use it, and each wants something different from the AI.",
           paragraphs: [
             "The research also surfaced the tool's real difficulty: it must serve three audiences with fundamentally different needs. Junior Associates simply want to polish a slide — whose direction and rough framing the PL has already set — into presentable quality, since hands-on slide writing and beautification are their daily work. Seasoned Consultants care about turning their own insights into a structured page quickly — which template for the page, which data-visualization form, how pages connect logically — to earn the PL's approval. And senior PLs (project leaders) and Principals, carrying revenue targets and resource-allocation power, weigh whether the narrative and angle are persuasive enough to win the client's buy-in and repeat business, answering to the partners' expectations. The three groups think from different altitudes, so their expectations of the same AI diverge by nature — the design must address each group's needs on its own terms, not hand down an averaged answer that serves no one well.",
           ],
         },
         {
           label: "Design Approach",
-          statement: "The AI takes on communication and execution; people keep judgment and the final call.",
+          statement: "Let the AI take more of the back-and-forth and the production. Judgment and the final call stay with people.",
           paragraphs: [
             "The first layer of AI intervention is the briefing itself: consultants simply pour in their existing thoughts and materials, and the AI proactively clarifies what is missing — who is this page for, what argument should it support, where is the data — turning a vague request into a structured brief both sides confirm. Unclear communication is the root of rework, so clarity happens before any work begins.",
             "Once the brief is confirmed, generation begins: the AI organizes the narrative argument-first, expanding the consultants' existing insights into a page that is clearly structured, logically rigorous, and content-rich — layout automatically aligned to the corporate template library, fully editable throughout. It doesn't finish the work for people; it lets them refine from an 80-point draft. Each group's needs are met here: for Associates, the AI takes over the foundational polish of layout and language; for Consultants, it recommends suitable single-page templates and data-visualization forms while untangling cross-page logic; for PLs and Principals, it lays out a clear narrative skeleton for them to sharpen the angle and persuasiveness.",
@@ -207,7 +308,7 @@ export const galleryConfig: GalleryConfig = {
         },
         {
           label: "Outcomes",
-          statement: "What shipped was not a tool, but a repeatable production capability.",
+          statement: "What we handed over was a concept and a PoC roadmap that other teams can follow too.",
           paragraphs: [
             "I led the product concept, service model, and proof-of-concept (PoC) roadmap end to end. Its value lies in repeatability — design throughput and delivery consistency no longer depend on any individual's form on the day.",
           ],
@@ -234,38 +335,38 @@ export const galleryConfig: GalleryConfig = {
       location: "Shanghai",
       year: "2024",
       image: "images/cases/nora-hiring.jpg",
-      subtitle: "One résumé, two destinies.",
+      subtitle: "Employers want to know why this person was recommended. Candidates want to know where their application is.",
       meta: [
         { label: "Role", value: "Product Experience Design" },
-        { label: "Client", value: "HireNow · Hillhouse-backed startup" },
+        { label: "Client", value: "BCG client project · HireNow (Hillhouse-backed startup)" },
         { label: "Domain", value: "Two-sided Platform · AI Matching" },
         { label: "Outcome", value: "Core two-sided experience, 0→1" },
       ],
       sections: [
         {
           label: "Background",
-          statement: "The matching gap was two-sided: employers could not reach the talent, and seekers never heard back.",
+          statement: "Both sides were stuck: employers couldn't find people, candidates applied and heard nothing.",
           paragraphs: [
             "HireNow set out to fix matching efficiency in overseas tech hiring: employers abroad struggled to reach the right Chinese tech talent, and seekers' résumés vanished into silence.",
           ],
         },
         {
           label: "The Challenge",
-          statement: "A two-sided experience must hold on both ends at once — imbalance on one side starves the other.",
+          statement: "On a two-sided platform, if one side has a bad time, the other side leaves soon after.",
           paragraphs: [
             "A two-sided platform connects employers on one side and job seekers on the other. The hard part is that both experiences must hold at once — imbalance on one side starves the other of supply.",
           ],
         },
         {
           label: "The Users",
-          statement: "The two sides' anxieties are entirely different: employers don't need more résumés, and seekers don't need another channel.",
+          statement: "Employers have plenty of résumés, candidates have plenty of places to apply. Each side is missing something else.",
           paragraphs: [
             "The two sides carry entirely different anxieties. On the employer side are overseas hiring teams: screening is expensive, and candidates from China sit behind a natural layer of distance — they don't need more résumés, they need recommendations whose reasoning they can read. On the seeker side are Chinese tech professionals: applications vanish without a word, they don't know where they fall short or how to improve — they don't need another channel, they need transparency and a sense of direction. The design must convince both sides at once.",
           ],
         },
         {
           label: "Design Approach",
-          statement: "Explainability buys the employer's trust; transparency buys the seeker's patience.",
+          statement: "Tell employers why we recommended someone. Show candidates where they stand.",
           paragraphs: [
             "On the employer side, I designed around explainable matching: every candidate arrives with a match score and its reasoning. Employers can open a profile or reject with one tap — every rejection flows back to train the recommendation model. For the first time, the hiring funnel (invited / pending / not a fit) is visible in real time. On the seeker side, the goal was to make waiting transparent: a Skill Map radar shows people where they stand, HireNow auto-applies and tracks every application's state, and the career agent turns spray-and-pray into a directed conversation.",
             "Human judgment stays at the center of the system: the match score is the AI's confidence, not the AI's decision — every acceptance and rejection from employers defines the model's next round of recommendations.",
@@ -273,7 +374,7 @@ export const galleryConfig: GalleryConfig = {
         },
         {
           label: "Outcomes",
-          statement: "A two-sided experience built 0→1: employers dare to trust, seekers dare to wait.",
+          statement: "Took both sides' core experience from zero to live.",
           paragraphs: [
             "The core two-sided experience went from 0 to 1 on that foundation: employers could read the reasoning behind every recommendation, seekers could see the status of every application.",
           ],
@@ -301,7 +402,7 @@ export const galleryConfig: GalleryConfig = {
       location: "Shanghai",
       year: "2023",
       image: "images/cases/ux-metrics.jpg",
-      subtitle: "Making the value of experience measurable.",
+      subtitle: "Helping a client turn \"is the experience good?\" into something they could compare.",
       meta: [
         { label: "Role", value: "Senior UX Strategy Consultant" },
         { label: "Client", value: "A global digital tech company" },
@@ -311,28 +412,28 @@ export const galleryConfig: GalleryConfig = {
       sections: [
         {
           label: "Background",
-          statement: "Without a shared definition of good experience, leadership could not compare and teams had no common evidence.",
+          statement: "Every team described \"good experience\" differently, so leadership had no way to compare them.",
           paragraphs: [
             "In 2023, the research arm of a global digital technology company set out to build a measurement system for a core product in strategic transition — one that could hold business goals and user experience in the same frame. Teams lacked a shared definition of good experience: metrics, data sources, and evaluation methods were all local. Leadership could not compare experience performance across teams, and product teams had no common evidence for spotting problems or validating redesigns.",
           ],
         },
         {
           label: "Scope & Status",
-          statement: "This case presents a complete strategic proposal, not a shipped system — the boundary is stated first.",
+          statement: "Up front: this one stopped at the proposal. It never shipped.",
           paragraphs: [
             "This was a four-week strategic engagement: as senior UX strategy consultant, I led stakeholder interviews, research synthesis, the experience-metrics framework, and the pilot plan. The engagement ended at the proposal stage when the client's budget priorities shifted — so this case presents a complete strategic proposal and its reasoning, not a shipped system.",
           ],
         },
         {
           label: "The Challenge",
-          statement: "Four difficulties had to hold at once: comparability, long horizons, unity, and difference.",
+          statement: "The hard part was meeting four needs at once: comparable across teams, trackable over years, one shared definition, and room for each business to differ.",
           paragraphs: [
             "Four difficulties had to be solved at once. Comparability: experience gains and costs must be converted into a single unit before any trade-off is legitimate. Long horizons: A/B tests and surveys only capture short-term behavior, while experience-driven churn unfolds quietly over months. Unity: one system must cover every business and cohort without collapsing under its own metric count. And difference: losing a high-value user and losing a dormant one cost very different things.",
           ],
         },
         {
           label: "Design Approach",
-          statement: "A two-layer framework and one causal chain translate experience into business value.",
+          statement: "Two layers of metrics, plus one line that connects experience to business results.",
           paragraphs: [
             "The proposal was a two-layer UX measurement framework: universal metrics keep businesses comparable, contextual metrics preserve each business's specifics. The layers connect through a causal chain — product-level metrics as independent variables, driving short-term experience satisfaction, predicting long-term satisfaction, and finally converting into business value — with classic generalized linear models providing explainable relationships rather than a black-box score.",
             "To ground the framework, we ran a sprint of desk research and expert interviews: decomposing benchmark products' core scenarios, metrics and tracking design, business models and internal decision flows — building a metric pool across business, satisfaction and product dimensions, then grading each entry as an outcome metric or a key lever. Red lines came before optimization: whatever the commercial goal, certain experience floors are non-negotiable and were written into the system.",
@@ -340,7 +441,7 @@ export const galleryConfig: GalleryConfig = {
         },
         {
           label: "Outcomes",
-          statement: "Four weeks delivered the full framework and sample dashboards — unvalidated against live data, and that is the honest boundary.",
+          statement: "Four weeks, a framework and sample dashboards. The client's budget changed, it went no further, and it was never tested on live data.",
           paragraphs: [
             "In four weeks we delivered the complete two-layer framework, the benchmark metric-pool analysis, key insights, and sample dashboards for both business-value and product dimensions (illustrative interfaces with anonymized data). The system was never validated against live data.",
           ],
@@ -367,7 +468,7 @@ export const galleryConfig: GalleryConfig = {
       location: "Shanghai",
       year: "2022",
       image: "images/cases/dg-portal.jpg",
-      subtitle: "Trusted, actionable data — for everyone.",
+      subtitle: "56 data sources, several definitions of the same number. First, stop people spending their days reconciling.",
       meta: [
         { label: "Role", value: "Product & Experience Design" },
         { label: "Client", value: "L'ORÉAL" },
@@ -377,21 +478,21 @@ export const galleryConfig: GalleryConfig = {
       sections: [
         {
           label: "Background & Challenge",
-          statement: "Data lived across 56 sources — employees spent their time collecting and reconciling, not deciding.",
+          statement: "Data sat in 56 places, and people spent their time finding it and checking it.",
           paragraphs: [
             "L'ORÉAL's enterprise data lived across 56 sources and 20+ datasets with inconsistent business logic — employees spent hours every month collecting, cleaning, and reconciling. The mandate was clear: build on a Shared Domain Data Set (SDDS) and get employees across the company to actually use data in their daily work.",
           ],
         },
         {
           label: "Design & Users",
-          statement: "Data literacy is not an afterthought — the training system was built into the product itself.",
+          statement: "Training went straight into the portal, as its learning center.",
           paragraphs: [
             "I segmented users into three groups — business users, power users, and data specialists — and designed personalized learning paths embedded directly into the platform's Learning Center. Data literacy became part of the product, not an afterthought.",
           ],
         },
         {
           label: "Outcomes",
-          statement: "One portal later, monthly data-handling time per person was cut in half.",
+          statement: "After the portal launched, the time each person spent on data each month went from 8 hours to 4.",
           paragraphs: [
             "The result was one portal across 18 data domains, built on three core functions: Learning Center, Data Catalog, and Data Quality. Monthly data-handling time dropped from 8 to 4 hours per person — savings of up to 50%.",
           ],
@@ -411,7 +512,7 @@ export const galleryConfig: GalleryConfig = {
       location: "Shanghai",
       year: "2021",
       image: "images/cases/icustomer.jpg",
-      subtitle: "A CRM that fits in a medical rep's pocket.",
+      subtitle: "Medical reps are out on the road all day, so the CRM had to work on a phone.",
       meta: [
         { label: "Role", value: "UX/UI Designer" },
         { label: "Client", value: "AstraZeneca" },
@@ -421,21 +522,21 @@ export const galleryConfig: GalleryConfig = {
       sections: [
         {
           label: "Background & Challenge",
-          statement: "The rep's core work happened away from the desk — exactly where the PC-only system could not follow.",
+          statement: "Reps spend most of their time out visiting, and the system only worked on a desktop.",
           paragraphs: [
             "In 2021, AstraZeneca Shanghai engaged our team to build a mobile CRM for medical sales reps. The existing system ran on a PC-based Salesforce architecture — reps couldn't check client information on the road, schedules were opaque, and approvals vanished into a black box. The rep's core work scenario was precisely nowhere near a desk.",
           ],
         },
         {
           label: "Design & Users",
-          statement: "The design orbits a rep's real day, not the system's feature list.",
+          statement: "We started from a rep's day and ordered things by when they need them. The feature list came second.",
           paragraphs: [
             "We ran a full design audit of the legacy system, distilled four core pain points, then designed complete journeys and flows for 14 user types across 5 business units — validating and iterating with stakeholders through multiple rounds. The final design orbits a rep's day: a home page aggregating KPIs and frequent actions, client management with pinning and potential grading, and two-way transparent approvals — plus a help center built for a high-turnover team.",
           ],
         },
         {
           label: "Outcomes",
-          statement: "For the first time, a rep's core work could be done from a phone.",
+          statement: "After launch, a rep's core work could be done on a phone.",
           paragraphs: [
             "AstraZeneca gained its first unified mobile business platform.",
           ],
@@ -455,7 +556,7 @@ export const galleryConfig: GalleryConfig = {
       location: "Shanghai",
       year: "2022",
       image: "images/cases/bk-ostore.jpg",
-      subtitle: "A system that adapts to salespeople — not the other way around.",
+      subtitle: "SAP was built for control, and the sales team fought it every day.",
       meta: [
         { label: "Role", value: "Product & Experience Design" },
         { label: "Client", value: "HIKVISION" },
@@ -465,21 +566,21 @@ export const galleryConfig: GalleryConfig = {
       sections: [
         {
           label: "Background & Challenge",
-          statement: "The system was built for control — salespeople were forced to adapt, and breakpoints were daily routine.",
+          statement: "The system followed the logic of control. Sales had to work around it, and things broke or got redone every day.",
           paragraphs: [
             "HIKVISION's store sales ran on an SAP system designed for operators and administrators — control-first, with salespeople forced to adapt. Breakpoints and rework were simply part of every day.",
           ],
         },
         {
           label: "Design & Users",
-          statement: "A re-layered architecture, rebuilt around the three flows that matter: quotation, ordering, and fulfillment.",
+          statement: "SAP and WMS stay in the back. The front is organized around the sales team's actual work: quote, order, pay, ship.",
           paragraphs: [
             "Starting from a gap analysis, we re-layered the architecture — front-end sales scenarios, a central data platform, and the SAP/WMS back end — then mapped end-to-end journeys and information architecture along the three main flows: quotation, ordering, and fulfillment. Four principles governed the design: minimalism, efficiency, readability, and modularity — only what matters on each screen, everything readable at a glance.",
           ],
         },
         {
           label: "Outcomes",
-          statement: "For the first time, the sales flow worked to help salespeople close, not to keep them in check.",
+          statement: "The reworked flow starts from one goal: help the salesperson close.",
           paragraphs: [
             "Breakpoints and rework were no longer part of every day.",
           ],
@@ -499,7 +600,7 @@ export const galleryConfig: GalleryConfig = {
       location: "Shanghai",
       year: "2026",
       image: "images/cases/ai-short-drama.jpg",
-      subtitle: "Turning \"AI drafts, humans finalize\" into a working production line.",
+      subtitle: "One sentence in, a playable short drama out. The AI drafts every step, and nothing moves until I approve it.",
       meta: [
         { label: "Role", value: "Solo design & full-stack build" },
         { label: "Client", value: "Personal project" },
@@ -510,7 +611,7 @@ export const galleryConfig: GalleryConfig = {
       sections: [
         {
           label: "Background",
-          statement: "For eight years I drew the line between AI and people on client projects — this time, I wanted to build that line into a working product myself.",
+          statement: "On client projects I kept drawing the line between people and AI. This time I wanted to build something that runs, myself.",
           paragraphs: [
             "AI-generated short drama is a format I have followed closely: generative models make 'one person produces a series' conceivable for the first time, yet most tools stop at one-shot generation — prompt in, clip out, and then what? Real drama production is a continuous process: story, characters, storyboard, shots, timeline, export — every step builds on the last.",
             "Consulting deliverables usually stop at strategy and PoC; the boundaries live in documents and prototypes. This personal project is my own proof: can the 'AI drafts, humans finalize' method be carried end to end by one person — from a one-sentence story idea to a playable 60-second short drama?",
@@ -518,7 +619,7 @@ export const galleryConfig: GalleryConfig = {
         },
         {
           label: "The real question",
-          statement: "The question was never 'can AI generate footage' — it is 'how does generated content enter a controllable production line'.",
+          statement: "Getting AI to make footage is easy. The hard part is getting what it makes into a production line you can control.",
           paragraphs: [
             "AI generation is inherently uncertain: the same prompt yields a different result every time. Production demands certainty: immutable versions, comparable revisions, recoverable failures, auditable change. That is the contradiction — wire an uncertain model directly into a process that needs determinism, and you get chaos, not productivity.",
             "So the product's backbone is not the generative model but the production order built around it: brief, proposal, characters, storyboard, timeline, export — all immutable versioned entities; jobs are engineered to never double-run, never get lost, and always recover; every approval, rejection and rollback is recorded. Models can be swapped at any time; the order does not change.",
@@ -526,7 +627,7 @@ export const galleryConfig: GalleryConfig = {
         },
         {
           label: "Workflow design",
-          statement: "The pipeline is cut by five human approval gates: AI drafts every step, people decide what ships.",
+          statement: "Five gates. At each one the AI drafts, and it only moves on once I approve.",
           paragraphs: [
             "The loop starts from one sentence: the story idea is written into an immutable brief version; AI generates a three-act, eight-shot director's proposal, and a human approves the assumptions (G1); AI generates character candidates, and a human locks the cast (G2); storyboard and animatic are confirmed shot by shot (G3); a multi-track timeline renders the preview, which passes full-film QC and approval (G4); only after rights confirmation and credit reservation can the final MP4 be exported (G5).",
             "One rule holds throughout: an unapproved candidate never enters the official timeline. Revision is equally controlled — impact analysis first, then a new immutable version; versions can be compared, approved, and rolled back. The speed of the line is set by people, not by how fast the model generates.",
@@ -542,7 +643,7 @@ export const galleryConfig: GalleryConfig = {
         },
         {
           label: "Engineering is experience",
-          statement: "In a creative tool, engineering correctness is experiential trustworthiness.",
+          statement: "Failures get reported, and a broken job can pick up where it stopped. That engineering is what decides whether you trust it.",
           paragraphs: [
             "A single video generation can take ten minutes. Whether users dare to hand that time to the system depends on whether its promises are kept: the task center separates 'elapsed time' from 'reference estimate' — one is a real clock ticking every second, the other a clearly labeled guess; progress streams over SSE with resumable reconnects; on cancel or failure, entity state and credit reservations recover safely.",
             "Jobs resume automatically after a process restart, and a deterministic mock provider — same input, same output — makes the whole loop testable. These engineering decisions, invisible to users, compound into trust they can see.",
@@ -550,7 +651,7 @@ export const galleryConfig: GalleryConfig = {
         },
         {
           label: "Outcome",
-          statement: "One person, one methodology, one working production line.",
+          statement: "The MVP works, from one sentence to a playable short drama. It's local and single-user for now, and I'm still working on it.",
           paragraphs: [
             "The deliverable is a runnable local workbench: with no external keys, a deterministic mock walks the full loop and outputs a real, playable H.264/AAC MP4; add Volcano Engine Ark keys and it switches to Seedream imagery and Seedance video. Workflow v2 extends it with Story Bible, a multi-character visual bible, dynamic storyboards, a six-track timeline and a multi-platform delivery matrix; the interface offers standard, focus and cinema densities.",
             "Its boundaries are documented just as honestly: local single-user, audio providers still deterministic mocks, rights preflight for demonstration only — stating what was not built matters as much as stating what was.",
@@ -616,7 +717,7 @@ export const experienceConfig: ExperienceConfig = {
       role: "Senior Experience Designer",
       location: "Shanghai",
       summary:
-        "Enterprise AI and digital transformation for Fortune 500 clients across manufacturing, finance, and insurance. The last two years have centered on two things: experience design for enterprise AI workflows, and building and optimizing AI-powered creative workflows — owning experience strategy and product design from opportunity discovery to PoC validation.",
+        "AI and digital projects for large companies, mostly Fortune 500, in manufacturing, finance and insurance. The last two years have been two things: experience design for enterprise AI workflows, and building AI creative workflows. From finding the opportunity to a PoC you can test, experience strategy and product design are mine.",
       logoPath: "images/logos/bcg.svg",
     },
     {
@@ -625,7 +726,7 @@ export const experienceConfig: ExperienceConfig = {
       role: "Senior Digital Product Manager II",
       location: "Shanghai",
       summary:
-        "Led discovery and delivery of four multi-market enterprise digital products spanning real estate, automotive, retail, and pharma. Promoted within 18 months — and once took the stage as host of the company annual conference.",
+        "Led four enterprise digital products from discovery through delivery, in real estate, automotive, retail and pharma, each across several markets. Promoted after 18 months, and hosted the company annual conference once.",
       logoPath: "images/logos/capgemini.svg",
     },
     {
@@ -634,7 +735,7 @@ export const experienceConfig: ExperienceConfig = {
       role: "UX & Service Design Strategist",
       location: "Shanghai",
       summary:
-        "Drove B2B innovation through user research, journey mapping, and service blueprints; facilitated cross-functional co-creation workshops from concept to validated prototype.",
+        "User research, journey maps and service blueprints to help clients build new B2B businesses. Ran cross-functional co-creation workshops, from concept to a tested prototype.",
       logoPath: "images/logos/cbi.png",
     },
     {
@@ -643,7 +744,7 @@ export const experienceConfig: ExperienceConfig = {
       role: "Design Intern",
       location: "United States",
       summary:
-        "Junior-year summer at the legendary design consultancy frog — hands-on product and experience design, and a first taste of professional design practice.",
+        "Interned at frog the summer after junior year, on product and experience design projects. The first time I saw how professional designers actually work.",
       logoPath: "images/logos/frog.svg",
     },
   ],
@@ -666,15 +767,15 @@ export const experienceConfig: ExperienceConfig = {
 export const aboutConfig: AboutConfig = {
   backLabel: "Back",
   eyebrow: "EXPERIENCE · 经历",
-  heroTitle: "From the Qinhuai River to the Huangpu",
-  scrollHint: "Scroll, and walk the road with me",
+  heroTitle: "Nanjing, Raleigh, San Francisco, Shanghai",
+  scrollHint: "Scroll",
   cities: [
     {
       id: "nanjing",
       name: "Nanjing",
       latin: "南京",
       year: 1994,
-      caption: "Where the story begins.",
+      caption: "Born here, lived here until 17.",
       coords: "32.06°N 118.80°E",
     },
     {
@@ -682,7 +783,7 @@ export const aboutConfig: AboutConfig = {
       name: "Raleigh",
       latin: "罗利",
       year: 2011,
-      caption: "The first long journey — landing on the American East Coast.",
+      caption: "Came here at 17 for high school.",
       coords: "35.78°N 78.64°W",
     },
     {
@@ -690,7 +791,7 @@ export const aboutConfig: AboutConfig = {
       name: "San Francisco",
       latin: "旧金山",
       year: 2013,
-      caption: "Industrial design at CCA: systems thinking, rapid prototyping.",
+      caption: "Industrial design at CCA, with a minor in interaction design.",
       coords: "37.77°N 122.42°W",
     },
     {
@@ -698,7 +799,7 @@ export const aboutConfig: AboutConfig = {
       name: "Shanghai",
       latin: "上海",
       year: 2018,
-      caption: "Home — bringing design into real business.",
+      caption: "Moved back in 2018 and have worked in Shanghai since.",
       coords: "31.23°N 121.47°E",
     },
   ],
@@ -707,9 +808,9 @@ export const aboutConfig: AboutConfig = {
   bioLabel: "ABOUT · 关于",
   bioTitle: "Linfeng Hua",
   bioParagraphs: [
-    "A US-trained designer, now at BCG. Over eight years, what I design has shifted from physical products to organizations and human–machine collaboration — but the yardstick has never changed: always human scale, turning complex systems into experiences people can understand, trust, and actually want to use.",
-    "Living between Nanjing and America's two coasts left me with two ways of seeing. The East taught me holism and restraint — reading relationships, honoring white space. The West taught me evidence and candor — pressing for logic, letting every voice be heard. In me they are not a compromise; they calibrate each other.",
-    "That duality shapes my design philosophy: reverence for systemic complexity, insistence on the concrete human. I believe good experience is like good hospitality — thoughtful yet restrained; and the more powerful the technology, the more at ease people should feel, never smaller. My focus on enterprise AI experience and workflow design is that belief made concrete — AI and people, each in their right place.",
+    "I was born in Nanjing in 1994 and went to the US for high school at 17. Later I studied industrial design at CCA in San Francisco, with a minor in interaction design. The summer after my third year I interned at frog, and saw for the first time how professional designers actually work.",
+    "I came back to Shanghai in 2018, did service design, then digital product management, and joined BCG in 2022. What I design has moved from physical products and apps to how people in an organization work alongside AI.",
+    "Outside work I run local models on my Mac mini, build ComfyUI workflows, and work on Sympo. I still like making the thing and putting it on the table to look at.",
   ],
   eduLabel: "EDUCATION · 教育",
   eduItems: [
@@ -723,13 +824,13 @@ export const aboutConfig: AboutConfig = {
   contactCtaHref: "mailto:hualinfeng2020@gmail.com",
   teaserLabel: "EXPERIENCE · 经历",
   teaserTitle: "Experience",
-  teaserLine: "From Nanjing to Shanghai, via Raleigh and San Francisco — before the résumé, a transpacific journey.",
-  teaserCta: "Walk the journey",
+  teaserLine: "I grew up in Nanjing, left for the US at 17, and came back to Shanghai in 2018 after school.",
+  teaserCta: "See the route",
 }
 
 export const footerConfig: FooterConfig = {
   visionText:
-    "Eight years in, the feedback I value most is never about being 'beautiful' — it is the user's quiet 'oh, of course.' If you are building products meant to be truly used, I would love to hear from you.",
+    "If you're building agent products and need a design lead who can think it through and build it too, let's talk.",
   brandName: "HUA LINFENG",
   columns: [
     {
@@ -790,52 +891,137 @@ export const worksIndexConfig: WorksIndexConfig = {
 }
 
 export const copilotShowcaseConfig: CopilotShowcaseConfig = {
-  sectionLabel: "Enterprise AI · Smart Manufacturing / Leading EMS manufacturer",
-  title: "Manufacturing Copilot, running live",
-  caption: "Scroll to watch a vague question become a trustworthy human–machine collaboration.",
+  sectionLabel: "BCG client project · Smart Manufacturing / Leading EMS manufacturer",
+  title: "Manufacturing Copilot demo",
+  caption: "Scroll and the demo walks through it: from a very broad question to a recommendation on the floor that someone can accept or reject.",
   scenes: [
-    "The client's brief was wide open: where can GenAI help production?",
-    "A four-dimension screen picked the pilots — tuning, the most experience-dense task.",
-    "Process curves, similar cases, material windows — pulled at once.",
-    "Every recommendation shows its evidence, scope, and risks.",
-    "Operators can push back — and get a verifiable answer.",
-    "Accept or reject, every call is logged and fed back — the decision stays human.",
+    "The client started very broad: where can GenAI improve production?",
+    "Four dimensions to pick a pilot. Tuning won: it leans hardest on veterans' experience.",
+    "Pull the process curves, look up past cases, check the process window.",
+    "Every recommendation comes with evidence: hit rate, scope, risks.",
+    "Operators can ask follow-ups, and the AI has to answer with something they can check.",
+    "Accepted or rejected, it gets recorded for next time. A person makes the call.",
   ],
   ctaLabel: "View Full Case Study",
   skipLabel: "Skip demo",
 }
 
 export const agentMethodConfig: AgentMethodConfig = {
-  eyebrow: "METHOD · HOW I DESIGN AGENTS",
-  title: "How I design agents",
-  intro: "My job is not training models; it is drawing the line between what the AI does and what people decide. Each of the six principles below is a design decision from a real project.",
-  loopLabel: "One trustworthy human–AI loop",
+  eyebrow: "HOW I WORK",
+  title: "A few house rules for AI products",
+  intro: "I don't train models. Most of my time goes into working out which jobs go to the AI and which stay with people, then building that line into the interface. Each of these came out of a real project.",
+  loopLabel: "AI proposes, a person decides, the result feeds the next round",
   loop: [
-    { key: "Context", detail: "Pull the data, documents and past cases" },
-    { key: "Propose", detail: "Attach evidence, confidence and risk" },
-    { key: "Decide", detail: "A person adopts, probes or rejects" },
-    { key: "Learn", detail: "Every call is logged; the system sharpens" },
+    { key: "Context", detail: "First it learns where we are and what's settled" },
+    { key: "Propose", detail: "It offers options, with its reasons" },
+    { key: "Decide", detail: "A person signs off, or says no" },
+    { key: "Learn", detail: "Yeses and nos are kept for next time" },
   ],
   sourceLabel: "From",
   principles: [
-    { projectId: "manufacturing-copilot", decision: "Overridable, therefore adoptable" },
-    { projectId: "nora-hiring", decision: "Rejection is training" },
-    { projectId: "ai-short-drama", decision: "Drafts are not facts" },
-    { projectId: "briefing-agent", decision: "Rework starts as unclear communication" },
-    { projectId: "manufacturing-copilot", decision: "Progress is a promise" },
-    { projectId: "ai-short-drama", decision: "Fail honestly" },
+    {
+      title: "What the AI hands in is a draft",
+      body: "Storyboards in JuChuang AI, cards in Sympo: whatever the AI makes goes into a draft area first and only counts once I keep it. Anything already kept, it can only suggest changes to.",
+      projectId: "sympo",
+    },
+    {
+      title: "People have to be able to say no",
+      body: "Every suggestion in Manufacturing Copilot waits for a person to confirm it, saying no costs nothing, and you can see why it suggested what it did. People on the shop floor only really use it once they know they can overrule it.",
+      projectId: "manufacturing-copilot",
+    },
+    {
+      title: "If it failed, say it failed",
+      body: "When JuChuang AI can't reach the external model it says so, instead of dressing up local rules as AI output. If lip sync fails, it keeps the original video and records why it fell back. A fake success does more damage than a failure.",
+      projectId: "ai-short-drama",
+    },
+    {
+      title: "Don't lie about progress",
+      body: "A video can take ten minutes to generate. JuChuang AI shows time elapsed and time remaining separately: one is a real clock, the other is clearly labelled an estimate.",
+      projectId: "ai-short-drama",
+    },
   ],
-  toolkitLabel: "AI TOOLKIT · HANDS-ON",
-  toolkitTitle: "You only know the edges by using it",
-  toolkitIntro: "Each model gets the job it is best at; no single-model bets.",
+  toolkitLabel: "TOOLKIT",
+  toolkitTitle: "What I use every day",
+  toolkitIntro: "Different jobs go to different models.",
   toolkit: [
-    { name: "Codex", detail: "Reviews backend code." },
-    { name: "Claude", detail: "My daily driver, used heavily; it builds the frontend. For design I load two skills, Impeccable and frontend-design. They act as a design system for the agent: left unconstrained it reinvents components and every page drifts in size and colour; with rules in place the output stays consistent, and I make the final calls." },
-    { name: "Gemini", detail: "Writes copy." },
-    { name: "Harness · Skills", detail: "I regularly write plugins on a DeepSeek harness. The model sets the ceiling; the tools, skills and permissions wired into the harness decide what an agent can actually do." },
-    { name: "Local models", detail: "I deploy and run open-weight models myself, and favour mixture-of-experts: each token activates only a few experts, so inference stays fast, and with quantization and experts offloaded to system RAM it runs on mid-range GPUs." },
-    { name: "ComfyUI", detail: "Node-based workflows for image and video generation pipelines." },
-    { name: "JuChuang AI", detail: "Designed and built full-stack, solo: from a single line of text to a playable short drama.", projectId: "ai-short-drama" },
+    { name: "Claude", detail: "I use it every day, and most front-end work goes to it. For design I load two skills, Impeccable and frontend-design. Left without constraints, AI keeps reinventing the wheel: type sizes all over the place, colours that don't match, two pages that look like different products. With those rules in place, what it makes stays consistent." },
+    { name: "Codex", detail: "Mostly for reviewing back-end code." },
+    { name: "Gemini", detail: "Most of the copywriting goes to it." },
+    { name: "DeepSeek harness", detail: "I often write plugins on it. The model sets the ceiling; the tools and permissions the harness gives it decide how much work it actually gets done." },
+    { name: "Local models", detail: "I deploy them myself, and I like mixture-of-experts: each token activates only a few experts, so inference stays fast, and with quantization and some experts offloaded to system RAM it runs on mid-range GPUs. Sympo runs Qwen3.5 9B locally on a Mac mini." },
+    { name: "ComfyUI", detail: "Node workflows for image and video generation." },
+  ],
+}
+
+export const sympoConfig: SympoConfig = {
+  projectId: "sympo",
+  eyebrow: "No. 01 · My own product · 2026",
+  title: "Sympo",
+  tagline: "A board where AI helps you think something through. Only you get to decide.",
+  lede: [
+    "It started simply: I'd think things through with AI, and it would all turn to mush. A chat only scrolls down, and an idea I'd turned down a few days earlier would get recommended to me all over again.",
+    "So I made a board. Evidence, claims and directions all laid out on it. Four AI roles find material, fork directions, build proofs and pick holes, but only I make the call. Rejected directions aren't deleted; the reasons stay. When new evidence turns up later, it asks whether I want to look again.",
+  ],
+  facts: [
+    { label: "My role", value: "Idea to demo, on my own: research, interaction, visual, front end" },
+    { label: "Code", value: "Mostly written by me with Claude" },
+    { label: "Models", value: "Local Qwen3.5 9B + cloud API, split by job" },
+    { label: "Status", value: "Pre-release, playable in the browser" },
+  ],
+  demoHref: "https://sympo-demo.pages.dev/",
+  demoLabel: "Try the demo",
+  demoNote: "The demo replays one real recorded run: local Qwen3.5 9B, 29 November 2026.",
+  sourceHref: "https://github.com/hlf2010-art/Vellum",
+  sourceLabel: "GitHub",
+  caseLabel: "Read the full case",
+  boardImage: "images/cases/sympo-board-en.jpg",
+  boardAlt: "The Sympo board: evidence, claims and directions laid out by stage",
+  boardCaption: "The Sympo board, in four zones: Gather, Explore, Prototype, Snapshot.",
+  crewLabel: "Four AI roles",
+  crewTitle: "They can argue with me. Only I get to decide.",
+  crew: [
+    { name: "Scout", job: "Weighs the evidence", line: "“These two bad reviews came from the same person.”" },
+    { name: "Strategist", job: "Forks it into directions", line: "“If B is right, editors keep 9 in 10 rough cuts.”" },
+    { name: "Wright", job: "Builds the proof", line: "“The moment-marker prototype for B is ready. Keep it?”" },
+    { name: "Critic", job: "Checks it against the sources", line: "“Nothing here says editors want one click.”" },
+  ],
+  crewFoot: "The quotes are the sample lines on the Sympo site, about an AI video-editing agent's decision.",
+  rulesLabel: "The rules I gave the AI",
+  rulesTitle: "Written down as a contract. A feature that breaks it is a bug, however clever.",
+  rules: [
+    "Whatever the AI makes is a draft until I keep it.",
+    "Anything I've kept, it can only suggest changes to. No edits, no deletes.",
+    "Failed directions stay, with the result and the reason, so I can go back.",
+    "Its opinions are marked Proposal. Real-world evidence has to come from me.",
+    "Every question leaves a row for my own words. The options are suggestions.",
+  ],
+  logLabel: "Decision log",
+  logTitle: "The calls I thought about longest",
+  log: [
+    {
+      date: "2026.11.18",
+      title: "No 24/7 agent, for now",
+      body: "I read a thorough guide to always-on agents. But Sympo is local-first with the person present; background work costs money, raises privacy questions, and surprises people. I took the separation of concerns and left the rest until a task really has to run with the app closed.",
+    },
+    {
+      date: "Routing",
+      title: "Light work local, heavy work to the cloud",
+      body: "A 9B local model is fine for chat and labels and falls short at forking and synthesis. In Auto, heavy work goes to the cloud first, on a daily budget with the last quarter kept for heavy work. When the cloud is down the app says so.",
+    },
+    {
+      date: "Critic",
+      title: "Its own verdict first, then the other one",
+      body: "I didn't want a Critic that agrees with everything. It reads the board and writes its own verdict before seeing Strategist's; if they agree it stays quiet, and an objection has to cite cards and give a check I can do. It has its own eval where half the boards are read wrong on purpose.",
+    },
+  ],
+  systemLabel: "Design system",
+  systemTitle: "49 components, one tokens.json",
+  systemBody: "Colour, type and spacing all come from one tokens.json, and every text colour passes WCAG AA. Scripts check that the app and the design system haven't drifted. Even the website is built from the app's own cards and lines, not screenshots.",
+  systemStats: [
+    { value: "49", label: "components" },
+    { value: "4", label: "AI roles" },
+    { value: "AA", label: "text contrast" },
+    { value: "2", label: "languages (EN / 中文)" },
   ],
 }
 
@@ -855,7 +1041,7 @@ export const chatConfig: ChatConfig = {
   suggestions: [
     { label: "What projects is he best at?", prompt: "What kind of projects is Linfeng best at?" },
     { label: "How did Manufacturing Copilot land?", prompt: "Tell me in detail how the Manufacturing Copilot project landed." },
-    { label: "What's his design philosophy?", prompt: "What is Linfeng's design philosophy, and how does it show up in his work?" },
+    { label: "How was Sympo made?", prompt: "Tell me about Sympo: why he built it, and how he split the work between the AI roles." },
   ],
   leadTitle: "Want to reach Linfeng directly?",
   leadBody: "For hiring, collaboration, or a conversation about design, use one of his public contact channels below.",
@@ -882,4 +1068,25 @@ export const chatConfig: ChatConfig = {
 
 export function getProjectById(id: string): ProjectData | undefined {
   return galleryConfig.projects.find((p) => p.id === id)
+}
+
+export const paletteConfig: PaletteConfig = {
+  placeholder: "Find a project, jump to a section, or get in touch…",
+  ariaLabel: "Command palette",
+  empty: "Nothing found. Try another word, or ask my AI twin.",
+  groups: { work: "Work", go: "Go to", contact: "Contact", settings: "Settings" },
+  sections: [
+    { id: "sympo", label: "Sympo", hint: "My own product" },
+    { id: "gallery", label: "Other work", hint: "BCG and before" },
+    { id: "method", label: "How I work", hint: "House rules and tools" },
+    { id: "experience", label: "Experience", hint: "2016 to now" },
+    { id: "about", label: "About me", hint: "Nanjing to Shanghai" },
+    { id: "footer", label: "Contact", hint: "Email, WeChat, phone" },
+  ],
+  copyEmail: "Copy email",
+  copied: "Copied",
+  resume: "Download résumé (PDF)",
+  chat: "Ask my AI twin",
+  switchLang: "切换到中文",
+  footHint: "↑↓ select · ↵ open · esc close",
 }

@@ -32,7 +32,7 @@ export default function Footer() {
       style={{
         position: 'relative',
         width: '100%',
-        background: '#1C1C1C',
+        background: '#141413',
         zIndex: 4,
         overflow: 'hidden',
       }}
@@ -75,10 +75,10 @@ export default function Footer() {
               className="font-serif-display"
               style={{
                 fontSize: '17px',
-                fontWeight: 300,
+                fontWeight: 520,
                 lineHeight: 2.2,
-                color: 'rgba(242,237,228,0.75)',
-                letterSpacing: '0.02em',
+                color: 'rgba(237, 234, 227,0.75)',
+                letterSpacing: '-0.02em',
               }}
             >
               {footerConfig.visionText}
@@ -95,7 +95,7 @@ export default function Footer() {
                 alignItems: 'center',
                 minHeight: isMobile ? 44 : undefined,
                 gap: '8px',
-                color: 'rgba(242,237,228,0.6)',
+                color: 'rgba(237, 234, 227,0.6)',
                 fontSize: '13px',
                 letterSpacing: '0.12em',
                 cursor: 'pointer',
@@ -105,7 +105,7 @@ export default function Footer() {
                 e.currentTarget.style.color = '#C8C7BB';
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.color = 'rgba(242,237,228,0.6)';
+                e.currentTarget.style.color = 'rgba(237, 234, 227,0.6)';
               }}
             >
               <Sparkles size={13} strokeWidth={1.5} />
@@ -123,7 +123,7 @@ export default function Footer() {
                 : 'repeat(auto-fit, minmax(200px, 1fr))',
               gap: isMobile ? '36px' : '48px',
               paddingBottom: '60px',
-              borderBottom: '1px solid rgba(242,237,228,0.06)',
+              borderBottom: '1px solid rgba(237, 234, 227,0.06)',
             }}
           >
             {footerConfig.columns.map((col) => {
@@ -159,7 +159,7 @@ export default function Footer() {
                         href={entry.href}
                         className="footer-entry"
                         style={{
-                          color: '#F2EDE4',
+                          color: '#EDEAE3',
                           textDecoration: 'none',
                           lineHeight: 1.8,
                           transition: 'opacity 0.4s',
@@ -185,7 +185,7 @@ export default function Footer() {
                         key={idx}
                         className="footer-entry"
                         style={{
-                          color: '#F2EDE4',
+                          color: '#EDEAE3',
                           lineHeight: 1.8,
                           whiteSpace: 'pre-line',
                           display: isMultiLine ? 'block' : 'inline-flex',
@@ -228,7 +228,7 @@ export default function Footer() {
               style={{
                 fontSize: '16px',
                 letterSpacing: '0.15em',
-                color: 'rgba(242,237,228,0.6)',
+                color: 'rgba(237, 234, 227,0.6)',
               }}
             >
               {footerConfig.brandName}
@@ -239,7 +239,7 @@ export default function Footer() {
               className="font-sans-body"
               style={{
                 fontSize: '12px',
-                color: 'rgba(242,237,228,0.6)',
+                color: 'rgba(237, 234, 227,0.6)',
               }}
             >
               {footerConfig.copyright}
@@ -259,9 +259,9 @@ export default function Footer() {
               width: '44px',
               height: '44px',
               borderRadius: '50%',
-              border: '1px solid rgba(242,237,228,0.25)',
+              border: '1px solid rgba(237, 234, 227,0.25)',
               background: 'transparent',
-              color: 'rgba(242,237,228,0.8)',
+              color: 'rgba(237, 234, 227,0.8)',
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',

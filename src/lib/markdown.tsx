@@ -14,7 +14,7 @@ function renderInline(text: string): React.ReactNode[] {
     const tok = m[0];
     if (tok.startsWith('**')) {
       nodes.push(
-        <strong key={k++} style={{ fontWeight: 500, color: '#F2EDE4' }}>
+        <strong key={k++} style={{ fontWeight: 500, color: '#EDEAE3' }}>
           {tok.slice(2, -2)}
         </strong>
       );

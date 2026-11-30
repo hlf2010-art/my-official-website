@@ -187,7 +187,7 @@ function OutlineRowView({ index, p }: { index: number; p: number }) {
         transition: `border-color 0.3s ${EASE_EXPO}, box-shadow 0.35s ${EASE_EXPO}, background-color 0.3s ${EASE_EXPO}`,
       }}
     >
-      <span style={{ fontSize: 15, color: B.accent, fontFamily: `'Cormorant Garamond', serif`, fontWeight: 500, minWidth: 26 }}>
+      <span style={{ fontSize: 15, color: B.accent, fontFamily: `'Geist', 'Noto Sans SC', 'PingFang SC', sans-serif`, fontWeight: 500, minWidth: 26 }}>
         {row.no}
       </span>
       <span className="briefing-outtitle" style={{ fontSize: 13, color: B.textHi, fontFamily: FONT, fontWeight: 500 }}>{row.title}</span>
@@ -288,7 +288,7 @@ export function MiniSlide({ variant, dimmed, maxW = 360 }: { variant: 'A' | 'B';
       ) : (
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 3 }}>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
-            <span style={{ fontSize: 13, fontWeight: 700, color: '#147B58', fontFamily: `'Cormorant Garamond', serif` }}>¥2.4M</span>
+            <span style={{ fontSize: 13, fontWeight: 700, color: '#147B58', fontFamily: `'Geist', 'Noto Sans SC', 'PingFang SC', sans-serif` }}>¥2.4M</span>
             <span style={{ fontSize: 5.5, color: '#6B7268', fontFamily: FONT }}>第三年累计净收益转正</span>
           </div>
           <svg width="100%" height="72%" viewBox="0 0 200 56" preserveAspectRatio="none">

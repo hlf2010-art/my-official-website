@@ -69,7 +69,7 @@ export default function AgentExhibits() {
           >
             <div className="exhibit-facts font-mono-label">
               <span className="fig-no">
-                <span className="fig-no-prefix">CASE.</span>
+                <span className="fig-no-prefix">No.</span>
                 {caseNos.get(project.id)}
               </span>
               <dl>
@@ -109,10 +109,7 @@ export default function AgentExhibits() {
               aria-label={`${galleryConfig.exhibitDemoLabel} · ${project.title}`}
               data-cursor="view"
             >
-              <span className="fig-corner fig-corner-tl" />
-              <span className="fig-corner fig-corner-tr" />
-              <span className="fig-corner fig-corner-bl" />
-              <span className="fig-corner fig-corner-br" />
+              <span className="tape tape-tl" aria-hidden="true" />
               <img src={publicAsset(project.image)} alt="" loading="lazy" decoding="async" width={1024} height={640} />
             </button>
           </article>

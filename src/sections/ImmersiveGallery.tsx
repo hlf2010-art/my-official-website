@@ -53,7 +53,7 @@ function DeferredLiveDemo({
 
 /* The live demo and the exhibits already present these — the archive list
  * below carries everything else. */
-const FEATURED_IDS = ['manufacturing-copilot'];
+const FEATURED_IDS = ['sympo', 'manufacturing-copilot'];
 
 export default function ImmersiveGallery({ onSelect }: Props) {
   const { galleryConfig } = useConfigs();
@@ -122,7 +122,7 @@ export default function ImmersiveGallery({ onSelect }: Props) {
             style={{
               fontSize: 'var(--fs-eyebrow)',
               letterSpacing: '0.25em',
-              color: 'rgba(242,237,228,0.6)',
+              color: 'rgba(237, 234, 227,0.6)',
               textTransform: 'uppercase',
               marginBottom: 14,
               textShadow,
@@ -134,9 +134,9 @@ export default function ImmersiveGallery({ onSelect }: Props) {
             className="font-serif-display"
             style={{
               fontSize: 'clamp(22px, 3vw, 36px)',
-              fontWeight: 300,
-              color: '#F2EDE4',
-              letterSpacing: '0.015em',
+              fontWeight: 520,
+              color: '#EDEAE3',
+              letterSpacing: '-0.02em',
               lineHeight: 1.2,
               margin: 0,
               textShadow,
@@ -176,10 +176,10 @@ export default function ImmersiveGallery({ onSelect }: Props) {
                   justifyContent: 'space-between',
                   gap: isMobile ? 6 : 24,
                   padding: isMobile ? '18px 0' : '26px 0',
-                  borderTop: i === 0 ? '1px solid rgba(242,237,228,0.14)' : 'none',
-                  borderBottom: '1px solid rgba(242,237,228,0.14)',
+                  borderTop: i === 0 ? '1px solid rgba(237, 234, 227,0.14)' : 'none',
+                  borderBottom: '1px solid rgba(237, 234, 227,0.14)',
                   cursor: 'pointer',
-                  background: hovered ? 'rgba(242,237,228,0.05)' : 'transparent',
+                  background: hovered ? 'rgba(237, 234, 227,0.05)' : 'transparent',
                   transition: 'background 0.4s var(--ease-expo)',
                 }}
               >
@@ -192,9 +192,9 @@ export default function ImmersiveGallery({ onSelect }: Props) {
                     className="font-serif-display"
                     style={{
                       fontSize: isMobile ? 18 : 22,
-                      fontWeight: 300,
-                      color: '#F2EDE4',
-                      letterSpacing: '0.015em',
+                      fontWeight: 520,
+                      color: '#EDEAE3',
+                      letterSpacing: '-0.02em',
                       margin: 0,
                       textShadow,
                       transform: hovered ? 'translateX(6px)' : 'translateX(0)',
@@ -208,7 +208,7 @@ export default function ImmersiveGallery({ onSelect }: Props) {
                     style={{
                       fontSize: 12,
                       fontWeight: 300,
-                      color: 'rgba(242,237,228,0.8)',
+                      color: 'rgba(237, 234, 227,0.8)',
                       letterSpacing: '0.04em',
                       textShadow,
                     }}
@@ -229,7 +229,7 @@ export default function ImmersiveGallery({ onSelect }: Props) {
                     style={{
                       fontSize: 11,
                       fontWeight: 300,
-                      color: 'rgba(242,237,228,0.6)',
+                      color: 'rgba(237, 234, 227,0.6)',
                       letterSpacing: '0.08em',
                       textShadow,
                     }}
