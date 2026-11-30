@@ -44,7 +44,6 @@ try {
   ]);
 
   const webFaces = [
-    ['@fontsource/noto-sans-sc/files/noto-sans-sc-chinese-simplified-300-normal.woff2', 'noto-sans-sc-300.woff2'],
     ['@fontsource/noto-sans-sc/files/noto-sans-sc-chinese-simplified-400-normal.woff2', 'noto-sans-sc-400.woff2'],
     ['@fontsource-variable/geist/files/geist-latin-wght-normal.woff2', 'geist-latin-wght.woff2'],
     ['@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2', 'geist-mono-latin-wght.woff2'],
