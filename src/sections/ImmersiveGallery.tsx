@@ -234,7 +234,7 @@ export default function ImmersiveGallery({ onSelect }: Props) {
                       textShadow,
                     }}
                   >
-                    {project.year} · {outcome}
+                    <span className="meta-pair"><span>{project.year}</span><span>{outcome}</span></span>
                   </span>
                   <ArrowUpRight
                     size={15}

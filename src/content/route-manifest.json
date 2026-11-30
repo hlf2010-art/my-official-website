@@ -5,29 +5,29 @@
       "path": "/zh",
       "locale": "zh",
       "kind": "home",
-      "title": "华临风 HUA LINFENG — 产品设计师 · AI 产品",
-      "description": "华临风的作品集。工业设计出身，现在在 BCG 做企业 AI 项目，也自己从零做了一个叫 Sympo 的 AI 思考工具。现居上海。"
+      "title": "华临风 HUA LINFENG｜产品设计师",
+      "description": "华临风的作品集。工业设计出身，现任 BCG 资深体验设计师，专注企业级 AI 产品；独立开发了 AI 思考工具 Sympo。常驻上海。"
     },
     {
       "path": "/en",
       "locale": "en",
       "kind": "home",
-      "title": "Linfeng Hua — Product Designer · AI products",
-      "description": "Linfeng Hua's portfolio. Trained in industrial design, now on enterprise AI projects at BCG, and the person behind Sympo, an AI thinking tool built from scratch. Based in Shanghai."
+      "title": "Linfeng Hua｜Product Designer",
+      "description": "Portfolio of Linfeng Hua. Trained in industrial design, Senior Experience Designer at BCG focused on enterprise AI products, and the independent builder of Sympo, an AI thinking tool. Based in Shanghai."
     },
     {
       "path": "/zh/about",
       "locale": "zh",
       "kind": "about",
       "title": "关于华临风｜产品设计师",
-      "description": "华临风的经历：CCA 工业设计，回上海做服务设计和数字产品，2022 年进 BCG 做企业 AI 项目，业余在做 Sympo。"
+      "description": "华临风的经历：CCA 工业设计毕业，回到上海后从事服务设计与数字产品管理，2022 年加入 BCG 负责企业 AI 项目，并独立开发 Sympo。"
     },
     {
       "path": "/en/about",
       "locale": "en",
       "kind": "about",
       "title": "About Linfeng Hua｜Product Designer",
-      "description": "Linfeng Hua's path: industrial design at CCA, service design and digital product in Shanghai, enterprise AI projects at BCG since 2022, and Sympo on the side."
+      "description": "Linfeng Hua's background: industrial design at CCA, service design and digital product management in Shanghai, enterprise AI projects at BCG since 2022, and Sympo as an independent product."
     },
     {
       "path": "/zh/work/sympo",
@@ -35,7 +35,7 @@
       "kind": "work",
       "projectId": "sympo",
       "title": "Sympo｜华临风作品集",
-      "description": "Sympo 是我自己从零做的 AI 思考工具：四个 AI 角色帮你把事情想清楚，拍板只能是你。有可以在浏览器里试玩的 demo。"
+      "description": "Sympo 是我独立开发的 AI 思考工具：四个 AI 角色协助梳理复杂决策，最终决定由使用者做出。附可在浏览器中交互的 demo。"
     },
     {
       "path": "/en/work/sympo",
@@ -43,7 +43,7 @@
       "kind": "work",
       "projectId": "sympo",
       "title": "Sympo｜Linfeng Hua Portfolio",
-      "description": "Sympo is an AI thinking tool I built from scratch: four AI roles help you think something through, and only you get to decide. There's a demo you can play in the browser."
+      "description": "Sympo is an AI thinking tool I developed independently: four AI roles help work through complex decisions, and the final decision rests with the user. Includes an interactive browser demo."
     },
     {
       "path": "/zh/work/manufacturing-copilot",
@@ -51,7 +51,7 @@
       "kind": "work",
       "projectId": "manufacturing-copilot",
       "title": "智造 Copilot｜华临风作品集",
-      "description": "两个问题，验证一种人机分工：面向智能制造的企业 AI 工作流设计。"
+      "description": "BCG 客户项目：面向智能制造排产与工艺调参的企业 AI 工作流设计。"
     },
     {
       "path": "/en/work/manufacturing-copilot",
@@ -59,7 +59,7 @@
       "kind": "work",
       "projectId": "manufacturing-copilot",
       "title": "Manufacturing Copilot｜Linfeng Hua Portfolio",
-      "description": "Two questions, one human-AI division of labor: enterprise AI workflow design for smart manufacturing."
+      "description": "BCG client project: enterprise AI workflow design for production scheduling and process tuning in smart manufacturing."
     },
     {
       "path": "/zh/work/briefing-agent",
@@ -67,7 +67,7 @@
       "kind": "work",
       "projectId": "briefing-agent",
       "title": "DeckBuddy｜华临风作品集",
-      "description": "从一句模糊需求，到一页经得起质询的片子。"
+      "description": "BCG 内部产品：按角色分配 AI 介入深度、在关键节点保留人工确认的演示稿生成工具。"
     },
     {
       "path": "/en/work/briefing-agent",
@@ -75,23 +75,23 @@
       "kind": "work",
       "projectId": "briefing-agent",
       "title": "DeckBuddy｜Linfeng Hua Portfolio",
-      "description": "From a vague request to a slide that stands up to scrutiny."
+      "description": "BCG internal product: a slide-generation tool that sets AI involvement by role and keeps human confirmation at key steps."
     },
     {
       "path": "/zh/work/recruiting-platform",
       "locale": "zh",
       "kind": "work",
       "projectId": "recruiting-platform",
-      "title": "跨境招聘平台｜华临风作品集",
-      "description": "同一份简历，两端的命运：跨境招聘平台的 AI 匹配体验设计。"
+      "title": "跨境开发者招聘平台｜华临风作品集",
+      "description": "BCG 客户项目：跨境开发者招聘平台的双边 AI 匹配体验设计。"
     },
     {
       "path": "/en/work/recruiting-platform",
       "locale": "en",
       "kind": "work",
       "projectId": "recruiting-platform",
-      "title": "Cross-border Hiring Platform｜Linfeng Hua Portfolio",
-      "description": "One résumé, two outcomes: AI matching experience design for cross-border hiring."
+      "title": "Cross-border Developer Hiring Platform｜Linfeng Hua Portfolio",
+      "description": "BCG client project: two-sided AI matching experience design for a cross-border developer hiring platform."
     },
     {
       "path": "/zh/work/ux-metrics",
@@ -99,7 +99,7 @@
       "kind": "work",
       "projectId": "ux-metrics",
       "title": "体验指标体系｜华临风作品集",
-      "description": "让体验的价值第一次可以被衡量。"
+      "description": "为客户建立可横向比较、可关联商业价值的体验衡量框架。"
     },
     {
       "path": "/en/work/ux-metrics",
@@ -107,7 +107,7 @@
       "kind": "work",
       "projectId": "ux-metrics",
       "title": "UX Metrics System｜Linfeng Hua Portfolio",
-      "description": "Making the value of experience measurable."
+      "description": "A framework for measuring experience that is comparable across businesses and linked to commercial value."
     },
     {
       "path": "/zh/work/dg-portal",
@@ -115,7 +115,7 @@
       "kind": "work",
       "projectId": "dg-portal",
       "title": "数据治理门户｜华临风作品集",
-      "description": "让每个人，用上可信、可用的数据。"
+      "description": "为欧莱雅整合 56 个数据源的数据治理门户。"
     },
     {
       "path": "/en/work/dg-portal",
@@ -123,7 +123,7 @@
       "kind": "work",
       "projectId": "dg-portal",
       "title": "DG Portal｜Linfeng Hua Portfolio",
-      "description": "Trusted, actionable data — for everyone."
+      "description": "A data governance portal consolidating 56 data sources for L'Oréal."
     },
     {
       "path": "/zh/work/icustomer",
@@ -131,7 +131,7 @@
       "kind": "work",
       "projectId": "icustomer",
       "title": "医药代表 CRM｜华临风作品集",
-      "description": "把 CRM 装进医药代表的口袋。"
+      "description": "为阿斯利康医药代表设计的移动 CRM。"
     },
     {
       "path": "/en/work/icustomer",
@@ -139,7 +139,7 @@
       "kind": "work",
       "projectId": "icustomer",
       "title": "iCustomer CRM｜Linfeng Hua Portfolio",
-      "description": "A CRM that fits in a medical rep's pocket."
+      "description": "A mobile CRM designed for AstraZeneca's medical representatives."
     },
     {
       "path": "/zh/work/bk-ostore",
@@ -147,7 +147,7 @@
       "kind": "work",
       "projectId": "bk-ostore",
       "title": "门店销售系统｜华临风作品集",
-      "description": "让系统适应销售，而不是让销售适应系统。"
+      "description": "将以管控为中心的 SAP 流程重构为面向一线销售的前端体验。"
     },
     {
       "path": "/en/work/bk-ostore",
@@ -155,23 +155,7 @@
       "kind": "work",
       "projectId": "bk-ostore",
       "title": "Ostore Retail System｜Linfeng Hua Portfolio",
-      "description": "A system that adapts to salespeople — not the other way around."
-    },
-    {
-      "path": "/zh/work/ai-short-drama",
-      "locale": "zh",
-      "kind": "work",
-      "projectId": "ai-short-drama",
-      "title": "剧创 AI｜华临风作品集",
-      "description": "把「AI 起草，人定稿」亲手做成一条生产线。"
-    },
-    {
-      "path": "/en/work/ai-short-drama",
-      "locale": "en",
-      "kind": "work",
-      "projectId": "ai-short-drama",
-      "title": "JuChuang AI｜Linfeng Hua Portfolio",
-      "description": "Turning AI drafts, humans finalize into a working production line."
+      "description": "Rebuilding a control-oriented SAP process into a front end designed for sales staff."
     }
   ]
 }

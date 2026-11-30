@@ -1909,10 +1909,10 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 34px;
-  padding: 0 6px 0 12px;
+  height: 28px;
+  padding: 0 4px 0 12px;
   border: 1px solid var(--hairline-strong);
-  border-radius: 9px;
+  border-radius: 999px;
   background: rgba(237, 234, 227, 0.03);
   color: var(--paper-mid);
   font-size: 13px;
@@ -1920,6 +1920,59 @@ a {
   transition: background-color var(--dur-hover) var(--ease-expo), color var(--dur-hover) ease;
 }
 .nav-palette:hover { background: rgba(237, 234, 227, 0.07); color: var(--paper); }
+
+/* ——— Language pill: one thumb slides between two labels ——— */
+.lang-pill {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  height: 28px;
+  padding: 2px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline-strong);
+  background: rgba(237, 234, 227, 0.03);
+  flex-shrink: 0;
+}
+.lang-pill.is-compact { height: 26px; }
+.lang-pill-thumb {
+  position: absolute;
+  top: 2px; bottom: 2px; left: 2px;
+  width: calc(50% - 2px);
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 1px 3px rgba(0, 0, 0, 0.35);
+  transition: transform var(--dur-hover) var(--ease-expo);
+}
+.lang-pill[data-lang="en"] .lang-pill-thumb { transform: translateX(100%); }
+.lang-pill-seg {
+  position: relative;
+  z-index: 1;
+  min-width: 30px;
+  padding: 0 9px;
+  border: 0;
+  background: none;
+  color: var(--paper-mid);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease-expo);
+}
+.lang-pill-seg::before { content: ""; position: absolute; inset: -9px -2px; }
+.lang-pill-seg:hover { color: var(--paper); }
+.lang-pill-seg[aria-pressed="true"] { color: var(--ink); }
+.lang-pill-seg:focus-visible { outline: 1px solid var(--signal-hi); outline-offset: 2px; border-radius: 999px; }
+.nav-menu-button {
+  display: grid;
+  place-items: center;
+  width: 40px; height: 40px;
+  margin-right: -10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--paper);
+  cursor: pointer;
+}
 
 /* ——— Small screens ——— */
 @media (max-width: 1023px) {
@@ -1968,3 +2021,172 @@ a {
 /* Chinese headings may break anywhere; balance keeps the lines even. */
 :lang(zh) :is(h1, h2, h3, h4) { word-break: normal; line-break: strict; }
 @media (hover: none) { .kbd-button, .nav-palette { display: none; } }
+
+/* ═══════════════════════════════════════════════════════
+   CRAFT PASS
+   Small things that reward a close look: pill controls on one rhythm,
+   a hairline lead-in instead of separator dots, drafting crop marks and a
+   dimension line around the board, a sheen on the vellum that follows the
+   pointer, tabular figures wherever numbers line up.
+   ═══════════════════════════════════════════════════════ */
+
+/* Figures line up in every mono label: years, case numbers, counts */
+.font-mono-label,
+.spec-row dd,
+.stats-value,
+.log-date,
+.rules-no { font-variant-numeric: tabular-nums; }
+
+::selection { background: rgba(176, 78, 51, 0.5); color: var(--paper); }
+html { scrollbar-color: rgba(237, 234, 227, 0.18) transparent; scrollbar-width: thin; }
+:where(a, button, [role="link"], [tabindex]):focus-visible {
+  outline: 1px solid var(--signal-hi);
+  outline-offset: 3px;
+}
+
+/* ——— One control rhythm: pills, 40px on desktop, 38px on phones ——— */
+.cta-signal,
+.kbd-button,
+.ghost-button {
+  min-height: 40px;
+  border-radius: 999px;
+  font-size: 13.5px;
+}
+.cta-signal { padding: 0 18px 0 20px; gap: 8px; }
+.kbd-button { padding: 0 16px 0 6px; gap: 9px; }
+.kbd-button .kbd { height: 26px; border-radius: 999px; padding: 0 9px; }
+.ghost-button { padding: 0 16px 0 18px; }
+.nav-palette .kbd { height: 20px; border-radius: 999px; padding: 0 7px; font-size: 10.5px; }
+/* the arrow says where the button goes, and moves that way on hover */
+.cta-signal svg,
+.ghost-button svg,
+.text-link svg { transition: transform var(--dur-hover) var(--ease-expo); }
+.cta-signal:hover svg { transform: translateY(2px); }
+.ghost-button:hover svg,
+.text-link:hover svg:last-child { transform: translate(2px, -2px); }
+
+/* Text links draw their underline from the left */
+.text-link span:not(.kbd),
+.text-link { background-repeat: no-repeat; }
+.text-link {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 4px calc(50% + 0.85em);
+  transition: color var(--dur-hover) ease, background-size var(--dur-move) var(--ease-expo);
+}
+.text-link:hover { background-size: calc(100% - 8px) 1px; }
+
+/* ——— Eyebrows: a short lead-in rule, no separator dots ——— */
+.section-eyebrow,
+.foyer-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.section-eyebrow::before,
+.foyer-eyebrow::before {
+  content: "";
+  flex: none;
+  width: 20px;
+  height: 1px;
+  background: var(--signal-hi);
+  opacity: 0.85;
+}
+:lang(zh) .foyer-eyebrow,
+:lang(zh) .section-eyebrow { letter-spacing: 0.08em; }
+.meta-pair { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.1em; }
+.placard-meta { display: flex; gap: 1.1em; }
+
+/* ——— Placard: a registration tick where the rule starts ——— */
+.placard { position: relative; }
+.placard::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 0;
+  width: 7px;
+  height: 1px;
+  background: var(--paper-mid);
+}
+.placard-no { color: var(--signal-hi); }
+
+/* ——— The vellum catches the lamp where the pointer is ——— */
+.mount::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(420px circle at var(--mx, 22%) var(--my, 12%), rgba(var(--lamp), 0.12), transparent 60%);
+  mix-blend-mode: screen;
+  opacity: 0.55;
+  transition: opacity var(--dur-move) var(--ease-expo);
+}
+.mount:hover::before { opacity: 1; }
+/* contact shadow sits tight under the sheet; the long one falls away from the lamp */
+.mount {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.015),
+    0 1px 1px rgba(0, 0, 0, 0.5),
+    0 4px 10px -2px rgba(0, 0, 0, 0.4),
+    24px 44px 90px -24px rgba(0, 0, 0, 0.75);
+}
+/* tape: translucent, with a hint of fibre */
+.tape {
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 4px),
+    linear-gradient(180deg, rgba(237, 234, 227, 0.16), rgba(237, 234, 227, 0.1));
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.3), inset 0 0 0 0.5px rgba(255, 255, 255, 0.06);
+}
+
+/* ——— Drafting marks around the board ——— */
+.sympo-board .mount-wide::after { z-index: 0; }
+.sympo-board { --crop: 14px; --crop-gap: 10px; }
+.sympo-board::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--crop-gap)) calc(-1 * var(--crop-gap)) auto;
+  height: calc(100% - 0px);
+  pointer-events: none;
+  background:
+    linear-gradient(var(--hairline-strong), var(--hairline-strong)) top left / var(--crop) 1px,
+    linear-gradient(var(--hairline-strong), var(--hairline-strong)) top left / 1px var(--crop),
+    linear-gradient(var(--hairline-strong), var(--hairline-strong)) top right / var(--crop) 1px,
+    linear-gradient(var(--hairline-strong), var(--hairline-strong)) top right / 1px var(--crop);
+  background-repeat: no-repeat;
+}
+.board-caption { padding-top: 22px; margin-top: 10px; }
+/* a dimension line: the board's width, ticked at both ends */
+.board-caption::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 9px;
+  background:
+    linear-gradient(var(--hairline-strong), var(--hairline-strong)) left center / 100% 1px,
+    linear-gradient(var(--paper-low), var(--paper-low)) left top / 1px 100%,
+    linear-gradient(var(--paper-low), var(--paper-low)) right top / 1px 100%;
+  background-repeat: no-repeat;
+  opacity: 0.8;
+}
+
+/* ——— Spec sheet and lists respond under the pointer ——— */
+.spec-row { transition: background-color var(--dur-hover) ease; }
+.spec-row:hover dt { color: var(--paper-mid); }
+.rules li,
+.log li { transition: color var(--dur-hover) ease; }
+.rules li:hover .rules-no { color: var(--signal-hi); }
+
+@media (max-width: 767px) {
+  .cta-signal,
+  .kbd-button,
+  .ghost-button { min-height: 38px; font-size: 13px; }
+  .foyer-actions { gap: 10px 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cta-signal svg, .ghost-button svg, .text-link svg, .lang-pill-thumb, .mount::before { transition: none; }
+}

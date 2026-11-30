@@ -21,45 +21,14 @@ function BrandLogo({ size }: { size: number }) {
 
 export function LangToggle({ compact }: { compact?: boolean }) {
   const { lang, setLang } = useLang();
+  /* A small pill with one sliding thumb. The visible control is 26px tall to
+   * sit level with the menu icon; each segment's hit area is padded out to
+   * 44px by ::before, so it stays an honest touch target. */
   return (
-    <div
-      role="group"
-      aria-label="Language / 语言"
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: '2px',
-        padding: '3px',
-        borderRadius: '20px',
-        border: '1px solid rgba(255,255,255,0.22)',
-        flexShrink: 0,
-      }}
-    >
+    <div role="group" aria-label="Language / 语言" className={`lang-pill${compact ? ' is-compact' : ''}`} data-lang={lang}>
+      <span className="lang-pill-thumb" aria-hidden="true" />
       {(['zh', 'en'] as Lang[]).map((l) => (
-        <button
-          key={l}
-          onClick={() => setLang(l)}
-          className="font-sans-body"
-          aria-pressed={lang === l}
-          style={{
-            background: lang === l ? 'rgba(255,255,255,0.9)' : 'transparent',
-            border: 'none',
-            borderRadius: '14px',
-            color: lang === l ? '#141413' : '#FFFFFF',
-            opacity: lang === l ? 1 : 0.55,
-            fontSize: compact ? '11px' : '11px',
-            letterSpacing: '0.08em',
-            padding: compact ? '0 12px' : '0 12px',
-            /* segments are real touch targets on every viewport */
-            minHeight: compact ? 36 : 32,
-            minWidth: 36,
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            cursor: 'pointer',
-            transition: 'background-color 0.3s var(--ease-expo), color 0.3s var(--ease-expo), opacity 0.3s var(--ease-expo)',
-          }}
-        >
+        <button key={l} type="button" onClick={() => setLang(l)} className="lang-pill-seg font-mono-label" aria-pressed={lang === l}>
           {l === 'zh' ? '中' : 'EN'}
         </button>
       ))}
@@ -214,7 +183,7 @@ export default function Navigation() {
 
         {/* Mobile: language toggle always visible + hamburger */}
         {isMobile && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <LangToggle compact />
             <button
               ref={menuTriggerRef}
@@ -222,17 +191,9 @@ export default function Navigation() {
               aria-expanded={menuOpen}
               aria-controls="mobile-navigation-menu"
               onClick={() => setMenuOpen((v) => !v)}
-              style={{
-                background: 'none',
-                border: 'none',
-                padding: '11px',
-                cursor: 'pointer',
-                color: '#EDEAE3',
-                display: 'flex',
-                alignItems: 'center',
-              }}
+              className="nav-menu-button"
             >
-              {menuOpen ? <X size={22} strokeWidth={1.5} /> : <Menu size={22} strokeWidth={1.5} />}
+              {menuOpen ? <X size={18} strokeWidth={1.5} /> : <Menu size={18} strokeWidth={1.5} />}
             </button>
           </div>
         )}

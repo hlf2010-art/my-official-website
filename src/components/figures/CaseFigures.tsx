@@ -701,70 +701,6 @@ function FigPipeline({ active, rm }: FigProps) {
   );
 }
 
-/* 成果：散落的版面归入同一套网格 */
-function FigAlign({ active, rm }: FigProps) {
-  const { lang } = useLang();
-  return (
-    <Svg active={active} rm={rm}>
-      <g className="fpulse" style={{ '--plo': 0.25, '--phi': 0.7 } as CSSProperties}>
-        <path d="M30 52 H210 M30 112 H210 M98 52 V112 M152 52 V112" stroke={S3} />
-      </g>
-      {/* Once the cards have found the shared grid, a quiet calibration sweep
-          keeps the system feeling alive without replaying the entrance. */}
-      {active && !rm && (
-        <g opacity="0">
-          <path d="M30 52 V112" stroke={T} strokeWidth={0.8} />
-          <animateTransform
-            attributeName="transform"
-            type="translate"
-            values="0 0;180 0"
-            dur="5.8s"
-            repeatCount="indefinite"
-          />
-          <animate
-            attributeName="opacity"
-            values="0;0.62;0.62;0"
-            keyTimes="0;0.12;0.82;1"
-            dur="5.8s"
-            repeatCount="indefinite"
-          />
-        </g>
-      )}
-      {[
-        { x: 44, o: place(-34, -26, -10) },
-        { x: 98, o: place(0, 28, 8) },
-        { x: 152, o: place(34, -20, 10) },
-      ].map((r, i) => (
-        <g key={r.x} className="fplace" style={{ ...r.o, ...fd(0.3 + i * 0.25) }}>
-          <g>
-            {active && !rm && (
-              <animateTransform
-                attributeName="transform"
-                type="translate"
-                values="0 0;0 -1.8;0 0"
-                keyTimes="0;0.5;1"
-                calcMode="spline"
-                keySplines="0.37 0 0.63 1;0.37 0 0.63 1"
-                dur="4.6s"
-                begin={`${i * 0.55}s`}
-                repeatCount="indefinite"
-              />
-            )}
-            <rect x={r.x} y="64" width="44" height="36" stroke={S} fill={F} />
-            <path d={`M${r.x + 7} 76 h30 M${r.x + 7} 86 h20`} stroke={S3} />
-          </g>
-        </g>
-      ))}
-      <text className="fp" style={fd(1.2)} x="120" y="40" fontSize={lang === 'en' ? 6.5 : 7.5} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S2} textAnchor="middle">
-        {lang === 'en' ? 'scattered layouts' : '散落的版面'}
-      </text>
-      <text className="fp" style={fd(1.4)} x="120" y="136" fontSize={lang === 'en' ? 6.5 : 7.5} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S3} textAnchor="middle">
-        {lang === 'en' ? 'one shared grid · house template' : '归入同一套网格 · 对齐企业模板'}
-      </text>
-    </Svg>
-  );
-}
-
 /* ————————————————————— recruiting-platform ————————————————————— */
 
 /* 背景：简历飞越重洋，石沉大海 */
@@ -1753,7 +1689,7 @@ type FigComponent = (props: FigProps) => ReactElement;
  * Reflection sections intentionally map to undefined: they stay typographic. */
 const FIGURES: Record<string, (FigComponent | undefined)[]> = {
   'manufacturing-copilot': [FigDecompose, FigBarrier, FigScreen, FigDivision, FigBlueprint, undefined],
-  'briefing-agent': [FigShuffle, FigCarousel, FigTiers, FigPipeline, FigAlign, undefined],
+  'briefing-agent': [FigShuffle, FigCarousel, FigTiers, FigPipeline, undefined],
   'recruiting-platform': [FigSink, FigBalance, FigTwoSides, FigRadar, FigRing, undefined],
   'ux-metrics': [FigDiscord, FigTimeline, FigQuadrants, FigCascade, FigDashHonest, undefined],
   'dg-portal': [FigSwarm, FigPaths, FigHalve, undefined],

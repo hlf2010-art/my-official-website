@@ -126,7 +126,7 @@ function CaseCard({ id }: { id: string }) {
             textOverflow: 'ellipsis',
           }}
         >
-          {client} · {p.year}
+          {client}{'\u2003'}{p.year}
         </p>
       </div>
       <span

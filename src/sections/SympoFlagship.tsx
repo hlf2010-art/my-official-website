@@ -78,7 +78,7 @@ export default function SympoFlagship() {
       </div>
 
       {/* The board, lit on its vellum mount */}
-      <figure className="sympo-board" data-reveal>
+      <figure className="sympo-board" data-reveal data-chat-hide>
         <div className="lamp lamp-wide" aria-hidden="true" />
         <a className="mount mount-wide" href={c.demoHref} target="_blank" rel="noopener noreferrer" aria-label={`${c.demoLabel} · ${c.title}`} data-cursor="view">
           <span className="tape tape-tl" aria-hidden="true" />

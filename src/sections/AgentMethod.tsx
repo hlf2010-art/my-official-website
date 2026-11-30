@@ -175,7 +175,7 @@ export default function AgentMethod() {
                 <h3 className="font-serif-display principle-title">{p.title}</h3>
                 <p className="font-sans-body principle-body">{p.body}</p>
                 <button type="button" className="font-mono-label principle-source" onClick={() => openProject(p.projectId)}>
-                  {cfg.sourceLabel} · {p.projectTitle}
+                  <span className="meta-pair"><span>{cfg.sourceLabel}</span><span>{p.projectTitle}</span></span>
                   <ArrowUpRight size={12} strokeWidth={1.5} aria-hidden="true" />
                 </button>
               </div>

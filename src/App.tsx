@@ -21,6 +21,7 @@ import { usePrefersReducedMotion } from './hooks/usePrefersReducedMotion';
 import RouteMeta from './components/RouteMeta';
 import { navigateTo, ROUTE_CHANGE_EVENT, routeFromLocation } from './lib/routes';
 import type { PortfolioRoute } from './lib/routes';
+import { installMountSheen } from './lib/mountSheen';
 
 /* Code-split: three.js (WebGL fluid) and the two secondary views leave the
  * entry chunk — the home page paints before they finish streaming. */
@@ -65,6 +66,8 @@ function App() {
   const selectedProjectId = route.kind === 'work' ? route.projectId ?? null : null;
   const aboutOpen = route.kind === 'about';
   const selectedProject = selectedProjectId ? getProjectById(selectedProjectId) : null;
+
+  useEffect(() => installMountSheen(), []);
 
   useEffect(() => {
     const syncRoute = () => setRoute(routeFromLocation());

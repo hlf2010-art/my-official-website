@@ -275,7 +275,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
                 <span className="fig-no-prefix">CASE.</span>
                 {caseNo}
               </span>
-              {project.location} · {project.year} — {project.title}
+              <span className="meta-pair"><span>{project.title}</span><span>{project.location}</span><span>{project.year}</span></span>
             </div>
             <h1
               className="font-serif-display pd-rise"

@@ -149,9 +149,9 @@ export default function WorksIndex({ currentId }: Props) {
    * project closes. The layering is one small caps label per group plus a
    * little extra air — no metadata comes back. */
   const PERSONAL_IDS = new Set(['ai-short-drama']);
-  const rest = projects.slice(4);
+  const rest = projects.slice(5);
   const groups = [
-    { label: worksIndexConfig.featuredLabel, items: projects.slice(0, 4) },
+    { label: worksIndexConfig.featuredLabel, items: projects.slice(0, 5) },
     { label: worksIndexConfig.moreLabel, items: rest.filter((p) => !PERSONAL_IDS.has(p.id)) },
     { label: worksIndexConfig.personalLabel, items: rest.filter((p) => PERSONAL_IDS.has(p.id)) },
   ].filter((g) => g.items.length > 0);

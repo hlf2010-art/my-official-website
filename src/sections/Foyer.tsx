@@ -116,7 +116,8 @@ export default function Foyer({ revealed = true }: { revealed?: boolean }) {
             <span className="font-mono-label placard-no">{ex.no}</span>
             <span className="placard-title font-serif-display">{ex.title}</span>
             <span className="font-mono-label placard-meta">
-              {ex.kind} · {ex.year}
+              <span>{ex.kind}</span>
+              <span>{ex.year}</span>
             </span>
             <span className="placard-caption font-sans-body">{ex.caption}</span>
           </figcaption>

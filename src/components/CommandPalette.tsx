@@ -85,7 +85,7 @@ export default function CommandPalette() {
       id: `p-${p.id}`,
       group: t.groups.work,
       label: p.title,
-      hint: `${p.year} · ${roleOf(p)}`,
+      hint: `${p.year}\u2003${roleOf(p)}`,
       icon: <Folder {...ICON} />,
       keywords: `${p.title} ${p.subtitle} ${roleOf(p)} ${p.year}`,
       run: () => {
