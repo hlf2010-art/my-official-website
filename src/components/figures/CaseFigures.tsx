@@ -564,7 +564,7 @@ function FigShuffle({ active, rm }: FigProps) {
   const L =
     lang === 'en'
       ? { loop: 'rework loop', cause: 'unclear brief', stepSize: 6.5 }
-      : { loop: '返工循环', cause: '根源 · 需求不清', stepSize: 7.5 };
+      : { loop: '返工循环', cause: '根源：需求不清', stepSize: 7.5 };
   return (
     <Svg active={active} rm={rm}>
       {/* rework orbit — the loop that never ships */}
@@ -628,7 +628,7 @@ function FigTiers({ active, rm }: FigProps) {
   const tiers = [
     { x: 50, w: 140, y: 106, no: '01', role: 'Associate' },
     { x: 72, w: 96, y: 72, no: '02', role: 'Consultant' },
-    { x: 94, w: 52, y: 38, no: '03', role: 'PL · Principal' },
+    { x: 94, w: 52, y: 38, no: '03', role: 'PL / Principal' },
   ];
   return (
     <Svg active={active} rm={rm}>
@@ -789,8 +789,8 @@ function FigTwoSides({ active, rm }: FigProps) {
   const { lang } = useLang();
   const L =
     lang === 'en'
-      ? { screening: 'employers · screening', waiting: 'seekers · waiting', stepSize: 7 }
-      : { screening: '雇主 · 在筛', waiting: '求职者 · 在等', stepSize: 8 };
+      ? { screening: 'employers screening', waiting: 'seekers waiting', stepSize: 7 }
+      : { screening: '雇主在筛选', waiting: '求职者在等待', stepSize: 8 };
   return (
     <Svg active={active} rm={rm}>
       {/* the screening side */}
@@ -1396,8 +1396,8 @@ function FigLanes({ active, rm }: FigProps) {
   const { lang } = useLang();
   const lanes =
     lang === 'en'
-      ? ['quote', 'order', 'pay · ship']
-      : ['报价', '下单', '支付 · 发货'];
+      ? ['quote', 'order', 'pay & ship']
+      : ['报价', '下单', '支付与发货'];
   return (
     <Svg active={active} rm={rm}>
       <path className="fd" pathLength={1} d="M24 50 H216 M24 82 H216 M24 114 H216" stroke={S2} strokeWidth={1.2} />

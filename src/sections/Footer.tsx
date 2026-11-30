@@ -1,12 +1,16 @@
 import { useConfigs, useLang } from '../i18n-hooks';
-import { Mail, Phone, Linkedin, Dribbble, ArrowUpRight, ArrowUp, Sparkles } from 'lucide-react';
+import { Mail, Phone, Linkedin, Dribbble, ArrowUpRight, ArrowUp, Sparkles, MapPin, GraduationCap, Globe2, BadgeCheck } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import WeChatIcon from '../components/icons/WeChatIcon';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { openLinfengChat } from '../lib/chatEvents';
 import { lenisStore } from '../lib/lenis';
 
-function pickEntryIcon(text: string, href?: string, icon?: 'wechat'): LucideIcon | typeof WeChatIcon | null {
+function pickEntryIcon(text: string, href?: string, icon?: 'wechat' | 'pin' | 'school' | 'globe' | 'badge'): LucideIcon | typeof WeChatIcon | null {
+  if (icon === 'pin') return MapPin;
+  if (icon === 'school') return GraduationCap;
+  if (icon === 'globe') return Globe2;
+  if (icon === 'badge') return BadgeCheck;
   if (href && href.startsWith('mailto:')) return Mail;
   if (href && href.startsWith('tel:')) return Phone;
   if (icon === 'wechat') return WeChatIcon;

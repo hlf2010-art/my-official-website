@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu, Search, X } from 'lucide-react';
 import { useConfigs, useLang } from '../i18n-hooks';
 import type { Lang } from '../i18n-hooks';
 import { useIsMobile } from '../hooks/useIsMobile';
@@ -173,8 +173,9 @@ export default function Navigation() {
                 {item.label}
               </button>
             ))}
-            <button type="button" className="nav-palette font-sans-body" onClick={openPalette} title={lang === 'en' ? 'Open the command palette' : '打开命令面板'}>
-              {lang === 'en' ? 'Search' : '搜索'}
+            <button type="button" className="nav-palette font-sans-body" onClick={openPalette} title={lang === 'en' ? 'Search (command palette)' : '搜索（命令面板）'}>
+              <Search size={14} strokeWidth={1.6} aria-hidden="true" />
+              <span className="sr-only">{lang === 'en' ? 'Search' : '搜索'}</span>
               <kbd className="kbd font-mono-label">{paletteKeyLabel()}</kbd>
             </button>
             <LangToggle />

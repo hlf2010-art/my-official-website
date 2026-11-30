@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { ArrowUpRight, Play } from 'lucide-react';
+import { ArrowUpRight, Flag, Play } from 'lucide-react';
+import { LabelGlyph } from '../lib/labelIcons';
 import { useConfigs } from '../i18n-hooks';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
@@ -74,12 +75,12 @@ export default function AgentExhibits() {
               </span>
               <dl>
                 <div>
-                  <dt>{galleryConfig.exhibitRoleLabel}</dt>
+                  <dt><LabelGlyph label={galleryConfig.exhibitRoleLabel} size={14} /></dt>
                   <dd>{role}</dd>
                 </div>
                 <div>
-                  <dt>{project.year}</dt>
-                  <dd>{client}</dd>
+                  <dt><LabelGlyph label={project.meta.find((m) => m.label === '客户' || m.label === 'Client')?.label ?? ''} size={14} /></dt>
+                  <dd>{client}<span className="exhibit-year">{project.year}</span></dd>
                 </div>
               </dl>
             </div>
@@ -89,7 +90,12 @@ export default function AgentExhibits() {
                 {project.title}
               </h3>
               <p className="exhibit-thesis font-serif-display">{project.subtitle}</p>
-              {outcome && <p className="exhibit-outcome font-sans-body">{outcome}</p>}
+              {outcome && (
+                <p className="exhibit-outcome font-sans-body">
+                  <Flag size={14} strokeWidth={1.5} aria-hidden="true" />
+                  {outcome}
+                </p>
+              )}
               <div className="exhibit-actions">
                 <button type="button" className="exhibit-play font-sans-body" onClick={() => open(project.id, '#project-demo')}>
                   <Play size={13} strokeWidth={1.6} aria-hidden="true" />

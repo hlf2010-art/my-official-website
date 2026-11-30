@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { createElement, useEffect, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { useConfigs } from '../i18n-hooks';
+import { NameGlyph } from '../lib/labelIcons';
+import { iconFor } from '../lib/labelIconMap';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 
@@ -108,7 +110,7 @@ function AgentLoop({ steps, label }: { steps: { key: string; detail: string }[];
       <ol className="agent-loop-steps">
         {steps.map((s, i) => (
           <li key={s.key} className={`${reduced || active === i ? 'is-active' : ''}${i === 2 ? ' is-human' : ''}`}>
-            <span className="font-mono-label agent-loop-no">{String(i + 1).padStart(2, '0')}</span>
+            <span className="agent-loop-no" aria-hidden="true">{(() => { const I = iconFor(s.key); return I ? createElement(I, { size: 15, strokeWidth: 1.5 }) : String(i + 1).padStart(2, '0'); })()}</span>
             <span className="agent-loop-key font-serif-display">{s.key}</span>
             <span className="agent-loop-detail font-sans-body">{s.detail}</span>
           </li>
@@ -195,7 +197,7 @@ export default function AgentMethod() {
         <dl className="toolkit-list">
           {cfg.toolkit.map((t) => (
             <div key={t.name} className="toolkit-row">
-              <dt className="font-mono-label">{t.name}</dt>
+              <dt className="font-mono-label toolkit-name"><NameGlyph name={t.name} size={15} />{t.name}</dt>
               <dd className="font-sans-body">
                 {t.detail}
                 {t.projectId && (

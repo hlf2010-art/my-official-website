@@ -122,7 +122,7 @@ export interface ExperienceConfig {
 export interface FooterEntry {
   text: string
   href?: string
-  icon?: 'wechat'
+  icon?: 'wechat' | 'pin' | 'school' | 'globe' | 'badge'
 }
 
 export interface FooterColumn {
@@ -307,7 +307,7 @@ export const heroConfig: HeroConfig = {
   paragraphs: [
     "工业设计出身，毕业于加州艺术学院（CCA），现任 BCG 资深体验设计师，专注企业级 AI 产品。",
     "近年的项目以 AI 产品为主。在 BCG，我负责两个客户项目的体验设计：一个是面向制造业排产与工艺调参的智造 Copilot，另一个是跨境开发者招聘平台。此外，我还发起过内部产品 DeckBuddy，将顾问的模糊需求转为演示稿。",
-    "Sympo 是我独立发起的 AI 思考工具，从概念到可交互 demo 都由我一人完成。开发上，前端主要借助 Claude，后端代码由 Codex 审查。",
+    "Sympo 是我独立发起的 AI 思考工具，从概念到可交互 demo 都由我一人完成。开发上，前端主要借助 Claude，后端代码由 Codex 编写并审查。",
     "下方作品中，凡能交互的都附有 demo。",
   ],
   ctaText: "查看 Sympo",
@@ -1069,14 +1069,18 @@ export const footerConfig: FooterConfig = {
     {
       heading: "认证",
       entries: [
-        { text: "NVIDIA GenAI LLMs", href: "" },
-        { text: "Azure AI Fundamentals", href: "" },
-        { text: "BCG GenAI Fluency", href: "" },
+        { text: "NVIDIA GenAI LLMs", href: "", icon: "badge" },
+        { text: "Azure AI Fundamentals", href: "", icon: "badge" },
+        { text: "BCG GenAI Fluency", href: "", icon: "badge" },
       ],
     },
     {
       heading: "驻地",
-      entries: [{ text: "中国上海\n高中与本科均在美国就读\nCCA 工业设计学士，辅修交互设计" }],
+      entries: [
+        { text: "中国上海", icon: "pin" },
+        { text: "高中与本科均在美国就读", icon: "globe" },
+        { text: "CCA 工业设计学士，辅修交互设计", icon: "school" },
+      ],
     },
   ],
   copyright: "© 2026 华临风 HUA LINFENG",
@@ -1085,11 +1089,11 @@ export const footerConfig: FooterConfig = {
 
 export const projectDetailConfig: ProjectDetailConfig = {
   backLabel: "← 返回",
-  demoLabel: "交互式 Demo：可点击预警卡片，或输入问题",
-  recruitingDemoLabel: "交互式 Demo：可打开候选人档案，或与 AI 招聘助手对话",
-  briefingDemoLabel: "交互式 Demo：选择角色并澄清需求，再由 AI 生成初稿",
-  dramaDemoLabel: "交互式 Demo：从一句话到一支短剧，五道门由你放行",
-  icustomerDemoLabel: "交互式 H5：可搜索客户、查看档案并新建拜访",
+  demoLabel: "点击预警卡片，或输入问题",
+  recruitingDemoLabel: "打开候选人档案，或与 AI 招聘助手对话",
+  briefingDemoLabel: "选择角色并澄清需求，再由 AI 生成初稿",
+  dramaDemoLabel: "从一句话到一支短剧，五道门由你放行",
+  icustomerDemoLabel: "搜索客户、查看档案并新建拜访",
   playLabel: "打开 Demo",
   collapseLabel: "结束",
   decisionsLabel: "设计决策",
@@ -1167,11 +1171,12 @@ export const agentMethodConfig: AgentMethodConfig = {
   toolkitIntro: "不同任务选用不同模型。",
   toolkit: [
     { name: "Claude", detail: "日常主力工具，前端开发主要由它完成。设计工作中会加载 Impeccable 与 frontend-design 两个 skill：缺少约束时，AI 容易重复造轮子，字号与颜色不统一，页面之间风格各异；有了这套规范，产出才能保持一致。" },
-    { name: "Codex", detail: "主要用于后端代码审查。" },
+    { name: "Codex", detail: "负责后端代码的编写与审查。" },
     { name: "Gemini", detail: "主要用于文案撰写。" },
     { name: "DeepSeek harness", detail: "常用于编写插件。模型决定能力上限，harness 提供的工具与权限，决定它实际能完成多少工作。" },
     { name: "本地模型", detail: "自行部署，选型偏好混合专家（MoE）架构：每个 token 只激活少量专家，推理速度快；配合量化，并将部分专家卸载至内存，中端显卡也能运行。Sympo 的本地模型是运行在 Mac mini 上的 Qwen3.5 9B。" },
     { name: "ComfyUI", detail: "用节点搭建图像与视频生成工作流。" },
+    { name: "交叉验证", detail: "重要判断不依赖单一模型。任何模型都可能出错，因此我会让多个模型分别给出判断并相互核对，以显著降低出错的概率。" },
   ],
 }
 
@@ -1186,7 +1191,7 @@ export const sympoConfig: SympoConfig = {
   ],
   facts: [
     { label: "角色", value: "独立完成：调研、交互、视觉与前端开发" },
-    { label: "开发", value: "前端主要借助 Claude，后端代码由 Codex 审查" },
+    { label: "开发", value: "前端主要借助 Claude，后端由 Codex 编写并审查" },
     { label: "模型", value: "本地 Qwen3.5 9B 与云端 API，按任务分配" },
     { label: "状态", value: "尚未公开发布，提供浏览器可交互 demo" },
   ],

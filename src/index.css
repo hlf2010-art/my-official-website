@@ -2195,3 +2195,52 @@ html { scrollbar-color: rgba(237, 234, 227, 0.18) transparent; scrollbar-width: 
    (a name gets split across a ragged break). Plain greedy wrapping with
    strict line-breaking reads cleaner in Chinese. */
 :lang(zh) p { text-wrap: wrap; line-break: strict; }
+
+/* ————————————————————— GLYPHS —————————————————————
+   Recurring labels read as a shape, not a word. The word stays for screen
+   readers and as a hover tooltip. One stroke weight (1.5) and one optical
+   size per context, so the glyphs sit as a family. */
+.label-glyph { display: inline-flex; align-items: center; justify-content: center; color: inherit; cursor: help; }
+.label-glyph svg { display: block; }
+.name-glyph { flex-shrink: 0; color: var(--paper-low); transition: color var(--dur-hover) ease; }
+
+/* Sympo spec sheet: a narrow glyph column instead of a word column */
+.spec-row { grid-template-columns: 28px minmax(0, 1fr); align-items: start; }
+.spec-row dt.spec-glyph { padding-top: 2px; color: var(--paper-low); }
+.spec-row:hover dt.spec-glyph { color: var(--signal-hi); }
+
+/* Sympo's four roles: glyph + name on one line */
+.crew-name { display: inline-flex; align-items: center; gap: 8px; }
+.crew-member:hover .name-glyph { color: var(--signal-hi); }
+
+/* The loop: a glyph per step; the human step in the signal colour */
+.agent-loop-steps li { grid-template-columns: 22px auto; }
+.agent-loop-no { display: flex; padding-top: 3px; color: var(--paper-low); transition: color var(--dur-move) var(--ease-expo); }
+.agent-loop-steps li.is-active .agent-loop-no { color: var(--paper); }
+.agent-loop-steps li.is-human .agent-loop-no { color: var(--signal-hi); }
+
+/* Toolkit: glyph + tool name */
+.toolkit-row { align-items: start; }
+.toolkit-row dt.toolkit-name { display: flex; align-items: center; gap: 10px; padding-top: 4px; }
+.toolkit-row:hover .name-glyph { color: var(--signal-hi); }
+
+/* Board caption: a small camera glyph marks the recording note */
+.board-note { display: inline-flex; align-items: center; gap: 7px; }
+.board-note svg { flex-shrink: 0; }
+
+/* Exhibit facts: glyph beside the value, on every width */
+.exhibit-facts dl > div { display: grid; grid-template-columns: 16px minmax(0, 1fr); column-gap: 10px; align-items: start; }
+.exhibit-facts dt { padding-top: 2px; letter-spacing: 0; }
+.exhibit-facts dd { margin: 0; }
+.exhibit-year { display: block; margin-top: 2px; color: var(--paper-low); font-variant-numeric: tabular-nums; }
+.exhibit-outcome { display: flex; align-items: flex-start; gap: 10px; padding-left: 0; border-left: 0; }
+.exhibit-outcome svg { flex-shrink: 0; margin-top: 0.42em; color: var(--signal-hi); }
+@media (max-width: 767px) {
+  .exhibit-facts dt { display: block; }
+  .exhibit-facts dl > div { grid-template-columns: 14px auto; column-gap: 8px; }
+  .exhibit-year { display: inline; margin: 0 0 0 10px; }
+}
+.kbd-button { padding: 0 7px 0 14px; gap: 10px; }
+.nav-palette { padding: 0 4px 0 11px; }
+/* the ring's own sizing rule must not reach the step glyphs */
+.agent-loop .agent-loop-no svg { width: 15px; height: 15px; }

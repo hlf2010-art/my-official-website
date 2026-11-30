@@ -1,3 +1,4 @@
+import { MousePointerClick, Play } from 'lucide-react';
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { ProjectData } from '../config';
@@ -11,6 +12,7 @@ import FigPlate from '../components/figures/FigPlate';
 import PageLinks from '../components/PageLinks';
 import ChapterNav from '../components/ChapterNav';
 import type { Chapter } from '../components/ChapterNav';
+import { LabelGlyph } from '../lib/labelIcons';
 import { publicAsset } from '../lib/publicAsset';
 import { lenisStore } from '../lib/lenis';
 
@@ -444,12 +446,13 @@ export default function ProjectDetail({ project, onBack }: Props) {
                     onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.05)'; e.currentTarget.style.background = 'rgba(200,199,187,0.85)'; }}
                     onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1)'; e.currentTarget.style.background = 'rgba(20,20,19,0.72)'; }}
                   >
-                    <span style={{ fontSize: 11 }}>▶</span> {projectDetailConfig.playLabel}
+                    <Play size={13} strokeWidth={1.8} fill="currentColor" aria-hidden="true" /> {projectDetailConfig.playLabel}
                   </button>
                   <div
                     className="font-sans-body"
-                    style={{ fontSize: 11, color: 'rgba(255,255,255,0.78)', letterSpacing: '0.05em', textShadow, padding: '0 8%', textAlign: 'center' }}
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 11.5, color: 'rgba(255,255,255,0.8)', letterSpacing: '0.05em', textShadow, padding: '0 8%', textAlign: 'center' }}
                   >
+                    <MousePointerClick size={14} strokeWidth={1.5} aria-hidden="true" />
                     {demo.label}
                   </div>
                 </div>
@@ -522,9 +525,10 @@ export default function ProjectDetail({ project, onBack }: Props) {
                   letterSpacing: '0.28em',
                   textTransform: 'uppercase',
                   color: 'rgba(255,255,255,0.6)',
+                  lineHeight: 0,
                 }}
               >
-                {m.label}
+                <LabelGlyph label={m.label} size={16} />
               </div>
               <div
                 className="font-sans-body"
@@ -554,7 +558,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
                 [lang === 'zh' ? '结果' : 'Result', caseSummary.result],
               ] as const).map(([label, value], index) => (
                 <div key={label} style={index > 0 && !isMobile ? { borderLeft: '1px solid rgba(255,255,255,0.14)', paddingLeft: 22 } : undefined}>
-                  <div className="font-sans-body" style={{ fontSize: 10, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'rgba(200,199,187,0.75)', marginBottom: 8 }}>{label}</div>
+                  <div className="font-sans-body" style={{ fontSize: 10, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'rgba(200,199,187,0.75)', marginBottom: 10, lineHeight: 0 }}><LabelGlyph label={label} size={16} /></div>
                   <p className="font-sans-body" style={{ fontSize: 13, lineHeight: 1.7, color: 'rgba(255,255,255,0.86)', margin: 0 }}>{value}</p>
                 </div>
               ))}

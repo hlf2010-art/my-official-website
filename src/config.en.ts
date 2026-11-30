@@ -47,7 +47,7 @@ export const heroConfig: HeroConfig = {
   paragraphs: [
     "Trained in industrial design at California College of the Arts (CCA). Senior Experience Designer at BCG, focused on enterprise AI products.",
     "Most of my recent work is AI products. At BCG I was responsible for the experience design of two client projects: Manufacturing Copilot, for production scheduling and process tuning, and a cross-border developer hiring platform. I also initiated DeckBuddy, an internal product that helped consultants turn a vague request into a presentation.",
-    "Sympo is an AI thinking tool I started and built on my own, from concept to interactive demo. Claude carries most of the front end; Codex reviews the back-end code.",
+    "Sympo is an AI thinking tool I started and built on my own, from concept to interactive demo. Claude carries most of the front end; Codex writes and reviews the back end.",
     "Every project below that can be interactive comes with a demo.",
   ],
   ctaText: "View Sympo",
@@ -752,21 +752,25 @@ export const footerConfig: FooterConfig = {
           text: "hualinfeng2020@gmail.com",
           href: "mailto:hualinfeng2020@gmail.com",
         },
-        { text: "WeChat: bananash1208", href: "" },
+        { text: "bananash1208", href: "", icon: "wechat" },
         { text: "+86 180 5196 0860", href: "tel:+8618051960860" },
       ],
     },
     {
       heading: "Certifications",
       entries: [
-        { text: "NVIDIA GenAI LLMs", href: "" },
-        { text: "Azure AI Fundamentals", href: "" },
-        { text: "BCG GenAI Fluency", href: "" },
+        { text: "NVIDIA GenAI LLMs", href: "", icon: "badge" },
+        { text: "Azure AI Fundamentals", href: "", icon: "badge" },
+        { text: "BCG GenAI Fluency", href: "", icon: "badge" },
       ],
     },
     {
       heading: "Based in",
-      entries: [{ text: "Shanghai, China\nHigh school & college in the US\nBFA Industrial Design, CCA, Minor in Interaction Design" }],
+      entries: [
+        { text: "Shanghai, China", icon: "pin" },
+        { text: "High school and college in the US", icon: "globe" },
+        { text: "BFA Industrial Design, CCA, Minor in Interaction Design", icon: "school" },
+      ],
     },
   ],
   copyright: "© 2026 华临风 HUA LINFENG",
@@ -775,11 +779,11 @@ export const footerConfig: FooterConfig = {
 
 export const projectDetailConfig: ProjectDetailConfig = {
   backLabel: "← Back",
-  demoLabel: "Interactive demo: select an alert card or enter a question",
-  recruitingDemoLabel: "Interactive demo: open a candidate profile or talk to the AI hiring assistant",
-  briefingDemoLabel: "Interactive demo: choose a role and clarify the brief, then the AI drafts",
-  dramaDemoLabel: "Interactive demo — one sentence to a finished short drama, five gates approved by you",
-  icustomerDemoLabel: "Interactive H5: search for a client, view the profile and create a visit",
+  demoLabel: "Select an alert card or enter a question",
+  recruitingDemoLabel: "Open a candidate profile or talk to the AI hiring assistant",
+  briefingDemoLabel: "Choose a role and clarify the brief, then the AI drafts",
+  dramaDemoLabel: "One sentence to a finished short drama, five gates approved by you",
+  icustomerDemoLabel: "Search for a client, view the profile and create a visit",
   playLabel: "Open the demo",
   collapseLabel: "Back to poster",
   decisionsLabel: "Design decisions",
@@ -857,11 +861,12 @@ export const agentMethodConfig: AgentMethodConfig = {
   toolkitIntro: "Different tasks, different models.",
   toolkit: [
     { name: "Claude", detail: "My main daily tool; most front-end development runs through it. For design work I load two skills, Impeccable and frontend-design. Without constraints, AI tends to reinvent the wheel: type sizes and colours drift and pages stop matching. With these rules in place, the output stays consistent." },
-    { name: "Codex", detail: "Mainly for back-end code review." },
+    { name: "Codex", detail: "Writes and reviews the back-end code." },
     { name: "Gemini", detail: "Mainly for copywriting." },
     { name: "DeepSeek harness", detail: "Used mainly for writing plugins. The model sets the upper limit of capability; the tools and permissions the harness provides determine how much work it can actually complete." },
     { name: "Local models", detail: "Self-hosted, with a preference for mixture-of-experts (MoE) models: only a few experts activate per token, so inference is fast, and with quantization and some experts offloaded to system memory they run on mid-range GPUs. Sympo's local model is Qwen3.5 9B on a Mac mini." },
     { name: "ComfyUI", detail: "Node-based workflows for image and video generation." },
+    { name: "Cross-checking", detail: "I do not rely on a single model for important judgments. Any model can be wrong, so I have several models assess the same question independently and compare their answers, which considerably reduces the chance of error." },
   ],
 }
 
@@ -876,7 +881,7 @@ export const sympoConfig: SympoConfig = {
   ],
   facts: [
     { label: "Role", value: "Built independently: research, interaction, visual design and front end" },
-    { label: "Development", value: "Front end mainly with Claude; back-end code reviewed by Codex" },
+    { label: "Development", value: "Front end mainly with Claude; back end written and reviewed by Codex" },
     { label: "Models", value: "Local Qwen3.5 9B and cloud APIs, assigned by task" },
     { label: "Status", value: "Not yet released; interactive demo in the browser" },
   ],

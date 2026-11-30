@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { ArrowUpRight, Play } from 'lucide-react';
+import { ArrowUpRight, Github, Play, Video } from 'lucide-react';
+import { LabelGlyph, NameGlyph } from '../lib/labelIcons';
 import { useConfigs } from '../i18n-hooks';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { publicAsset } from '../lib/publicAsset';
@@ -56,6 +57,7 @@ export default function SympoFlagship() {
               <ArrowUpRight size={14} strokeWidth={1.6} aria-hidden="true" />
             </button>
             <a className="text-link font-sans-body" href={c.sourceHref} target="_blank" rel="noopener noreferrer">
+              <Github size={14} strokeWidth={1.6} aria-hidden="true" />
               {c.sourceLabel}
               <ArrowUpRight size={13} strokeWidth={1.6} aria-hidden="true" />
             </a>
@@ -64,7 +66,7 @@ export default function SympoFlagship() {
         <dl className="spec">
           {c.facts.map((f) => (
             <div key={f.label} className="spec-row">
-              <dt className="font-mono-label">{f.label}</dt>
+              <dt className="font-mono-label spec-glyph"><LabelGlyph label={f.label} size={16} /></dt>
               <dd className="font-sans-body">{f.value}</dd>
             </div>
           ))}
@@ -87,7 +89,7 @@ export default function SympoFlagship() {
         </a>
         <figcaption className="board-caption">
           <span className="font-sans-body">{c.boardCaption}</span>
-          <span className="font-mono-label">{c.demoNote}</span>
+          <span className="font-mono-label board-note"><Video size={13} strokeWidth={1.5} aria-hidden="true" />{c.demoNote}</span>
         </figcaption>
       </figure>
 
@@ -100,7 +102,7 @@ export default function SympoFlagship() {
         <ol className="crew">
           {c.crew.map((m, i) => (
             <li key={m.name} className="crew-member" style={{ ['--i' as string]: i }}>
-              <span className="crew-name font-mono-label">{m.name}</span>
+              <span className="crew-name font-mono-label"><NameGlyph name={m.name} size={16} />{m.name}</span>
               <span className="crew-job font-sans-body">{m.job}</span>
               <q className="crew-line font-serif-display">{m.line.replace(/^[“"]|[”"]$/g, '')}</q>
             </li>

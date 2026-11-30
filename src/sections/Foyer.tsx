@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { ArrowDown, MessageCircle } from 'lucide-react';
+import { ArrowDown, MessageCircle, Search } from 'lucide-react';
 import { useConfigs } from '../i18n-hooks';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { publicAsset } from '../lib/publicAsset';
@@ -80,9 +80,10 @@ export default function Foyer({ revealed = true }: { revealed?: boolean }) {
             {heroConfig.ctaText}
             <ArrowDown size={15} strokeWidth={1.6} aria-hidden="true" />
           </button>
-          <button type="button" className="kbd-button font-sans-body" onClick={openPalette}>
+          <button type="button" className="kbd-button font-sans-body" onClick={openPalette} title={heroConfig.paletteHint}>
+            <Search size={15} strokeWidth={1.6} aria-hidden="true" />
+            <span className="sr-only">{heroConfig.paletteHint}</span>
             <kbd className="kbd font-mono-label">{paletteKeyLabel()}</kbd>
-            {heroConfig.paletteHint}
           </button>
           <button type="button" className="text-link font-sans-body" onClick={openLinfengChat}>
             <MessageCircle size={14} strokeWidth={1.6} aria-hidden="true" />

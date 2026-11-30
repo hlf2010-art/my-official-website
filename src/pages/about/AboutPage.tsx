@@ -1,6 +1,6 @@
 import PageLinks from '../../components/PageLinks';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Download, Mail } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Download, Mail, MapPin } from 'lucide-react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useConfigs } from '../../i18n-hooks';
 import { useIsMobile } from '../../hooks/useIsMobile';
@@ -445,7 +445,7 @@ export default function AboutPage({ onBack }: Props) {
                     color: 'rgba(237, 234, 227,0.6)',
                   }}
                 >
-                  华临风 · Linfeng Hua
+                  华临风{'\u3000'}Linfeng Hua
                 </figcaption>
               </figure>
             )}
@@ -594,7 +594,8 @@ export default function AboutPage({ onBack }: Props) {
                   marginBottom: 10,
                 }}
               >
-                {job.period} · {job.location}
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><CalendarDays size={12} strokeWidth={1.5} aria-hidden="true" />{job.period}</span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginLeft: 18 }}><MapPin size={12} strokeWidth={1.5} aria-hidden="true" />{job.location}</span>
               </p>
               {job.logoPath && (
                 <img
