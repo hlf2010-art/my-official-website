@@ -14,6 +14,7 @@ import PathConvergence from './sections/PathConvergence';
 import ImmersiveGallery from './sections/ImmersiveGallery';
 import Experience from './sections/Experience';
 import Footer from './sections/Footer';
+import AgentMethod from './sections/AgentMethod';
 import { useConfigs, useLang } from './i18n-hooks';
 import { usePrefersReducedMotion } from './hooks/usePrefersReducedMotion';
 import RouteMeta from './components/RouteMeta';
@@ -26,6 +27,7 @@ const FluidBackground = lazy(() => import('./components/FluidBackground'));
 const ProjectDetail = lazy(() => import('./pages/ProjectDetail'));
 const AboutPage = lazy(() => import('./pages/about/AboutPage'));
 const TokensPage = lazy(() => import('./pages/TokensPage'));
+const NotFound = lazy(() => import('./pages/NotFound'));
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -82,7 +84,7 @@ function App() {
     };
   }, []);
 
-  const handleSelectProject = useCallback((id: string) => {
+  const handleSelectProject = useCallback((id: string, hash?: string) => {
     savedScrollRef.current = window.scrollY;
     // Stop the long showcase track and any in-flight Lenis momentum before
     // swapping it for a lazy-loaded detail view. Waiting until the new route
@@ -91,7 +93,7 @@ function App() {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     lenisRef.current?.scrollTo(0, { immediate: true, force: true });
     pendingScrollRef.current = 0;
-    navigateTo({ kind: 'work', locale: lang, projectId: id });
+    navigateTo({ kind: 'work', locale: lang, projectId: id }, hash ? { hash } : {});
   }, [lang]);
 
   const handleBack = useCallback(() => {
@@ -184,9 +186,13 @@ function App() {
           onComplete: () => breatheHighlight(el as HTMLElement),
         });
     };
+    /* detail is a project id, or { id, hash } to land on a chapter such as
+       the live demo (#project-demo) */
     const onOpenProject = (e: Event) => {
-      const id = (e as CustomEvent<string>).detail;
-      if (getProjectById(id)) handleSelectProject(id);
+      const detail = (e as CustomEvent<string | { id: string; hash?: string }>).detail;
+      const id = typeof detail === 'string' ? detail : detail?.id;
+      const hash = typeof detail === 'string' ? undefined : detail?.hash;
+      if (id && getProjectById(id)) handleSelectProject(id, hash);
     };
     const onOpenAbout = () => {
       if (selectedProjectId) {
@@ -334,6 +340,21 @@ function App() {
     );
   }
 
+  if (route.kind === 'not-found') {
+    return (
+      <div style={{ position: 'relative' }}>
+        <StaticBackdrop />
+        <main id="main-content">
+          <Suspense fallback={null}>
+            <NotFound />
+          </Suspense>
+        </main>
+        <WorksIndex currentId={null} />
+        <Cursor />
+      </div>
+    );
+  }
+
   if (selectedProject) {
     return (
       <div style={{ position: 'relative' }}>
@@ -402,16 +423,21 @@ function App() {
           <HeroField revealed={revealed} />
         </div>
 
-        <div id="philosophy" style={{ position: 'relative', zIndex: 2 }}>
-          <PhilosophyCarousel />
+        {/* Work first: the evidence leads, the story follows. */}
+        <div id="gallery" style={{ position: 'relative', zIndex: 3 }}>
+          <ImmersiveGallery onSelect={handleSelectProject} />
+        </div>
+
+        <div id="method" style={{ position: 'relative', zIndex: 4 }}>
+          <AgentMethod />
         </div>
 
         <div id="path" style={{ position: 'relative', zIndex: 2 }}>
           <PathConvergence />
         </div>
 
-        <div id="gallery" style={{ position: 'relative', zIndex: 3 }}>
-          <ImmersiveGallery onSelect={handleSelectProject} />
+        <div id="philosophy" style={{ position: 'relative', zIndex: 2 }}>
+          <PhilosophyCarousel />
         </div>
 
         <div style={{ position: 'relative', zIndex: 50 }}>

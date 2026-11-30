@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import gsap from 'gsap';
+import { DUR, EASE } from '../lib/motion';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 
 interface Props {
@@ -27,8 +28,8 @@ export default function Magnetic({ strength = 10, radius = 90, style, children }
     if (typeof window.matchMedia !== 'function') return;
     if (!window.matchMedia('(pointer: fine)').matches) return;
 
-    const xTo = gsap.quickTo(el, 'x', { duration: 0.35, ease: 'power3.out' });
-    const yTo = gsap.quickTo(el, 'y', { duration: 0.35, ease: 'power3.out' });
+    const xTo = gsap.quickTo(el, 'x', { duration: DUR.move, ease: EASE.arrive });
+    const yTo = gsap.quickTo(el, 'y', { duration: DUR.move, ease: EASE.arrive });
     let inside = false;
 
     const onMove = (e: MouseEvent) => {

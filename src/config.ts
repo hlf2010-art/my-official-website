@@ -28,6 +28,10 @@ export interface HeroConfig {
   creds: string[]
   ctaText: string
   ctaTargetId: string
+  /* proof ledger under the hero: recent AI products, each row reads its
+     title / year / role straight from galleryConfig so nothing is duplicated */
+  ledgerLabel: string
+  ledgerProjectIds: string[]
 }
 
 export interface PhilosophyConfig {
@@ -74,6 +78,12 @@ export interface ProjectData {
 export interface GalleryConfig {
   sectionLabel: string
   title: string
+  lede: string
+  /* AI products shown as editorial exhibits after the one live demo */
+  exhibitIds: string[]
+  exhibitDemoLabel: string
+  exhibitReadLabel: string
+  exhibitRoleLabel: string
   archiveLabel: string
   archiveTitle: string
   projects: ProjectData[]
@@ -176,6 +186,23 @@ export interface CopilotShowcaseConfig {
   skipLabel: string
 }
 
+/* 「方法」区块 —— how I design agents. Every principle is a real design
+   decision from a shipped case; the section reads them from galleryConfig
+   by project id + decision title, so the wording lives in one place. */
+export interface AgentMethodConfig {
+  eyebrow: string
+  title: string
+  intro: string
+  loopLabel: string
+  loop: { key: string; detail: string }[]
+  sourceLabel: string
+  principles: { projectId: string; decision: string }[]
+  toolkitLabel: string
+  toolkitTitle: string
+  toolkitIntro: string
+  toolkit: { name: string; detail: string; projectId?: string }[]
+}
+
 export interface InterludeConfig {
   kicker: string
   lineA: string
@@ -223,8 +250,8 @@ export const siteConfig: SiteConfig = {
 export const navigationConfig: NavigationConfig = {
   brandMark: "华",
   links: [
-    { label: "理念", targetId: "philosophy" },
-    { label: "项目", targetId: "gallery" },
+    { label: "作品", targetId: "gallery" },
+    { label: "方法", targetId: "method" },
     { label: "履历", targetId: "experience" },
     { label: "关于", targetId: "about" },
     { label: "联系", targetId: "footer" },
@@ -233,16 +260,18 @@ export const navigationConfig: NavigationConfig = {
 
 export const heroConfig: HeroConfig = {
   wordmarkText: "LINFENG 华临风",
-  eyebrow: "资深体验设计师 @ BCG",
-  titleLine1: "商业的尽头，是体验。",
-  titleLine2: "体验做到极致，反而无形。",
-  titleLine3: "而无形，生于设计。",
-  descriptionLine1: "八年企业级体验设计，聚焦 AI 与商业转型。",
-  descriptionLine2: "把复杂系统，做成清楚、好用的体验。",
+  eyebrow: "资深体验设计师 @ BCG · AI 产品设计",
+  titleLine1: "AI 提供建议，",
+  titleLine2: "人做决定。",
+  titleLine3: "",
+  descriptionLine1: "八年企业级体验设计。近年专注 Agent 产品：把宽泛的 GenAI 命题拆成具体任务与清楚的人机分工，再做成一线敢用的界面。",
+  descriptionLine2: "",
   credsLabel: "技术认证",
   creds: ["NVIDIA GenAI LLMs", "Azure AI Fundamentals"],
-  ctaText: "查看项目",
+  ctaText: "查看作品",
   ctaTargetId: "gallery",
+  ledgerLabel: "近期 AI 产品 · 角色",
+  ledgerProjectIds: ["manufacturing-copilot", "briefing-agent", "nora-hiring", "ai-short-drama"],
 }
 
 export const philosophyConfig: PhilosophyConfig = {
@@ -282,8 +311,13 @@ export const pathConfig: PathConfig = {
 }
 
 export const galleryConfig: GalleryConfig = {
-  sectionLabel: "精选项目 · SELECTED PROJECTS",
-  title: "项目",
+  sectionLabel: "精选作品 · SELECTED WORK",
+  title: "四个 AI 产品，一条线索",
+  lede: "AI 起草，人定稿。第一个可以直接看它运转：向下滚动，演示随之推进。",
+  exhibitIds: ["briefing-agent", "nora-hiring", "ai-short-drama"],
+  exhibitDemoLabel: "上手试玩",
+  exhibitReadLabel: "阅读案例",
+  exhibitRoleLabel: "角色",
   archiveLabel: "更多项目 · MORE PROJECTS",
   archiveTitle: "更多项目",
   projects: [
@@ -1043,36 +1077,38 @@ export const copilotShowcaseConfig: CopilotShowcaseConfig = {
   skipLabel: "跳过演示",
 }
 
-export const briefingShowcaseConfig: CopilotShowcaseConfig = {
-  sectionLabel: "AI 工作流 · 演示生产 / 某头部咨询公司",
-  title: "DeckBuddy，正在起草",
-  caption: "继续滚动，看一句模糊需求如何被澄清、确认，长成一份有逻辑的高管叙事。",
-  scenes: [
-    "顾问倒入已有的想法与素材——纪要、表格、截图、语音。",
-    "AI 逐条打标、挂上出处——动笔之前，先把模糊处问清楚。",
-    "Brief 双方确认后，叙事大纲逐页生成，逻辑线浮现。",
-    "高价值页面，标出「需人工确认」。",
-    "版式 A 或 B，由人选，不由 AI 选。",
-    "确认之后，导出可继续编辑的初稿。",
+export const agentMethodConfig: AgentMethodConfig = {
+  eyebrow: "方法 · HOW I DESIGN AGENTS",
+  title: "我如何设计 Agent",
+  intro: "我的工作不是训练模型，而是厘清 AI 和人的分工。下面六条原则，每一条都是真实项目里的一个设计决策。",
+  loopLabel: "一次可信的人机协作",
+  loop: [
+    { key: "上下文", detail: "调取数据、文档与历史案例" },
+    { key: "建议", detail: "附带依据、把握与风险" },
+    { key: "判断", detail: "人来采纳、追问或否决" },
+    { key: "回流", detail: "每次决定留痕，系统变准" },
   ],
-  ctaLabel: "查看完整案例",
-  skipLabel: "跳过演示",
-}
-
-export const koraShowcaseConfig: CopilotShowcaseConfig = {
-  sectionLabel: "跨境招聘平台 · AI 匹配 / 高瓴资本领投初创企业",
-  title: "海纳 HireNow，正在匹配",
-  caption: "最后一次滚动——前半场看雇主如何挑人，后半场看求职者如何被看见。",
-  scenes: [
-    "一份海外 JD 输入，AI 开始检索中国技术人才库。",
-    "候选人按匹配度排序——分数，就是 AI 的把握。",
-    "点开、否决，每一次判断都在教它变得更准。",
-    "平台的另一端：求职者先看清自己的竞争力。",
-    "海纳已经替他投出了 10+ 份申请。",
-    "对话还在继续，offer 在路上。",
+  sourceLabel: "出自",
+  principles: [
+    { projectId: "manufacturing-copilot", decision: "能否决，才敢采纳" },
+    { projectId: "nora-hiring", decision: "否决即训练" },
+    { projectId: "ai-short-drama", decision: "草稿与事实分离" },
+    { projectId: "briefing-agent", decision: "返工的根源是沟通不清" },
+    { projectId: "manufacturing-copilot", decision: "进度是可预期的承诺" },
+    { projectId: "ai-short-drama", decision: "失败要诚实" },
   ],
-  ctaLabel: "查看完整案例",
-  skipLabel: "跳过演示",
+  toolkitLabel: "AI 工作台 · HANDS-ON",
+  toolkitTitle: "亲手用过，才知道边界在哪里",
+  toolkitIntro: "按任务给模型分工，而不是押注一个模型。",
+  toolkit: [
+    { name: "Codex", detail: "审阅后端代码。" },
+    { name: "Claude", detail: "每天重度使用的主力工具，负责前端开发。做设计时常加载 Impeccable 与 frontend-design 两个 skill：先给 Claude 一套设计标准再让它动手，最后由我取舍、定稿。" },
+    { name: "Gemini", detail: "写文案。" },
+    { name: "Harness · Skills", detail: "经常用 DeepSeek harness 编写插件。模型给出能力上限，harness 里的工具、skills 与权限，决定 agent 实际能做什么。" },
+    { name: "本地模型", detail: "自己部署并运行开源模型，不只停留在调用 API。" },
+    { name: "ComfyUI", detail: "用节点工作流搭建生图与视频生成管线。" },
+    { name: "剧创 AI", detail: "独立设计并全栈开发：从一句话到可播放短剧的完整闭环。", projectId: "ai-short-drama" },
+  ],
 }
 
 export const interludeConfig: InterludeConfig = {

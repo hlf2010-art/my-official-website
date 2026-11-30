@@ -3,7 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import { useIsMobile } from '../hooks/useIsMobile';
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
-const EASE_EXPO = 'cubic-bezier(0.22, 1, 0.36, 1)';
+const EASE_EXPO = 'var(--ease-expo)';
 
 /**
  * Finale CTA of a showcase — "the story is over; now read it".

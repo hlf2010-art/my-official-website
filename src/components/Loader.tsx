@@ -21,11 +21,31 @@ const LIFT_MS = 1000;
  * forces it). At 100 the counter holds a beat, the curtain lifts, and the
  * hero entrance begins underneath it.
  *
- * Skipped entirely under prefers-reduced-motion.
+ * Skipped entirely under prefers-reduced-motion, and after the first
+ * reveal in a browser session: the curtain is an entrance, not a toll
+ * paid on every visit back to the home page.
  */
+const SEEN_KEY = 'linfeng-loader-seen';
+function seenThisSession() {
+  try {
+    return sessionStorage.getItem(SEEN_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+function markSeen() {
+  try {
+    sessionStorage.setItem(SEEN_KEY, '1');
+  } catch {
+    /* storage blocked — the curtain simply plays again next time */
+  }
+}
+
 export default function Loader({ onReveal }: Props) {
   const { heroConfig } = useConfigs();
-  const reduced = usePrefersReducedMotion();
+  const reducedMotion = usePrefersReducedMotion();
+  const [seen] = useState(seenThisSession);
+  const reduced = reducedMotion || seen;
   const [phase, setPhase] = useState<Phase>('loading');
   const numRef = useRef<HTMLSpanElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
@@ -34,7 +54,7 @@ export default function Loader({ onReveal }: Props) {
     onRevealRef.current = onReveal;
   });
 
-  /* Reduced motion: no curtain — reveal the page straight away. */
+  /* Reduced motion or a repeat visit: no curtain — reveal straight away. */
   useEffect(() => {
     if (reduced) onRevealRef.current();
   }, [reduced]);
@@ -82,6 +102,7 @@ export default function Loader({ onReveal }: Props) {
         /* hold on 100 for a breath, then lift the curtain */
         setTimeout(() => {
           setPhase('lifting');
+          markSeen();
           onRevealRef.current();
         }, 260);
         return;

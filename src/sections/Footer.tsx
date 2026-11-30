@@ -134,13 +134,13 @@ export default function Footer() {
               const headingStyle: React.CSSProperties = {
                 fontSize: '11px',
                 letterSpacing: '0.25em',
-                color: isCertCol ? 'rgba(242,237,228,0.38)' : 'rgba(242,237,228,0.52)',
+                color: 'var(--paper-low)',
                 textTransform: 'uppercase',
                 marginBottom: '16px',
               };
               const entryStyle: React.CSSProperties = isCertCol
                 ? { fontSize: '14px', fontWeight: 400, letterSpacing: '0.05em', opacity: 0.75 }
-                : { fontSize: '15px', opacity: 0.6 };
+                : { fontSize: '15px', opacity: 0.78 };
               return (
               <div key={col.heading}>
                 <p
@@ -228,7 +228,7 @@ export default function Footer() {
               style={{
                 fontSize: '16px',
                 letterSpacing: '0.15em',
-                color: 'rgba(242,237,228,0.52)',
+                color: 'rgba(242,237,228,0.6)',
               }}
             >
               {footerConfig.brandName}
@@ -239,7 +239,7 @@ export default function Footer() {
               className="font-sans-body"
               style={{
                 fontSize: '12px',
-                color: 'rgba(242,237,228,0.52)',
+                color: 'rgba(242,237,228,0.6)',
               }}
             >
               {footerConfig.copyright}

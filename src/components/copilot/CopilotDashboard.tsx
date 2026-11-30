@@ -995,6 +995,9 @@ export default function CopilotDashboard({ mode, progress = 1 }: Props) {
           <div
             ref={scrollRef}
             className="copilot-chat-scroll"
+            tabIndex={0}
+            role="log"
+            aria-label="Copilot 對話記錄"
             style={{
               flex: 1, minHeight: 0, overflowY: 'auto',
               display: 'flex', flexDirection: 'column', gap: 8,

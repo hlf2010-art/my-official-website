@@ -80,7 +80,7 @@ export default function Experience() {
             style={{
               fontSize: 'var(--fs-eyebrow)',
               letterSpacing: '0.2em',
-              color: 'rgba(242,237,228,0.52)',
+              color: 'rgba(242,237,228,0.6)',
               textTransform: 'uppercase',
               margin: '0 0 16px',
             }}
@@ -106,7 +106,7 @@ export default function Experience() {
               fontSize: '14px',
               lineHeight: 1.9,
               fontWeight: 300,
-              color: 'rgba(242,237,228,0.55)',
+              color: 'rgba(242,237,228,0.6)',
               margin: isMobile ? '24px 0 0' : '28px 0 0',
               maxWidth: '360px',
             }}
@@ -201,7 +201,7 @@ export default function Experience() {
               style={{
                 fontSize: '10px',
                 letterSpacing: '0.2em',
-                color: index === aboutConfig.cities.length - 1 ? 'rgba(200,199,187,0.92)' : 'rgba(242,237,228,0.46)',
+                color: index === aboutConfig.cities.length - 1 ? 'rgba(200,199,187,0.92)' : 'rgba(242,237,228,0.64)',
                 margin: 0,
               }}
             >
@@ -225,7 +225,7 @@ export default function Experience() {
               style={{
                 fontSize: '12px',
                 lineHeight: 1.7,
-                color: 'rgba(242,237,228,0.48)',
+                color: 'rgba(242,237,228,0.6)',
                 margin: '9px 0 0',
                 maxWidth: '220px',
               }}
