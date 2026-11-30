@@ -1,6 +1,6 @@
 {
   "zh": {
-    "home": { "eyebrow": "产品设计师，常驻上海", "headline": "我设计 AI 产品中人与 AI 的分工。", "summary": "工业设计出身，现任 BCG 资深体验设计师，专注企业级 AI 产品；独立开发了策略 Copilot Sympo。", "proof": ["Sympo：独立产品，附可交互 demo", "BCG：制造业 Copilot、DeckBuddy", "BCG：跨境开发者招聘平台"], "contact": "下载简历或与我联系" },
+    "home": { "eyebrow": "产品设计师，常驻上海", "headline": "我设计 AI 产品中人与 AI 的分工。", "summary": "工业设计出身，现任 BCG 资深体验设计师，专注企业级 AI 产品；独立开发了多 Agent Copilot Sympo。", "proof": ["Sympo：独立产品，附可交互 demo", "BCG：制造业 Copilot、DeckBuddy", "BCG：跨境开发者招聘平台"], "contact": "下载简历或与我联系" },
     "about": { "eyebrow": "关于华临风", "headline": "工业设计出身，习惯把想法做成可以检验的东西。", "summary": "CCA 工业设计毕业，回到上海后先后从事服务设计与数字产品管理，2022 年加入 BCG。工作之外部署本地模型，并独立开发 Sympo。", "proof": ["BCG", "CCA", "Sympo"], "contact": "获取英文简历" },
     "works": {
       "sympo": { "problem": "借助 AI 梳理复杂问题时，已确定的结论、被否决的方向及其原因，往往淹没在冗长的对话记录中。", "action": "以一块板子呈现证据、方向与决定。四个 AI 角色分别负责不同阶段，可以提出异议，由使用者做决定。", "evidence": "各阶段由哪个角色发言均写成规格；Critic 有独立的评测集；本地与云端模型按任务路由，并设有每日预算；设计系统包含 49 个组件。", "result": "官网已上线，macOS 桌面应用可打包安装，另有浏览器可交互 demo。" },
@@ -15,7 +15,7 @@
     }
   },
   "en": {
-    "home": { "eyebrow": "Product designer, based in Shanghai", "headline": "I design how people and AI share the work.", "summary": "Trained in industrial design; Senior Experience Designer at BCG, focused on enterprise AI products. Independent builder of Sympo, a strategic copilot.", "proof": ["Sympo: independent product, with an interactive demo", "BCG: a manufacturing copilot, DeckBuddy", "BCG: a cross-border developer hiring platform"], "contact": "Download the résumé or get in touch" },
+    "home": { "eyebrow": "Product designer, based in Shanghai", "headline": "I design how people and AI share the work.", "summary": "Trained in industrial design; Senior Experience Designer at BCG, focused on enterprise AI products. Independent builder of Sympo, a multi-agent copilot.", "proof": ["Sympo: independent product, with an interactive demo", "BCG: a manufacturing copilot, DeckBuddy", "BCG: a cross-border developer hiring platform"], "contact": "Download the résumé or get in touch" },
     "about": { "eyebrow": "About Linfeng Hua", "headline": "Trained in industrial design, with a habit of turning ideas into things that can be tested.", "summary": "Graduated in industrial design from CCA, then worked in service design and digital product management in Shanghai before joining BCG in 2022. Outside work, deploys local models and develops Sympo independently.", "proof": ["BCG", "CCA", "Sympo"], "contact": "Get the English résumé" },
     "works": {
       "sympo": { "problem": "When working through complex questions with AI, settled conclusions, rejected directions and the reasons for them are easily lost in long conversations.", "action": "A board presents evidence, directions and decisions. Four AI roles each handle a stage and may raise objections; the user decides.", "evidence": "A written specification defines which role speaks at each stage; the Critic has its own evaluation set; local and cloud models are routed per task under a daily budget; the design system has 49 components.", "result": "The website is live, the macOS desktop app can be packaged and installed, and an interactive browser demo is available." },

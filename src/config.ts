@@ -300,7 +300,7 @@ export const siteConfig: SiteConfig = {
   language: "zh-CN",
   siteTitle: "华临风 HUA LINFENG｜产品设计师",
   siteDescription:
-    "华临风的作品集。工业设计出身，现任 BCG 资深体验设计师，专注企业级 AI 产品；独立开发了策略 Copilot Sympo。常驻上海。",
+    "华临风的作品集。工业设计出身，现任 BCG 资深体验设计师，专注企业级 AI 产品；独立开发了多 Agent Copilot Sympo。常驻上海。",
 }
 
 export const navigationConfig: NavigationConfig = {
@@ -322,7 +322,7 @@ export const heroConfig: HeroConfig = {
   paragraphs: [
     "工业设计出身，毕业于加州艺术学院（CCA），现任 BCG 资深体验设计师，专注企业级 AI 产品。",
     "在 BCG，我负责两个客户项目的体验设计：面向制造业排产与工艺调参的智造 Copilot，以及一个跨境开发者招聘平台。我还发起过内部产品 DeckBuddy，帮助顾问把模糊的需求整理成演示稿。",
-    "Sympo 是我独立完成的策略 Copilot，官网已经上线，macOS 桌面应用已可打包安装，另有浏览器可交互 demo。前端主要借助 Claude 开发，后端由 Codex 编写和审查。",
+    "Sympo 是我独立完成的多 Agent Copilot，官网已经上线，macOS 桌面应用已可打包安装，另有浏览器可交互 demo。前端主要借助 Claude 开发，后端由 Codex 编写和审查。",
   ],
   ctaText: "查看 Sympo",
   ctaTargetId: "sympo",
@@ -333,7 +333,7 @@ export const heroConfig: HeroConfig = {
     title: "Sympo",
     kind: "独立产品",
     year: "2026",
-    caption: "为一人公司打造的策略 Copilot：在节点式画布上，由编排者调度一组 AI 专家推演问题，你做最终决定。",
+    caption: "节点式画布上的多 Agent Copilot：编排者调度一组 AI 专家，帮一个人把想法推演到可以动手的程度。",
     logo: "images/logos/sympo-mark.svg",
     image: "images/cases/sympo-board.jpg",
     imageAlt: "Sympo 的板子：左侧是收集到的证据，右侧是 AI 拆解出的若干方向",
@@ -393,11 +393,11 @@ export const galleryConfig: GalleryConfig = {
       location: "上海",
       year: "2026",
       image: "images/cases/sympo-board.jpg",
-      subtitle: "为一人公司打造的策略 Copilot：在节点式画布上，由编排者调度一组 AI 专家推演问题，你做最终决定。",
+      subtitle: "节点式画布上的多 Agent Copilot：编排者调度一组 AI 专家，帮一个人把想法推演到可以动手的程度。",
       meta: [
         { label: "角色", value: "独立完成调研、交互、视觉与前端开发" },
         { label: "客户", value: "独立产品" },
-        { label: "领域", value: "节点式画布，多 Agent 策略 Copilot" },
+        { label: "领域", value: "节点式画布，多 Agent Copilot" },
         { label: "周期", value: "2026 年至今" },
         { label: "成果", value: "官网、macOS 桌面应用、浏览器 demo，以及 49 个组件的设计系统" },
       ],
@@ -1204,7 +1204,7 @@ export const sympoConfig: SympoConfig = {
   projectId: "sympo",
   eyebrow: "No. 01　独立产品　2026",
   title: "Sympo",
-  tagline: "为一人公司打造的策略 Copilot：在节点式画布上，由编排者调度一组 AI 专家推演问题，你做最终决定。",
+  tagline: "节点式画布上的多 Agent Copilot：编排者调度一组 AI 专家，帮一个人把想法推演到可以动手的程度。",
   lede: [
     "这个项目源于我自己的使用痛点：借助 AI 思考复杂问题时，对话一长，脉络就会失控。聊天界面只能线性滚动，已确定的结论与已否决的方案被淹没在记录中，换一个对话窗口，同样的建议又会被重新提出。",
     "Sympo 将思考过程搬到一块板子上，证据、判断与方向并列呈现。四个 AI 子 Agent 由 Copilot 统一编排，分别负责核查证据、拆解方向、制作原型和批判性审查。被否决的方向连同理由一并保留；出现新证据时，系统会提示是否需要重新评估。",

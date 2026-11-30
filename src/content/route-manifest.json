@@ -6,14 +6,14 @@
       "locale": "zh",
       "kind": "home",
       "title": "华临风 HUA LINFENG｜产品设计师",
-      "description": "华临风的作品集。工业设计出身，现任 BCG 资深体验设计师，专注企业级 AI 产品；独立开发了策略 Copilot Sympo。常驻上海。"
+      "description": "华临风的作品集。工业设计出身，现任 BCG 资深体验设计师，专注企业级 AI 产品；独立开发了多 Agent Copilot Sympo。常驻上海。"
     },
     {
       "path": "/en",
       "locale": "en",
       "kind": "home",
       "title": "Linfeng Hua｜Product Designer",
-      "description": "Portfolio of Linfeng Hua. Trained in industrial design, Senior Experience Designer at BCG focused on enterprise AI products, and the independent builder of Sympo, a strategic copilot. Based in Shanghai."
+      "description": "Portfolio of Linfeng Hua. Trained in industrial design, Senior Experience Designer at BCG focused on enterprise AI products, and the independent builder of Sympo, a multi-agent copilot. Based in Shanghai."
     },
     {
       "path": "/zh/about",
@@ -35,7 +35,7 @@
       "kind": "work",
       "projectId": "sympo",
       "title": "Sympo｜华临风作品集",
-      "description": "Sympo 是我独立开发的策略 Copilot：在节点式画布上，由编排者调度四个 AI 角色推演问题，最终决定由使用者做出。附可在浏览器中交互的 demo。"
+      "description": "Sympo 是我独立开发的多 Agent Copilot：在节点式画布上，由编排者调度四个 AI 角色推演问题，最终决定由使用者做出。附可在浏览器中交互的 demo。"
     },
     {
       "path": "/en/work/sympo",
@@ -43,7 +43,7 @@
       "kind": "work",
       "projectId": "sympo",
       "title": "Sympo｜Linfeng Hua Portfolio",
-      "description": "Sympo is a strategic copilot I developed independently: on a node canvas, an orchestrator directs four AI roles through the problem, and the final decision rests with the user. Includes an interactive browser demo."
+      "description": "Sympo is a multi-agent copilot I developed independently: on a node canvas, an orchestrator directs four AI roles through the problem, and the final decision rests with the user. Includes an interactive browser demo."
     },
     {
       "path": "/zh/work/manufacturing-copilot",

@@ -24,7 +24,7 @@ export const siteConfig: SiteConfig = {
   language: "en",
   siteTitle: "Linfeng Hua｜Product Designer",
   siteDescription:
-    "Portfolio of Linfeng Hua. Trained in industrial design, Senior Experience Designer at BCG focused on enterprise AI products, and the independent builder of Sympo, a strategic copilot. Based in Shanghai.",
+    "Portfolio of Linfeng Hua. Trained in industrial design, Senior Experience Designer at BCG focused on enterprise AI products, and the independent builder of Sympo, a multi-agent copilot. Based in Shanghai.",
 }
 
 export const navigationConfig: NavigationConfig = {
@@ -46,7 +46,7 @@ export const heroConfig: HeroConfig = {
   paragraphs: [
     "Trained in industrial design at California College of the Arts (CCA). Senior Experience Designer at BCG, focused on enterprise AI products.",
     "At BCG I was responsible for the experience design of two client projects: Manufacturing Copilot, for production scheduling and process tuning, and a cross-border developer hiring platform. I also initiated DeckBuddy, an internal product that helped consultants turn a vague request into a presentation.",
-    "Sympo is a strategic copilot I built on my own. Its website is live, the macOS desktop app can be packaged and installed, and there is an interactive browser demo. The front end is built mainly with Claude, and Codex writes and reviews the back end.",
+    "Sympo is a multi-agent copilot I built on my own. Its website is live, the macOS desktop app can be packaged and installed, and there is an interactive browser demo. The front end is built mainly with Claude, and Codex writes and reviews the back end.",
   ],
   ctaText: "View Sympo",
   ctaTargetId: "sympo",
@@ -57,7 +57,7 @@ export const heroConfig: HeroConfig = {
     title: "Sympo",
     kind: "Independent product",
     year: "2026",
-    caption: "A strategic copilot for one-person companies. On a node canvas, an orchestrator directs a crew of AI specialists through the problem, and you make the final call.",
+    caption: "A multi-agent copilot on a node canvas. An orchestrator directs a crew of AI specialists to help one person think an idea through until it is ready to act on.",
     logo: "images/logos/sympo-mark.svg",
     image: "images/cases/sympo-board-en.jpg",
     imageAlt: "The Sympo board: gathered evidence on the left, the directions the AI forked on the right",
@@ -107,11 +107,11 @@ export const galleryConfig: GalleryConfig = {
       location: "Shanghai",
       year: "2026",
       image: "images/cases/sympo-board-en.jpg",
-      subtitle: "A strategic copilot for one-person companies. On a node canvas, an orchestrator directs a crew of AI specialists through the problem, and you make the final call.",
+      subtitle: "A multi-agent copilot on a node canvas. An orchestrator directs a crew of AI specialists to help one person think an idea through until it is ready to act on.",
       meta: [
         { label: "Role", value: "Research, interaction, visual design and front end, all done independently" },
         { label: "Client", value: "Independent product" },
-        { label: "Field", value: "Node canvas, multi-agent strategic copilot" },
+        { label: "Field", value: "Node canvas, multi-agent copilot" },
         { label: "Timeline", value: "2026 to present" },
         { label: "Outcome", value: "A website, a macOS desktop app, a browser demo and a 49-component design system" },
       ],
@@ -879,7 +879,7 @@ export const sympoConfig: SympoConfig = {
   projectId: "sympo",
   eyebrow: "No. 01   Independent product   2026",
   title: "Sympo",
-  tagline: "A strategic copilot for one-person companies. On a node canvas, an orchestrator directs a crew of AI specialists through the problem, and you make the final call.",
+  tagline: "A multi-agent copilot on a node canvas. An orchestrator directs a crew of AI specialists to help one person think an idea through until it is ready to act on.",
   lede: [
     "The project began with a problem of my own. When I used AI to think through something complex, long conversations lost their thread. A chat only scrolls in one direction: settled conclusions and rejected options sink into the history, and in a new window the same suggestions come back.",
     "Sympo moves the thinking onto a board where evidence, claims and directions sit side by side. Four AI subagents, orchestrated by Copilot, verify evidence, fork directions, build prototypes and critique. Rejected directions are kept along with the reasons; when new evidence arrives, the system asks whether a decision should be revisited.",
