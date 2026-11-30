@@ -2190,3 +2190,8 @@ html { scrollbar-color: rgba(237, 234, 227, 0.18) transparent; scrollbar-width: 
 @media (prefers-reduced-motion: reduce) {
   .cta-signal svg, .ghost-button svg, .text-link svg, .lang-pill-thumb, .mount::before { transition: none; }
 }
+
+/* CJK paragraphs: "pretty" wrapping pulls lines short around Latin words
+   (a name gets split across a ragged break). Plain greedy wrapping with
+   strict line-breaking reads cleaner in Chinese. */
+:lang(zh) p { text-wrap: wrap; line-break: strict; }
