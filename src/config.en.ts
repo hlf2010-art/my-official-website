@@ -77,7 +77,7 @@ export const pathConfig: PathConfig = {
   eyebrow: "THE PATH",
   title: "Career path",
   intro:
-    "My move into AI products was gradual rather than a single career change. Industrial design gave me a lasting working habit: build a prototype early and test it in the setting where it will be used. I went on to service design, digital product management and enterprise work at BCG. The subject matter changed; the habit did not.",
+    "My move into AI products came about gradually, over several years. Industrial design gave me a lasting working habit: build a prototype early and test it in the setting where it will be used. I went on to service design, digital product management and enterprise work at BCG. The subject matter changed; the habit did not.",
   stages: [
     { discipline: "Industrial Design", org: "California College of the Arts", gained: "Advancing design through prototypes tested in real settings" },
     { discipline: "UX & Service Design", org: "CBi ChinaBridge", gained: "Extending the view from a single product to the full service and its stakeholders" },
@@ -283,7 +283,7 @@ export const galleryConfig: GalleryConfig = {
           statement: "Decks were reworked again and again, usually because the request was never clear to begin with.",
           paragraphs: [
             "That finding came from interviews I ran with the internal production team. Consulting teams often briefed them vaguely: reformat, polish, or rebuild the page? Designers had to guess, which led to repeated rework and sometimes complaints.",
-            "The interviews also showed that the most time-consuming part of deck production was not developing the content but repetitive work: briefs, layout adjustments, rebuilding screenshots and quality checks.",
+            "The interviews also showed that the most time-consuming part of deck production was repetitive work: briefs, layout adjustments, rebuilding screenshots and quality checks.",
           ],
         },
         {
@@ -562,7 +562,8 @@ export const galleryConfig: GalleryConfig = {
           label: "Background & Challenge",
           statement: "The system was built around operational control, and sales staff faced frequent breaks in the flow and repeated work.",
           paragraphs: [
-            "HIKVISION's store sales ran on an SAP system designed for operators and administrators — control-first, with salespeople forced to adapt. Breakpoints and rework were simply part of every day.",
+            "The store system served local teams in the three Baltic states but kept an SAP setup built mainly for operational control. Its focus was operational review, process control and back-office data maintenance, and its pages and steps were organised by internal function. Salespeople, by contrast, worked along one continuous chain: before a store visit, while talking with customers, and after closing a sale. Quotes, orders, payment and shipping were connected, yet the information and actions they needed were spread across separate steps, so salespeople kept switching between system rules, customer questions and the pace of the shop floor.",
+            "Front-line staff found the system hard to use for more than the number of steps. Any missing information, unsynchronised status or delayed approval held up the next action: salespeople had to re-check, fill in and chase details, while customers could not see what would happen next. To complete one order, salespeople first had to understand back-office screens and process language. The system added daily communication and rework instead of helping them move deals forward.",
           ],
         },
         {

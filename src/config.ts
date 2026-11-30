@@ -361,7 +361,7 @@ export const pathConfig: PathConfig = {
   eyebrow: "来路",
   title: "职业路径",
   intro:
-    "我进入 AI 产品领域并非一次转行，而是逐步积累的结果。工业设计训练给我留下的工作习惯是：尽早做出原型，并在真实场景中验证。此后我先后从事服务设计、数字产品管理，以及 BCG 的企业项目，工作对象不断变化，这一习惯始终保留。",
+    "我进入 AI 产品领域，是多年逐步积累的结果。工业设计训练给我留下的工作习惯是：尽早做出原型，并在真实场景中验证。此后我先后从事服务设计、数字产品管理，以及 BCG 的企业项目，工作对象不断变化，这一习惯始终保留。",
   stages: [
     { discipline: "工业设计", org: "加州艺术学院（CCA）", gained: "以原型推进设计，在真实场景中验证" },
     { discipline: "用户体验与服务设计", org: "CBi ChinaBridge", gained: "从单一产品扩展到完整的服务链路与相关角色" },
@@ -380,7 +380,7 @@ export const galleryConfig: GalleryConfig = {
   title: "BCG 客户项目与过往作品",
   lede: "首个案例是 BCG 客户项目智造 Copilot，演示会随页面滚动逐步展开。所有客户项目均已隐去客户名称。",
   exhibitIds: ["briefing-agent", "recruiting-platform"],
-  exhibitDemoLabel: "打开 Demo",
+  exhibitDemoLabel: "打开 demo",
   exhibitReadLabel: "阅读案例",
   exhibitRoleLabel: "角色",
   archiveLabel: "更多项目",
@@ -567,7 +567,7 @@ export const galleryConfig: GalleryConfig = {
           statement: "演示稿频繁返工，根源往往在于需求一开始就没有说清楚。",
           paragraphs: [
             "这一判断来自我对内部制作团队的访谈。咨询团队提出需求时常常表述不清：是调整格式、视觉美化，还是整页重做，设计师只能自行揣测，由此产生反复返工，甚至投诉。",
-            "访谈还显示，演示稿制作中最耗时的并非内容构思，而是需求简报、版式调整、截图重建与质量检查等重复性工作。",
+            "访谈还显示，演示稿制作中最耗时的环节，是需求简报、版式调整、截图重建与质量检查等重复性工作。",
           ],
         },
         {
@@ -1109,7 +1109,7 @@ export const projectDetailConfig: ProjectDetailConfig = {
   briefingDemoLabel: "选择角色并澄清需求，再由 AI 生成初稿",
   dramaDemoLabel: "从一句话到一支短剧，五道门由你放行",
   icustomerDemoLabel: "搜索客户、查看档案并新建拜访",
-  playLabel: "打开 Demo",
+  playLabel: "打开 demo",
   collapseLabel: "结束",
   decisionsLabel: "设计决策",
   nextLabel: "下一项目",
@@ -1126,7 +1126,7 @@ export const worksIndexConfig: WorksIndexConfig = {
   personalLabel: "个人项目",
   chaptersLabel: "章节",
   overviewLabel: "概览",
-  demoEntryLabel: "现场 Demo",
+  demoEntryLabel: "现场 demo",
   decisionsEntryLabel: "设计决策",
   nextEntryLabel: "下一项目",
 }
