@@ -21,7 +21,7 @@ const fontBytes = (await Promise.all(fonts.filter((font) => font.endsWith('.woff
 if (fontBytes > 3 * 1024 * 1024) throw new Error(`Font payload exceeds 3MB: ${(fontBytes / 1024 / 1024).toFixed(2)}MB.`);
 
 const assets = await readdir(path.join(dist, 'assets'));
-for (const demo of ['CopilotShowcase', 'BriefingInteractive', 'KoraInteractive', 'DramaInteractive']) {
+for (const demo of ['CopilotShowcase', 'BriefingInteractive', 'RecruitingInteractive', 'DramaInteractive']) {
   if (!assets.some((asset) => asset.startsWith(demo) && asset.endsWith('.js'))) {
     throw new Error(`Missing independently split live-demo chunk: ${demo}.`);
   }

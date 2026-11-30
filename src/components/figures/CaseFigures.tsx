@@ -765,7 +765,7 @@ function FigAlign({ active, rm }: FigProps) {
   );
 }
 
-/* ————————————————————— HireNow ————————————————————— */
+/* ————————————————————— recruiting-platform ————————————————————— */
 
 /* 背景：简历飞越重洋，石沉大海 */
 function FigSink({ active, rm }: FigProps) {
@@ -1754,7 +1754,7 @@ type FigComponent = (props: FigProps) => ReactElement;
 const FIGURES: Record<string, (FigComponent | undefined)[]> = {
   'manufacturing-copilot': [FigDecompose, FigBarrier, FigScreen, FigDivision, FigBlueprint, undefined],
   'briefing-agent': [FigShuffle, FigCarousel, FigTiers, FigPipeline, FigAlign, undefined],
-  'nora-hiring': [FigSink, FigBalance, FigTwoSides, FigRadar, FigRing, undefined],
+  'recruiting-platform': [FigSink, FigBalance, FigTwoSides, FigRadar, FigRing, undefined],
   'ux-metrics': [FigDiscord, FigTimeline, FigQuadrants, FigCascade, FigDashHonest, undefined],
   'dg-portal': [FigSwarm, FigPaths, FigHalve, undefined],
   icustomer: [FigDeskToPhone, FigDayJourney, FigIntoPhone, undefined],

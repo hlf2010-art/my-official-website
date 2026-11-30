@@ -141,7 +141,7 @@ export interface FooterConfig {
 export interface ProjectDetailConfig {
   backLabel: string
   demoLabel: string
-  koraDemoLabel: string
+  recruitingDemoLabel: string
   briefingDemoLabel: string
   dramaDemoLabel: string
   icustomerDemoLabel: string
@@ -301,18 +301,19 @@ export const navigationConfig: NavigationConfig = {
 
 export const heroConfig: HeroConfig = {
   wordmarkText: "华临风 HUA LINFENG",
-  eyebrow: "华临风 · 产品设计师 · 上海",
-  titleLine1: "做过的每个项目，",
-  titleLine2: "都不怕你追问。",
+  eyebrow: "产品设计师，常驻上海",
+  titleLine1: "每个项目，",
+  titleLine2: "都经得起追问。",
   paragraphs: [
-    "我学工业设计出身，在 CCA 学了五年怎么做东西，现在在 BCG 做企业 AI 项目。",
-    "这几年做的几乎都是 AI 产品。在 BCG 做过两个客户项目：给工厂排产和调参用的智造 Copilot，还有跨境招聘平台 HireNow。DeckBuddy 帮顾问把一句说不清的需求变成演示稿。另外一个是我自己的，叫 Sympo，从想法到能玩的 demo 都是我一个人推的，代码大部分是我带着 Claude 写的。",
-    "往下翻就是它们。能点开玩的，我都放了 demo。",
+    "工业设计出身，毕业于加州艺术学院（CCA），现任 BCG 资深体验设计师，专注企业级 AI 产品。",
+    "近年的项目以 AI 产品为主。在 BCG，我负责两个客户项目的体验设计：一个是面向制造业排产与工艺调参的智造 Copilot，另一个是跨境招聘平台。此外还有 DeckBuddy，帮助顾问把模糊的需求整理成演示稿。",
+    "Sympo 是我独立发起的 AI 思考工具，从概念到可交互 demo 都由我一人完成。开发上，前端主要借助 Claude，后端代码由 Codex 审查。",
+    "下方作品中，凡能交互的都附有 demo。",
   ],
-  ctaText: "先看 Sympo",
+  ctaText: "查看 Sympo",
   ctaTargetId: "sympo",
-  paletteHint: "找别的",
-  chatLinkLabel: "或者问我的 AI 分身",
+  paletteHint: "搜索作品",
+  chatLinkLabel: "向我的 AI 分身提问",
   exhibit: {
     no: "No. 01",
     title: "Sympo",
@@ -364,7 +365,7 @@ export const galleryConfig: GalleryConfig = {
   sectionLabel: "其他作品 · WORK",
   title: "在 BCG 和之前做的",
   lede: "第一个是智造 Copilot，BCG 的客户项目，可以直接看它跑：往下滚，演示跟着走。客户的名字我都隐去了。",
-  exhibitIds: ["briefing-agent", "nora-hiring", "ai-short-drama"],
+  exhibitIds: ["briefing-agent", "recruiting-platform", "ai-short-drama"],
   exhibitDemoLabel: "上手试玩",
   exhibitReadLabel: "阅读案例",
   exhibitRoleLabel: "角色",
@@ -600,15 +601,15 @@ export const galleryConfig: GalleryConfig = {
       ],
     },
     {
-      id: "nora-hiring",
-      title: "海纳 HireNow",
+      id: "recruiting-platform",
+      title: "跨境招聘平台",
       location: "上海",
       year: "2024",
-      image: "images/cases/nora-hiring.jpg",
+      image: "images/cases/recruiting-platform.jpg",
       subtitle: "雇主想知道为什么推荐这个人，求职者想知道自己的简历到哪了。",
       meta: [
         { label: "角色", value: "产品体验设计" },
-        { label: "客户", value: "BCG 客户项目 · 海纳 HireNow（高瓴资本领投初创）" },
+        { label: "客户", value: "BCG 客户项目，一家头部机构投资的初创公司（名称已脱敏）" },
         { label: "领域", value: "双边平台 · AI 匹配" },
         { label: "成果", value: "双边核心体验从 0 到 1 落地" },
       ],
@@ -617,7 +618,7 @@ export const galleryConfig: GalleryConfig = {
           label: "项目背景",
           statement: "两边都卡：雇主找不到人，求职者投了没回音。",
           paragraphs: [
-            "海纳 HireNow 想解决的是海外技术岗招聘里的匹配效率：海外雇主很难触达合适的中国技术人才，而求职者的简历往往石沉大海。",
+            "这个平台想解决的是海外技术岗招聘里的匹配效率：海外雇主很难触达合适的中国技术人才，而求职者的简历往往石沉大海。",
           ],
         },
         {
@@ -638,7 +639,7 @@ export const galleryConfig: GalleryConfig = {
           label: "设计理念",
           statement: "给雇主讲清楚为什么推荐，给求职者看清楚进度。",
           paragraphs: [
-            "雇主端，我围绕「可解释的匹配」设计：每位候选人都附带匹配分与依据，雇主可以查看档案，也可以一键否决——每一次否决都在回流训练推荐模型；招聘漏斗（已邀请 / 待回复 / 不合适）第一次变得实时可见。求职者端，核心是让等待变得透明：Skill Map 竞争力雷达让人看清自己的位置，海纳自动代投并追踪每份申请的状态，职业 Agent 则把「海投」变成一场有方向的对话。",
+            "雇主端，我围绕「可解释的匹配」设计：每位候选人都附带匹配分与依据，雇主可以查看档案，也可以一键否决——每一次否决都在回流训练推荐模型；招聘漏斗（已邀请 / 待回复 / 不合适）第一次变得实时可见。求职者端，核心是让等待变得透明：Skill Map 竞争力雷达让人看清自己的位置，AI 助手自动代投并追踪每份申请的状态，职业 Agent 则把「海投」变成一场有方向的对话。",
             "人的判断始终是系统的中心：匹配分是 AI 的把握，而不是 AI 的决定——雇主的每一次采纳与否决，都在定义模型的下一轮推荐。",
           ],
         },
@@ -659,7 +660,7 @@ export const galleryConfig: GalleryConfig = {
       ],
       decisions: [
         { title: "匹配分是把握，不是决定", rationale: "总分不是黑盒输出，而是由硬技能、软技能、经验、时区重叠、英语与薪酬匹配六个维度加权实时推导——档案里的每条维度棒，就是总分的构成依据。分数旁永远跟着「Confidence, not a decision」的提示，人的判断始终是系统的中心。" },
-        { title: "否决即训练", rationale: "「Not a Fit」必须给出理由，每个理由都映射到一个维度的权重提升——Rate too high 抬升薪酬匹配、Not senior enough 抬升经验、Timezone mismatch 抬升时区重叠，相似档案在该维度同步被修剪。全池总分实时重算，档案里的维度棒也跟着变，并以「HireNow learned」显式告知模型学到了什么。" },
+        { title: "否决即训练", rationale: "「Not a Fit」必须给出理由，每个理由都映射到一个维度的权重提升——Rate too high 抬升薪酬匹配、Not senior enough 抬升经验、Timezone mismatch 抬升时区重叠，相似档案在该维度同步被修剪。全池总分实时重算，档案里的维度棒也跟着变，并以「Agent learned」显式告知模型学到了什么。" },
         { title: "关键事实前置", rationale: "时区重叠、签证状态、到岗时间在卡片与档案的第一层就给出，免签证标绿。跨境招聘的否决往往发生在这些事实上，晚展示一秒都是双方的时间浪费。" },
         { title: "不中断的筛选心流", rationale: "档案抽屉内 ← / → 直接翻下一位、Esc 关闭，顺序严格跟随当前榜单。筛选是高频连续动作，任何一次返回列表的跳转，都是心流的断裂。" },
         { title: "决策是相对的", rationale: "对比模式把两位候选人并排：tornado 对比条让各维度高下立判，领先者显式标注。招聘决策很少是绝对判断，更多是两个人之间的取舍。" },
@@ -1029,7 +1030,6 @@ export const experienceConfig: ExperienceConfig = {
     { name: "宝马", industry: "汽车出行" },
     { name: "海康威视", industry: "智能物联" },
     { name: "华为", industry: "通信科技" },
-    { name: "鸿海集团", industry: "智能制造" },
   ],
   resumeLabel: "下载完整简历",
   resumePath: "resume-linfeng-hua.pdf",
@@ -1174,7 +1174,7 @@ export const footerConfig: FooterConfig = {
 export const projectDetailConfig: ProjectDetailConfig = {
   backLabel: "← 返回",
   demoLabel: "交互式 Demo · 点击预警卡片或输入问题试试",
-  koraDemoLabel: "交互式 Demo · 打开候选人档案，或和海纳聊聊",
+  recruitingDemoLabel: "交互式 Demo · 打开候选人档案，或和 AI 招聘助手聊聊",
   briefingDemoLabel: "交互式 Demo · 选一个角色，把需求说清楚，再让 AI 动笔",
   dramaDemoLabel: "交互式 Demo · 从一句话到一支短剧，五道门由你放行",
   icustomerDemoLabel: "交互式 H5 · 搜索客户、查看档案并新建一次拜访",
@@ -1274,7 +1274,7 @@ export const sympoConfig: SympoConfig = {
   ],
   facts: [
     { label: "我的角色", value: "从想法到 demo，自己推：调研、交互、视觉、前端" },
-    { label: "代码", value: "大部分是我带着 Claude 写的" },
+    { label: "代码", value: "我带着 AI 写：前端主要用 Claude，后端让 Codex 做 review" },
     { label: "模型", value: "本地 Qwen3.5 9B + 云端 API，按活分配" },
     { label: "状态", value: "内测前，浏览器里可以试玩" },
   ],

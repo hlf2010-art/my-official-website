@@ -22,8 +22,8 @@ interface Props {
 type CaseSummary = { problem: string; action: string; evidence: string; result: string };
 const caseSummaries = caseAtAGlance as Record<string, { works: Record<string, CaseSummary> }>;
 const CopilotDashboard = lazy(() => import('../components/copilot/CopilotDashboard'));
-const KoraInteractive = lazy(() => import('../components/kora/KoraInteractive'));
-const KoraBoard = lazy(() => import('../components/kora/KoraBoard'));
+const RecruitingInteractive = lazy(() => import('../components/recruiting/RecruitingInteractive'));
+const RecruitingBoard = lazy(() => import('../components/recruiting/RecruitingBoard'));
 const BriefingInteractive = lazy(() => import('../components/briefing/BriefingInteractive'));
 const BriefingBoard = lazy(() => import('../components/briefing/BriefingBoard'));
 const DramaInteractive = lazy(() => import('../components/drama/DramaInteractive'));
@@ -85,8 +85,8 @@ export default function ProjectDetail({ project, onBack }: Props) {
   const demo =
     project.id === 'manufacturing-copilot'
       ? { label: projectDetailConfig.demoLabel, node: <Suspense fallback={null}><CopilotDashboard mode="interactive" /></Suspense>, poster: <Suspense fallback={null}><CopilotDashboard mode="showcase" progress={1} /></Suspense> }
-      : project.id === 'nora-hiring'
-        ? { label: projectDetailConfig.koraDemoLabel, node: <Suspense fallback={null}><KoraInteractive /></Suspense>, poster: <Suspense fallback={null}><KoraBoard progress={1} /></Suspense> }
+      : project.id === 'recruiting-platform'
+        ? { label: projectDetailConfig.recruitingDemoLabel, node: <Suspense fallback={null}><RecruitingInteractive /></Suspense>, poster: <Suspense fallback={null}><RecruitingBoard progress={1} /></Suspense> }
         : project.id === 'briefing-agent'
           ? { label: projectDetailConfig.briefingDemoLabel, node: <Suspense fallback={null}><BriefingInteractive /></Suspense>, poster: <Suspense fallback={null}><BriefingBoard progress={1} /></Suspense> }
           : project.id === 'ai-short-drama'

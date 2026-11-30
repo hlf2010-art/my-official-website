@@ -65,36 +65,36 @@ async function main() {
   await send('Page.navigate', { url: BASE });
   // wait for the app to fully mount (loader + lazy chunks vary)
   for (let i = 0; i < 40; i++) {
-    const ready = await evaluate(`!!document.querySelector('#live-demos .kora-nav')`);
+    const ready = await evaluate(`!!document.querySelector('#live-demos .recruit-nav')`);
     if (ready) break;
     await sleep(500);
   }
   await sleep(1000);
 
-  // homepage kora showcase board (track3) — mid scroll so board exists
+  // homepage recruiting showcase board (track3) — mid scroll so board exists
   const home = await evaluate(`(() => {
     const stage = document.querySelector('[data-stage-frame]');
-    const nav = document.querySelector('.kora-nav');
+    const nav = document.querySelector('.recruit-nav');
     return {
       innerWidth: window.innerWidth,
       mq767: window.matchMedia('(max-width: 767px)').matches,
       stageW: stage ? stage.getAttribute('data-stage-frame') : null,
       navDisplay: nav ? getComputedStyle(nav).display : 'none-found',
-      navCount: document.querySelectorAll('.kora-nav').length,
+      navCount: document.querySelectorAll('.recruit-nav').length,
     };
   })()`);
   console.log('HOME:', JSON.stringify(home));
 
   // detail page poster
-  await evaluate(`window.dispatchEvent(new CustomEvent('linfeng-open-project', { detail: 'nora-hiring' }))`);
+  await evaluate(`window.dispatchEvent(new CustomEvent('linfeng-open-project', { detail: 'recruiting-platform' }))`);
   for (let i = 0; i < 40; i++) {
-    const ready = await evaluate(`!!document.querySelector('#project-demo .kora-nav')`);
+    const ready = await evaluate(`!!document.querySelector('#project-demo .recruit-nav')`);
     if (ready) break;
     await sleep(500);
   }
   await sleep(800);
   const detail = await evaluate(`(() => {
-    const navs = Array.from(document.querySelectorAll('.kora-nav'));
+    const navs = Array.from(document.querySelectorAll('.recruit-nav'));
     const stage = document.querySelector('#project-demo [data-stage-frame]');
     return {
       innerWidth: window.innerWidth,

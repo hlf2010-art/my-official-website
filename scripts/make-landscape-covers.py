@@ -1,6 +1,6 @@
 # Convert all case covers from 2:3 portrait plates to 16:10 landscape frames.
 # - band-collage covers (bk-ostore / dg-portal / factory): crop the content band
-# - nora-hiring / ux-metrics: crop the informative top region
+# - recruiting-platform / ux-metrics: crop the informative top region
 # - icustomer (a true mobile app): recompose phone centered on brand magenta
 # - project-4 (DeckBuddy): replace generic texture with a branded emerald cover
 from PIL import Image, ImageDraw, ImageFont, ImageOps
@@ -21,7 +21,7 @@ def crop(src, box, out=None):
 crop(CASES + 'bk-ostore.jpg', (0, 450, 1024, 1090))
 crop(CASES + 'dg-portal.jpg', (0, 460, 1024, 1100))
 crop(CASES + 'factory-ai-copilot.jpg', (0, 465, 1024, 1105))
-crop(CASES + 'nora-hiring.jpg', (0, 70, 1024, 710))
+crop(CASES + 'recruiting-platform.jpg', (0, 70, 1024, 710))
 crop(CASES + 'ux-metrics.jpg', (0, 110, 1024, 750))
 
 # --- icustomer: phone centered on magenta, 1024x640 ---

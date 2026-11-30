@@ -78,19 +78,19 @@
       "description": "From a vague request to a slide that stands up to scrutiny."
     },
     {
-      "path": "/zh/work/nora-hiring",
+      "path": "/zh/work/recruiting-platform",
       "locale": "zh",
       "kind": "work",
-      "projectId": "nora-hiring",
-      "title": "海纳 HireNow｜华临风作品集",
+      "projectId": "recruiting-platform",
+      "title": "跨境招聘平台｜华临风作品集",
       "description": "同一份简历，两端的命运：跨境招聘平台的 AI 匹配体验设计。"
     },
     {
-      "path": "/en/work/nora-hiring",
+      "path": "/en/work/recruiting-platform",
       "locale": "en",
       "kind": "work",
-      "projectId": "nora-hiring",
-      "title": "HireNow｜Linfeng Hua Portfolio",
+      "projectId": "recruiting-platform",
+      "title": "Cross-border Hiring Platform｜Linfeng Hua Portfolio",
       "description": "One résumé, two outcomes: AI matching experience design for cross-border hiring."
     },
     {

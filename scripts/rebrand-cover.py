@@ -1,8 +1,8 @@
-# Rebrand the HireNow case cover: brand mark in the sidebar slot, clean greeting.
+# Rebrand the recruiting-platform case cover: brand mark in the sidebar slot, clean greeting.
 from PIL import Image, ImageDraw, ImageFont
 import numpy as np
 
-IMG = 'public/images/cases/nora-hiring.jpg'
+IMG = 'public/images/cases/recruiting-platform.jpg'
 FONT_BOLD = r'C:\Users\Administrator\AppData\Roaming\kimi-desktop\daimon-share\daimon\runtime\python\fonts\NotoSansSC-Bold.ttf'
 
 img = Image.open(IMG).convert('RGB')
@@ -19,7 +19,7 @@ d.rectangle([290, 105, W, 210], fill=bg)
 font = ImageFont.truetype(FONT_BOLD, 46)
 d.text((300, 122), 'Welcome back', font=font, fill=(30, 41, 59))
 
-# --- 3. HireNow mark: flight path over a horizon (matches HireNowLogo.tsx) ---
+# --- 3. recruiting-platform mark: flight path over a horizon (matches BrandMark.tsx) ---
 S = 64
 c1 = np.array([79, 70, 229])    # indigo
 c2 = np.array([139, 92, 246])   # purple

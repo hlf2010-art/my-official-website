@@ -2,7 +2,7 @@
  *  A. BriefingInteractive window bar full geometry at 390 and 768 — the
  *     round-1 numbers (persona zone past the viewport) don't add up; dump the
  *     bar, its children, the demo root, and ancestors to find the truth.
- *  B. CaseFigure overflow at 768 — a nora-hiring article figure looked clipped
+ *  B. CaseFigure overflow at 768 — a recruiting-platform article figure looked clipped
  *     by the viewport's right edge; measure every figure wrapper + svg.
  *  Everything torn down on exit. */
 import { spawn, spawnSync } from 'child_process';
@@ -149,10 +149,10 @@ async function main() {
     await shot(`fix2-brix-bar-${tag}`);
   }
 
-  /* ---- B: figure overflow at 768 portrait, nora-hiring article ---- */
+  /* ---- B: figure overflow at 768 portrait, recruiting-platform article ---- */
   await ensureServer();
   await send('Emulation.setDeviceMetricsOverride', { width: 768, height: 1024, deviceScaleFactor: 2, mobile: true });
-  await openDetail('nora-hiring');
+  await openDetail('recruiting-platform');
   const figs = await evaluate(`(() => {
     const vw = window.innerWidth;
     const r = (el) => { const x = el.getBoundingClientRect();
