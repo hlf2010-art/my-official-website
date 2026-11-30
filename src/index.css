@@ -2244,3 +2244,26 @@ html { scrollbar-color: rgba(237, 234, 227, 0.18) transparent; scrollbar-width: 
 .nav-palette { padding: 0 4px 0 11px; }
 /* the ring's own sizing rule must not reach the step glyphs */
 .agent-loop .agent-loop-no svg { width: 15px; height: 15px; }
+
+/* Glyph + small word (Mars, 2026-11-30): the icon leads, a quiet label
+   beside it removes the guesswork. */
+.label-glyph { gap: 6px; cursor: default; vertical-align: middle; }
+.label-glyph-text {
+  font-family: 'Geist', 'Noto Sans SC', sans-serif;
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  white-space: nowrap;
+  color: inherit;
+}
+.spec-row { grid-template-columns: 5.5rem minmax(0, 1fr); column-gap: 20px; }
+:lang(en) .spec-row { grid-template-columns: 8rem minmax(0, 1fr); }
+.spec-row dd { text-wrap: pretty; }
+@media (max-width: 767px) { :lang(zh) .spec-row dd { word-break: keep-all; overflow-wrap: anywhere; } :lang(en) .spec-row { grid-template-columns: 7.5rem minmax(0, 1fr); column-gap: 14px; } }
+.spec-row dt.spec-glyph { padding-top: 4px; letter-spacing: 0; }
+.exhibit-facts dl > div { display: block; }
+.exhibit-facts dt { padding-top: 0; margin-bottom: 4px; color: var(--paper-low); }
+@media (max-width: 767px) {
+  .exhibit-facts dl > div { display: block; }
+}

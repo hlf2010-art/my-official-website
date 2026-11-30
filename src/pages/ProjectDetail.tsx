@@ -521,11 +521,8 @@ export default function ProjectDetail({ project, onBack }: Props) {
               <div
                 className="font-sans-body"
                 style={{
-                  fontSize: 10,
-                  letterSpacing: '0.28em',
-                  textTransform: 'uppercase',
                   color: 'rgba(255,255,255,0.6)',
-                  lineHeight: 0,
+                  lineHeight: 1,
                 }}
               >
                 <LabelGlyph label={m.label} size={16} />
@@ -558,7 +555,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
                 [lang === 'zh' ? '结果' : 'Result', caseSummary.result],
               ] as const).map(([label, value], index) => (
                 <div key={label} style={index > 0 && !isMobile ? { borderLeft: '1px solid rgba(255,255,255,0.14)', paddingLeft: 22 } : undefined}>
-                  <div className="font-sans-body" style={{ fontSize: 10, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'rgba(200,199,187,0.75)', marginBottom: 10, lineHeight: 0 }}><LabelGlyph label={label} size={16} /></div>
+                  <div className="font-sans-body" style={{ color: 'rgba(200,199,187,0.75)', marginBottom: 10, lineHeight: 1 }}><LabelGlyph label={label} size={16} /></div>
                   <p className="font-sans-body" style={{ fontSize: 13, lineHeight: 1.7, color: 'rgba(255,255,255,0.86)', margin: 0 }}>{value}</p>
                 </div>
               ))}
