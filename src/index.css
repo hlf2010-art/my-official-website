@@ -3154,3 +3154,15 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
 @media (prefers-reduced-motion: reduce) {
   .milestones[data-reveal] .milestone::before { transform: none; transition: none; }
 }
+
+/* ── Language switch: content dims and softens, the words change unseen,
+   then it settles; the nav and its sliding thumb stay sharp ─────────── */
+.is-lang-out #main-content { opacity: 0; filter: blur(6px); transform: translateY(-4px); transition: opacity 200ms var(--ease-swift), filter 200ms var(--ease-swift), transform 200ms var(--ease-swift); }
+.is-lang-in #main-content { animation: lang-settle 560ms var(--ease-expo) both; }
+@keyframes lang-settle { from { opacity: 0; filter: blur(6px); transform: translateY(6px); } to { opacity: 1; filter: none; transform: none; } }
+.lang-pill-thumb { transition-duration: 420ms; }
+.nav-link, .nav-brand-name { transition: color var(--dur-hover) ease; }
+@media (prefers-reduced-motion: reduce) {
+  .is-lang-out #main-content { transition: none; }
+  .is-lang-in #main-content { animation: none; }
+}

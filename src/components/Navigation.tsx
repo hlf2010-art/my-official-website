@@ -21,14 +21,23 @@ function BrandLogo({ size }: { size: number }) {
 
 export function LangToggle({ compact }: { compact?: boolean }) {
   const { lang, setLang } = useLang();
+  /* The thumb moves the moment it is pressed, ahead of the content swap. */
+  const [pressed, setPressed] = useState<{ from: Lang; to: Lang } | null>(null);
+  const shown = pressed && pressed.from === lang ? pressed.to : lang;
   /* A small pill with one sliding thumb. The visible control is 26px tall to
    * sit level with the menu icon; each segment's hit area is padded out to
    * 44px by ::before, so it stays an honest touch target. */
   return (
-    <div role="group" aria-label="Language / 语言" className={`lang-pill${compact ? ' is-compact' : ''}`} data-lang={lang}>
+    <div role="group" aria-label="Language / 语言" className={`lang-pill${compact ? ' is-compact' : ''}`} data-lang={shown}>
       <span className="lang-pill-thumb" aria-hidden="true" />
       {(['zh', 'en'] as Lang[]).map((l) => (
-        <button key={l} type="button" onClick={() => setLang(l)} className="lang-pill-seg font-mono-label" aria-pressed={lang === l}>
+        <button key={l} type="button" onClick={() => {
+            setPressed({ from: lang, to: l });
+            setLang(l);
+          }}
+          className="lang-pill-seg font-mono-label"
+          aria-pressed={shown === l}
+        >
           {l === 'zh' ? '中' : 'EN'}
         </button>
       ))}
