@@ -2627,3 +2627,33 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
   .foyer-center .foyer-actions { margin-top: 28px; }
   .foyer-center .foyer-ledger { margin-top: 44px; }
 }
+.foyer-fact-note { display: block; margin-top: 6px; font-size: 12.5px; line-height: 1.55; color: var(--paper-low); }
+
+/* Ownership stamp: solid paper chip for independent work, outlined chip
+   for company work. Form carries the difference, not colour. */
+.ownership {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 4px;
+  border: 1px solid var(--paper);
+  font-size: 12px;
+  font-weight: 560;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  text-transform: none;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.ownership.is-own { background: var(--paper); color: var(--ink); }
+.ownership.is-company { background: transparent; color: var(--paper); border-color: rgba(237, 234, 227, 0.42); }
+.sympo-eyebrow { display: flex; align-items: center; gap: 12px; }
+.ownership-inline { margin-right: 12px; letter-spacing: 0.02em; }
+.exhibit-body > .ownership { margin-bottom: 18px; }
+
+/* the ledger under the hero board: three cells now */
+.foyer-center .foyer-facts.foyer-ledger { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 1080px; }
+@media (max-width: 640px) {
+  .foyer-center .foyer-facts.foyer-ledger { grid-template-columns: 1fr; row-gap: 16px; }
+}

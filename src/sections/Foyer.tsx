@@ -158,7 +158,10 @@ export default function Foyer({ revealed = true }: { revealed?: boolean }) {
             {heroConfig.facts.map((f, i) => (
               <div key={f.label} className={`foyer-fact${f.open ? ' is-open' : ''}`} style={{ ['--f' as string]: i }}>
                 <dt className="font-mono-label">{f.label}</dt>
-                <dd>{f.value}</dd>
+                <dd>
+                  {f.value}
+                  {f.note && <span className="foyer-fact-note">{f.note}</span>}
+                </dd>
               </div>
             ))}
           </dl>

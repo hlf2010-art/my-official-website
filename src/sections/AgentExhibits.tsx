@@ -1,4 +1,6 @@
 import { useEffect, useRef } from 'react';
+import Ownership from '../components/Ownership';
+import { isIndependent } from '../lib/ownership';
 import { ArrowUpRight, Flag, Play } from 'lucide-react';
 import { LabelGlyph } from '../lib/labelIcons';
 import { useConfigs } from '../i18n-hooks';
@@ -86,6 +88,7 @@ export default function AgentExhibits() {
             </div>
 
             <div className="exhibit-body">
+              <Ownership independent={isIndependent(project.id)} />
               <h3 id={`exhibit-${project.id}`} className="exhibit-title font-serif-display">
                 {project.title}
               </h3>

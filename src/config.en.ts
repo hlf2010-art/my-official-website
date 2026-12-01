@@ -44,11 +44,10 @@ export const heroConfig: HeroConfig = {
   titleLine1: "I design how people",
   titleLine2: "and AI share the work.",
   paragraphs: [
-    "Senior Experience Designer at BCG. Eight years in product and experience design, focused on AI agent products.",
+    "Eight years in product and experience design, focused on AI agent products.",
   ],
   facts: [
-    { label: "Before", value: "Senior Digital Product Manager, Capgemini; led a team of four" },
-    { label: "Own product", value: "Sympo: live website, installable macOS app" },
+    { label: "Now", value: "Senior Experience Designer, BCG", note: "Previously Senior Digital Product Manager at Capgemini, leading a team of four" },
     { label: "Education", value: "Industrial Design, California College of the Arts" },
     { label: "Open to", value: "Design lead or product lead roles at AI-native companies", open: true },
   ],
@@ -96,7 +95,7 @@ export const pathConfig: PathConfig = {
 }
 
 export const galleryConfig: GalleryConfig = {
-  sectionLabel: "WORK",
+  sectionLabel: "COMPANY WORK",
   title: "BCG client work and earlier projects",
   lede: "The first case is Manufacturing Copilot, a BCG client project; its demo unfolds as you scroll. Client names are withheld throughout.",
   exhibitIds: ["briefing-agent", "recruiting-platform"],
@@ -105,6 +104,7 @@ export const galleryConfig: GalleryConfig = {
   exhibitRoleLabel: "Role",
   archiveLabel: "MORE PROJECTS",
   archiveTitle: "Enterprise systems and digital products",
+  ownershipLabels: { independent: "Independent", company: "Company work" },
   projects: [
     {
       id: "sympo",
@@ -807,9 +807,9 @@ export const worksIndexConfig: WorksIndexConfig = {
   closeLabel: "Close",
   currentLabel: "Reading now",
   browseGalleryLabel: "Back to the gallery, in narrative order",
-  featuredLabel: "AI products",
-  moreLabel: "Enterprise systems and platforms",
-  personalLabel: "Personal projects",
+  featuredLabel: "Company work: AI products",
+  moreLabel: "Company work: enterprise systems and platforms",
+  personalLabel: "Independent",
   chaptersLabel: "Chapters",
   overviewLabel: "Overview",
   demoEntryLabel: "Live demo",
@@ -818,7 +818,7 @@ export const worksIndexConfig: WorksIndexConfig = {
 }
 
 export const copilotShowcaseConfig: CopilotShowcaseConfig = {
-  sectionLabel: "BCG client project: a leading EMS manufacturer",
+  sectionLabel: "BCG, for a leading EMS manufacturer",
   title: "Manufacturing Copilot demo",
   caption: "As you scroll, the demo moves from a broad initial question to a recommendation on the floor that can be accepted or rejected.",
   scenes: [
@@ -883,7 +883,7 @@ export const agentMethodConfig: AgentMethodConfig = {
 
 export const sympoConfig: SympoConfig = {
   projectId: "sympo",
-  eyebrow: "No. 01   Independent product   2026",
+  eyebrow: "No. 01   2026",
   title: "Sympo",
   tagline: "A multi-agent copilot on a node canvas. An orchestrator directs a crew of AI specialists to help one person think an idea through until it is ready to act on.",
   lede: [
@@ -1018,8 +1018,8 @@ export const paletteConfig: PaletteConfig = {
   empty: "No results. Try another keyword, or ask my AI twin.",
   groups: { work: "Work", go: "Go to", contact: "Contact", settings: "Settings" },
   sections: [
-    { id: "sympo", label: "Sympo", hint: "Independent product" },
-    { id: "gallery", label: "Other work", hint: "BCG client work and earlier projects" },
+    { id: "sympo", label: "Sympo", hint: "Independent" },
+    { id: "gallery", label: "Company work", hint: "BCG client work and earlier projects" },
     { id: "method", label: "How I work", hint: "Design principles and tools" },
     { id: "path", label: "Experience", hint: "2016 to present" },
     { id: "about", label: "About me", hint: "Background" },

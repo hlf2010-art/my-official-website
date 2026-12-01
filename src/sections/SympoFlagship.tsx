@@ -5,6 +5,7 @@ import { useConfigs } from '../i18n-hooks';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { publicAsset } from '../lib/publicAsset';
 import { keepWords } from '../lib/keepWords';
+import Ownership from '../components/Ownership';
 
 /**
  * The flagship room. Sympo gets the most wall: a spec placard, the story in
@@ -45,7 +46,7 @@ export default function SympoFlagship() {
       {/* Placard: name, one line, the spec sheet, the actions */}
       <header className="sympo-head" data-reveal>
         <div>
-          <p className="font-mono-label section-eyebrow">{c.eyebrow}</p>
+          <p className="font-mono-label section-eyebrow sympo-eyebrow"><Ownership independent />{c.eyebrow}</p>
           <h2 id="sympo-title" className="sympo-title font-serif-display">{c.title}</h2>
           <p className="sympo-tagline font-sans-body">{c.tagline}</p>
           <div className="sympo-actions">

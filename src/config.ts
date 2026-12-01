@@ -22,7 +22,7 @@ export interface HeroConfig {
   paragraphs: string[]
   /* scannable credentials under the lead line: label + value */
   /* shown under the hero exhibit; `open` marks the availability row */
-  facts?: { label: string; value: string; open?: boolean }[]
+  facts?: { label: string; value: string; note?: string; open?: boolean }[]
   resumeLabel?: string
   ctaText: string
   ctaTargetId: string
@@ -84,6 +84,8 @@ export interface GalleryConfig {
   exhibitRoleLabel: string
   archiveLabel: string
   archiveTitle: string
+  /* the stamp on every project: own work vs. work done for an employer */
+  ownershipLabels: { independent: string; company: string }
   projects: ProjectData[]
 }
 
@@ -326,11 +328,10 @@ export const heroConfig: HeroConfig = {
   titleLine1: "我设计 AI 产品中",
   titleLine2: "人与 AI 的分工。",
   paragraphs: [
-    "BCG 资深体验设计师，8 年产品与体验设计经验，专注 AI Agent 产品。",
+    "8 年产品与体验设计经验，专注 AI Agent 产品。",
   ],
   facts: [
-    { label: "此前", value: "Capgemini 高级数字产品经理，带领 4 人团队" },
-    { label: "独立产品", value: "Sympo，官网已上线，macOS 应用可安装" },
+    { label: "现任", value: "BCG 资深体验设计师", note: "此前任 Capgemini 高级数字产品经理，带领 4 人团队" },
     { label: "教育", value: "加州艺术学院（CCA）工业设计" },
     { label: "求职意向", value: "AI 原生公司的设计负责人或产品负责人", open: true },
   ],
@@ -388,7 +389,7 @@ export const pathConfig: PathConfig = {
 }
 
 export const galleryConfig: GalleryConfig = {
-  sectionLabel: "其他作品",
+  sectionLabel: "公司项目",
   title: "BCG 客户项目与过往作品",
   lede: "首个案例是 BCG 客户项目智造 Copilot，演示会随页面滚动逐步展开。所有客户项目均已隐去客户名称。",
   exhibitIds: ["briefing-agent", "recruiting-platform"],
@@ -397,6 +398,7 @@ export const galleryConfig: GalleryConfig = {
   exhibitRoleLabel: "角色",
   archiveLabel: "更多项目",
   archiveTitle: "企业系统与数字产品",
+  ownershipLabels: { independent: "独立项目", company: "公司项目" },
   projects: [
     {
       id: "sympo",
@@ -1138,9 +1140,9 @@ export const worksIndexConfig: WorksIndexConfig = {
   closeLabel: "关闭",
   currentLabel: "正在阅读",
   browseGalleryLabel: "回到画廊，按叙事顺序浏览",
-  featuredLabel: "AI 产品",
-  moreLabel: "企业系统与平台",
-  personalLabel: "个人项目",
+  featuredLabel: "公司项目：AI 产品",
+  moreLabel: "公司项目：企业系统与平台",
+  personalLabel: "独立项目",
   chaptersLabel: "章节",
   overviewLabel: "概览",
   demoEntryLabel: "现场 demo",
@@ -1149,7 +1151,7 @@ export const worksIndexConfig: WorksIndexConfig = {
 }
 
 export const copilotShowcaseConfig: CopilotShowcaseConfig = {
-  sectionLabel: "BCG 客户项目：某头部 EMS 制造商",
+  sectionLabel: "BCG，客户为某头部 EMS 制造商",
   title: "智造 Copilot 演示",
   caption: "随页面滚动，演示依次呈现：从一个宽泛的问题，到车间中一条可确认、也可否决的建议。",
   scenes: [
@@ -1214,7 +1216,7 @@ export const agentMethodConfig: AgentMethodConfig = {
 
 export const sympoConfig: SympoConfig = {
   projectId: "sympo",
-  eyebrow: "No. 01　独立产品　2026",
+  eyebrow: "No. 01　2026",
   title: "Sympo",
   tagline: "节点式画布上的多 Agent Copilot：编排者调度一组 AI 专家，帮一个人把想法推演到可以动手的程度。",
   lede: [
@@ -1349,8 +1351,8 @@ export const paletteConfig: PaletteConfig = {
   empty: "未找到匹配结果。可尝试其他关键词，或向我的 AI 分身提问。",
   groups: { work: "作品", go: "跳到", contact: "联系", settings: "设置" },
   sections: [
-    { id: "sympo", label: "Sympo", hint: "独立产品" },
-    { id: "gallery", label: "其他作品", hint: "BCG 客户项目与过往作品" },
+    { id: "sympo", label: "Sympo", hint: "独立项目" },
+    { id: "gallery", label: "公司项目", hint: "BCG 客户项目与过往作品" },
     { id: "method", label: "工作方式", hint: "设计原则与工具" },
     { id: "path", label: "履历", hint: "2016 至今" },
     { id: "about", label: "关于我", hint: "个人经历" },
