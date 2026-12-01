@@ -565,6 +565,28 @@ html {
   background: rgba(47, 212, 167, 0.45);
 }
 
+/* ——— Hero thesis: AI proposes, people decide ———
+   The proposal is set the way AI products show an inline suggestion: same
+   face, ghost ink (--paper-low, 4.7:1 on ink). The decision is typed by a
+   person, in full ink, behind a caret that leaves once it is committed.
+   With motion off the two voices still read from ink alone. */
+.hero-proposal {
+  color: var(--paper-low);
+}
+.hero-decision {
+  display: block;
+}
+.hero-caret {
+  display: inline-block;
+  width: 0.05em;
+  min-width: 2px;
+  height: 0.8em;
+  margin-left: 0.06em;
+  vertical-align: -0.04em;
+  background: currentColor;
+  opacity: 0;
+}
+
 /* ——— Split-text masks (hero entrance) ——— */
 .char-mask {
   display: inline-block;

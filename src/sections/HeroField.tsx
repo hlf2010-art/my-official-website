@@ -7,7 +7,7 @@ import { useIsMobile } from '../hooks/useIsMobile';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { openLinfengChat } from '../lib/chatEvents';
 import Magnetic from '../components/Magnetic';
-import { DUR, EASE, RISE } from '../lib/motion';
+import { DUR, EASE, RISE, TYPE } from '../lib/motion';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -167,6 +167,8 @@ export default function HeroField({ revealed = true }: { revealed?: boolean }) {
   const rightColRef = useRef<HTMLDivElement>(null);
   const eyebrowRef = useRef<HTMLParagraphElement>(null);
   const descRef = useRef<HTMLDivElement>(null);
+  const ledgerRef = useRef<HTMLDivElement>(null);
+  const credsRef = useRef<HTMLParagraphElement>(null);
   const ctaWrapRef = useRef<HTMLDivElement>(null);
   const chatWrapRef = useRef<HTMLDivElement>(null);
 
@@ -192,6 +194,10 @@ export default function HeroField({ revealed = true }: { revealed?: boolean }) {
     () => [heroConfig.titleLine1, heroConfig.titleLine2, heroConfig.titleLine3].filter(Boolean),
     [heroConfig.titleLine1, heroConfig.titleLine2, heroConfig.titleLine3]
   );
+  /* The last line is the human decision; anything before it is the AI's
+   * proposal. A single-line title is simply a decision. */
+  const proposalLines = useMemo(() => titleLines.slice(0, -1), [titleLines]);
+  const decisionChars = useMemo(() => Array.from(titleLines[titleLines.length - 1] ?? ''), [titleLines]);
 
   useLayoutEffect(() => {
     const section = sectionRef.current;
@@ -212,16 +218,50 @@ export default function HeroField({ revealed = true }: { revealed?: boolean }) {
           0.75
         );
       }
+      /* The proposal arrives like a suggestion surfacing; then the decision
+       * is typed by hand behind a caret. Everything below waits for the
+       * decision, so nothing competes with the moment it is made. */
       tl.from(q('.line-inner'), { yPercent: 115, duration: DUR.reveal, stagger: 0.1 }, 0.9);
+      const typeChars = q('.type-char');
+      const caret = q('.hero-caret')[0] as HTMLElement | undefined;
+      const step = Math.min(TYPE.charMax, TYPE.total / Math.max(typeChars.length, 1));
+      const typeStart = 1.45;
+      const typeEnd = typeStart + typeChars.length * step;
+      if (typeChars.length) {
+        gsap.set(typeChars, { display: 'none' });
+        typeChars.forEach((el, i) => tl.set(el, { display: 'inline' }, typeStart + i * step));
+      }
+      /* A full-width CJK stop carries its own trailing space. Once it lands,
+       * tuck the caret into that space so it reads as the next keystroke,
+       * not a stray bar; before that, the caret hugs each glyph normally. */
+      const lastChar = typeChars[typeChars.length - 1]?.textContent ?? '';
+      if (caret && /[。，、！？；：]/.test(lastChar)) {
+        tl.set(caret, { marginLeft: '-0.42em' }, typeStart + (typeChars.length - 1) * step);
+      }
+      if (caret) {
+        tl.set(caret, { opacity: 1 }, typeStart - 0.2);
+        /* two blinks, then the caret leaves: the decision is committed. Its
+         * own timeline, so the wind field is not held back by it. */
+        gsap
+          .timeline({ delay: typeEnd + TYPE.blink })
+          .to(caret, { opacity: 0, duration: 0.01, repeat: 3, yoyo: true, repeatDelay: TYPE.blink })
+          .to(caret, { opacity: 0, duration: DUR.hover }, `+=${TYPE.blink}`);
+      }
       if (descRef.current) {
-        tl.from(descRef.current, { opacity: 0, y: RISE.md, duration: DUR.enter }, 1.3);
+        tl.from(descRef.current, { opacity: 0, y: RISE.md, duration: DUR.enter }, typeEnd + 0.05);
+      }
+      if (ledgerRef.current) {
+        tl.from(ledgerRef.current, { opacity: 0, y: RISE.md, duration: DUR.enter }, typeEnd + 0.15);
+      }
+      if (credsRef.current) {
+        tl.from(credsRef.current, { opacity: 0, y: RISE.sm, duration: DUR.enter }, typeEnd + 0.35);
       }
       const ctaTargets = [ctaWrapRef.current, chatWrapRef.current].filter(Boolean);
       if (ctaTargets.length > 0) {
         tl.from(
           ctaTargets,
           { opacity: 0, y: RISE.md, duration: DUR.enter, stagger: 0.1 },
-          1.5
+          typeEnd + 0.25
         );
       }
 
@@ -269,6 +309,71 @@ export default function HeroField({ revealed = true }: { revealed?: boolean }) {
     return null;
   }
 
+  /* Credentials belong to the identity: under the name on desktop, at the
+   * very end on mobile where the first screen is kept for the argument.
+   * Each credential is unbreakable so a narrow screen never splits one. */
+  const credsLine = heroConfig.credsLabel ? (
+    <p
+      ref={credsRef}
+      className="font-mono-label"
+      style={{
+        margin: isMobile ? '32px 0 0' : '12px 0 0',
+        fontSize: 'var(--fs-micro)',
+        letterSpacing: '0.12em',
+        lineHeight: 1.9,
+        color: 'var(--paper-low)',
+        textTransform: 'uppercase',
+      }}
+    >
+      {heroConfig.credsLabel}
+      <span aria-hidden style={{ margin: '0 10px' }}>·</span>
+      {heroConfig.creds.map((c, i) => (
+        <Fragment key={c}>
+          {i > 0 && ' / '}
+          <span style={{ color: 'rgba(242,237,228,0.82)', textTransform: 'none', letterSpacing: '0.04em', whiteSpace: 'nowrap' }}>
+            {c}
+          </span>
+        </Fragment>
+      ))}
+    </p>
+  ) : null;
+
+  const ctaBlock = heroConfig.ctaText ? (
+    <div
+      ref={ctaWrapRef}
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        gap: isMobile ? 18 : 28,
+        marginTop: isMobile ? 28 : 36,
+      }}
+    >
+      <Magnetic strength={9} radius={80}>
+        <button
+          className="font-sans-body cta-btn cta-signal"
+          onClick={() => {
+            if (heroConfig.ctaTargetId) {
+              window.dispatchEvent(new CustomEvent('linfeng-scroll-section', { detail: heroConfig.ctaTargetId }));
+            }
+          }}
+        >
+          {heroConfig.ctaText}
+          <ArrowDown size={15} strokeWidth={1.5} className="cta-icon" />
+        </button>
+      </Magnetic>
+
+      {chatConfig.entryLabel && (
+        <div ref={chatWrapRef}>
+          <button className="font-sans-body hero-chat-link" onClick={openLinfengChat}>
+            <Sparkles size={13} strokeWidth={1.5} />
+            {chatConfig.entryLabel}
+          </button>
+        </div>
+      )}
+    </div>
+  ) : null;
+
   return (
     <section
       ref={sectionRef}
@@ -299,8 +404,9 @@ export default function HeroField({ revealed = true }: { revealed?: boolean }) {
           ref={leftColRef}
           style={{
             display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'flex-start',
+            flexDirection: 'column',
+            alignItems: 'flex-start',
+            justifyContent: 'center',
             willChange: 'transform, opacity',
           }}
         >
@@ -335,6 +441,37 @@ export default function HeroField({ revealed = true }: { revealed?: boolean }) {
               </Fragment>
             ))}
           </p>
+
+          {/* Identity block: the role sits under the name as its caption —
+              who first, then the argument on the right. */}
+          {heroConfig.eyebrow && (
+            <p
+              ref={eyebrowRef}
+              className="font-mono-label"
+              style={{
+                fontSize: 'var(--fs-eyebrow)',
+                letterSpacing: '0.16em',
+                lineHeight: 1.7,
+                color: 'var(--stone)',
+                textTransform: 'uppercase',
+                margin: isMobile ? '14px 0 0' : '32px 0 0',
+                textShadow,
+              }}
+            >
+              {/* each " · " segment stays whole, so a narrow screen wraps at
+                  the dot and never splits a phrase like "AI product design" */}
+              {heroConfig.eyebrow.split(' · ').map((seg, i, all) => (
+                <Fragment key={i}>
+                  {i > 0 && ' '}
+                  <span style={{ whiteSpace: 'nowrap' }}>
+                    {seg}
+                    {i < all.length - 1 && ' ·'}
+                  </span>
+                </Fragment>
+              ))}
+            </p>
+          )}
+          {!isMobile && credsLine}
         </div>
 
         <div
@@ -349,23 +486,6 @@ export default function HeroField({ revealed = true }: { revealed?: boolean }) {
             willChange: 'transform, opacity',
           }}
         >
-          {heroConfig.eyebrow && (
-            <p
-              ref={eyebrowRef}
-              className="font-mono-label"
-              style={{
-                fontSize: 'var(--fs-eyebrow)',
-                letterSpacing: '0.16em',
-                color: 'var(--stone)',
-                textTransform: 'uppercase',
-                marginBottom: isMobile ? 20 : 28,
-                textShadow,
-              }}
-            >
-              {heroConfig.eyebrow}
-            </p>
-          )}
-
           <h1
             className="font-serif-display"
             style={{
@@ -380,15 +500,28 @@ export default function HeroField({ revealed = true }: { revealed?: boolean }) {
               textShadow,
             }}
           >
-            {titleLines.map((line, i) => (
-              <span key={i} className="line-mask">
-                <span className="line-inner">{line}</span>
+            {/* Screen readers get the sentence whole; the per-char typing
+                spans below are presentation only. */}
+            <span className="sr-only">{titleLines.join(' ')}</span>
+            <span aria-hidden="true">
+              {proposalLines.map((line, i) => (
+                <span key={i} className="line-mask">
+                  <span className="line-inner hero-proposal">{line}</span>
+                </span>
+              ))}
+              <span className="hero-decision">
+                {decisionChars.map((ch, i) => (
+                  <span key={i} className="type-char">
+                    {ch}
+                  </span>
+                ))}
+                <span className="hero-caret" />
               </span>
-            ))}
+            </span>
           </h1>
 
-          <div ref={descRef}>
-            {heroConfig.descriptionLine1 && (
+          {heroConfig.descriptionLine1 && (
+            <div ref={descRef}>
               <p
                 className="font-sans-body"
                 style={{
@@ -408,102 +541,55 @@ export default function HeroField({ revealed = true }: { revealed?: boolean }) {
                   </>
                 )}
               </p>
-            )}
+            </div>
+          )}
 
-            {/* Proof ledger — four recent AI products and the role held on
-                each, read live from the case catalogue. The spread of roles
-                (UX lead → product lead → solo full-stack build) is the point:
-                strategy, product and craft in one person. */}
-            {ledger.length > 0 && (
-              <div style={{ marginTop: isMobile ? 28 : 36, width: '100%', maxWidth: 520 }}>
-                <p
-                  className="font-mono-label"
-                  style={{
-                    fontSize: 'var(--fs-micro)',
-                    letterSpacing: '0.16em',
-                    textTransform: 'uppercase',
-                    color: 'var(--paper-low)',
-                    margin: '0 0 6px',
-                  }}
-                >
-                  {heroConfig.ledgerLabel}
-                </p>
-                <ul className="hero-ledger" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-                  {ledger.map((row) => (
-                    <li key={row.id}>
-                      <button
-                        type="button"
-                        className="hero-ledger-row"
-                        onClick={() => window.dispatchEvent(new CustomEvent('linfeng-open-project', { detail: row.id }))}
-                      >
-                        <span className="hero-ledger-year font-mono-label">{row.year}</span>
-                        <span className="hero-ledger-title font-serif-display">{row.title}</span>
-                        <span className="hero-ledger-role font-mono-label">{row.role}</span>
-                        <ArrowUpRight className="hero-ledger-arrow" size={14} strokeWidth={1.5} aria-hidden="true" />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
+          {/* Desktop reads claim → proof → action; mobile keeps the action
+              in the first screen and puts the proof right after it. The DOM
+              order follows the visual order, so focus and screen readers
+              meet things in the sequence they are seen. */}
+          {isMobile && ctaBlock}
 
-            {heroConfig.credsLabel && (
+          {/* Proof ledger — four recent AI products and the role held on
+              each, read live from the case catalogue. The spread of roles
+              (UX lead → product lead → solo full-stack build) is the point:
+              strategy, product and craft in one person. */}
+          {ledger.length > 0 && (
+            <div ref={ledgerRef} style={{ marginTop: isMobile ? 44 : 36, width: '100%', maxWidth: 520 }}>
               <p
                 className="font-mono-label"
                 style={{
-                  margin: '18px 0 0',
                   fontSize: 'var(--fs-micro)',
-                  letterSpacing: '0.12em',
-                  color: 'var(--paper-low)',
+                  letterSpacing: '0.16em',
                   textTransform: 'uppercase',
+                  color: 'var(--paper-low)',
+                  margin: '0 0 6px',
                 }}
               >
-                {heroConfig.credsLabel}
-                <span aria-hidden style={{ margin: '0 10px' }}>·</span>
-                <span style={{ color: 'rgba(242,237,228,0.82)', textTransform: 'none', letterSpacing: '0.04em' }}>
-                  {heroConfig.creds.join(' / ')}
-                </span>
+                {heroConfig.ledgerLabel}
               </p>
-            )}
-          </div>
-
-          {heroConfig.ctaText && (
-            <div
-              ref={ctaWrapRef}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                flexWrap: 'wrap',
-                gap: isMobile ? 18 : 28,
-                marginTop: isMobile ? 32 : 36,
-              }}
-            >
-              <Magnetic strength={9} radius={80}>
-                <button
-                  className="font-sans-body cta-btn cta-signal"
-                  onClick={() => {
-                    if (heroConfig.ctaTargetId) {
-                      window.dispatchEvent(
-                        new CustomEvent('linfeng-scroll-section', { detail: heroConfig.ctaTargetId })
-                      );
-                    }
-                  }}
-                >
-                  {heroConfig.ctaText}
-                  <ArrowDown size={15} strokeWidth={1.5} className="cta-icon" />
-                </button>
-              </Magnetic>
-
-              {chatConfig.entryLabel && (
-                <div ref={chatWrapRef}>
-                  <button className="font-sans-body hero-chat-link" onClick={openLinfengChat}>
-                    <Sparkles size={13} strokeWidth={1.5} />
-                    {chatConfig.entryLabel}
-                  </button>
-                </div>
-              )}
+              <ul className="hero-ledger" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+                {ledger.map((row) => (
+                  <li key={row.id}>
+                    <button
+                      type="button"
+                      className="hero-ledger-row"
+                      onClick={() => window.dispatchEvent(new CustomEvent('linfeng-open-project', { detail: row.id }))}
+                    >
+                      <span className="hero-ledger-year font-mono-label">{row.year}</span>
+                      <span className="hero-ledger-title font-serif-display">{row.title}</span>
+                      <span className="hero-ledger-role font-mono-label">{row.role}</span>
+                      <ArrowUpRight className="hero-ledger-arrow" size={14} strokeWidth={1.5} aria-hidden="true" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
+
+          {!isMobile && ctaBlock}
+
+          {isMobile && credsLine}
         </div>
       </div>
     </section>
