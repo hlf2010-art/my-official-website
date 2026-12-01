@@ -1,11 +1,13 @@
 /* Production font contract: only WOFF2 assets ship.
-   Geist and Geist Mono are variable (one file each, every weight).
+   Geist and Geist Mono are variable (one file each, every weight). One src
+   entry each: a second entry naming the same file changed nothing for any
+   browser, and single-file exports inlined the font twice because of it.
    Chinese body text uses the full Noto Sans SC family at 300/400 because chat
    replies can contain any character; the 500 heading face is a subset of the
    published copy (npm run fonts:subset). */
 @font-face {
   font-family: 'Geist';
-  src: url('/fonts/geist-latin-wght.woff2') format('woff2-variations'), url('/fonts/geist-latin-wght.woff2') format('woff2');
+  src: url('/fonts/geist-latin-wght.woff2') format('woff2');
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
@@ -13,7 +15,7 @@
 
 @font-face {
   font-family: 'Geist Mono';
-  src: url('/fonts/geist-mono-latin-wght.woff2') format('woff2-variations'), url('/fonts/geist-mono-latin-wght.woff2') format('woff2');
+  src: url('/fonts/geist-mono-latin-wght.woff2') format('woff2');
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;

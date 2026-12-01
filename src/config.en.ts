@@ -22,9 +22,9 @@ import type {
 
 export const siteConfig: SiteConfig = {
   language: "en",
-  siteTitle: "Linfeng Hua｜Product Designer",
+  siteTitle: "Linfeng Hua｜Senior Experience Designer, Designing and Shipping AI Agents",
   siteDescription:
-    "Portfolio of Linfeng Hua. Trained in industrial design, Senior Experience Designer at BCG. Designs AI agents that hold up in real, complex business, and ships them by directing AI coding tools; independent builder of Sympo, a multi-agent copilot. Based in Shanghai.",
+    "Portfolio of Linfeng Hua: Senior Experience Designer at BCG, former Product Manager at Capgemini, with 8 years across product and design. Designs AI agents that hold up in real, complex business, and ships them by directing AI coding tools; independent builder of Sympo, a spatial multi-agent canvas. Based in Shanghai.",
 }
 
 export const navigationConfig: NavigationConfig = {

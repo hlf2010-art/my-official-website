@@ -23,6 +23,12 @@ for (const route of manifest.routes) {
   if (!html.includes(`<title>${route.title}</title>`)) throw new Error(`Missing title for ${route.path}`);
   if (!html.includes(`<link rel="canonical" href="${canonical}" />`)) throw new Error(`Missing canonical for ${route.path}`);
   if (!html.includes(`<meta property="og:url" content="${canonical}" />`)) throw new Error(`Missing OG URL for ${route.path}`);
+  if (!html.includes('hreflang="x-default"')) throw new Error(`Missing x-default alternate for ${route.path}`);
+  if (!html.includes(`<meta property="og:locale" content="${route.locale === 'en' ? 'en_US' : 'zh_CN'}" />`)) throw new Error(`Missing OG locale for ${route.path}`);
+  const jsonLd = html.match(/<script id="route-jsonld" type="application\/ld\+json">([^<]*)<\/script>/);
+  const graph = jsonLd ? JSON.parse(jsonLd[1])['@graph'] ?? [] : [];
+  const person = graph.find((node) => node['@type'] === 'Person');
+  if (!person?.jobTitle || !person?.worksFor) throw new Error(`Missing Person structured data for ${route.path}`);
   if (!html.includes('id="prerendered-content"')) throw new Error(`Missing readable static content for ${route.path}`);
   if (html.includes('请启用 JavaScript')) throw new Error(`JavaScript-only fallback remains on ${route.path}`);
   if (route.kind === 'work' && !html.includes(route.locale === 'zh' ? '>问题<' : '>Problem<')) {

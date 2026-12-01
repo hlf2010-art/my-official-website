@@ -336,9 +336,9 @@ export interface ChatConfig {
 
 export const siteConfig: SiteConfig = {
   language: "zh-CN",
-  siteTitle: "华临风 HUA LINFENG｜产品设计师",
+  siteTitle: "华临风 HUA LINFENG｜资深体验设计师，设计并交付 AI Agent 产品",
   siteDescription:
-    "华临风的作品集。工业设计出身，现任 BCG 资深体验设计师。在复杂的真实业务里设计能落地的 AI Agent，并借助 AI 编程工具亲自交付；独立开发了多 Agent Copilot Sympo。常驻上海。",
+    "华临风的作品集。现任 BCG 资深体验设计师，前凯捷产品经理，拥有 8 年产品与设计经验。在复杂的真实业务里设计能落地的 AI Agent，并借助 AI 编程工具亲自交付；独立开发了多 Agent 空间画布 Sympo。常驻上海。",
 }
 
 export const navigationConfig: NavigationConfig = {
