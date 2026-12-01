@@ -80,7 +80,7 @@ export const heroConfig: HeroConfig = {
 export const philosophyConfig: PhilosophyConfig = {
   eyebrow: "PHILOSOPHY",
   title: "Less is more.",
-  body: "My training began in industrial design at CCA; today I practice experience strategy at BCG. Eight years on, the question remains the same: what do people truly need from an experience? In the age of AI the answer holds — with one added boundary: AI proposes, people decide. Good collaboration is nearly invisible — no wrestling with the machine, everything simply falls into place.",
+  body: "My design training began in industrial design at CCA; today I am a Senior Experience Designer at BCG. For eight years my focus has stayed on one question: what experience do users need? In the age of AI the answer has not changed, but the boundary between people and AI must be drawn more clearly: AI proposes, people decide. Good human–AI collaboration lets users concentrate on their own goals rather than spend effort managing the system.",
   rollingWords: ["EMPATHY", "CLARITY", "RHYTHM", "SYSTEM", "DELIGHT"],
   avatarPath: "/images/avatar.jpg",
 }
@@ -106,7 +106,7 @@ export const pathConfig: PathConfig = {
 export const galleryConfig: GalleryConfig = {
   sectionLabel: "COMPANY WORK",
   title: "BCG client work and earlier projects",
-  lede: "The first case is Manufacturing Copilot, a BCG client project; its demo unfolds as you scroll. Client names are withheld throughout.",
+  lede: "The first case is Manufacturing Copilot, a BCG client project; its demo unfolds as you scroll. Client names are withheld for all BCG projects.",
   exhibitIds: ["briefing-agent", "recruiting-platform"],
   exhibitDemoLabel: "Open the demo",
   exhibitReadLabel: "Read the case",

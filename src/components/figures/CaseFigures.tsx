@@ -1251,7 +1251,7 @@ function FigDeskToPhone({ active, rm }: FigProps) {
   const L =
     lang === 'en'
       ? { desk: 'stuck on PC', road: 'reps on the road', stepSize: 6.5 }
-      : { desk: '系统只在 PC 上', road: '代表在路上', stepSize: 7.5 };
+      : { desk: '系统只在 PC 上', road: '代表在外拜访', stepSize: 7.5 };
   return (
     <Svg active={active} rm={rm}>
       <rect className="fd" pathLength={1} x="26" y="44" width="92" height="58" rx="2" stroke={S} fill={F} />
@@ -1434,7 +1434,7 @@ function FigReconnect({ active, rm }: FigProps) {
         {lang === 'en' ? 'broken' : '断点'}
       </text>
       <text className="fp" style={fd(1.1)} x="120" y="66" fontSize={lang === 'en' ? 6.5 : 7.5} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={T} opacity={0.9} textAnchor="middle">
-        {lang === 'en' ? 'reconnected' : '接成实线'}
+        {lang === 'en' ? 'reconnected' : '流程贯通'}
       </text>
       <Traveler d="M28 84 H212" dur="6s" active={active} rm={rm} />
     </Svg>
