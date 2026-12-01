@@ -348,7 +348,7 @@ export const navigationConfig: NavigationConfig = {
 
 export const heroConfig: HeroConfig = {
   wordmarkText: "华临风 HUA LINFENG",
-  eyebrow: "常驻上海",
+  eyebrow: "",
   titleLine1: "在复杂的真实业务里，",
   titleLine2: "设计能落地的 AI Agent。",
   titleMark: "落地",

@@ -89,9 +89,11 @@ export default function Foyer({ revealed = true }: { revealed?: boolean }) {
   return (
     <section className={`foyer foyer-center${revealed ? ' is-lit' : ''}`} aria-labelledby="foyer-title">
       <div className="foyer-copy">
-        <p className="font-mono-label foyer-eyebrow foyer-in" style={{ ['--i' as string]: 0 }}>
-          {heroConfig.eyebrow}
-        </p>
+        {heroConfig.eyebrow && (
+          <p className="font-mono-label foyer-eyebrow foyer-in" style={{ ['--i' as string]: 0 }}>
+            {heroConfig.eyebrow}
+          </p>
+        )}
         <h1 id="foyer-title" className="foyer-title font-serif-display" aria-label={`${heroConfig.titleLine1}${heroConfig.titleLine2}`}>
           {maskLines([heroConfig.titleLine1, heroConfig.titleLine2], heroConfig.titleMark)}
         </h1>

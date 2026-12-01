@@ -42,7 +42,7 @@ export const navigationConfig: NavigationConfig = {
 
 export const heroConfig: HeroConfig = {
   wordmarkText: "LINFENG HUA",
-  eyebrow: "Based in Shanghai",
+  eyebrow: "",
   titleLine1: "Designing AI agents that hold up",
   titleLine2: "in real, complex business.",
   titleMark: "hold up",

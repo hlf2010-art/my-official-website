@@ -49,7 +49,7 @@ function staticPageContent(route) {
       ...(copy.proof ?? []).map((item) => [labels.overview, item]),
     ];
   return `<main id="prerendered-content" lang="${localeCode}" style="max-width:980px;margin:0 auto;padding:72px 24px 96px;color:#EDEAE3;font-family:'Geist','Noto Sans SC',sans-serif;line-height:1.7">
-      <p style="margin:0 0 16px;color:#C8C7BB;font-size:12px;letter-spacing:.18em;text-transform:uppercase">${escapeHtml(copy.eyebrow ?? labels.overview)}</p>
+      ${(copy.eyebrow ?? labels.overview) ? `<p style="margin:0 0 16px;color:#C8C7BB;font-size:12px;letter-spacing:.18em;text-transform:uppercase">${escapeHtml(copy.eyebrow ?? labels.overview)}</p>` : ''}
       <h1 style="margin:0;font-family:'Geist', 'Noto Sans SC', 'PingFang SC', sans-serif;font-weight:520;letter-spacing:-0.02em;font-size:clamp(42px,7vw,82px);line-height:1.08">${escapeHtml(copy.headline ?? route.title)}</h1>
       <p style="max-width:680px;margin:28px 0 44px;font-size:20px;color:rgba(237,234,227,.82)">${escapeHtml(copy.summary ?? route.description)}</p>
       <section aria-label="${escapeHtml(route.locale === 'zh' ? '案例概要' : 'Case overview')}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;border-top:1px solid rgba(237,234,227,.25);padding-top:24px">
