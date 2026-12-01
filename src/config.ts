@@ -216,6 +216,23 @@ export interface AgentMethodConfig {
   /** The workflow, stage by stage: one line on what happens there, and the
    * tools used at that stage. A tool's detail opens on demand. */
   toolkit: { title: string; line: string; tools: { name: string; role: string; detail?: string }[] }[]
+  /** An example task card that travels the four stages as the reader scrolls. */
+  toolkitStory: {
+    label: string
+    task: string
+    brief: string
+    seals: string[]
+    branches: { model: string; role: string; line: string }[]
+    reviewer: string
+    reviewHead: string
+    code: string[]
+    notes: string[]
+    checkpoint: string
+    checkHead: string
+    verdicts: { model: string; verdict: string; dissent?: boolean; resolved?: string }[]
+    shipped: string
+    aria: string
+  }
 }
 
 export interface PaletteConfig {
@@ -1279,6 +1296,30 @@ export const agentMethodConfig: AgentMethodConfig = {
       tools: [],
     },
   ],
+  toolkitStory: {
+    label: "示例任务",
+    task: "给 Sympo 加复盘视图",
+    brief: "按时间回看每个方向为何被保留或否决，证据与结论并排呈现，不新增入口。",
+    seals: ["Impeccable", "frontend-design"],
+    branches: [
+      { model: "Claude", role: "前端", line: "<ReviewTimeline board={id} />" },
+      { model: "Codex", role: "后端", line: "GET /boards/:id/review" },
+      { model: "Gemini", role: "文案", line: "被否决的方向，理由一并保留。" },
+    ],
+    reviewer: "Codex",
+    reviewHead: "Codex 编写的后端，交由 Codex 复审",
+    code: ["const items = await getReview(id)", "return items.map(toEntry)"],
+    notes: ["缺少空状态", "未设分页上限"],
+    checkpoint: "关键节点由我确认",
+    checkHead: "三个模型分别判断，再相互核对",
+    verdicts: [
+      { model: "Claude", verdict: "通过" },
+      { model: "Codex", verdict: "通过" },
+      { model: "Gemini", verdict: "存疑：入口与快照重复", dissent: true, resolved: "已核对：并入快照入口" },
+    ],
+    shipped: "已上线",
+    aria: "示例：一张任务卡依次经过定需求、做实现、审代码和交叉核对。需求按两套设计规范写成；前端、后端和文案分别交给 Claude、Codex 和 Gemini；Codex 复审后端代码，关键节点由我确认；三个模型独立判断，一处异议核对后解决，任务上线。",
+  },
 }
 
 export const sympoConfig: SympoConfig = {

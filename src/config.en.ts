@@ -915,6 +915,30 @@ export const agentMethodConfig: AgentMethodConfig = {
       tools: [],
     },
   ],
+  toolkitStory: {
+    label: "Example task",
+    task: "Add a review view to Sympo",
+    brief: "Replay why each direction was kept or rejected, with evidence beside each decision. No new entry point.",
+    seals: ["Impeccable", "frontend-design"],
+    branches: [
+      { model: "Claude", role: "Front end", line: "<ReviewTimeline board={id} />" },
+      { model: "Codex", role: "Back end", line: "GET /boards/:id/review" },
+      { model: "Gemini", role: "Copy", line: "Rejected directions keep their reasons." },
+    ],
+    reviewer: "Codex",
+    reviewHead: "Codex wrote the back end; Codex reviews it",
+    code: ["const items = await getReview(id)", "return items.map(toEntry)"],
+    notes: ["No empty state", "No page limit"],
+    checkpoint: "Key point, signed off by me",
+    checkHead: "Three models judge independently, then compare",
+    verdicts: [
+      { model: "Claude", verdict: "Pass" },
+      { model: "Codex", verdict: "Pass" },
+      { model: "Gemini", verdict: "Objection: overlaps Snapshots", dissent: true, resolved: "Resolved: merged into Snapshots" },
+    ],
+    shipped: "Shipped",
+    aria: "Example: one task card passes through Define, Build, Review and Cross-check. The brief is written against two design skills; Claude, Codex and Gemini take the front end, back end and copy; Codex reviews the back end and I sign off the key point; three models judge independently, one objection is resolved, and the task ships.",
+  },
 }
 
 export const sympoConfig: SympoConfig = {

@@ -1,11 +1,11 @@
 import { createElement, useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Plus } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { keepWords } from '../lib/keepWords';
 import { useConfigs } from '../i18n-hooks';
-import { NameGlyph } from '../lib/labelIcons';
 import { iconFor } from '../lib/labelIconMap';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
+import WorkflowFlow from './WorkflowFlow';
 
 /* ——— The loop ——————————————————————————————————————————————
  * Context → Propose → Decide → Learn, drawn as a ring. A single token
@@ -188,48 +188,7 @@ export default function AgentMethod() {
         {isMobile && <AgentLoop steps={cfg.loop} label={cfg.loopLabel} />}
       </div>
 
-      {/* The workflow: four stages on one measured line, each with the tools
-          used there. One line per tool; the specifics open on demand. */}
-      <div className="toolkit">
-        <div className="toolkit-head">
-          <p className="font-mono-label section-eyebrow">{cfg.toolkitLabel}</p>
-          <h3 className="font-serif-display toolkit-title">{cfg.toolkitTitle}</h3>
-          <p className="font-sans-body section-lede">{cfg.toolkitIntro}</p>
-        </div>
-        <ol className="flow">
-          {cfg.toolkit.map((st, i) => (
-            <li key={st.title} className="flow-stage">
-              <span className="flow-tick" aria-hidden="true" />
-              <span className="font-mono-label flow-no">{String(i + 1).padStart(2, '0')}</span>
-              <h4 className="font-sans-body flow-title">{st.title}</h4>
-              <p className="font-sans-body flow-line">{st.line}</p>
-              {st.tools.length > 0 && (
-                <ul className="flow-tools">
-                  {st.tools.map((t) => (
-                    <li key={t.name + t.role} className="flow-tool">
-                      {t.detail ? (
-                        <details>
-                          <summary>
-                            <span className="font-mono-label flow-tool-name"><NameGlyph name={t.name} size={14} />{t.name}</span>
-                            <span className="font-sans-body flow-tool-role">{t.role}</span>
-                            <Plus className="flow-tool-more" size={13} strokeWidth={1.6} aria-hidden="true" />
-                          </summary>
-                          <p className="font-sans-body flow-tool-detail">{t.detail}</p>
-                        </details>
-                      ) : (
-                        <div className="flow-tool-row">
-                          <span className="font-mono-label flow-tool-name"><NameGlyph name={t.name} size={14} />{t.name}</span>
-                          <span className="font-sans-body flow-tool-role">{t.role}</span>
-                        </div>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          ))}
-        </ol>
-      </div>
+      <WorkflowFlow cfg={cfg} />
     </section>
   );
 }
