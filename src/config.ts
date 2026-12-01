@@ -226,6 +226,10 @@ export interface SympoConfig {
   tagline: string
   lede: string[]
   facts: { label: string; value: string }[]
+  /** Progress drawn as a dimension line. `gap` labels the span to the next
+   * point; `now` marks the current state (live dot, open-ended line). */
+  milestonesLabel: string
+  milestones: { date: string; title: string; notes?: string[]; gap?: string; now?: boolean }[]
   demoHref: string
   demoLabel: string
   demoNote: string
@@ -1226,6 +1230,17 @@ export const sympoConfig: SympoConfig = {
   eyebrow: "No. 01",
   title: "Sympo",
   tagline: "节点式画布上的多 Agent Copilot：编排者调度一组 AI 专家，帮一个人把想法推演到可以动手的程度。",
+  milestonesLabel: "进展",
+  milestones: [
+    { date: "2026.11.24", title: "开始开发", gap: "3 天" },
+    { date: "2026.11.27", title: "官网上线", notes: ["sympoai.pages.dev，目前为测试地址"] },
+    {
+      date: "截至 2026.12",
+      title: "种子用户试用中",
+      notes: ["macOS 与 Windows 版本均可打包安装", "已有 10 家一人公司（OPC）试用"],
+      now: true,
+    },
+  ],
   lede: [
     "这个项目源于我自己的使用痛点：借助 AI 思考复杂问题时，对话一长，脉络就会失控。聊天界面只能线性滚动，已确定的结论与已否决的方案被淹没在记录中，换一个对话窗口，同样的建议又会被重新提出。",
     "Sympo 将思考过程搬到一块板子上，证据、判断与方向并列呈现。四个 AI 子 Agent 由 Copilot 统一编排，分别负责核查证据、拆解方向、制作原型和批判性审查。被否决的方向连同理由一并保留；出现新证据时，系统会提示是否需要重新评估。",

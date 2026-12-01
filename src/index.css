@@ -2638,7 +2638,7 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
    Open, the paper unfolds diagonally from that corner and the conversation
    is set like notes on a drawing. Ink on paper, one red pencil. */
 :root {
-  --vellum: rgba(237, 234, 227, 0.95);
+  --vellum-sheet: rgba(237, 234, 227, 0.95);
   --vellum-solid: #EDEAE3;
   --vellum-ink: #141413;
   --vellum-ink-mid: rgba(20, 20, 19, 0.76);
@@ -2740,7 +2740,7 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
   background:
     linear-gradient(var(--vellum-grid) 1px, transparent 1px) 0 0 / 24px 24px,
     linear-gradient(90deg, var(--vellum-grid) 1px, transparent 1px) 0 0 / 24px 24px,
-    var(--vellum);
+    var(--vellum-sheet);
   -webkit-backdrop-filter: blur(20px) saturate(1.05);
   backdrop-filter: blur(20px) saturate(1.05);
   clip-path: polygon(100% -100%, 100% 100%, -100% 100%);
@@ -3045,4 +3045,91 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
   .vellum, .vellum > *, .vellum-scrim { animation: none; clip-path: none; }
   .vellum-pencil::after { animation: none; transform: scaleX(1); }
   .dogear, .dogear-corner, .dogear-label { transition: none; }
+}
+
+/* ── Sympo progress: a dimension line under the placard ──────────────── */
+.milestones { margin-top: clamp(64px, 9vh, 104px); }
+.milestones-label { margin-bottom: 34px; }
+.milestones-line {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.milestone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 26px 32px 0 0;
+}
+.milestone::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--hairline-strong);
+  transform-origin: left;
+}
+.milestone.is-now::before {
+  background: repeating-linear-gradient(90deg, var(--hairline-strong) 0 6px, transparent 6px 12px);
+}
+.milestone-tick {
+  position: absolute;
+  left: 0;
+  top: -7px;
+  width: 1px;
+  height: 15px;
+  background: var(--paper-mid);
+}
+.milestone.is-now .milestone-tick {
+  left: -3px;
+  top: -3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #6FBF8B;
+  box-shadow: 0 0 0 3px rgba(111, 191, 139, 0.14);
+}
+.milestone-gap {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 10px;
+  background: var(--ink);
+  font-size: 11px;
+  line-height: 18px;
+  color: var(--paper-low);
+  white-space: nowrap;
+}
+.milestone-date { font-size: 11.5px; color: var(--paper-mid); }
+.milestone-title { font-size: 17px; font-weight: 500; color: var(--paper); margin-top: 2px; }
+.milestone-note { font-size: 14px; line-height: 1.6; color: var(--paper-mid); }
+
+/* the line draws itself once, left to right, as the block arrives */
+.milestones[data-reveal] .milestone::before { transform: scaleX(0); transition: transform 900ms var(--ease-expo); }
+.milestones[data-reveal] .milestone:nth-child(2)::before { transition-delay: 160ms; }
+.milestones[data-reveal] .milestone:nth-child(3)::before { transition-delay: 320ms; }
+.milestones.is-in .milestone::before { transform: none; }
+
+@media (max-width: 767px) {
+  .milestones-label { margin-bottom: 22px; }
+  .milestones-line { grid-template-columns: 1fr; }
+  .milestone { padding: 0 0 30px 26px; }
+  .milestone:last-child { padding-bottom: 0; }
+  .milestone::before { top: 6px; bottom: 0; left: 0; right: auto; width: 1px; height: auto; transform-origin: top; }
+  .milestone.is-now::before { background: repeating-linear-gradient(180deg, var(--hairline-strong) 0 6px, transparent 6px 12px); }
+  .milestone-tick { left: -7px; top: 6px; width: 15px; height: 1px; }
+  .milestone.is-now .milestone-tick { left: -3px; top: 3px; }
+  .milestone-gap { position: static; transform: none; padding: 0; background: none; order: 10; margin-top: 10px; }
+  .milestone-gap::before { content: "↓ "; }
+  .milestones[data-reveal] .milestone::before { transform: scaleY(0); }
+  .milestones.is-in .milestone::before { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .milestones[data-reveal] .milestone::before { transform: none; transition: none; }
 }

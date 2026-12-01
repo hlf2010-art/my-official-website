@@ -82,6 +82,25 @@ export default function SympoFlagship() {
         </dl>
       </header>
 
+      {/* Progress as a dimension line: ticks at each date, the span measured
+          between them, and an open end where the work continues. */}
+      <div className="milestones" data-reveal>
+        <p className="font-mono-label section-eyebrow milestones-label">{c.milestonesLabel}</p>
+        <ol className="milestones-line">
+          {c.milestones.map((m) => (
+            <li key={m.date} className={`milestone${m.now ? ' is-now' : ''}`}>
+              <span className="milestone-tick" aria-hidden="true" />
+              {m.gap && <span className="font-mono-label milestone-gap">{m.gap}</span>}
+              <span className="font-mono-label milestone-date">{m.date}</span>
+              <strong className="font-sans-body milestone-title">{m.title}</strong>
+              {m.notes?.map((n) => (
+                <span key={n} className="font-sans-body milestone-note">{n}</span>
+              ))}
+            </li>
+          ))}
+        </ol>
+      </div>
+
       <div className="sympo-lede font-sans-body" data-reveal>
         {c.lede.map((p, i) => (
           <p key={i}>{p}</p>

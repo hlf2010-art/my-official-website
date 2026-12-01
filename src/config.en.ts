@@ -886,6 +886,17 @@ export const sympoConfig: SympoConfig = {
   eyebrow: "No. 01",
   title: "Sympo",
   tagline: "A multi-agent copilot on a node canvas. An orchestrator directs a crew of AI specialists to help one person think an idea through until it is ready to act on.",
+  milestonesLabel: "Progress",
+  milestones: [
+    { date: "2026.11.24", title: "Development began", gap: "3 days" },
+    { date: "2026.11.27", title: "Website live", notes: ["sympoai.pages.dev, still a test address"] },
+    {
+      date: "As of 2026.12",
+      title: "In use with seed users",
+      notes: ["macOS and Windows builds both package and install", "Used by 10 one-person companies (OPCs)"],
+      now: true,
+    },
+  ],
   lede: [
     "The project began with a problem of my own. When I used AI to think through something complex, long conversations lost their thread. A chat only scrolls in one direction: settled conclusions and rejected options sink into the history, and in a new window the same suggestions come back.",
     "Sympo moves the thinking onto a board where evidence, claims and directions sit side by side. Four AI subagents, orchestrated by Copilot, verify evidence, fork directions, build prototypes and critique. Rejected directions are kept along with the reasons; when new evidence arrives, the system asks whether a decision should be revisited.",
