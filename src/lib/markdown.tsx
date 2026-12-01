@@ -29,7 +29,8 @@ function renderInline(text: string): React.ReactNode[] {
       nodes.push(
         <span key={k++} className={`md-source${isMissing ? ' is-missing' : ''}`}
         >
-          {tok}
+          {/* the pill is the bracket; drop the literal ones */}
+          {tok.replace(/^[【[]|[】\]]$/g, '')}
         </span>
       );
     } else if (tok.startsWith('[')) {

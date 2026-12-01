@@ -2633,22 +2633,31 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
   .foyer-center .foyer-facts.foyer-ledger { grid-template-columns: 1fr; row-gap: 16px; }
 }
 
-/* ── The AI twin: a sheet of vellum under the page ─────────────────────
-   Closed, the page's bottom-right corner is peeled back over the paper.
-   Open, the paper unfolds diagonally from that corner and the conversation
-   is set like notes on a drawing. Ink on paper, one red pencil. */
+/* ── The AI twin ──────────────────────────────────────────────────────
+   Closed, the page's bottom-right corner is lifted to show a second layer
+   underneath: the same lit glass the panel is made of. Open, the panel
+   unfolds from that corner. Inside, only the site's own parts: mono
+   eyebrows, hairline rows, plates, a paper-filled primary button, and a
+   palette-style footer line. */
 :root {
-  --vellum-sheet: rgba(237, 234, 227, 0.95);
-  --vellum-solid: #EDEAE3;
-  --vellum-ink: #141413;
-  --vellum-ink-mid: rgba(20, 20, 19, 0.76);
-  --vellum-ink-low: rgba(20, 20, 19, 0.62);
-  --vellum-line: rgba(20, 20, 19, 0.22);
-  --vellum-grid: rgba(20, 20, 19, 0.045);
-  --pencil: #A8442A;
+  --twin-glass: rgba(30, 30, 28, 0.94);
+  --twin-under: #262522;
+  --twin-row-hover: rgba(237, 234, 227, 0.05);
+  --twin-live: #6FBF8B;
 }
 
-/* dog-ear launcher */
+/* the live dot, shared by the launcher label and the panel eyebrow */
+.twin-live {
+  position: relative;
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--twin-live);
+  box-shadow: 0 0 0 3px rgba(111, 191, 139, 0.14);
+}
+
+/* ── launcher: the lifted corner ── */
 .dogear {
   position: fixed;
   right: 0;
@@ -2656,7 +2665,7 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
   z-index: 200;
   display: flex;
   align-items: flex-end;
-  gap: 14px;
+  gap: 12px;
   padding: 0;
   border: 0;
   background: none;
@@ -2669,382 +2678,392 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
 }
 .dogear.is-shown { opacity: 1; pointer-events: auto; transform: none; }
 .dogear-label {
-  margin-bottom: 16px;
-  padding: 7px 11px;
-  border-radius: 3px;
-  background: rgba(20, 20, 19, 0.82);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  box-shadow: inset 0 0 0 1px rgba(237, 234, 227, 0.12);
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 34px;
+  margin-bottom: 18px;
+  padding: 0 14px 0 12px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 999px;
+  background: var(--twin-glass);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  backdrop-filter: blur(16px) saturate(1.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 10px 30px -12px rgba(0, 0, 0, 0.7);
   font-size: 13px;
-  letter-spacing: 0.01em;
-  color: rgba(237, 234, 227, 0.86);
-  transition: color var(--dur-hover) ease, transform 0.5s var(--ease-expo);
+  color: var(--paper-mid);
+  transition: color var(--dur-hover) ease, border-color var(--dur-hover) ease, transform 0.5s var(--ease-expo);
 }
 .dogear-corner {
   position: relative;
-  width: 68px;
-  height: 68px;
+  width: 64px;
+  height: 64px;
   transition: width 0.5s var(--ease-expo), height 0.5s var(--ease-expo);
 }
-/* the paper showing through */
+/* the layer underneath: the panel's glass, lit from the corner, with a
+   faint grid so it reads as a surface rather than a hole */
 .dogear-under {
   position: absolute;
   inset: 0;
   clip-path: polygon(100% 0, 100% 100%, 0 100%);
   background:
-    linear-gradient(var(--vellum-grid) 1px, transparent 1px) 0 0 / 12px 12px,
-    linear-gradient(90deg, var(--vellum-grid) 1px, transparent 1px) 0 0 / 12px 12px,
-    var(--vellum-solid);
+    radial-gradient(120% 120% at 100% 100%, rgba(var(--lamp), 0.16), transparent 60%),
+    linear-gradient(rgba(237, 234, 227, 0.05) 1px, transparent 1px) 0 0 / 10px 10px,
+    linear-gradient(90deg, rgba(237, 234, 227, 0.05) 1px, transparent 1px) 0 0 / 10px 10px,
+    var(--twin-under);
+  transition: filter var(--dur-hover) ease;
 }
-/* the curled-back page, with its shadow cast on the paper */
-.dogear-flap-shadow { position: absolute; inset: 0; filter: drop-shadow(4px 4px 6px rgba(0, 0, 0, 0.45)); }
+/* the page turned back on itself: its underside catches the light along the fold */
+.dogear-flap-shadow { position: absolute; inset: 0; filter: drop-shadow(5px 5px 7px rgba(0, 0, 0, 0.6)); }
 .dogear-flap {
   position: absolute;
   inset: 0;
   clip-path: polygon(0 0, 100% 0, 0 100%);
-  background: linear-gradient(135deg, #1A1918 18%, #2A2926 42%, #47443E 50%);
+  background: linear-gradient(135deg, #161615 12%, #24231F 40%, #3A3833 49.5%, #4A4740 50%);
 }
 .dogear:hover .dogear-corner,
-.dogear:focus-visible .dogear-corner { width: 92px; height: 92px; }
+.dogear:focus-visible .dogear-corner { width: 88px; height: 88px; }
+.dogear:hover .dogear-under,
+.dogear:focus-visible .dogear-under { filter: brightness(1.25); }
 .dogear:hover .dogear-label,
-.dogear:focus-visible .dogear-label { color: var(--paper); transform: translateX(-4px); }
+.dogear:focus-visible .dogear-label { color: var(--paper); border-color: rgba(237, 234, 227, 0.26); transform: translateX(-4px); }
 .dogear:focus-visible { outline: none; }
-.dogear:focus-visible .dogear-label { text-decoration: underline; text-underline-offset: 5px; }
+.dogear:focus-visible .dogear-label { box-shadow: 0 0 0 2px var(--ink), 0 0 0 3px var(--paper-mid); }
 @media (max-width: 767px) {
   .dogear { padding-bottom: env(safe-area-inset-bottom, 0px); }
-  .dogear-label { margin-bottom: 14px; font-size: 12.5px; }
-  .dogear-corner { width: 60px; height: 60px; }
+  .dogear-label { height: 32px; margin-bottom: 14px; font-size: 12.5px; }
+  .dogear-corner { width: 56px; height: 56px; }
 }
 
-/* the sheet */
-.vellum-layer { position: fixed; inset: 0; z-index: 300; }
-.vellum-scrim { position: absolute; inset: 0; background: rgba(8, 8, 7, 0.46); animation: vellum-scrim-in 420ms var(--ease-expo) both; }
-.vellum-drop {
+/* ── the panel ── */
+.twin-layer { position: fixed; inset: 0; z-index: 300; }
+.twin-scrim { position: absolute; inset: 0; background: rgba(8, 8, 7, 0.38); animation: twin-fade-in 360ms var(--ease-expo) both; }
+.twin {
   position: absolute;
   right: 24px;
   bottom: 24px;
-  width: min(468px, calc(100vw - 48px));
-  height: min(740px, calc(100dvh - 48px));
-  filter: drop-shadow(0 30px 50px rgba(0, 0, 0, 0.55)) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35));
-}
-.vellum {
-  position: relative;
   display: flex;
   flex-direction: column;
-  width: 100%;
-  height: 100%;
+  width: min(440px, calc(100vw - 48px));
+  height: min(700px, calc(100dvh - 48px));
   overflow: hidden;
-  border-radius: 2px;
-  color: var(--vellum-ink);
+  border: 1px solid var(--hairline-strong);
+  border-radius: 16px;
   background:
-    linear-gradient(var(--vellum-grid) 1px, transparent 1px) 0 0 / 24px 24px,
-    linear-gradient(90deg, var(--vellum-grid) 1px, transparent 1px) 0 0 / 24px 24px,
-    var(--vellum-sheet);
-  -webkit-backdrop-filter: blur(20px) saturate(1.05);
-  backdrop-filter: blur(20px) saturate(1.05);
-  clip-path: polygon(100% -100%, 100% 100%, -100% 100%);
-  animation: vellum-unfold 640ms cubic-bezier(0.65, 0, 0.25, 1) both;
+    radial-gradient(90% 50% at 0% 0%, rgba(var(--lamp), 0.07), transparent 70%),
+    var(--twin-glass);
+  -webkit-backdrop-filter: blur(24px) saturate(1.2);
+  backdrop-filter: blur(24px) saturate(1.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 40px 120px -20px rgba(0, 0, 0, 0.75);
+  color: var(--paper);
+  transform-origin: 100% 100%;
+  animation: twin-unfold 560ms cubic-bezier(0.65, 0, 0.25, 1) both;
 }
-/* the folded corner it came from stays as a small dog-ear on the sheet */
-.vellum::after {
-  content: '';
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 30px;
-  height: 30px;
-  background: linear-gradient(135deg, transparent 50%, #D3CDC0 50%, #C6C0B2 100%);
-  box-shadow: -2px -2px 4px rgba(20, 20, 19, 0.08);
-  pointer-events: none;
-}
-.vellum > * { animation: vellum-content-in 480ms var(--ease-expo) 280ms both; }
-.vellum-layer.is-closing .vellum-scrim { animation: vellum-scrim-out 420ms var(--ease-expo) both; }
-.vellum-layer.is-closing .vellum { animation: vellum-fold 420ms cubic-bezier(0.6, 0, 0.8, 0.2) both; }
-.vellum-layer.is-closing .vellum > * { animation: none; opacity: 0; transition: opacity 120ms ease; }
-@keyframes vellum-unfold {
+.twin > * { animation: twin-content-in 420ms var(--ease-expo) 220ms both; }
+.twin-layer.is-closing .twin { animation: twin-fold 240ms var(--ease-swift, cubic-bezier(0.4, 0, 1, 1)) both; }
+.twin-layer.is-closing .twin > * { animation: none; opacity: 0; transition: opacity 100ms ease; }
+.twin-layer.is-closing .twin-scrim { animation: twin-fade-out 240ms ease both; }
+/* the panel opens out of the lifted corner along its diagonal */
+@keyframes twin-unfold {
   from { clip-path: polygon(100% 100%, 100% 100%, 100% 100%); }
   to { clip-path: polygon(100% -100%, 100% 100%, -100% 100%); }
 }
-@keyframes vellum-fold {
+@keyframes twin-fold {
   from { clip-path: polygon(100% -100%, 100% 100%, -100% 100%); }
   to { clip-path: polygon(100% 100%, 100% 100%, 100% 100%); }
 }
-@keyframes vellum-content-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-@keyframes vellum-scrim-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes vellum-scrim-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes twin-content-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes twin-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes twin-fade-out { from { opacity: 1; } to { opacity: 0; } }
 
-/* registration marks */
-.vellum-reg { position: absolute; width: 13px; height: 13px; pointer-events: none; }
-.vellum-reg::before,
-.vellum-reg::after { content: ''; position: absolute; background: rgba(20, 20, 19, 0.4); }
-.vellum-reg::before { left: 6px; top: 0; width: 1px; height: 13px; }
-.vellum-reg::after { top: 6px; left: 0; width: 13px; height: 1px; }
-.vellum-reg.is-tl { left: 10px; top: 10px; }
-.vellum-reg.is-tr { right: 10px; top: 10px; }
-.vellum-reg.is-bl { left: 10px; bottom: 10px; }
-
-.vellum-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 30px 30px 18px 32px; }
-.vellum-kicker { margin: 0; font-size: 10.5px; letter-spacing: 0.12em; color: var(--vellum-ink-low); }
-.vellum-title { margin: 8px 0 0; font-size: 26px; font-weight: 600; line-height: 1.15; letter-spacing: -0.025em; color: var(--vellum-ink); }
-.vellum-close {
-  display: inline-grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  margin: -6px -8px 0 0;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-  color: var(--vellum-ink-mid);
-  cursor: pointer;
-  transition: background-color var(--dur-hover) ease, color var(--dur-hover) ease;
+.twin-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 18px 18px 24px;
+  border-bottom: 1px solid var(--hairline);
 }
-.vellum-close:hover { background: rgba(20, 20, 19, 0.07); color: var(--vellum-ink); }
-.vellum-close:focus-visible,
-.vellum button:focus-visible,
-.vellum a:focus-visible { outline: 2px solid var(--vellum-ink); outline-offset: 2px; }
-.vellum-rule { height: 1px; margin: 0 30px 0 32px; background: var(--vellum-ink); opacity: 0.85; }
+.twin-kicker {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 10px;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--stone);
+}
+.twin-title { margin: 0; font-size: 24px; font-weight: 500; line-height: 1.15; letter-spacing: -0.01em; color: var(--paper); }
+.twin-head-actions { display: flex; gap: 8px; }
+.twin-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 50%;
+  background: rgba(237, 234, 227, 0.03);
+  color: var(--paper-mid);
+  cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease-expo), color var(--dur-hover) ease, transform var(--dur-hover) var(--ease-expo);
+}
+.twin-icon-btn:hover, .twin-icon-btn.is-on { background: rgba(237, 234, 227, 0.08); color: var(--paper); }
+.twin-close:hover { transform: rotate(90deg); }
 
-.vellum-body {
+.twin-body {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
-  padding: 22px 30px 26px 32px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+  padding: 22px 24px 24px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 20px;
   scrollbar-width: thin;
-  scrollbar-color: rgba(20, 20, 19, 0.25) transparent;
+  scrollbar-color: rgba(237, 234, 227, 0.16) transparent;
 }
-.vellum-greeting { margin: 0; padding-left: 44px; font-size: 13.5px; line-height: 1.85; color: var(--vellum-ink-mid); }
+.twin-greeting { margin: 0; font-size: 14.5px; line-height: 1.75; color: var(--paper-mid); }
 
-/* margin numbers: Q.01 in red pencil, A. in ink */
-.vellum-margin { flex: 0 0 44px; padding-top: 3px; font-size: 11px; letter-spacing: 0.06em; color: var(--vellum-ink-low); }
-.vellum-q { display: flex; margin: 8px 0 0; }
-.vellum-q .vellum-margin { color: var(--pencil); }
-.vellum-q-text { flex: 1; min-width: 0; font-size: 16px; font-weight: 560; line-height: 1.55; letter-spacing: -0.01em; white-space: pre-wrap; }
-.vellum-a { display: flex; margin-top: -6px; }
-.vellum-a-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
-.vellum-a-text { display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.85; color: var(--vellum-ink-mid); }
-.vellum-a-text ol,
-.vellum-a-text ul { color: var(--vellum-ink-mid); }
-.vellum-caret { display: inline-block; width: 2px; height: 1.05em; margin-top: 2px; background: var(--pencil); }
-
-/* markdown on paper */
-.md-strong { font-weight: 600; color: var(--vellum-ink); }
-.md-link { color: var(--vellum-ink); text-decoration: none; border-bottom: 1px solid var(--pencil); }
-.md-link.is-raw { word-break: break-all; }
-.md-source {
-  display: inline-block;
-  margin-left: 4px;
-  padding: 0 6px;
-  border: 1px solid var(--vellum-line);
-  border-radius: 2px;
-  font-family: var(--font-mono);
-  font-size: 0.74em;
-  line-height: 1.7;
-  letter-spacing: 0.02em;
-  color: var(--vellum-ink-low);
-  vertical-align: 1px;
-}
-.md-source.is-missing { border-style: dashed; border-color: rgba(168, 68, 42, 0.5); color: var(--pencil); }
-
-/* thinking: a pencil line drawing across, again and again */
-.vellum-thinking { display: flex; align-items: center; gap: 12px; margin: 0; padding-top: 2px; font-size: 13px; color: var(--vellum-ink-low); }
-.vellum-pencil { position: relative; width: 44px; height: 1px; background: var(--vellum-line); overflow: hidden; }
-.vellum-pencil::after { content: ''; position: absolute; inset: 0; background: var(--pencil); transform-origin: left; animation: vellum-draw 1.4s var(--ease-expo) infinite; }
-@keyframes vellum-draw { 0% { transform: scaleX(0); } 60% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
-
-/* callouts: what an answer rests on */
-.vellum-callout {
-  position: relative;
-  display: flex;
+/* question rows: hairlines, a turn mark, the arrow leans in on hover */
+.twin-eyebrow { margin: 0 0 6px; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--paper-low); }
+.twin-questions ul { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--hairline); }
+.twin-questions li { border-bottom: 1px solid var(--hairline); animation: twin-content-in 420ms var(--ease-expo) both; }
+.twin-questions button {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) 16px;
   align-items: center;
   gap: 12px;
   width: 100%;
-  margin-left: 0;
-  padding: 10px 12px 10px 34px;
-  border: 1px solid var(--vellum-line);
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.35);
-  color: var(--vellum-ink);
+  min-height: 48px;
+  padding: 10px 8px 10px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--paper);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease-expo);
+}
+.twin-q-mark { color: var(--paper-low); }
+.twin-q-go { color: var(--paper-low); opacity: 0; transform: translate(-4px, 4px); transition: opacity var(--dur-hover) ease, transform var(--dur-hover) var(--ease-expo), color var(--dur-hover) ease; }
+.twin-questions button:hover,
+.twin-questions button:focus-visible { background: var(--twin-row-hover); }
+.twin-questions button:hover .twin-q-go,
+.twin-questions button:focus-visible .twin-q-go { opacity: 1; transform: none; color: var(--paper); }
+
+/* the visitor's question: a quiet glass chip on the right */
+.twin-q {
+  align-self: flex-end;
+  max-width: 86%;
+  margin: 4px 0 0;
+  padding: 10px 14px;
+  border: 1px solid var(--hairline);
+  border-radius: 14px 14px 4px 14px;
+  background: rgba(237, 234, 227, 0.07);
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--paper);
+  white-space: pre-wrap;
+}
+/* the answer: plain text on the panel, materials as plates beneath it */
+.twin-a { display: flex; flex-direction: column; gap: 14px; }
+.twin-a-text { font-size: 14.5px; line-height: 1.8; color: var(--paper); }
+.twin-a-text p { margin: 0 0 0.9em; }
+.twin-a-text p:last-child { margin-bottom: 0; }
+.twin-a-text ul, .twin-a-text ol { margin: 0 0 0.9em; padding-left: 1.2em; }
+.twin-caret { display: inline-block; width: 7px; height: 1.05em; margin-left: 2px; vertical-align: -0.15em; background: var(--paper-mid); }
+.twin-thinking {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: transparent;
+  background: linear-gradient(90deg, var(--paper-low) 0%, var(--paper-low) 35%, var(--paper) 50%, var(--paper-low) 65%, var(--paper-low) 100%) 0 0 / 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: twin-shimmer 1.8s linear infinite;
+}
+@keyframes twin-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+.md-strong { font-weight: 600; color: var(--paper); }
+.md-source {
+  display: inline-block;
+  margin: 0 2px;
+  padding: 0 6px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 18px;
+  letter-spacing: 0.02em;
+  color: var(--paper-mid);
+  vertical-align: 1px;
+  white-space: nowrap;
+}
+.md-source.is-missing { border-style: dashed; color: var(--signal-hi); border-color: rgba(219, 114, 85, 0.5); }
+.md-link { color: var(--paper); text-decoration: none; border-bottom: 1px solid var(--paper-low); transition: border-color var(--dur-hover) ease; }
+.md-link:hover { border-color: var(--paper); }
+.md-link.is-raw { word-break: break-all; }
+
+/* plates: the same mount as the exhibits, small */
+.twin-plate {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 10px 14px 10px 10px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(var(--lamp), 0.07), transparent 46%), rgba(237, 234, 227, 0.035);
+  color: var(--paper);
+  font: inherit;
   text-align: left;
   text-decoration: none;
   cursor: pointer;
   transition: border-color var(--dur-hover) ease, background-color var(--dur-hover) ease;
 }
-.vellum-callout:hover { border-color: var(--vellum-ink); background: rgba(255, 255, 255, 0.6); }
-.vellum-leader { position: absolute; left: 10px; top: 50%; width: 16px; height: 1px; background: var(--vellum-ink-low); }
-.vellum-leader::before { content: ''; position: absolute; left: -3px; top: -3px; width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--vellum-ink-mid); background: var(--vellum-solid); }
-.vellum-callout-thumb { width: 52px; height: 38px; flex: none; object-fit: cover; border-radius: 1px; border: 1px solid var(--vellum-line); }
-.vellum-callout-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.vellum-callout-kicker { font-size: 10px; letter-spacing: 0.1em; color: var(--vellum-ink-low); }
-.vellum-callout-title { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.vellum-callout-meta { font-size: 11.5px; color: var(--vellum-ink-low); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.vellum-callout-go { display: inline-flex; align-items: center; gap: 4px; flex: none; font-size: 12px; color: var(--vellum-ink-mid); }
-@media (max-width: 767px) {
-  .vellum-callout-go { font-size: 0; gap: 0; }
-  .vellum-callout-go svg { width: 15px; height: 15px; }
-}
+.twin-plate:hover { border-color: rgba(237, 234, 227, 0.28); background-color: rgba(237, 234, 227, 0.06); }
+.twin-plate-thumb { width: 72px; height: 48px; border-radius: 4px; object-fit: cover; box-shadow: 0 0 0 1px var(--hairline-strong); }
+.twin-plate-icon { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 8px; border: 1px solid var(--hairline-strong); color: var(--paper-mid); }
+.twin-plate-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.twin-plate-kicker { font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--paper-low); }
+.twin-plate-title { font-size: 14px; font-weight: 560; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.twin-plate-meta { font-size: 12px; color: var(--paper-mid); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.twin-plate-go { display: inline-flex; color: var(--paper-mid); font-size: 11px; letter-spacing: 0.06em; transition: transform var(--dur-hover) var(--ease-expo), color var(--dur-hover) ease; }
+.twin-plate:hover .twin-plate-go { color: var(--paper); transform: translate(2px, -2px); }
 
-.vellum-copy {
+.twin-copy {
   align-self: flex-start;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   min-height: 28px;
-  margin: -6px 0 0 -6px;
-  padding: 0 6px;
+  margin-top: -4px;
+  padding: 0 8px 0 0;
   border: 0;
   background: none;
-  font-size: 10.5px;
+  font-size: 11px;
   letter-spacing: 0.08em;
-  color: var(--vellum-ink-low);
+  color: var(--paper-low);
   cursor: pointer;
-  opacity: 0;
-  transition: opacity var(--dur-hover) ease, color var(--dur-hover) ease;
+  transition: color var(--dur-hover) ease;
 }
-.vellum-a:hover .vellum-copy,
-.vellum-copy:focus-visible { opacity: 1; }
-.vellum-copy:hover { color: var(--vellum-ink); }
-@media (hover: none) { .vellum-copy { opacity: 1; } }
+.twin-copy:hover { color: var(--paper); }
 
-/* questions as a contents list */
-.vellum-index { padding-left: 44px; }
-.vellum-index-label { margin: 0 0 4px; font-size: 10.5px; letter-spacing: 0.12em; color: var(--vellum-ink-low); }
-.vellum-index ul { list-style: none; margin: 0; padding: 0; }
-.vellum-index button {
-  display: flex;
-  align-items: baseline;
+.twin-error { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin: 0; font-size: 13.5px; color: var(--signal-hi); }
+.twin-error .text-link { min-height: 32px; color: var(--paper); }
+
+.twin-lead { padding: 16px; border: 1px solid var(--hairline-strong); border-radius: 12px; background: rgba(237, 234, 227, 0.03); }
+.twin-lead h3 { margin: 0 0 6px; font-size: 14px; font-weight: 600; }
+.twin-lead p { margin: 0 0 10px; font-size: 13px; line-height: 1.65; color: var(--paper-mid); }
+.twin-lead ul { margin: 0; padding: 0; list-style: none; }
+.twin-lead button {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) 16px;
+  align-items: center;
   gap: 10px;
   width: 100%;
   min-height: 40px;
-  padding: 9px 0;
+  padding: 0 4px;
   border: 0;
+  border-top: 1px solid var(--hairline);
   background: none;
-  color: var(--vellum-ink);
-  font-size: 14px;
-  line-height: 1.5;
+  color: var(--paper);
+  font: inherit;
+  font-size: 13.5px;
   text-align: left;
   cursor: pointer;
 }
-.vellum-index-q { flex: 0 1 auto; transition: color var(--dur-hover) ease; }
-.vellum-index-dots { flex: 1 1 24px; min-width: 24px; border-bottom: 1px dotted rgba(20, 20, 19, 0.38); transform: translateY(-4px); }
-.vellum-index-no { flex: none; font-size: 11px; letter-spacing: 0.06em; color: var(--vellum-ink-low); transition: color var(--dur-hover) ease; }
-.vellum-index button:hover .vellum-index-q { color: var(--pencil); }
-.vellum-index button:hover .vellum-index-no { color: var(--pencil); }
+.twin-lead button svg { color: var(--paper-low); }
+.twin-lead button:hover svg { color: var(--paper); }
 
-.vellum-error { display: flex; align-items: center; gap: 12px; margin: 0; padding-left: 44px; font-size: 12.5px; color: var(--pencil); }
-.vellum-error button { min-height: 32px; padding: 0 12px; border: 1px solid var(--pencil); border-radius: 2px; background: none; color: var(--pencil); font-size: 12px; cursor: pointer; }
-
-.vellum-lead { margin-left: 44px; padding: 16px 0 4px; border-top: 1px solid var(--vellum-ink); }
-.vellum-lead h3 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
-.vellum-lead p { margin: 6px 0 10px; font-size: 12.5px; line-height: 1.7; color: var(--vellum-ink-low); }
-.vellum-lead ul { list-style: none; margin: 0; padding: 0; }
-.vellum-lead button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 0; border: 0; border-bottom: 1px solid var(--vellum-line); background: none; color: var(--vellum-ink); font-size: 13px; text-align: left; cursor: pointer; }
-.vellum-lead button span { flex: 1; }
-.vellum-lead button svg { color: var(--vellum-ink-mid); flex: none; }
-
-/* writing on the sheet */
-.vellum-input { display: flex; align-items: flex-end; gap: 0; margin: 0 30px 0 32px; padding: 14px 0 9px; border-top: 1px solid var(--vellum-line); }
-.vellum-input .vellum-margin { padding-bottom: 7px; color: var(--pencil); }
-.vellum-input input {
+/* composer: a pill field with the paper-filled primary button */
+.twin-compose { padding: 12px 16px 16px; border-top: 1px solid var(--hairline); }
+.twin-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 6px 0 18px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 999px;
+  background: rgba(237, 234, 227, 0.03);
+  transition: border-color var(--dur-hover) ease, box-shadow var(--dur-hover) ease, background-color var(--dur-hover) ease;
+}
+.twin-field:focus-within { border-color: rgba(237, 234, 227, 0.32); background: rgba(237, 234, 227, 0.05); box-shadow: 0 0 0 4px rgba(237, 234, 227, 0.05); }
+.twin-field input {
   flex: 1;
   min-width: 0;
-  height: 36px;
-  padding: 0 10px 0 0;
+  height: 100%;
   border: 0;
-  border-bottom: 1.5px solid var(--vellum-ink);
-  border-radius: 0;
-  background: none;
   outline: none;
-  color: var(--vellum-ink);
-  caret-color: var(--pencil);
-  font-family: var(--font-body);
-  font-size: 14.5px;
+  background: none;
+  color: var(--paper);
+  font: inherit;
+  font-size: 16px;
 }
-.vellum-input input::placeholder { color: var(--vellum-ink-low); }
-.vellum-input input:focus { border-bottom-color: var(--pencil); }
-.vellum-send {
+.twin-field input::placeholder { color: var(--paper-low); }
+.twin-send {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  flex: none;
+  width: 36px;
   height: 36px;
-  margin-left: 10px;
-  padding: 0 12px;
-  border: 1px solid var(--vellum-ink);
-  border-radius: 2px;
-  background: var(--vellum-ink);
-  color: var(--vellum-solid);
-  font-size: 11px;
-  letter-spacing: 0.08em;
+  border: 0;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
   cursor: pointer;
-  transition: background-color var(--dur-hover) ease, color var(--dur-hover) ease, border-color var(--dur-hover) ease;
+  transition: transform var(--dur-hover) var(--ease-expo), background-color var(--dur-hover) ease, opacity var(--dur-hover) ease;
 }
-.vellum-send:hover:not(:disabled) { background: var(--pencil); border-color: var(--pencil); }
-.vellum-send:disabled { background: transparent; color: var(--vellum-ink-low); border-color: var(--vellum-line); cursor: default; }
+.twin-send:hover:not(:disabled) { transform: translateY(-2px); }
+.twin-send:disabled { background: rgba(237, 234, 227, 0.1); color: var(--paper-low); cursor: default; }
 
-/* title block */
-.vellum-titleblock {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  margin: 12px 30px 18px 32px;
-  border: 1px solid var(--vellum-line);
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  color: var(--vellum-ink-low);
-}
-.vellum-titleblock > * { display: flex; align-items: center; min-height: 30px; padding: 0 10px; }
-.vellum-titleblock > * + * { border-left: 1px solid var(--vellum-line); }
-.vellum-titleblock button { border-top: 0; border-right: 0; border-bottom: 0; background: none; color: var(--vellum-ink-mid); font: inherit; letter-spacing: inherit; cursor: pointer; }
-.vellum-titleblock button:hover,
-.vellum-titleblock button[aria-expanded='true'] { color: var(--vellum-ink); text-decoration: underline; text-underline-offset: 3px; }
-.vellum-privacy {
+.twin > .twin-privacy { animation: twin-note-in 220ms var(--ease-expo) both; }
+@keyframes twin-note-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.twin-privacy {
   position: absolute;
-  left: 32px;
-  right: 30px;
-  bottom: 58px;
+  left: 16px;
+  right: 16px;
+  top: 82px;
   z-index: 4;
   max-height: min(320px, 46dvh);
   overflow-y: auto;
-  padding: 16px 16px 14px;
-  border: 1px solid var(--vellum-ink);
-  background: var(--vellum-solid);
-  box-shadow: 0 18px 40px -16px rgba(20, 20, 19, 0.4);
-  font-size: 11.5px;
+  padding: 16px 18px 14px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 12px;
+  background: #22211F;
+  box-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.8);
+  font-size: 12px;
   line-height: 1.7;
-  color: var(--vellum-ink-mid);
+  color: var(--paper-mid);
 }
-.vellum > .vellum-privacy { animation: vellum-note-in 220ms var(--ease-expo) both; }
-@keyframes vellum-note-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-.vellum-privacy p { margin: 0 0 8px; }
-.vellum-privacy-title { font-weight: 600; color: var(--vellum-ink); }
-.vellum-privacy a { color: var(--vellum-ink); text-decoration: none; border-bottom: 1px solid var(--pencil); }
+.twin-privacy p { margin: 0 0 8px; }
+.twin-privacy-title { font-weight: 600; color: var(--paper); }
+.twin-privacy-summary { color: var(--paper); }
+.twin-privacy a { color: var(--paper); text-decoration: none; border-bottom: 1px solid var(--paper-low); }
 
 @media (max-width: 767px) {
-  .vellum-drop { inset: 0; width: auto; height: auto; filter: none; }
-  .vellum { border-radius: 0; }
-  .vellum-head { padding: calc(26px + env(safe-area-inset-top, 0px)) 18px 16px 22px; }
-  .vellum-rule, .vellum-input, .vellum-titleblock { margin-left: 22px; margin-right: 18px; }
-  .vellum-body { padding: 20px 18px 22px 22px; }
-  .vellum-margin { flex-basis: 40px; }
-  .vellum-greeting, .vellum-index, .vellum-error { padding-left: 40px; }
-  .vellum-lead { margin-left: 40px; }
-  .vellum-titleblock { margin-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); grid-template-columns: auto 1fr auto; }
-  .vellum-titleblock > span:first-child { display: none; }
-  .vellum-titleblock > * + * { border-left: 0; }
-  .vellum-titleblock > button { border-left: 1px solid var(--vellum-line); }
-  .vellum-privacy { left: 22px; right: 18px; }
+  .twin { inset: 0; width: auto; height: auto; border: 0; border-radius: 0; background: radial-gradient(90% 40% at 0% 0%, rgba(var(--lamp), 0.07), transparent 70%), #1E1E1C; }
+  .twin-head { padding: calc(20px + env(safe-area-inset-top, 0px)) 16px 16px 20px; }
+  .twin-body { padding: 20px 20px 22px; }
+  .twin-compose { padding: 10px 12px calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .twin-privacy { left: 12px; right: 12px; top: calc(78px + env(safe-area-inset-top, 0px)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .vellum, .vellum > *, .vellum-scrim { animation: none; clip-path: none; }
-  .vellum-pencil::after { animation: none; transform: scaleX(1); }
-  .dogear, .dogear-corner, .dogear-label { transition: none; }
+  .twin, .twin > *, .twin-scrim, .twin-questions li, .twin > .twin-privacy { animation: none; clip-path: none; }
+  .twin-thinking { animation: none; color: var(--paper-mid); background: none; }
+  .dogear, .dogear-corner, .dogear-label, .twin-icon-btn, .twin-send, .twin-q-go { transition: none; }
 }
 
 /* ── Sympo progress: a dimension line under the placard ──────────────── */
@@ -3055,14 +3074,14 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 .milestone {
   position: relative;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 26px 32px 0 0;
+  padding: 26px 24px 0 0;
 }
 .milestone::before {
   content: '';
@@ -3115,9 +3134,10 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
 .milestones[data-reveal] .milestone:nth-child(2)::before { transition-delay: 160ms; }
 .milestones[data-reveal] .milestone:nth-child(3)::before { transition-delay: 320ms; }
 .milestones[data-reveal] .milestone:nth-child(4)::before { transition-delay: 480ms; }
+.milestones[data-reveal] .milestone:nth-child(5)::before { transition-delay: 640ms; }
 .milestones.is-in .milestone::before { transform: none; }
 
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   .milestones-label { margin-bottom: 22px; }
   .milestones-line { grid-template-columns: 1fr; }
   .milestone { padding: 0 0 30px 26px; }

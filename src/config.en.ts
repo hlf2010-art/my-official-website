@@ -891,12 +891,8 @@ export const sympoConfig: SympoConfig = {
     { date: "2026.11.24", title: "Development began", gap: "3 days" },
     { date: "2026.11.27", title: "Website live", notes: ["sympoai.pages.dev, still a test address"], gap: "1 day" },
     { date: "2026.11.28", title: "First macOS release" },
-    {
-      date: "As of 2026.12",
-      title: "In use with seed users",
-      notes: ["Windows version adapted", "Used by 10 one-person companies (OPCs)"],
-      now: true,
-    },
+    { date: "2026.12", title: "Windows version adapted" },
+    { date: "As of 2026.12", title: "In use with seed users", notes: ["Used by 10 one-person companies (OPCs)"], now: true },
   ],
   lede: [
     "The project began with a problem of my own. When I used AI to think through something complex, long conversations lost their thread. A chat only scrolls in one direction: settled conclusions and rejected options sink into the history, and in a new window the same suggestions come back.",
@@ -989,7 +985,7 @@ export const interludeConfig: InterludeConfig = {
 export const chatConfig: ChatConfig = {
   entryLabel: "Ask AI Linfeng",
   panelTitle: "Ask Linfeng",
-  panelKicker: "No. 00   AI twin",
+  panelKicker: "AI twin",
   greeting:
     "Hello, I am Linfeng Hua's AI twin. I can answer questions about his experience, projects and design approach. Where his published materials do not cover something, I will say so rather than speculate.",
   placeholder: "Type your question",

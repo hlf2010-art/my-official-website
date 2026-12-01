@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { X, Copy, Check, Mail, Phone, Download, ArrowUpRight, CornerDownLeft } from 'lucide-react';
+import { X, Copy, Check, Mail, Phone, Download, ArrowUpRight, ArrowUp, CornerDownRight, ShieldCheck } from 'lucide-react';
 import { useConfigs, useLang } from '../i18n-hooks';
 import { lenisStore } from '../lib/lenis';
 import { useDialogFocus } from '../hooks/useDialogFocus';
@@ -11,15 +11,15 @@ import { publicAsset } from '../lib/publicAsset';
 import { ROUTE_CHANGE_EVENT } from '../lib/routes';
 
 /**
- * The AI twin lives on a sheet of vellum under the page.
+ * The AI twin, in the site's own vocabulary.
  *
- * Closed, it shows as a dog-ear: the dark page's bottom-right corner is
- * peeled back and the drafting paper shows through. Opening unfolds that
- * paper diagonally from the same corner; closing folds it back. On the
- * sheet the conversation is set like notes on a drawing: numbered
- * questions in the margin, answers in ink, the materials an answer rests
- * on as callouts, next questions as a contents list with dotted leaders,
- * and the privacy terms in the title block at the foot of the sheet.
+ * Closed, the page's bottom-right corner is lifted to show a second, lit
+ * layer underneath; a small label carries the same live dot the hero uses
+ * for "open to roles". Open, a glass panel grows out of that corner,
+ * built from the parts the rest of the site already uses: mono eyebrows,
+ * hairline rows that answer hover with a moving arrow, plates for the
+ * cases an answer rests on, a paper-filled primary button, and the
+ * privacy terms behind a small shield beside the title.
  */
 
 type ChatAction =
@@ -37,9 +37,7 @@ interface Msg {
 const LEAD_INTENT =
   /(联系|邮箱|微信|电话|招聘|合作|机会|共事|contact|email|e-mail|hire|hiring|collaborat|opportunit|wechat|phone|reach)/i;
 const CHAT_CONTEXT_MESSAGE_LIMIT = 12;
-const FOLD_MS = 420;
-
-const qNo = (n: number) => `Q.${String(n).padStart(2, '0')}`;
+const FOLD_MS = 240;
 
 /* A case the answer rests on, drawn as a callout with a leader line. */
 function CaseCallout({ id }: { id: string }) {
@@ -48,17 +46,15 @@ function CaseCallout({ id }: { id: string }) {
   if (!p) return null;
   const client = p.meta.find((m) => /客户|client/i.test(m.label))?.value ?? p.location;
   return (
-    <button type="button" className="vellum-callout" onClick={() => openProjectById(id)}>
-      <span className="vellum-leader" aria-hidden="true" />
-      <img src={publicAsset(p.image)} alt="" className="vellum-callout-thumb" loading="lazy" decoding="async" />
-      <span className="vellum-callout-text">
-        <span className="vellum-callout-kicker font-mono-label">{chatConfig.sourceLabel}</span>
-        <span className="vellum-callout-title">{p.title}</span>
-        <span className="vellum-callout-meta">{client}{'\u3000'}{p.year}</span>
+    <button type="button" className="twin-plate" onClick={() => openProjectById(id)}>
+      <img src={publicAsset(p.image)} alt="" className="twin-plate-thumb" loading="lazy" decoding="async" />
+      <span className="twin-plate-text">
+        <span className="twin-plate-kicker font-mono-label">{chatConfig.sourceLabel}</span>
+        <span className="twin-plate-title">{p.title}</span>
+        <span className="twin-plate-meta">{client}{'\u3000'}{p.year}</span>
       </span>
-      <span className="vellum-callout-go">
-        {chatConfig.caseCtaLabel}
-        <ArrowUpRight size={13} strokeWidth={1.6} aria-hidden="true" />
+      <span className="twin-plate-go" aria-label={chatConfig.caseCtaLabel}>
+        <ArrowUpRight size={15} strokeWidth={1.6} aria-hidden="true" />
       </span>
     </button>
   );
@@ -68,33 +64,30 @@ function CaseCallout({ id }: { id: string }) {
 function ResumeCallout() {
   const { chatConfig, experienceConfig } = useConfigs();
   return (
-    <a className="vellum-callout" href={publicAsset(experienceConfig.resumePath)} download>
-      <span className="vellum-leader" aria-hidden="true" />
-      <span className="vellum-callout-text">
-        <span className="vellum-callout-kicker font-mono-label">{chatConfig.attachmentLabel}</span>
-        <span className="vellum-callout-title">{chatConfig.resumeTitle}</span>
-        <span className="vellum-callout-meta">{chatConfig.resumeSubtitle}</span>
+    <a className="twin-plate" href={publicAsset(experienceConfig.resumePath)} download>
+      <span className="twin-plate-icon" aria-hidden="true"><Download size={16} strokeWidth={1.5} /></span>
+      <span className="twin-plate-text">
+        <span className="twin-plate-kicker font-mono-label">{chatConfig.attachmentLabel}</span>
+        <span className="twin-plate-title">{chatConfig.resumeTitle}</span>
+        <span className="twin-plate-meta">{chatConfig.resumeSubtitle}</span>
       </span>
-      <span className="vellum-callout-go">
-        <Download size={13} strokeWidth={1.6} aria-hidden="true" />
-        {chatConfig.resumeCtaLabel}
-      </span>
+      <span className="twin-plate-go font-mono-label">{chatConfig.resumeCtaLabel}</span>
     </a>
   );
 }
 
-/* Questions as a contents list: text, dotted leader, the number it would take. */
-function QuestionIndex({ label, items, startAt, onPick }: { label: string; items: string[]; startAt: number; onPick: (q: string) => void }) {
+/* Questions as hairline rows; the arrow leans in on hover, like every link on the site. */
+function QuestionList({ label, items, onPick }: { label: string; items: string[]; onPick: (q: string) => void }) {
   return (
-    <div className="vellum-index chat-msg-in">
-      <p className="vellum-index-label font-mono-label">{label}</p>
+    <div className="twin-questions chat-msg-in">
+      <p className="twin-eyebrow font-mono-label">{label}</p>
       <ul>
         {items.map((q, i) => (
-          <li key={q}>
+          <li key={q} style={{ animationDelay: `${80 + i * 60}ms` }}>
             <button type="button" onClick={() => onPick(q)}>
-              <span className="vellum-index-q">{q}</span>
-              <span className="vellum-index-dots" aria-hidden="true" />
-              <span className="vellum-index-no font-mono-label">{qNo(startAt + i)}</span>
+              <CornerDownRight className="twin-q-mark" size={14} strokeWidth={1.5} aria-hidden="true" />
+              <span className="twin-q-text">{q}</span>
+              <ArrowUpRight className="twin-q-go" size={14} strokeWidth={1.6} aria-hidden="true" />
             </button>
           </li>
         ))}
@@ -130,7 +123,7 @@ export default function ChatWidget() {
   const wasOpenRef = useRef(false);
   const foldTimer = useRef(0);
 
-  /* Fold the sheet back into its corner, then unmount it. */
+  /* Shrink the panel back into the pill's corner, then unmount it. */
   const closePanel = () => {
     if (reduced) {
       setOpen(false);
@@ -159,7 +152,7 @@ export default function ChatWidget() {
     onEscape: closePanel,
   });
 
-  // The launcher unmounts while the sheet is open. Give React one frame to
+  // The launcher unmounts while the panel is open. Give React one frame to
   // remount it before returning keyboard focus; keep the original trigger
   // for event-driven opens when it still exists.
   useEffect(() => {
@@ -194,7 +187,7 @@ export default function ChatWidget() {
     };
   }, []);
 
-  /* The footer has its own entry to the twin, so the corner stays flat
+  /* The footer has its own entry to the twin, so the pill steps aside
    * while the footer is on screen. */
   useEffect(() => {
     const footer = document.getElementById('footer');
@@ -205,7 +198,7 @@ export default function ChatWidget() {
   }, []);
 
   /* Live demos have their own controls in this corner; any element marked
-   * [data-chat-hide] keeps the dog-ear flat while it holds the screen. The
+   * [data-chat-hide] hides the pill while it holds the screen. The
    * set is re-scanned after route changes because demos mount lazily. */
   useEffect(() => {
     if (!('IntersectionObserver' in window)) return;
@@ -242,7 +235,7 @@ export default function ChatWidget() {
     if (open) listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
   }, [open]);
 
-  /* While the sheet is open the page behind it holds still. */
+  /* While the panel is open the page behind it holds still. */
   useEffect(() => {
     if (!open) return;
     lenisStore.current?.stop();
@@ -359,7 +352,7 @@ export default function ChatWidget() {
     }
   };
 
-  /* Let the visitor read the reply, fold the sheet away, then hand them
+  /* Let the visitor read the reply, close the panel, then hand them
    * over to the place on the page the twin pointed at. */
   const scheduleNavigate = (target: string) => {
     window.setTimeout(() => {
@@ -373,21 +366,23 @@ export default function ChatWidget() {
 
   const pillShown = pillVisible && !footerInView && !demoInView;
   const contactEntries = footerConfig.columns.find((c) => /联系|contact/i.test(c.heading))?.entries ?? [];
-  let turn = 0;
 
   return (
     <>
-      {/* Closed: the page corner peeled back over the vellum beneath */}
+      {/* Closed: the page's corner lifted, a darker lit layer underneath */}
       {!open && !navMenuOpen && (
         <button
           ref={launcherRef}
           type="button"
           onClick={openFromLauncher}
-          className={`chat-pill dogear${pillShown ? ' is-shown' : ''}`}
+          className={`chat-pill dogear font-sans-body${pillShown ? ' is-shown' : ''}`}
           aria-hidden={!pillShown}
           tabIndex={pillShown ? 0 : -1}
         >
-          <span className="dogear-label font-sans-body">{chatConfig.entryLabel}</span>
+          <span className="dogear-label">
+            <span className="twin-live" aria-hidden="true" />
+            {chatConfig.entryLabel}
+          </span>
           <span className="dogear-corner" aria-hidden="true">
             <span className="dogear-under" />
             <span className="dogear-flap-shadow">
@@ -397,123 +392,120 @@ export default function ChatWidget() {
         </button>
       )}
 
-      {/* Open: the sheet */}
+      {/* Open: the panel grows out of the pill's corner */}
       {open && (
-        <div className={`vellum-layer${closing ? ' is-closing' : ''}`}>
-          <div className="vellum-scrim" onClick={closePanel} />
-          <div className="vellum-drop">
-            <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={chatConfig.panelTitle} className="vellum font-sans-body">
-              <span className="vellum-reg is-tl" aria-hidden="true" />
-              <span className="vellum-reg is-tr" aria-hidden="true" />
-              <span className="vellum-reg is-bl" aria-hidden="true" />
-
-              <header className="vellum-head">
-                <div>
-                  <p className="vellum-kicker font-mono-label">{chatConfig.panelKicker}</p>
-                  <h2 className="vellum-title">{chatConfig.panelTitle}</h2>
-                </div>
-                <button type="button" className="vellum-close" onClick={closePanel} aria-label={lang === 'en' ? 'Close' : '关闭'}>
-                  <X size={18} strokeWidth={1.5} />
-                </button>
-              </header>
-              <div className="vellum-rule" aria-hidden="true" />
-
-              <div ref={listRef} data-lenis-prevent className="vellum-body">
-                <p className="vellum-greeting">{chatConfig.greeting}</p>
-
-                {userTurns === 0 && (
-                  <QuestionIndex
-                    label={chatConfig.suggestionsLabel}
-                    items={chatConfig.suggestions.map((s) => s.label)}
-                    startAt={1}
-                    onPick={(label) => send(chatConfig.suggestions.find((s) => s.label === label)?.prompt ?? label)}
-                  />
-                )}
-
-                {messages.map((m, i) => {
-                  const live = busy && i === messages.length - 1;
-                  if (m.role === 'user') {
-                    turn += 1;
-                    return (
-                      <p key={i} className="vellum-q chat-msg-in">
-                        <span className="vellum-margin font-mono-label">{qNo(turn)}</span>
-                        <span className="vellum-q-text">{m.content}</span>
-                      </p>
-                    );
-                  }
-                  return (
-                    <div key={i} className="vellum-a chat-msg-in">
-                      <span className="vellum-margin font-mono-label">A.</span>
-                      <div className="vellum-a-body">
-                        {live && !m.content ? (
-                          /* before the first token: a pencil line drawing while the twin reads */
-                          <p className="vellum-thinking">
-                            <span className="vellum-pencil" aria-hidden="true" />
-                            {chatConfig.thinkingText}
-                          </p>
-                        ) : (
-                          <>
-                            <div className="vellum-a-text">
-                              <Markdown text={m.content} />
-                              {live && <span className="chat-caret vellum-caret" aria-hidden="true" />}
-                            </div>
-                            {!live &&
-                              m.actions
-                                ?.filter((a): a is Extract<ChatAction, { type: 'show_case' }> => a.type === 'show_case')
-                                .map((a) => <CaseCallout key={a.project} id={a.project} />)}
-                            {!live && m.actions?.some((a) => a.type === 'send_resume') && <ResumeCallout />}
-                            {!live && m.content && (
-                              <button type="button" className="vellum-copy font-mono-label" onClick={() => copyText(`msg-${i}`, m.content)}>
-                                {copiedKey === `msg-${i}` ? <Check size={12} strokeWidth={2} /> : <Copy size={12} strokeWidth={1.6} />}
-                                {chatConfig.copyLabel}
-                              </button>
-                            )}
-                          </>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
-
-                {!busy && followups.length > 0 && (
-                  <QuestionIndex label={chatConfig.followupsLabel} items={followups} startAt={userTurns + 1} onPick={send} />
-                )}
-
-                {error && (
-                  <p className="vellum-error">
-                    {error}
-                    <button type="button" onClick={() => send(lastQuestionRef.current, true)}>
-                      {chatConfig.retryLabel}
-                    </button>
-                  </p>
-                )}
-
-                {showLead && !busy && (
-                  <section className="vellum-lead chat-msg-in">
-                    <h3>{chatConfig.leadTitle}</h3>
-                    <p>{chatConfig.leadBody}</p>
-                    <ul>
-                      {contactEntries.map((entry) => {
-                        const Icon = entry.href?.startsWith('mailto:') ? Mail : entry.href?.startsWith('tel:') ? Phone : WeChatIcon;
-                        const key = entry.text;
-                        return (
-                          <li key={key}>
-                            <button type="button" onClick={() => copyText(key, entry.text.replace(/^微信：|^WeChat:\s*/i, ''))}>
-                              <Icon size={14} strokeWidth={1.5} />
-                              <span>{entry.text}</span>
-                              {copiedKey === key ? <Check size={13} strokeWidth={2} /> : <Copy size={13} strokeWidth={1.5} />}
-                            </button>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </section>
-                )}
+        <div className={`twin-layer${closing ? ' is-closing' : ''}`}>
+          <div className="twin-scrim" onClick={closePanel} />
+          <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={chatConfig.panelTitle} className="twin font-sans-body">
+            <header className="twin-head">
+              <div>
+                <p className="twin-kicker font-mono-label">
+                  <span className="twin-live" aria-hidden="true" />
+                  {chatConfig.panelKicker}
+                </p>
+                <h2 className="twin-title font-serif-display">{chatConfig.panelTitle}</h2>
               </div>
+              <div className="twin-head-actions">
+                <button
+                  type="button"
+                  className={`twin-icon-btn${privacyOpen ? ' is-on' : ''}`}
+                  onClick={() => setPrivacyOpen((v) => !v)}
+                  aria-expanded={privacyOpen}
+                  aria-label={`${chatConfig.privacyTitle}：${chatConfig.privacySummary}`}
+                  title={chatConfig.privacyTitle}
+                >
+                  <ShieldCheck size={15} strokeWidth={1.6} />
+                </button>
+                <button type="button" className="twin-icon-btn twin-close" onClick={closePanel} aria-label={lang === 'en' ? 'Close' : '关闭'}>
+                  <X size={16} strokeWidth={1.6} />
+                </button>
+              </div>
+            </header>
 
-              {/* Writing on the sheet: a ruled line, a red pencil caret */}
-              <div className="vellum-input">
-                <span className="vellum-margin font-mono-label" aria-hidden="true">{qNo(userTurns + 1)}</span>
+            <div ref={listRef} data-lenis-prevent className="twin-body">
+              <p className="twin-greeting chat-msg-in">{chatConfig.greeting}</p>
+
+              {userTurns === 0 && (
+                <QuestionList
+                  label={chatConfig.suggestionsLabel}
+                  items={chatConfig.suggestions.map((s) => s.label)}
+                  onPick={(label) => send(chatConfig.suggestions.find((s) => s.label === label)?.prompt ?? label)}
+                />
+              )}
+
+              {messages.map((m, i) => {
+                const live = busy && i === messages.length - 1;
+                if (m.role === 'user') {
+                  return (
+                    <p key={i} className="twin-q chat-msg-in">
+                      {m.content}
+                    </p>
+                  );
+                }
+                return (
+                  <div key={i} className="twin-a chat-msg-in">
+                    {live && !m.content ? (
+                      /* before the first token: the label shimmers while the twin reads */
+                      <p className="twin-thinking font-mono-label">{chatConfig.thinkingText}</p>
+                    ) : (
+                      <>
+                        <div className="twin-a-text">
+                          <Markdown text={m.content} />
+                          {live && <span className="chat-caret twin-caret" aria-hidden="true" />}
+                        </div>
+                        {!live &&
+                          m.actions
+                            ?.filter((a): a is Extract<ChatAction, { type: 'show_case' }> => a.type === 'show_case')
+                            .map((a) => <CaseCallout key={a.project} id={a.project} />)}
+                        {!live && m.actions?.some((a) => a.type === 'send_resume') && <ResumeCallout />}
+                        {!live && m.content && (
+                          <button type="button" className="twin-copy font-mono-label" onClick={() => copyText(`msg-${i}`, m.content)}>
+                            {copiedKey === `msg-${i}` ? <Check size={12} strokeWidth={2} /> : <Copy size={12} strokeWidth={1.6} />}
+                            {chatConfig.copyLabel}
+                          </button>
+                        )}
+                      </>
+                    )}
+                  </div>
+                );
+              })}
+
+              {!busy && followups.length > 0 && <QuestionList label={chatConfig.followupsLabel} items={followups} onPick={send} />}
+
+              {error && (
+                <p className="twin-error">
+                  {error}
+                  <button type="button" className="text-link" onClick={() => send(lastQuestionRef.current, true)}>
+                    {chatConfig.retryLabel}
+                  </button>
+                </p>
+              )}
+
+              {showLead && !busy && (
+                <section className="twin-lead chat-msg-in">
+                  <h3>{chatConfig.leadTitle}</h3>
+                  <p>{chatConfig.leadBody}</p>
+                  <ul>
+                    {contactEntries.map((entry) => {
+                      const Icon = entry.href?.startsWith('mailto:') ? Mail : entry.href?.startsWith('tel:') ? Phone : WeChatIcon;
+                      const key = entry.text;
+                      return (
+                        <li key={key}>
+                          <button type="button" onClick={() => copyText(key, entry.text.replace(/^微信：|^WeChat:\s*/i, ''))}>
+                            <Icon size={14} strokeWidth={1.5} />
+                            <span>{entry.text}</span>
+                            {copiedKey === key ? <Check size={13} strokeWidth={2} /> : <Copy size={13} strokeWidth={1.5} />}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              )}
+            </div>
+
+            <div className="twin-compose">
+              <div className="twin-field">
                 <input
                   ref={inputRef}
                   value={input}
@@ -524,38 +516,24 @@ export default function ChatWidget() {
                   placeholder={chatConfig.placeholder}
                   aria-label={chatConfig.placeholder}
                 />
-                <button type="button" className="vellum-send font-mono-label" onClick={() => send(input)} disabled={busy || !input.trim()}>
-                  <CornerDownLeft size={12} strokeWidth={1.8} aria-hidden="true" />
-                  {chatConfig.sendLabel}
+                <button type="button" className="twin-send" onClick={() => send(input)} disabled={busy || !input.trim()} aria-label={chatConfig.sendLabel}>
+                  <ArrowUp size={16} strokeWidth={1.8} aria-hidden="true" />
                 </button>
               </div>
-
-              {/* Title block: the sheet number and the terms it is drawn under */}
-              <footer className="vellum-titleblock font-mono-label">
-                <span>No. 00</span>
-                <span>{chatConfig.privacySummary}</span>
-                <button
-                  type="button"
-                  onClick={() => setPrivacyOpen((v) => !v)}
-                  aria-expanded={privacyOpen}
-                  aria-label={`${chatConfig.privacyTitle}：${chatConfig.privacySummary}`}
-                >
-                  {chatConfig.privacyTriggerLabel}
-                </button>
-              </footer>
-
-              {privacyOpen && (
-                <div role="note" className="vellum-privacy">
-                  <p className="vellum-privacy-title">{chatConfig.privacyTitle}</p>
-                  {chatConfig.privacyDetails.map((detail) => (
-                    <p key={detail}>{detail}</p>
-                  ))}
-                  <a href={chatConfig.privacyPolicyUrl} target="_blank" rel="noreferrer">
-                    {chatConfig.privacyPolicyLabel}
-                  </a>
-                </div>
-              )}
             </div>
+
+            {privacyOpen && (
+              <div role="note" className="twin-privacy">
+                <p className="twin-privacy-title">{chatConfig.privacyTitle}</p>
+                <p className="twin-privacy-summary">{chatConfig.privacySummary}</p>
+                {chatConfig.privacyDetails.map((detail) => (
+                  <p key={detail}>{detail}</p>
+                ))}
+                <a href={chatConfig.privacyPolicyUrl} target="_blank" rel="noreferrer">
+                  {chatConfig.privacyPolicyLabel}
+                </a>
+              </div>
+            )}
           </div>
         </div>
       )}
