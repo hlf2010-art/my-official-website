@@ -1216,7 +1216,7 @@ export const agentMethodConfig: AgentMethodConfig = {
 
 export const sympoConfig: SympoConfig = {
   projectId: "sympo",
-  eyebrow: "No. 01　2026",
+  eyebrow: "No. 01",
   title: "Sympo",
   tagline: "节点式画布上的多 Agent Copilot：编排者调度一组 AI 专家，帮一个人把想法推演到可以动手的程度。",
   lede: [

@@ -883,7 +883,7 @@ export const agentMethodConfig: AgentMethodConfig = {
 
 export const sympoConfig: SympoConfig = {
   projectId: "sympo",
-  eyebrow: "No. 01   2026",
+  eyebrow: "No. 01",
   title: "Sympo",
   tagline: "A multi-agent copilot on a node canvas. An orchestrator directs a crew of AI specialists to help one person think an idea through until it is ready to act on.",
   lede: [

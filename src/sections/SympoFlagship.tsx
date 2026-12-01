@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { ArrowRightLeft, ArrowUpRight, Github, Globe, MessageSquareText, Network, Play, Video } from 'lucide-react';
+import { ArrowRightLeft, ArrowUpRight, Github, Globe, MessageSquareText, Network, Play } from 'lucide-react';
 import { LabelGlyph, NameGlyph } from '../lib/labelIcons';
 import { useConfigs } from '../i18n-hooks';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
@@ -71,9 +71,6 @@ export default function SympoFlagship() {
               <ArrowUpRight size={13} strokeWidth={1.6} aria-hidden="true" />
             </a>
           </div>
-          {/* The board itself is the lit exhibit in the foyer just above, so it
-              is not shown a second time here; only the note about the demo stays. */}
-          <p className="font-mono-label board-note sympo-demo-note"><Video size={13} strokeWidth={1.5} aria-hidden="true" />{c.demoNote}</p>
         </div>
         <dl className="spec">
           {c.facts.map((f) => (

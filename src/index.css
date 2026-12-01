@@ -2518,7 +2518,6 @@ html { scrollbar-color: rgba(237, 234, 227, 0.18) transparent; scrollbar-width: 
 }
 .cta-signal:hover { background: #FFFFFF; border-color: #FFFFFF; color: var(--ink); }
 .cta-signal:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
-.sympo-demo-note { display: flex; align-items: center; gap: 8px; margin: 18px 0 0; font-size: 11px; letter-spacing: 0.04em; color: var(--paper-low); }
 
 /* ——— Polish round (visual-art-direction pass, 2026-12-01) ——— */
 /* The signal red marks one thing: the foyer. Section eyebrows lose the red lead-in. */
