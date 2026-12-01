@@ -109,6 +109,7 @@ export default function ImmersiveGallery({ onSelect }: Props) {
 
       {/* Archive projects — the ones without live demos get the classic cards */}
       <div
+        id="archive"
         style={{
           position: 'relative',
           padding: '0 6vw',

@@ -12,6 +12,9 @@ export interface NavLink {
 export interface NavigationConfig {
   brandMark: string
   links: NavLink[]
+  /** the project rail on the left: its accessible name and the phone chip's word */
+  quickNavLabel: string
+  quickNavWord: string
 }
 
 export interface HeroConfig {
@@ -324,6 +327,8 @@ export const siteConfig: SiteConfig = {
 
 export const navigationConfig: NavigationConfig = {
   brandMark: "华临风",
+  quickNavLabel: "项目导航",
+  quickNavWord: "作品",
   links: [
     { label: "作品", targetId: "gallery" },
     { label: "工作方式", targetId: "method" },
@@ -451,6 +456,7 @@ export const galleryConfig: GalleryConfig = {
             "AI 生成的卡片，经我确认保留后才生效。已保留的内容，AI 只能提出修改建议，不能直接修改，更不能删除。",
             "失败的方向不会被删除。测试未通过时，结果与原因记录在卡片上，保留在板子中，便于日后回溯；这一结果同时写入记忆，避免 AI 再次推荐同样的方案。",
             "AI 的观点只能标注为「提议」，不能标注为「观察到的事实」。真实世界的证据由人来获取：AI 可以协助准备访谈问题、落地页与测试方案，但测试本身由人执行。",
+            "每个问题都为使用者保留一行自由作答，AI 给出的选项仅供参考。",
           ],
         },
         {
@@ -489,7 +495,7 @@ export const galleryConfig: GalleryConfig = {
           label: "当前进展",
           tone: "reflection",
           paragraphs: [
-            "Sympo 的官网已经上线，macOS 桌面应用已可打包安装，Windows 版本正在开发中。浏览器 demo 可以直接体验：板子上是一个 AI 剪辑 agent 已经做出的决定，放入一条新的内测数据后，可以看到四个角色如何重新检查这项决定，最终由使用者决定保留还是重新开启。demo 回放的是一次真实运行的录制（本地 Qwen3.5 9B，2026 年 11 月 29 日），而非手写的模拟数据。",
+            "Sympo 的官网于 2026 年 11 月 27 日上线（目前为测试地址），macOS 第一版于 11 月 28 日发布，Windows 版本也已完成适配；目前已有 10 家一人公司（OPC）作为种子用户试用。浏览器 demo 可以直接体验：板子上是一个 AI 剪辑 agent 已经做出的决定，放入一条新的内测数据后，可以看到四个角色如何重新检查这项决定，最终由使用者决定保留还是重新开启。demo 回放的是一次真实运行的录制（本地 Qwen3.5 9B，2026 年 11 月 29 日），而非手写的模拟数据。",
           ],
         },
       ],

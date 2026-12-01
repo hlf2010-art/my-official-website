@@ -5,6 +5,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Navigation from './components/Navigation';
 import WorksIndex from './components/WorksIndex';
+import QuickNav from './components/QuickNav';
 import ChatWidget from './components/ChatWidget';
 import Cursor from './components/Cursor';
 import Loader from './components/Loader';
@@ -369,6 +370,7 @@ function App() {
       <Loader onReveal={() => setRevealed(true)} />
       <div className="room-light" aria-hidden="true" />
       <Navigation />
+      <QuickNav />
 
       <main id="main-content">
         <div id="hero-section" style={{ position: 'relative', zIndex: 1 }}>

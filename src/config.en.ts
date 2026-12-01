@@ -29,6 +29,8 @@ export const siteConfig: SiteConfig = {
 
 export const navigationConfig: NavigationConfig = {
   brandMark: "Linfeng Hua",
+  quickNavLabel: "Projects",
+  quickNavWord: "Work",
   links: [
     { label: "Work", targetId: "gallery" },
     { label: "How I work", targetId: "method" },
@@ -146,6 +148,7 @@ export const galleryConfig: GalleryConfig = {
             "Cards the AI generates take effect only once I keep them. On kept content, the AI may suggest edits but may not change or delete it.",
             "Failed directions are not deleted. When a test fails, the result and the reason are recorded on the card and stay on the board for later reference; the result also enters memory, so the AI does not propose the same option again.",
             "The AI's opinions can only be labelled as proposals, never as observations. Real-world evidence is gathered by a person: the AI can help prepare interview questions, landing pages and test plans, but the person runs the test.",
+            "Every question leaves a line for the person's own answer; the AI's options are suggestions only.",
           ],
         },
         {
@@ -184,7 +187,7 @@ export const galleryConfig: GalleryConfig = {
           label: "Current status",
           tone: "reflection",
           paragraphs: [
-            "Sympo's website is live and the macOS desktop app can be packaged and installed; a Windows version is in development. The browser demo is available now: the board holds a decision an AI video-editing agent has already made. Add a new piece of beta data and watch the four roles re-examine that decision, then choose whether to keep it or reopen it. The demo replays a real recorded run (local Qwen3.5 9B, 29 November 2026), not hand-written mock data.",
+            "Sympo's website went live on 27 November 2026 (still at a test address), the first macOS version was released on 28 November, and the Windows version has since been adapted. Ten one-person companies (OPCs) are using it as seed users. The browser demo is available now: the board holds a decision an AI video-editing agent has already made. Add a new piece of beta data and watch the four roles re-examine that decision, then choose whether to keep it or reopen it. The demo replays a real recorded run (local Qwen3.5 9B, 29 November 2026), not hand-written mock data.",
           ],
         },
       ],

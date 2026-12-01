@@ -67,6 +67,7 @@ export default function AgentExhibits() {
         return (
           <article
             key={project.id}
+            id={`case-${project.id}`}
             className={`exhibit${flip ? ' exhibit-flip' : ''}`}
             aria-labelledby={`exhibit-${project.id}`}
           >

@@ -8,10 +8,10 @@ import { keepWords } from '../lib/keepWords';
 import Ownership from '../components/Ownership';
 
 /**
- * The flagship room. Sympo gets the most wall: a spec placard, the story in
- * Mars's words, the board itself lit on vellum, then the four roles, the
- * rules, the decision log and the design system. Each block rises once as
- * it arrives; nothing scrubs.
+ * The flagship room, kept to what a visitor needs on the home page: the
+ * spec placard, the progress line, the story and the orchestration. The
+ * rules, decision log and design system are on the case page. Each block
+ * rises once as it arrives; nothing scrubs.
  */
 export default function SympoFlagship() {
   const { sympoConfig: c } = useConfigs();
@@ -161,52 +161,14 @@ export default function SympoFlagship() {
         </figure>
       </div>
 
-      {/* Rules and the decision log, side by side on a wide screen */}
-      <div className="sympo-two" data-reveal>
-        <div>
-          <p className="font-mono-label section-eyebrow">{c.rulesLabel}</p>
-          <h3 className="sympo-h3 font-serif-display">{c.rulesTitle}</h3>
-          <ol className="rules">
-            {c.rules.map((r, i) => (
-              <li key={i}>
-                <span className="font-mono-label rules-no">{String(i + 1).padStart(2, '0')}</span>
-                <span className="font-sans-body">{r}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
-        <div>
-          <p className="font-mono-label section-eyebrow">{c.logLabel}</p>
-          <h3 className="sympo-h3 font-serif-display">{c.logTitle}</h3>
-          <ul className="log">
-            {c.log.map((l) => (
-              <li key={l.title}>
-                <span className="font-mono-label log-date">{l.date}</span>
-                <div>
-                  <h4 className="log-title font-sans-body">{l.title}</h4>
-                  <p className="log-body font-sans-body">{l.body}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-
-      {/* Design system */}
-      <div className="sympo-system" data-reveal>
-        <div>
-          <p className="font-mono-label section-eyebrow">{c.systemLabel}</p>
-          <h3 className="sympo-h3 font-serif-display">{c.systemTitle}</h3>
-          <p className="font-sans-body section-lede">{c.systemBody}</p>
-        </div>
-        <dl className="stats">
-          {c.systemStats.map((s) => (
-            <div key={s.label}>
-              <dt className="stats-value font-serif-display">{s.value}</dt>
-              <dd className="stats-label font-sans-body">{s.label}</dd>
-            </div>
-          ))}
-        </dl>
+      {/* The rules, decision log and design system live on the case page;
+          the home page keeps the placard, progress, story and orchestration
+          so the other projects arrive sooner. */}
+      <div className="sympo-more" data-reveal>
+        <button type="button" className="ghost-button font-sans-body" onClick={openCase}>
+          {c.caseLabel}
+          <ArrowUpRight size={14} strokeWidth={1.6} aria-hidden="true" />
+        </button>
       </div>
     </section>
   );

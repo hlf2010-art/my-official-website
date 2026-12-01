@@ -3166,3 +3166,138 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
   .is-lang-out #main-content { transition: none; }
   .is-lang-in #main-content { animation: none; }
 }
+
+/* ── Project rail: graduations in the left margin ─────────────────────
+   One tick per project. The project on screen gets the long, lit tick.
+   Hover opens the rail into names on the same glass as the palette. */
+.quicknav {
+  position: fixed;
+  left: 14px;
+  top: 50%;
+  z-index: 90;
+  padding: 10px 8px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-8px, -50%);
+  transition: opacity 400ms var(--ease-expo), transform 400ms var(--ease-expo), background-color var(--dur-hover) ease, border-color var(--dur-hover) ease, box-shadow var(--dur-hover) ease;
+}
+.quicknav.is-shown { opacity: 1; pointer-events: auto; transform: translate(0, -50%); }
+.quicknav ol, .quicknav-sheet ol { margin: 0; padding: 0; list-style: none; }
+.quicknav a {
+  display: grid;
+  grid-template-columns: 28px 0fr 0fr;
+  align-items: center;
+  min-height: 30px;
+  padding: 0 6px;
+  border-radius: 8px;
+  color: var(--paper-low);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: grid-template-columns 420ms var(--ease-expo), color var(--dur-hover) ease, background-color var(--dur-hover) ease;
+}
+.qn-tick {
+  display: block;
+  width: 12px;
+  height: 1px;
+  background: currentColor;
+  transition: width 420ms var(--ease-expo), background-color var(--dur-hover) ease, height var(--dur-hover) ease;
+}
+.quicknav a.is-active { color: var(--paper); }
+.quicknav a.is-active .qn-tick { width: 26px; height: 2px; }
+.quicknav a:hover .qn-tick { width: 20px; }
+.quicknav a:hover { color: var(--paper); }
+.qn-no, .qn-label { overflow: hidden; opacity: 0; transition: opacity 240ms ease; }
+.qn-no { font-size: 10.5px; letter-spacing: 0.06em; padding-left: 8px; }
+.qn-label { font-size: 13px; padding: 0 10px 0 10px; }
+/* open: the rail becomes a list on glass */
+.quicknav:hover,
+.quicknav:focus-within {
+  border-color: var(--hairline-strong);
+  background: rgba(30, 30, 28, 0.9);
+  -webkit-backdrop-filter: blur(20px) saturate(1.2);
+  backdrop-filter: blur(20px) saturate(1.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 24px 60px -20px rgba(0, 0, 0, 0.7);
+}
+.quicknav:hover a,
+.quicknav:focus-within a { grid-template-columns: 28px auto 1fr; }
+.quicknav:hover .qn-no, .quicknav:hover .qn-label,
+.quicknav:focus-within .qn-no, .quicknav:focus-within .qn-label { opacity: 1; transition-delay: 120ms; }
+.quicknav:hover a:hover, .quicknav:focus-within a:focus-visible { background: rgba(237, 234, 227, 0.06); }
+.quicknav a:focus-visible { outline: none; }
+
+/* phones and narrow windows: a chip in the bottom-left corner */
+.quicknav-chip {
+  position: fixed;
+  left: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 190;
+  display: none;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(10px);
+  transition: opacity 400ms var(--ease-expo), transform 400ms var(--ease-expo);
+}
+.quicknav-chip.is-shown { opacity: 1; pointer-events: auto; transform: none; }
+.quicknav-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(44vw, 260px);
+  height: 36px;
+  padding: 0 12px 0 14px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 999px;
+  background: rgba(30, 30, 28, 0.92);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  backdrop-filter: blur(16px) saturate(1.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 10px 30px -12px rgba(0, 0, 0, 0.7);
+  color: var(--paper);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.qn-count { font-size: 11px; letter-spacing: 0.04em; color: var(--paper); }
+.qn-count-of { color: var(--paper-low); }
+.qn-chip-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--paper-mid); }
+.qn-chip-caret { flex: none; color: var(--paper-low); transition: transform var(--dur-hover) var(--ease-expo); }
+.quicknav-chip.is-open .qn-chip-caret { transform: rotate(180deg); }
+.quicknav-sheet {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 8px);
+  min-width: 240px;
+  padding: 6px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 14px;
+  background: rgba(30, 30, 28, 0.96);
+  -webkit-backdrop-filter: blur(20px) saturate(1.2);
+  backdrop-filter: blur(20px) saturate(1.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 24px 60px -20px rgba(0, 0, 0, 0.8);
+  animation: twin-note-in 220ms var(--ease-expo) both;
+}
+.quicknav-sheet a {
+  display: grid;
+  grid-template-columns: 18px 34px minmax(0, 1fr);
+  align-items: center;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 9px;
+  color: var(--paper-mid);
+  text-decoration: none;
+}
+.quicknav-sheet .qn-no, .quicknav-sheet .qn-label { opacity: 1; padding: 0; }
+.quicknav-sheet .qn-tick { width: 10px; }
+.quicknav-sheet a.is-active { color: var(--paper); background: rgba(237, 234, 227, 0.06); }
+.quicknav-sheet a.is-active .qn-tick { width: 16px; height: 2px; }
+
+@media (max-width: 1199px) {
+  .quicknav { display: none; }
+  .quicknav-chip { display: block; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .quicknav, .quicknav a, .qn-tick, .qn-no, .qn-label, .quicknav-chip, .qn-chip-caret { transition: none; }
+  .quicknav-sheet { animation: none; }
+}
+.sympo-more { margin-top: clamp(48px, 7vh, 80px); }
