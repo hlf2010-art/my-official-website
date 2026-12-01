@@ -48,7 +48,7 @@
     --signal-hi: #D06A4C;    /* text-on-ink variant (4.75:1); --signal itself is for fills and rules */
 
     --font-display: 'Cormorant Garamond', 'Noto Serif SC', Georgia, serif;
-    --font-body: 'Instrument Sans', 'Noto Sans SC', 'PingFang SC', sans-serif;
+    --font-body: 'Instrument Sans', 'Noto Sans SC', 'Noto Sans SC Full', 'PingFang SC', sans-serif;
     --font-mono: 'IBM Plex Mono', 'SF Mono', Menlo, monospace;
 
     /* Motion system — one vocabulary for every hover, entrance and loop.
@@ -101,7 +101,7 @@
   }
 
   body {
-    font-family: 'Instrument Sans', 'Noto Sans SC', 'PingFang SC', sans-serif;
+    font-family: 'Instrument Sans', 'Noto Sans SC', 'Noto Sans SC Full', 'PingFang SC', sans-serif;
     background-color: #1C1C1C;
     color: #F2EDE4;
     overflow-x: hidden;

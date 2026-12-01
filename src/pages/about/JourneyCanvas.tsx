@@ -305,7 +305,7 @@ const JourneyCanvas = forwardRef<JourneyCanvasHandle, Props>(function JourneyCan
         ctx.fillStyle = `rgba(${INK},${alpha})`;
         ctx.fillText(city.name, tx, cy - 4 * SU);
 
-        ctx.font = `${latinPx}px Inter, 'Noto Sans SC', sans-serif`;
+        ctx.font = `${latinPx}px Inter, 'Noto Sans SC', 'Noto Sans SC Full', sans-serif`;
         ctx.fillStyle = isActive
           ? `rgba(${TEAL},0.95)`
           : `rgba(${INK},${Math.max(0.24, alpha - 0.3)})`;

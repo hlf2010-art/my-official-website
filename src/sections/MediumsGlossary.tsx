@@ -181,7 +181,7 @@ function GooeyTextRow({ item, filterId, isMobile, children, onHover, onLeaveHove
             x="0"
             y="35"
             fill="#C8C7BB"
-            fontFamily="'Instrument Sans', 'Noto Sans SC', sans-serif"
+            fontFamily="'Instrument Sans', 'Noto Sans SC', 'Noto Sans SC Full', sans-serif"
             fontSize="28"
             fontWeight="700"
             letterSpacing="0.12em"
