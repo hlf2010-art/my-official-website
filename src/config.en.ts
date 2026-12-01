@@ -44,15 +44,14 @@ export const heroConfig: HeroConfig = {
   titleLine1: "I design how people",
   titleLine2: "and AI share the work.",
   paragraphs: [
-    "Eight years in product and experience design, focused on AI agent products. I can take a product from research and strategy to interaction, visual design and front end on my own.",
+    "Senior Experience Designer at BCG. Eight years in product and experience design, focused on AI agent products.",
   ],
   facts: [
-    { label: "Now", value: "Senior Experience Designer, BCG" },
     { label: "Before", value: "Senior Digital Product Manager, Capgemini; led a team of four" },
     { label: "Own product", value: "Sympo: live website, installable macOS app" },
     { label: "Education", value: "Industrial Design, California College of the Arts" },
+    { label: "Open to", value: "Design lead or product lead roles at AI-native companies", open: true },
   ],
-  availability: "Open to design lead or product lead roles at AI-native companies",
   resumeLabel: "Download résumé",
   ctaText: "View work",
   ctaTargetId: "sympo",

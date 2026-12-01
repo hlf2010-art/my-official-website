@@ -21,8 +21,8 @@ export interface HeroConfig {
   titleLine2: string
   paragraphs: string[]
   /* scannable credentials under the lead line: label + value */
-  facts?: { label: string; value: string }[]
-  availability?: string
+  /* shown under the hero exhibit; `open` marks the availability row */
+  facts?: { label: string; value: string; open?: boolean }[]
   resumeLabel?: string
   ctaText: string
   ctaTargetId: string
@@ -326,15 +326,14 @@ export const heroConfig: HeroConfig = {
   titleLine1: "我设计 AI 产品中",
   titleLine2: "人与 AI 的分工。",
   paragraphs: [
-    "8 年产品与体验设计经验，专注 AI Agent 产品。从研究、策略到交互、视觉与前端，我都能独立完成。",
+    "BCG 资深体验设计师，8 年产品与体验设计经验，专注 AI Agent 产品。",
   ],
   facts: [
-    { label: "现任", value: "BCG 资深体验设计师" },
     { label: "此前", value: "Capgemini 高级数字产品经理，带领 4 人团队" },
     { label: "独立产品", value: "Sympo，官网已上线，macOS 应用可安装" },
     { label: "教育", value: "加州艺术学院（CCA）工业设计" },
+    { label: "求职意向", value: "AI 原生公司的设计负责人或产品负责人", open: true },
   ],
-  availability: "正在寻找 AI 原生公司的设计负责人或产品负责人职位",
   resumeLabel: "下载简历",
   ctaText: "查看作品",
   ctaTargetId: "sympo",

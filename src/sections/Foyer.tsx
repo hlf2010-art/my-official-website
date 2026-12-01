@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react';
-import { ArrowDown, Download, MessageCircle } from 'lucide-react';
+import { ArrowDown, Download } from 'lucide-react';
 import { useConfigs } from '../i18n-hooks';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { publicAsset } from '../lib/publicAsset';
-import { openLinfengChat } from '../lib/chatEvents';
+import { keepWords } from '../lib/keepWords';
 
 /**
  * The foyer. One work is lit as you walk in: Sympo, mounted on a sheet of
@@ -98,26 +98,10 @@ export default function Foyer({ revealed = true }: { revealed?: boolean }) {
         <div className="foyer-body font-sans-body">
           {heroConfig.paragraphs.map((p, i) => (
             <p key={i} className="foyer-in" style={{ ['--i' as string]: 3 + i }}>
-              {p}
+              {keepWords(p)}
             </p>
           ))}
         </div>
-        {heroConfig.facts && (
-          <dl className="foyer-facts font-sans-body">
-            {heroConfig.facts.map((f, i) => (
-              <div key={f.label} className="foyer-fact" style={{ ['--f' as string]: i }}>
-                <dt className="font-mono-label">{f.label}</dt>
-                <dd>{f.value}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
-        {heroConfig.availability && (
-          <p className="foyer-availability font-sans-body foyer-in" style={{ ['--i' as string]: 5 }}>
-            <span className="foyer-availability-dot" aria-hidden="true" />
-            {heroConfig.availability}
-          </p>
-        )}
         <div className="foyer-actions foyer-in" style={{ ['--i' as string]: 6 }}>
           <button type="button" className="cta-signal font-sans-body" onClick={() => go(heroConfig.ctaTargetId)}>
             {heroConfig.ctaText}
@@ -129,10 +113,6 @@ export default function Foyer({ revealed = true }: { revealed?: boolean }) {
               {heroConfig.resumeLabel}
             </a>
           )}
-          <button type="button" className="text-link font-sans-body" onClick={openLinfengChat}>
-            <MessageCircle size={14} strokeWidth={1.6} aria-hidden="true" />
-            {heroConfig.chatLinkLabel}
-          </button>
         </div>
       </div>
 
@@ -171,6 +151,18 @@ export default function Foyer({ revealed = true }: { revealed?: boolean }) {
             <span className="placard-caption font-sans-body">{ex.caption}</span>
           </figcaption>
         </figure>
+        {/* The record, under the exhibit: kept off the first screen so the
+            headline and one line of summary are all the eye has to read. */}
+        {heroConfig.facts && (
+          <dl className="foyer-facts foyer-ledger font-sans-body">
+            {heroConfig.facts.map((f, i) => (
+              <div key={f.label} className={`foyer-fact${f.open ? ' is-open' : ''}`} style={{ ['--f' as string]: i }}>
+                <dt className="font-mono-label">{f.label}</dt>
+                <dd>{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
       </div>
     </section>
   );

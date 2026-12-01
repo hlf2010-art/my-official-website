@@ -2421,11 +2421,7 @@ html { scrollbar-color: rgba(237, 234, 227, 0.18) transparent; scrollbar-width: 
 .foyer.is-lit .foyer-fact dt,
 .foyer.is-lit .foyer-fact dd { animation: rise-sm 700ms var(--ease-expo) calc(920ms + var(--f, 0) * 90ms) both; }
 
-.foyer-availability { display: flex; align-items: flex-start; gap: 10px; margin: 30px 0 0; font-size: 14px; color: var(--paper-mid); }
-.foyer-center .foyer-availability { justify-content: center; }
-.foyer-availability-dot { flex: none; width: 7px; height: 7px; margin-top: 0.62em; border-radius: 50%; background: #6FBF8B; box-shadow: 0 0 0 4px rgba(111, 191, 139, 0.14); }
 .foyer-center .foyer-actions { justify-content: center; margin-top: 22px; }
-.foyer-availability.foyer-in { animation-delay: 1300ms !important; }
 .foyer-actions.foyer-in { animation-delay: 1400ms !important; }
 
 /* words rising through masks */
@@ -2611,3 +2607,23 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
   .coda-actions .cta-signal, .coda-actions .ghost-button { flex: 1 1 auto; justify-content: center; }
 }
 .kw { white-space: nowrap; }
+
+/* Hero, lighter: headline, one line, two buttons. The record sits under
+   the exhibit as a ledger, so the first screen has one place to look. */
+.foyer-center .foyer-body p { font-size: 18px; color: var(--paper-mid); }
+.foyer-center .foyer-actions { margin-top: 36px; }
+.foyer-center .foyer-ledger { max-width: 1160px; margin: clamp(56px, 8vh, 88px) auto 0; }
+.foyer-fact.is-open dt { display: flex; align-items: center; gap: 8px; }
+.foyer-fact.is-open dt::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #6FBF8B;
+  box-shadow: 0 0 0 3px rgba(111, 191, 139, 0.14);
+}
+@media (max-width: 640px) {
+  .foyer-center .foyer-body p { font-size: 16px; }
+  .foyer-center .foyer-actions { margin-top: 28px; }
+  .foyer-center .foyer-ledger { margin-top: 44px; }
+}
