@@ -892,9 +892,10 @@ export const sympoConfig: SympoConfig = {
   ],
   facts: [
     { label: "Role", value: "Research, interaction, visual design and front end, all done independently" },
+    { label: "Architecture", value: "Superagent architecture: one orchestrator directing four specialist subagents" },
+    { label: "Models", value: "Integrates both cloud and local models, assigned by task" },
+    { label: "Platforms", value: "Built for macOS and Windows desktops, with interaction designed across devices" },
     { label: "Development", value: "Front end mainly with Claude; back end written and reviewed by Codex" },
-    { label: "Models", value: "Local Qwen3.5 9B and cloud APIs, assigned by task" },
-    { label: "Status", value: "Website live; macOS desktop app; browser demo" },
   ],
   siteHref: "https://sympoai.pages.dev/",
   siteLabel: "Website",
@@ -976,10 +977,10 @@ export const interludeConfig: InterludeConfig = {
 export const chatConfig: ChatConfig = {
   entryLabel: "Ask AI Linfeng",
   panelTitle: "Ask Linfeng",
-  panelSubtitle: "AI twin, answering from real materials",
+  panelKicker: "No. 00   AI twin",
   greeting:
     "Hello, I am Linfeng Hua's AI twin. I can answer questions about his experience, projects and design approach. Where his published materials do not cover something, I will say so rather than speculate.",
-  placeholder: "Ask about his experience, projects or design approach…",
+  placeholder: "Type your question",
   suggestions: [
     { label: "What projects is he best at?", prompt: "What kind of projects is Linfeng best at?" },
     { label: "How was Manufacturing Copilot delivered?", prompt: "Please describe in detail how the Manufacturing Copilot project was delivered." },
@@ -989,7 +990,7 @@ export const chatConfig: ChatConfig = {
   leadBody: "For hiring or collaboration enquiries, please use one of his public contact channels below.",
   errorText: "The connection was interrupted. Please try again.",
   retryLabel: "Retry",
-  thinkingText: "Thinking…",
+  thinkingText: "Checking the materials…",
   disclaimer: "Answers only with a source. Please share nothing sensitive",
   privacyTitle: "Messages & privacy",
   privacyTriggerLabel: "Privacy policy",
@@ -1006,6 +1007,12 @@ export const chatConfig: ChatConfig = {
   resumeSubtitle: "PDF, English",
   resumeCtaLabel: "Download",
   actionFallbackText: "The relevant link is below.",
+  suggestionsLabel: "Start here",
+  followupsLabel: "Ask next",
+  sourceLabel: "Source",
+  attachmentLabel: "Attachment",
+  sendLabel: "Ask",
+  copyLabel: "Copy",
 }
 
 export function getProjectById(id: string): ProjectData | undefined {

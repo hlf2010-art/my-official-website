@@ -281,7 +281,8 @@ export interface ChatSuggestion {
 export interface ChatConfig {
   entryLabel: string
   panelTitle: string
-  panelSubtitle: string
+  /* drafting-sheet number above the title, e.g. "No. 00 + AI 分身" */
+  panelKicker: string
   greeting: string
   placeholder: string
   suggestions: ChatSuggestion[]
@@ -302,6 +303,12 @@ export interface ChatConfig {
   resumeSubtitle: string
   resumeCtaLabel: string
   actionFallbackText: string
+  suggestionsLabel: string
+  followupsLabel: string
+  sourceLabel: string
+  attachmentLabel: string
+  sendLabel: string
+  copyLabel: string
 }
 
 export const siteConfig: SiteConfig = {
@@ -1225,9 +1232,10 @@ export const sympoConfig: SympoConfig = {
   ],
   facts: [
     { label: "角色", value: "独立完成调研、交互、视觉与前端开发" },
+    { label: "架构", value: "Superagent 架构：一个 Orchestrator 统筹调度四个专职 Subagent" },
+    { label: "模型", value: "同时接入云端模型与本地模型，按任务分配" },
+    { label: "平台", value: "适配 macOS 与 Windows 桌面端，并针对多终端设计交互" },
     { label: "开发", value: "前端主要借助 Claude，后端由 Codex 编写并审查" },
-    { label: "模型", value: "本地 Qwen3.5 9B 与云端 API，按任务分配" },
-    { label: "状态", value: "官网已上线，macOS 桌面应用可打包安装，另有浏览器 demo" },
   ],
   siteHref: "https://sympoai.pages.dev/",
   siteLabel: "官网",
@@ -1308,11 +1316,11 @@ export const interludeConfig: InterludeConfig = {
 
 export const chatConfig: ChatConfig = {
   entryLabel: "与 AI 临风对话",
-  panelTitle: "Ask Linfeng",
-  panelSubtitle: "AI 分身，依据真实资料作答",
+  panelTitle: "问华临风",
+  panelKicker: "No. 00　AI 分身",
   greeting:
     "您好，我是华临风的 AI 分身，可以回答关于他的项目、经历与设计理念的问题。现有资料未涉及的内容，我会如实说明，不作推测。",
-  placeholder: "请输入关于经历、项目或设计理念的问题…",
+  placeholder: "请输入您的问题",
   suggestions: [
     { label: "他最擅长什么样的项目？", prompt: "他最擅长什么样的项目？" },
     { label: "「智造 Copilot」是怎么落地的？", prompt: "详细讲讲「智造 Copilot」这个项目是怎么落地的？" },
@@ -1322,7 +1330,7 @@ export const chatConfig: ChatConfig = {
   leadBody: "如需沟通招聘或合作事宜，可通过以下公开联系方式与他联系。",
   errorText: "网络有些不稳定，请再试一次。",
   retryLabel: "重试",
-  thinkingText: "正在思考…",
+  thinkingText: "正在查阅资料…",
   disclaimer: "有依据才作答。请勿输入敏感信息",
   privacyTitle: "消息与隐私",
   privacyTriggerLabel: "隐私协议",
@@ -1339,6 +1347,12 @@ export const chatConfig: ChatConfig = {
   resumeSubtitle: "PDF，英文版",
   resumeCtaLabel: "下载",
   actionFallbackText: "相关入口已放在下方。",
+  suggestionsLabel: "可以从这里问起",
+  followupsLabel: "接着可以问",
+  sourceLabel: "依据",
+  attachmentLabel: "附件",
+  sendLabel: "提问",
+  copyLabel: "复制",
 }
 
 export function getProjectById(id: string): ProjectData | undefined {

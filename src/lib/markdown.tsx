@@ -14,7 +14,7 @@ function renderInline(text: string): React.ReactNode[] {
     const tok = m[0];
     if (tok.startsWith('**')) {
       nodes.push(
-        <strong key={k++} style={{ fontWeight: 500, color: '#EDEAE3' }}>
+        <strong key={k++} className="md-strong">
           {tok.slice(2, -2)}
         </strong>
       );
@@ -27,19 +27,7 @@ function renderInline(text: string): React.ReactNode[] {
       const isMissing =
         tok.startsWith('【资料状态：') || tok.startsWith('[Material status: ');
       nodes.push(
-        <span
-          key={k++}
-          style={{
-            display: 'inline-block',
-            marginLeft: 4,
-            padding: '1px 7px',
-            border: `1px solid ${isMissing ? 'rgba(224,168,126,0.35)' : 'rgba(200,199,187,0.28)'}`,
-            borderRadius: 999,
-            color: isMissing ? 'rgba(242,190,150,0.82)' : 'rgba(200,199,187,0.78)',
-            fontSize: '0.78em',
-            lineHeight: 1.6,
-            letterSpacing: '0.02em',
-          }}
+        <span key={k++} className={`md-source${isMissing ? ' is-missing' : ''}`}
         >
           {tok}
         </span>
@@ -48,14 +36,14 @@ function renderInline(text: string): React.ReactNode[] {
       const mm = tok.match(/^\[([^\]]+)\]\(([^)]+)\)/);
       if (mm) {
         nodes.push(
-          <a key={k++} href={mm[2]} target="_blank" rel="noreferrer" style={{ color: '#C8C7BB', textDecoration: 'none', borderBottom: '1px solid rgba(200,199,187,0.4)' }}>
+          <a key={k++} href={mm[2]} target="_blank" rel="noreferrer" className="md-link">
             {mm[1]}
           </a>
         );
       } else nodes.push(tok);
     } else {
       nodes.push(
-        <a key={k++} href={tok} target="_blank" rel="noreferrer" style={{ color: '#C8C7BB', textDecoration: 'none', borderBottom: '1px solid rgba(200,199,187,0.4)', wordBreak: 'break-all' }}>
+        <a key={k++} href={tok} target="_blank" rel="noreferrer" className="md-link is-raw">
           {tok}
         </a>
       );
