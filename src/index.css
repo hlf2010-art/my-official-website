@@ -2523,3 +2523,91 @@ html { scrollbar-color: rgba(237, 234, 227, 0.18) transparent; scrollbar-width: 
 .cta-signal:hover { background: #FFFFFF; border-color: #FFFFFF; color: var(--ink); }
 .cta-signal:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
 .sympo-demo-note { display: flex; align-items: center; gap: 8px; margin: 18px 0 0; font-size: 11px; letter-spacing: 0.04em; color: var(--paper-low); }
+
+/* ——— Polish round (visual-art-direction pass, 2026-12-01) ——— */
+/* The signal red marks one thing: the foyer. Section eyebrows lose the red lead-in. */
+.section-eyebrow::before { display: none; }
+
+/* Sympo's one big picture after the foyer: the orchestration, with the four
+   roles folded into it (job, the context each sees, a sample line). */
+.sympo-block--orch {
+  position: relative;
+  margin-top: clamp(120px, 18vh, 200px);
+  padding: clamp(72px, 10vh, 112px) 0;
+}
+.sympo-block--orch::before {
+  content: '';
+  position: absolute;
+  inset: 0 -5vw;
+  z-index: -1;
+  background: var(--ink-wall);
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+}
+.sympo-block--orch .sympo-h3 { font-size: clamp(30px, 3.2vw, 48px); max-width: 18em; }
+.sympo-block--orch .orch { margin-top: 72px; }
+.sympo-block--orch .orch-diagram { grid-template-columns: minmax(0, 0.95fr) minmax(0, 3fr) minmax(0, 0.85fr); }
+.sympo-block--orch .orch-name { font-size: clamp(30px, 3vw, 44px); }
+.sympo-block--orch .orch-role { grid-template-columns: 9.5rem minmax(0, 1fr) minmax(0, 1.05fr); gap: 24px; padding: 20px 28px; align-items: start; }
+.sympo-block--orch .orch-scope-label { left: calc(28px + 9.5rem + 24px); }
+.orch-role-id { display: flex; flex-direction: column; gap: 6px; }
+.orch-role-job { font-size: 13px; color: var(--paper-mid); }
+.orch-scope { font-size: 14px; }
+.orch-line { font-size: 15.5px; line-height: 1.55; color: var(--paper); quotes: '“' '”'; }
+.orch-line::before { content: open-quote; }
+.orch-line::after { content: close-quote; }
+@media (max-width: 1023px) {
+  .sympo-block--orch .orch-diagram { grid-template-columns: minmax(0, 1fr); row-gap: 28px; }
+  .sympo-block--orch .orch-role::before,
+  .sympo-block--orch .orch-role::after { display: none; }
+  .sympo-block--orch .orch-scope-label { position: static; margin: 0 0 10px; }
+  .sympo-block--orch .orch-role { padding: 18px 0; }
+}
+@media (max-width: 767px) {
+  .sympo-block--orch .orch-role { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .orch-line { font-size: 15px; }
+}
+.stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.stats-value { font-size: clamp(56px, 6vw, 104px); }
+
+/* ── Polish round 2: method details, the career link, the coda ───────── */
+/* Tools: the heading holds while the list scrolls past it. */
+@media (min-width: 768px) {
+  .toolkit { align-items: start; }
+  .toolkit-head { position: sticky; top: 96px; }
+}
+/* The loop diagram earns a little more room beside its steps. */
+.agent-loop { grid-template-columns: 240px 1fr; gap: 36px; }
+.agent-loop svg { width: 240px; height: 240px; }
+@media (max-width: 767px) {
+  .agent-loop { grid-template-columns: 1fr; }
+  .agent-loop svg { width: 184px; height: 184px; }
+}
+
+.path-more { align-self: flex-start; margin: 8px 0 0 -4px; font-size: 14px; letter-spacing: 0.02em; }
+
+/* The coda: one sentence at display size, then the ways to act on it. */
+.coda {
+  max-width: 1080px;
+  margin-bottom: clamp(88px, 16vh, 168px);
+}
+.coda-line {
+  margin: 0;
+  max-width: 19em;
+  font-size: clamp(30px, 4.1vw, 60px);
+  font-weight: 400;
+  line-height: 1.28;
+  letter-spacing: -0.02em;
+  color: var(--paper);
+  text-wrap: balance;
+}
+html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52px); line-height: 1.2; }
+.coda-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; margin-top: clamp(36px, 5vh, 56px); }
+.coda-actions .cta-signal { min-height: 48px; padding: 0 22px 0 20px; font-size: 15px; }
+.coda-actions .ghost-button { min-height: 48px; }
+.coda-chat { margin-left: 6px; background-color: transparent; border: 0; cursor: pointer; font-size: 14px; color: var(--paper-mid); }
+@media (max-width: 767px) {
+  .coda-chat { margin-left: -4px; min-height: 44px; }
+  .coda-actions .cta-signal, .coda-actions .ghost-button { flex: 1 1 auto; justify-content: center; }
+}
+.kw { white-space: nowrap; }

@@ -4,6 +4,7 @@ import { LabelGlyph, NameGlyph } from '../lib/labelIcons';
 import { useConfigs } from '../i18n-hooks';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { publicAsset } from '../lib/publicAsset';
+import { keepWords } from '../lib/keepWords';
 
 /**
  * The flagship room. Sympo gets the most wall: a spec placard, the story in
@@ -89,30 +90,12 @@ export default function SympoFlagship() {
         ))}
       </div>
 
-      {/* Four roles: name plates, not cards */}
-      <div className="sympo-block" data-reveal>
-        <div className="sympo-block-head">
-          <p className="font-mono-label section-eyebrow">{c.crewLabel}</p>
-          <h3 className="sympo-h3 font-serif-display">{c.crewTitle}</h3>
-        </div>
-        <ol className="crew">
-          {c.crew.map((m, i) => (
-            <li key={m.name} className="crew-member" style={{ ['--i' as string]: i }}>
-              <span className="crew-name font-mono-label"><NameGlyph name={m.name} size={16} />{m.name}</span>
-              <span className="crew-job font-sans-body">{m.job}</span>
-              <q className="crew-line font-serif-display">{m.line.replace(/^[“"]|[”"]$/g, '')}</q>
-            </li>
-          ))}
-        </ol>
-        <p className="crew-foot font-sans-body">{c.crewFoot}</p>
-      </div>
-
       {/* Orchestration: Copilot assigns, each subagent sees its own slice of the board.
           A diagram for now; orchImage swaps in the real interface once it exists. */}
-      <div className="sympo-block" data-reveal>
+      <div className="sympo-block sympo-block--orch" data-reveal>
         <div className="sympo-block-head">
           <p className="font-mono-label section-eyebrow">{c.orchLabel}</p>
-          <h3 className="sympo-h3 font-serif-display">{c.orchTitle}</h3>
+          <h3 className="sympo-h3 font-serif-display">{keepWords(c.orchTitle)}</h3>
         </div>
         <figure className="orch">
           {c.orchImage ? (
@@ -127,17 +110,24 @@ export default function SympoFlagship() {
               <div className="orch-roles-wrap">
                 <p className="font-mono-label orch-scope-label">{c.orchScopeLabel}</p>
                 <ol className="orch-roles">
-                  {c.orchRoles.map((r) => (
+                  {c.orchRoles.map((r) => {
+                    const m = c.crew.find((x) => x.name === r.name);
+                    return (
                     <li key={r.name} className={`orch-role${r.name === 'Critic' ? ' is-review' : ''}`}>
-                      <span className="font-mono-label orch-role-name"><NameGlyph name={r.name} size={15} />{r.name}</span>
+                      <span className="orch-role-id">
+                        <span className="font-mono-label orch-role-name"><NameGlyph name={r.name} size={15} />{r.name}</span>
+                        {m && <span className="font-sans-body orch-role-job">{m.job}</span>}
+                      </span>
                       <span className="font-sans-body orch-scope">
                         {r.scope}
                         {r.name === 'Critic' && (
                           <span className="font-mono-label orch-tag"><ArrowRightLeft size={12} strokeWidth={1.5} aria-hidden="true" />{c.orchHandoffTag}</span>
                         )}
                       </span>
+                      {m && <q className="font-serif-display orch-line">{keepWords(m.line.replace(/^[“"]|[”"]$/g, ''))}</q>}
                     </li>
-                  ))}
+                    );
+                  })}
                 </ol>
               </div>
               <div className="orch-node orch-out">
@@ -149,7 +139,7 @@ export default function SympoFlagship() {
           )}
           <figcaption className="orch-caption">
             <p className="font-sans-body orch-handoff">{c.orchHandoff}</p>
-            <p className="font-sans-body orch-foot">{c.orchFoot}</p>
+            <p className="font-sans-body orch-foot">{c.crewFoot} {c.orchFoot}</p>
           </figcaption>
         </figure>
       </div>

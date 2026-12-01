@@ -170,10 +170,11 @@ export default function ImmersiveGallery({ onSelect }: Props) {
                 onMouseEnter={() => setHoveredId(project.id)}
                 onMouseLeave={() => setHoveredId(null)}
                 style={{
-                  display: 'flex',
-                  flexDirection: isMobile ? 'column' : 'row',
+                  /* desktop: a fixed meta column so years and outcomes line up row to row */
+                  display: isMobile ? 'flex' : 'grid',
+                  flexDirection: 'column',
+                  gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 22rem)',
                   alignItems: isMobile ? 'flex-start' : 'baseline',
-                  justifyContent: 'space-between',
                   gap: isMobile ? 6 : 24,
                   padding: isMobile ? '18px 0' : '26px 0',
                   borderTop: i === 0 ? '1px solid rgba(237, 234, 227,0.14)' : 'none',
@@ -227,6 +228,7 @@ export default function ImmersiveGallery({ onSelect }: Props) {
                   <span
                     className="font-sans-body"
                     style={{
+                      flex: isMobile ? undefined : 1,
                       fontSize: 11,
                       fontWeight: 300,
                       color: 'rgba(237, 234, 227,0.6)',
@@ -234,7 +236,8 @@ export default function ImmersiveGallery({ onSelect }: Props) {
                       textShadow,
                     }}
                   >
-                    <span className="meta-pair"><span>{project.year}</span><span>{outcome}</span></span>
+                    <span style={{ display: 'inline-block', minWidth: isMobile ? undefined : '3.6em', marginRight: isMobile ? 10 : 0 }}>{project.year}</span>
+                    <span>{outcome}</span>
                   </span>
                   <ArrowUpRight
                     size={15}

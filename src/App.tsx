@@ -13,7 +13,6 @@ import SympoFlagship from './sections/SympoFlagship';
 import CommandPalette from './components/CommandPalette';
 import PathConvergence from './sections/PathConvergence';
 import ImmersiveGallery from './sections/ImmersiveGallery';
-import Experience from './sections/Experience';
 import Footer from './sections/Footer';
 import AgentMethod from './sections/AgentMethod';
 import { useConfigs, useLang } from './i18n-hooks';
@@ -395,9 +394,6 @@ function App() {
         </div>
 
         <div style={{ position: 'relative', zIndex: 50 }}>
-          <div id="experience">
-            <Experience />
-          </div>
           <div id="footer">
             <Footer />
           </div>

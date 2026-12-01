@@ -136,6 +136,8 @@ export interface FooterColumn {
 
 export interface FooterConfig {
   visionText: string
+  /* label on the primary mail button in the coda */
+  emailCta?: string
   brandName: string
   columns: FooterColumn[]
   copyright: string
@@ -312,7 +314,7 @@ export const navigationConfig: NavigationConfig = {
   links: [
     { label: "作品", targetId: "gallery" },
     { label: "工作方式", targetId: "method" },
-    { label: "履历", targetId: "experience" },
+    { label: "履历", targetId: "path" },
     { label: "关于", targetId: "about" },
     { label: "联系", targetId: "footer" },
   ],
@@ -1083,6 +1085,7 @@ export const aboutConfig: AboutConfig = {
 export const footerConfig: FooterConfig = {
   visionText:
     "如果您的团队正在打造 AI Agent 产品，并在寻找一位兼具产品判断与动手能力的设计负责人，欢迎与我联系。",
+  emailCta: "发邮件给我",
   brandName: "HUA LINFENG",
   columns: [
     {
@@ -1247,7 +1250,7 @@ export const sympoConfig: SympoConfig = {
   crewFoot: "引文为官网示例台词，场景是一个 AI 剪辑 agent 的产品决策。",
   orchLabel: "协作架构",
   orchTitle: "Copilot 负责编排，每个子 Agent 只接收与职责相关的上下文。",
-  orchHub: { label: "编排者", name: "Copilot", body: "根据请求判断需要哪些角色，最多指派两个，并为每个写明任务。使用者点名某个角色时，只由该角色处理。" },
+  orchHub: { label: "编排者", name: "Copilot", body: "根据请求判断需要哪些角色，最多指派两个，并为每个写明任务。使用者点名某个角色时，只由该角色处理。每个子 Agent 发言前先读一份当前阶段的简报。" },
   orchRoles: [
     { name: "Scout", scope: "证据卡片、相关文档与已接入的外部资料" },
     { name: "Strategist", scope: "判断、方向与已采纳的方案" },
@@ -1292,9 +1295,7 @@ export const sympoConfig: SympoConfig = {
   systemBody: "颜色、字号与间距统一来自一份 tokens.json，正文颜色全部通过 WCAG AA 对比度标准。脚本会自动检查应用与设计系统是否一致。官网同样用应用自身的卡片与连线组件搭建，没有使用截图。",
   systemStats: [
     { value: "49", label: "个组件" },
-    { value: "4", label: "个 AI 角色" },
     { value: "AA", label: "正文对比度" },
-    { value: "2", label: "种语言（中英）" },
   ],
 }
 
@@ -1352,7 +1353,7 @@ export const paletteConfig: PaletteConfig = {
     { id: "sympo", label: "Sympo", hint: "独立产品" },
     { id: "gallery", label: "其他作品", hint: "BCG 客户项目与过往作品" },
     { id: "method", label: "工作方式", hint: "设计原则与工具" },
-    { id: "experience", label: "履历", hint: "2016 至今" },
+    { id: "path", label: "履历", hint: "2016 至今" },
     { id: "about", label: "关于我", hint: "个人经历" },
     { id: "footer", label: "联系方式", hint: "邮件、微信、电话" },
   ],

@@ -32,7 +32,7 @@ export const navigationConfig: NavigationConfig = {
   links: [
     { label: "Work", targetId: "gallery" },
     { label: "How I work", targetId: "method" },
-    { label: "Experience", targetId: "experience" },
+    { label: "Experience", targetId: "path" },
     { label: "About", targetId: "about" },
     { label: "Contact", targetId: "footer" },
   ],
@@ -754,6 +754,7 @@ export const aboutConfig: AboutConfig = {
 export const footerConfig: FooterConfig = {
   visionText:
     "If your team is building AI agent products and looking for a design lead with both product judgment and hands-on build skills, I would welcome a conversation.",
+  emailCta: "Email me",
   brandName: "HUA LINFENG",
   columns: [
     {
@@ -918,7 +919,7 @@ export const sympoConfig: SympoConfig = {
   crewFoot: "Quotes are sample lines from the Sympo site, set around a product decision for an AI video-editing agent.",
   orchLabel: "Orchestration",
   orchTitle: "Copilot orchestrates. Each subagent sees only the context its role needs.",
-  orchHub: { label: "Orchestrator", name: "Copilot", body: "Decides which roles a request needs, assigns at most two, and writes each a task. When the person names a role, only that role works." },
+  orchHub: { label: "Orchestrator", name: "Copilot", body: "Decides which roles a request needs, assigns at most two, and writes each a task. When the person names a role, only that role works. Every subagent reads a brief on the current stage before it speaks." },
   orchRoles: [
     { name: "Scout", scope: "Evidence cards, relevant documents and connected sources" },
     { name: "Strategist", scope: "Claims, directions and what has been adopted" },
@@ -963,9 +964,7 @@ export const sympoConfig: SympoConfig = {
   systemBody: "Colour, type and spacing all come from a single tokens.json, and every body-text colour meets WCAG AA contrast. A script checks that the app and the design system stay in sync. The product site is built from the app's own card and connector components, with no screenshots.",
   systemStats: [
     { value: "49", label: "components" },
-    { value: "4", label: "AI roles" },
     { value: "AA", label: "body-text contrast" },
-    { value: "2", label: "languages (zh / en)" },
   ],
 }
 
@@ -1023,7 +1022,7 @@ export const paletteConfig: PaletteConfig = {
     { id: "sympo", label: "Sympo", hint: "Independent product" },
     { id: "gallery", label: "Other work", hint: "BCG client work and earlier projects" },
     { id: "method", label: "How I work", hint: "Design principles and tools" },
-    { id: "experience", label: "Experience", hint: "2016 to present" },
+    { id: "path", label: "Experience", hint: "2016 to present" },
     { id: "about", label: "About me", hint: "Background" },
     { id: "footer", label: "Contact", hint: "Email, WeChat, phone" },
   ],

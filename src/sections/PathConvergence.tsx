@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ArrowUpRight } from 'lucide-react';
 import { useConfigs } from '../i18n-hooks';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
@@ -17,7 +18,7 @@ const ACCENT = '#C8C7BB';
  * copy describes. Rows reveal on scroll; the rail line draws downward.
  */
 export default function PathConvergence() {
-  const { pathConfig } = useConfigs();
+  const { pathConfig, aboutConfig } = useConfigs();
   const isMobile = useIsMobile();
   const reduced = usePrefersReducedMotion();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -281,6 +282,16 @@ export default function PathConvergence() {
               {t}
             </p>
           ))}
+          {/* The full itinerary (cities, years, the map) lives on the About page. */}
+          <button
+            type="button"
+            data-path-reveal
+            className="text-link font-sans-body path-more"
+            onClick={() => window.dispatchEvent(new CustomEvent('linfeng-open-about'))}
+          >
+            {aboutConfig.teaserCta}
+            <ArrowUpRight size={13} strokeWidth={1.6} aria-hidden="true" />
+          </button>
         </div>
       </div>
     </section>

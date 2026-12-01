@@ -1,5 +1,6 @@
 import { createElement, useEffect, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
+import { keepWords } from '../lib/keepWords';
 import { useConfigs } from '../i18n-hooks';
 import { NameGlyph } from '../lib/labelIcons';
 import { iconFor } from '../lib/labelIconMap';
@@ -112,7 +113,7 @@ function AgentLoop({ steps, label }: { steps: { key: string; detail: string }[];
           <li key={s.key} className={`${reduced || active === i ? 'is-active' : ''}${i === 2 ? ' is-human' : ''}`}>
             <span className="agent-loop-no" aria-hidden="true">{(() => { const I = iconFor(s.key); return I ? createElement(I, { size: 15, strokeWidth: 1.5 }) : String(i + 1).padStart(2, '0'); })()}</span>
             <span className="agent-loop-key font-serif-display">{s.key}</span>
-            <span className="agent-loop-detail font-sans-body">{s.detail}</span>
+            <span className="agent-loop-detail font-sans-body">{keepWords(s.detail)}</span>
           </li>
         ))}
       </ol>
