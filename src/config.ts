@@ -216,7 +216,7 @@ export interface AgentMethodConfig {
   /** The workflow, stage by stage: one line on what happens there, and the
    * tools used at that stage. A tool's detail opens on demand. */
   toolkit: { title: string; line: string; tools: { name: string; role: string; detail?: string }[] }[]
-  /** An example task card that travels the four stages as the reader scrolls. */
+  /** An example task card that travels the three stages as the reader scrolls. */
   toolkitStory: {
     label: string
     task: string
@@ -227,9 +227,9 @@ export interface AgentMethodConfig {
     reviewHead: string
     code: string[]
     notes: string[]
-    checkpoint: string
     checkHead: string
-    verdicts: { model: string; verdict: string; dissent?: boolean; resolved?: string }[]
+    verdicts: { model: string; verdict: string; dissent?: boolean }[]
+    decision: string
     shipped: string
     aria: string
   }
@@ -1261,64 +1261,59 @@ export const agentMethodConfig: AgentMethodConfig = {
   ],
   toolkitLabel: "AI 工作流",
   toolkitTitle: "我怎样用 AI 做产品",
-  toolkitIntro: "按环节分工，不同的活交给不同的模型。",
+  toolkitIntro: "按环节分配模型，重要判断经多个模型交叉核对。",
   toolkit: [
     {
-      title: "定需求",
-      line: "用自然语言讲清目标和约束，设计规范写成 skill，让模型按同一套标准出活。",
+      title: "需求定义",
+      line: "以自然语言定义目标与约束，设计规范沉淀为 skill，各模型按统一标准产出。",
       tools: [
-        { name: "Impeccable", role: "视觉规范", detail: "没有约束时，AI 容易重复造轮子，字号和颜色对不上，页面之间风格不一。加载这套规范后，产出才能保持一致。" },
-        { name: "frontend-design", role: "前端设计规范", detail: "和 Impeccable 一起加载，是我设计工作中用得最多的两个 skill。" },
+        { name: "Impeccable", role: "视觉规范", detail: "缺少约束时，模型容易重复造轮子，字号、颜色与页面风格难以统一。加载这套规范后，产出保持一致。" },
+        { name: "frontend-design", role: "前端设计规范", detail: "与 Impeccable 配合加载，是我在设计工作中使用频率最高的两个 skill。" },
       ],
     },
     {
-      title: "做实现",
-      line: "按各自擅长的方向分工，我只用自然语言下指令，不再手写代码。",
+      title: "设计执行",
+      line: "按模型所长分工执行，全程以自然语言驱动，不再手写代码。",
       tools: [
-        { name: "Claude", role: "前端开发", detail: "日常用得最多的工具，前端基本由它完成。" },
-        { name: "Codex", role: "后端开发", detail: "后端代码由 Codex 编写，审查也交给它。" },
+        { name: "Claude", role: "前端开发", detail: "日常使用频率最高的工具，前端开发主要由它完成。" },
+        { name: "Codex", role: "后端开发", detail: "后端代码由 Codex 编写，代码审查同样由它负责。" },
         { name: "Gemini", role: "文案" },
-        { name: "DeepSeek harness", role: "插件开发", detail: "模型决定能力上限；harness 给它什么工具、什么权限，决定它实际能做多少事。" },
-        { name: "ComfyUI", role: "图像与视频", detail: "用节点搭建图像和视频的生成流程。" },
-        { name: "本地模型", role: "本地推理", detail: "自己部署，偏好混合专家（MoE）架构：每个 token 只激活少数专家，推理快；再配合量化，把部分专家放到内存里，中端显卡也跑得动。Sympo 的本地模型是跑在 Mac mini 上的 Qwen3.5 9B。" },
+        { name: "DeepSeek harness", role: "插件开发", detail: "模型决定能力上限；harness 提供的工具与权限，决定模型实际能完成多少工作。" },
+        { name: "ComfyUI", role: "图像与视频", detail: "以节点搭建图像与视频的生成流程。" },
+        { name: "本地模型", role: "本地推理", detail: "自行部署，偏好混合专家（MoE）架构：每个 token 只激活少数专家，推理速度快；配合量化并将部分专家卸载至内存，中端显卡即可运行。Sympo 的本地模型是部署在 Mac mini 上的 Qwen3.5 9B。" },
       ],
     },
     {
-      title: "审代码",
-      line: "后端代码由 Codex 复审，关键节点的代码我亲自过一遍。",
+      title: "代码审查",
+      line: "后端代码由 Codex 复审，关键节点代码亲自审阅；重要判断交由多个模型独立评估、交叉核对，结论分歧时由我决策。",
       tools: [
         { name: "Codex", role: "代码审查" },
       ],
     },
-    {
-      title: "交叉核对",
-      line: "任何模型都可能出错，所以重要的判断不只问一个模型：让几个模型分别独立判断，再相互核对。",
-      tools: [],
-    },
   ],
   toolkitStory: {
     label: "示例任务",
-    task: "给 Sympo 加复盘视图",
-    brief: "按时间回看每个方向为何被保留或否决，证据与结论并排呈现，不新增入口。",
+    task: "为 Sympo 新增复盘视图",
+    brief: "按时间线回溯各方向的保留与否决依据，证据与结论并列呈现，不新增入口。",
     seals: ["Impeccable", "frontend-design"],
     branches: [
       { model: "Claude", role: "前端", line: "<ReviewTimeline board={id} />" },
       { model: "Codex", role: "后端", line: "GET /boards/:id/review" },
-      { model: "Gemini", role: "文案", line: "被否决的方向，理由一并保留。" },
+      { model: "Gemini", role: "文案", line: "被否决的方向，连同理由一并保留。" },
     ],
     reviewer: "Codex",
-    reviewHead: "Codex 编写的后端，交由 Codex 复审",
+    reviewHead: "Codex 编写的后端，由 Codex 复审",
     code: ["const items = await getReview(id)", "return items.map(toEntry)"],
-    notes: ["缺少空状态", "未设分页上限"],
-    checkpoint: "关键节点由我确认",
-    checkHead: "三个模型分别判断，再相互核对",
+    notes: ["缺少空状态处理", "未设分页上限"],
+    checkHead: "多模型独立评估",
     verdicts: [
       { model: "Claude", verdict: "通过" },
       { model: "Codex", verdict: "通过" },
-      { model: "Gemini", verdict: "存疑：入口与快照重复", dissent: true, resolved: "已核对：并入快照入口" },
+      { model: "Gemini", verdict: "存疑：与快照入口重叠", dissent: true },
     ],
+    decision: "结论分歧，由我决策：并入快照入口",
     shipped: "已上线",
-    aria: "示例：一张任务卡依次经过定需求、做实现、审代码和交叉核对。需求按两套设计规范写成；前端、后端和文案分别交给 Claude、Codex 和 Gemini；Codex 复审后端代码，关键节点由我确认；三个模型独立判断，一处异议核对后解决，任务上线。",
+    aria: "示例：一张任务卡依次经过需求定义、设计执行和代码审查。需求按两套设计规范定义；前端、后端与文案分别交由 Claude、Codex 和 Gemini 执行；Codex 复审后端代码，三个模型独立评估，出现分歧时由我决策，任务上线。",
   },
 }
 

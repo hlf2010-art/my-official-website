@@ -3541,7 +3541,7 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
 .wf-runway { height: 110vh; }
 .wf.is-scrub:not(.is-pinned) .wf-runway { display: none; }
 .wf.is-scrub { margin-top: clamp(36px, 5vh, 56px); }
-.wf-lane { position: relative; height: 228px; margin: 0 0 20px; }
+.wf-lane { position: relative; height: 244px; margin: 0 0 20px; }
 
 /* progress along the ruler, and the ticks the card has reached */
 .wf .flow::before {
@@ -3551,10 +3551,12 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
 /* still: the card carries the finished state; the ruler stays as drawn */
 .wf.is-final .flow::before { display: none; }
 .wf .flow-tick { z-index: 2; transition: background-color var(--dur-hover) ease; }
-.wf[data-stage="1"] .flow-stage-1 .flow-tick,
-.wf[data-stage="2"] :is(.flow-stage-1, .flow-stage-2) .flow-tick,
-.wf[data-stage="3"] :is(.flow-stage-1, .flow-stage-2, .flow-stage-3) .flow-tick,
-.wf.is-scrub[data-stage="4"] .flow-tick { background: var(--signal-hi); }
+.wf.is-scrub[data-stage="1"] .flow-stage-1 .flow-tick,
+.wf.is-scrub[data-stage="2"] :is(.flow-stage-1, .flow-stage-2) .flow-tick,
+.wf.is-scrub[data-stage="3"] .flow-tick { background: var(--signal-hi); }
+@media (min-width: 1024px) {
+  .wf .flow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 .wf.is-scrub .flow-tool summary,
 .wf.is-scrub .flow-tool-row { min-height: 34px; }
 
@@ -3596,10 +3598,10 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
   position: absolute; inset: 0; opacity: 0; transform: translate3d(0, 6px, 0);
   transition: opacity var(--dur-move) var(--ease-expo), transform var(--dur-move) var(--ease-expo);
 }
-.wf[data-stage="1"] .wf-pane-define,
-.wf[data-stage="2"] .wf-pane-build,
-.wf[data-stage="3"] .wf-pane-review,
-.wf[data-stage="4"] .wf-pane-check { opacity: 1; transform: none; }
+.wf[data-pane="define"] .wf-pane-define,
+.wf[data-pane="build"] .wf-pane-build,
+.wf[data-pane="review"] .wf-pane-review,
+.wf[data-pane="check"] .wf-pane-check { opacity: 1; transform: none; }
 
 /* 01 define */
 .wf-brief { margin: 0; font-size: 13px; line-height: 1.7; color: var(--paper-mid); min-height: 3.4em; }
@@ -3641,7 +3643,7 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
 .wf-code-line code { font-family: var(--font-mono); font-size: 11.5px; color: var(--paper); white-space: nowrap; }
 .wf-pencil { position: absolute; left: -2px; right: -2px; bottom: -5px; width: calc(100% + 4px); height: 6px; overflow: visible; }
 .wf-pencil path { fill: none; stroke: var(--signal-hi); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset var(--dur-enter) var(--ease-expo); }
-.wf-pane-check .wf-review-head { margin-bottom: 8px; }
+.wf-pane-check .wf-review-head { margin-bottom: 6px; }
 .wf-note { flex: none; font-size: 11px; color: var(--signal-hi); opacity: 0; transform: translate3d(4px, 0, 0); transition: opacity var(--dur-move) var(--ease-expo) 200ms, transform var(--dur-move) var(--ease-expo) 200ms; }
 .wf.is-note-1 .wf-code-line-1 .wf-pencil path,
 .wf.is-note-2 .wf-code-line-2 .wf-pencil path { stroke-dashoffset: 0; }
@@ -3660,10 +3662,10 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
 .wf.is-signed .wf-check path { stroke-dashoffset: 0; }
 
 /* 04 cross-check */
-.wf-verdicts { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.wf-verdicts { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .wf-verdict {
   display: grid; grid-template-columns: 76px 1fr; align-items: baseline; gap: 8px;
-  padding: 5px 8px; margin: 0 -8px; border-radius: 4px;
+  padding: 4px 8px; margin: 0 -8px; border-radius: 4px;
   opacity: 0; transform: translate3d(0, 4px, 0);
   transition: opacity var(--dur-move) var(--ease-expo), transform var(--dur-move) var(--ease-expo), background-color var(--dur-hover) ease;
 }
@@ -3671,13 +3673,11 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
 .wf-verdict:nth-child(3) { transition-delay: 140ms, 140ms, 0ms; }
 .wf.is-verdicts .wf-verdict { opacity: 1; transform: none; }
 .wf-verdict-who { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--paper); }
-.wf-verdict-say { display: grid; font-size: 12.5px; line-height: 1.5; color: var(--paper-mid); }
-.wf-verdict-say > span { grid-area: 1 / 1; transition: opacity var(--dur-move) var(--ease-expo); }
-.wf-verdict-resolved { opacity: 0; }
-.wf.is-dissent:not(.is-resolved) .wf-verdict.is-dissent { background: rgba(176, 78, 51, 0.12); box-shadow: inset 2px 0 0 var(--signal-hi); }
-.wf.is-dissent:not(.is-resolved) .wf-verdict.is-dissent .wf-verdict-say { color: var(--signal-hi); }
-.wf.is-resolved .wf-verdict.is-dissent .wf-verdict-first { opacity: 0; }
-.wf.is-resolved .wf-verdict.is-dissent .wf-verdict-resolved { opacity: 1; }
+.wf-verdict-say { font-size: 12.5px; line-height: 1.5; color: var(--paper-mid); transition: color var(--dur-hover) ease; }
+/* the objection is lit until I make the call, then stays on record, quietly */
+.wf.is-dissent:not(.is-signed) .wf-verdict.is-dissent { background: rgba(176, 78, 51, 0.12); box-shadow: inset 2px 0 0 var(--signal-hi); }
+.wf.is-dissent:not(.is-signed) .wf-verdict.is-dissent .wf-verdict-say { color: var(--signal-hi); }
+.wf.is-signed .wf-verdict.is-dissent { box-shadow: inset 2px 0 0 var(--hairline-strong); }
 
 /* shipped: the one filled seal */
 .wf-shipped {
@@ -3690,13 +3690,8 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
 }
 .wf.is-shipped .wf-shipped { opacity: 1; transform: rotate(-5deg) scale(1); }
 
-/* Between tablet and wide desktop the four stages sit two to a row, so tool
-   roles such as 前端设计规范 never break across lines. */
+/* Chinese tool roles such as 前端设计规范 never break across lines. */
 :lang(zh) .flow-tool-role { white-space: nowrap; }
-@media (min-width: 1024px) and (max-width: 1279px) {
-  .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 48px; }
-  .flow-stage:nth-child(2)::before { right: 28px; }
-}
 
 /* still: the finished card after the stages */
 .wf-final { margin-top: 40px; max-width: 380px; }
@@ -3704,8 +3699,9 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
 .wf-card.is-still .wf-panes { height: auto; }
 .wf-card.is-still .wf-pane { display: none; }
 .wf-card.is-still .wf-pane-check { display: block; position: static; opacity: 1; transform: none; }
+.wf-card.is-still .wf-signoff { position: static; margin-top: 12px; }
 .wf.is-final .wf-verdict,
-.wf.is-final .wf-verdict-say > span,
+.wf.is-final .wf-verdict-say,
 .wf.is-final .wf-shipped { transition: none; }
 @media (max-width: 640px) {
   .wf-final { margin-top: 32px; max-width: none; }

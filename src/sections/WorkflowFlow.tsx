@@ -5,48 +5,49 @@ import { NameGlyph } from '../lib/labelIcons';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 
 /* ——— The workflow, told by one task ————————————————————————————
- * Four stages on one measured line. On wide screens an example task card
+ * Three stages on one measured line. On wide screens an example task card
  * rides the line as the reader scrolls: the brief is written and stamped
- * with the two design skills, the work splits across three models, Codex
- * marks up the back end, the card *stops* while I sign off the key point,
- * three models judge independently, one objects, it is resolved, and the
- * card ships. Scroll position is the only clock, so the reader can run it
- * backwards. Narrow screens, short screens and reduced motion get the
- * finished card, still, after the stages. */
+ * with the two design skills; the work splits across three models; Codex
+ * marks up the back end it wrote; three models assess the result, one
+ * disagrees, and the card *holds* while I make the call; then it ships.
+ * Scroll position is the only clock, so the reader can run it backwards.
+ * Narrow screens, short screens and reduced motion get the finished card,
+ * still, after the stages. */
 
 type Story = AgentMethodConfig['toolkitStory'];
 
-/* Progress (0–1 across the runway) at which each beat lands. Stage spans:
-   define 0–.2, build .2–.42, review .42–.66 (its last stretch is the
-   sign-off hold: the card does not move), cross-check .66–.9, then the
-   shipped card rests until the section unpins. */
-const STAGE_AT = [0, 0.2, 0.42, 0.66];
+/* Progress (0–1 across the runway) at which each beat lands. Column spans:
+   define 0–.26, design and build .26–.55, review .55–.9 (code review, then
+   the cross-check; after the decision the card holds, then ships and rests
+   until the section unpins). */
+const STAGE_AT = [0, 0.26, 0.55];
 const END = 0.9;
 const TRAVEL = 0.05; // the card slides to the next column over this much progress
+const CHECK_AT = 0.7; // inside the review column the card turns from code to verdicts
 const BEATS: [string, number][] = [
-  ['is-seal-1', 0.135],
-  ['is-seal-2', 0.165],
-  ['is-branches', 0.225],
-  ['is-code', 0.46],
-  ['is-note-1', 0.49],
-  ['is-note-2', 0.525],
-  ['is-signed', 0.57],
-  ['is-verdicts', 0.7],
-  ['is-dissent', 0.75],
-  ['is-resolved', 0.81],
-  ['is-shipped', 0.87],
+  ['is-seal-1', 0.17],
+  ['is-seal-2', 0.205],
+  ['is-branches', 0.285],
+  ['is-code', 0.585],
+  ['is-note-1', 0.615],
+  ['is-note-2', 0.65],
+  ['is-verdicts', 0.715],
+  ['is-dissent', 0.755],
+  ['is-signed', 0.795],
+  ['is-shipped', 0.88],
 ];
 const TYPE_SPANS: Record<string, [number, number]> = {
-  brief: [0.01, 0.12],
-  'branch-0': [0.25, 0.33],
-  'branch-1': [0.28, 0.36],
-  'branch-2': [0.31, 0.39],
+  brief: [0.01, 0.15],
+  'branch-0': [0.3, 0.39],
+  'branch-1': [0.33, 0.42],
+  'branch-2': [0.36, 0.45],
 };
-const MIN_WIDTH = 1280; // below this the stages sit two to a row
+const PANES = ['define', 'build', 'review', 'check'];
+const MIN_WIDTH = 1024; // the three stages sit side by side from here up
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
-/* The pane on the card changes halfway through the slide to the next column. */
+/* The column the card belongs to changes halfway through each slide. */
 function stageOf(p: number) {
   let s = 0;
   for (let i = 1; i < STAGE_AT.length; i++) if (p >= STAGE_AT[i] + TRAVEL / 2) s = i;
@@ -92,7 +93,7 @@ function TaskCard({ story, still }: { story: Story; still: boolean }) {
             </div>
           </div>
 
-          {/* 02 Build: three branches, a line streaming on each */}
+          {/* 02 Design and build: three branches, a line streaming on each */}
           <div className="wf-pane wf-pane-build">
             <ol className="wf-branches">
               {story.branches.map((b, i) => (
@@ -104,7 +105,7 @@ function TaskCard({ story, still }: { story: Story; still: boolean }) {
             </ol>
           </div>
 
-          {/* 03 Review: red pencil on the code, then the hold for sign-off */}
+          {/* 03 Review, first half: red pencil on the code Codex wrote */}
           <div className="wf-pane wf-pane-review">
             <p className="wf-review-head font-mono-label"><NameGlyph name={story.reviewer} size={12} />{story.reviewHead}</p>
             <div className="wf-code">
@@ -120,26 +121,23 @@ function TaskCard({ story, still }: { story: Story; still: boolean }) {
                 </div>
               ))}
             </div>
-            <p className="wf-signoff">
-              <svg className="wf-check" viewBox="0 0 20 20"><path d="M4 10.5 8.2 14.5 16 5.8" pathLength={1} /></svg>
-              <span>{story.checkpoint}</span>
-            </p>
           </div>
 
-          {/* 04 Cross-check: three verdicts, one objection, resolved */}
+          {/* 03 Review, second half: three verdicts, one objection, my call */}
           <div className="wf-pane wf-pane-check">
             <p className="wf-review-head font-mono-label">{story.checkHead}</p>
             <ol className="wf-verdicts">
               {story.verdicts.map((v) => (
                 <li key={v.model} className={`wf-verdict${v.dissent ? ' is-dissent' : ''}`}>
                   <span className="wf-verdict-who font-mono-label"><NameGlyph name={v.model} size={12} />{v.model}</span>
-                  <span className="wf-verdict-say">
-                    <span className="wf-verdict-first">{v.verdict}</span>
-                    {v.resolved && <span className="wf-verdict-resolved">{v.resolved}</span>}
-                  </span>
+                  <span className="wf-verdict-say">{v.verdict}</span>
                 </li>
               ))}
             </ol>
+            <p className="wf-signoff">
+              <svg className="wf-check" viewBox="0 0 20 20"><path d="M4 10.5 8.2 14.5 16 5.8" pathLength={1} /></svg>
+              <span>{story.decision}</span>
+            </p>
           </div>
         </div>
 
@@ -173,7 +171,7 @@ export default function WorkflowFlow({ cfg }: { cfg: AgentMethodConfig }) {
       const vh = window.innerHeight;
       const h = pin.offsetHeight;
       /* Pin only when the whole stage fits; otherwise show the end state. */
-      const fits = h + 88 <= vh;
+      const fits = h + 80 <= vh;
       root.classList.toggle('is-pinned', fits);
       const stick = Math.max(72, (vh - h) / 2 + 16);
       if (pin.style.top !== `${stick}px`) pin.style.top = `${stick}px`;
@@ -181,7 +179,7 @@ export default function WorkflowFlow({ cfg }: { cfg: AgentMethodConfig }) {
       const p = fits ? clamp01((stick + h - r.top) / r.height) : 1;
 
       const flowW = flow.offsetWidth;
-      const colW = flowW / 4;
+      const colW = flowW / STAGE_AT.length;
       const cardW = Math.min(colW * 1.3, 420) - 28;
       const col = columnOf(p);
       const stage = stageOf(p);
@@ -200,10 +198,12 @@ export default function WorkflowFlow({ cfg }: { cfg: AgentMethodConfig }) {
       root.style.setProperty('--wf-cardw', `${cardW.toFixed(1)}px`);
       root.style.setProperty('--wf-pinx', `${(tickX - cardX).toFixed(1)}px`);
       root.style.setProperty('--wf-fill', `${fill.toFixed(1)}px`);
+      const pane = PANES[stage === 2 && p >= CHECK_AT ? 3 : stage];
       if (stage !== lastStage) {
         lastStage = stage;
         root.dataset.stage = String(stage + 1);
       }
+      if (root.dataset.pane !== pane) root.dataset.pane = pane;
       for (const [name, at] of BEATS) root.classList.toggle(name, p >= at);
       for (const el of typed) {
         const span = TYPE_SPANS[el.dataset.type ?? ''];
@@ -279,7 +279,7 @@ export default function WorkflowFlow({ cfg }: { cfg: AgentMethodConfig }) {
         <p className="font-sans-body section-lede">{cfg.toolkitIntro}</p>
       </div>
       {scrub ? (
-        <div ref={rootRef} className="wf is-scrub" data-stage="1">
+        <div ref={rootRef} className="wf is-scrub" data-stage="1" data-pane="define">
           <div ref={pinRef} className="wf-pin">
             <div className="wf-lane">
               <TaskCard story={story} still={false} />
@@ -289,7 +289,7 @@ export default function WorkflowFlow({ cfg }: { cfg: AgentMethodConfig }) {
           <div ref={runwayRef} className="wf-runway" aria-hidden="true" />
         </div>
       ) : (
-        <div className={`wf is-final ${BEATS.map(([name]) => name).join(' ')}`} data-stage="4">
+        <div className={`wf is-final ${BEATS.map(([name]) => name).join(' ')}`} data-stage="3" data-pane="check">
           {flow}
           <div className="wf-final">
             <TaskCard story={story} still />
