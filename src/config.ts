@@ -1250,11 +1250,10 @@ export const sympoConfig: SympoConfig = {
   tagline: "节点式画布上的多 Agent Copilot：编排者调度一组 AI 专家，帮一个人把想法推演到可以动手的程度。",
   milestonesLabel: "进展",
   milestones: [
-    { date: "2026.11.24", title: "开始开发", gap: "3 天" },
     { date: "2026.11.27", title: "官网上线", notes: ["sympoai.pages.dev，目前为测试地址"], gap: "1 天" },
-    { date: "2026.11.28", title: "macOS 第一版发布" },
+    { date: "2026.11.28", title: "MVP 上线", notes: ["macOS 第一版，自 11 月 24 日开工用时 4 天"] },
     { date: "2026.12", title: "Windows 版本完成适配" },
-    { date: "截至 2026.12", title: "种子用户试用中", notes: ["已有 10 家一人公司（OPC）试用"], now: true },
+    { date: "截至 2026.12", title: "内测中", notes: ["已有 10 家一人公司（OPC）参与内测"], now: true },
   ],
   lede: [
     "这个项目源于我自己的使用痛点：借助 AI 思考复杂问题时，对话一长，脉络就会失控。聊天界面只能线性滚动，已确定的结论与已否决的方案被淹没在记录中，换一个对话窗口，同样的建议又会被重新提出。",

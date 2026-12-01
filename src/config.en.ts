@@ -894,11 +894,10 @@ export const sympoConfig: SympoConfig = {
   tagline: "A multi-agent copilot on a node canvas. An orchestrator directs a crew of AI specialists to help one person think an idea through until it is ready to act on.",
   milestonesLabel: "Progress",
   milestones: [
-    { date: "2026.11.24", title: "Development began", gap: "3 days" },
     { date: "2026.11.27", title: "Website live", notes: ["sympoai.pages.dev, still a test address"], gap: "1 day" },
-    { date: "2026.11.28", title: "First macOS release" },
+    { date: "2026.11.28", title: "MVP live", notes: ["First macOS release, four days after work began on November 24"] },
     { date: "2026.12", title: "Windows version adapted" },
-    { date: "As of 2026.12", title: "In use with seed users", notes: ["Used by 10 one-person companies (OPCs)"], now: true },
+    { date: "As of 2026.12", title: "In private beta", notes: ["10 one-person companies (OPCs) in the beta"], now: true },
   ],
   lede: [
     "The project began with a problem of my own. When I used AI to think through something complex, long conversations lost their thread. A chat only scrolls in one direction: settled conclusions and rejected options sink into the history, and in a new window the same suggestions come back.",
