@@ -35,7 +35,7 @@
       "kind": "work",
       "projectId": "sympo",
       "title": "Sympo｜华临风作品集",
-      "description": "Sympo 是我独立开发的多 Agent Copilot：在节点式画布上，由编排者调度四个 AI 角色推演问题，最终决定由使用者做出。附可在浏览器中交互的 demo。"
+      "description": "面向前期产品决策的多 Agent 空间画布。通过版本留痕与细粒度回退，解决 AI 改稿即覆盖、决策被长对话淹没的痛点。"
     },
     {
       "path": "/en/work/sympo",
@@ -43,7 +43,7 @@
       "kind": "work",
       "projectId": "sympo",
       "title": "Sympo｜Linfeng Hua Portfolio",
-      "description": "Sympo is a multi-agent copilot I developed independently: on a node canvas, an orchestrator directs four AI roles through the problem, and the final decision rests with the user. Includes an interactive browser demo."
+      "description": "A spatial multi-agent canvas for early product decisions. Visual version trails and granular rollback solve overwritten AI edits and buried chat context."
     },
     {
       "path": "/zh/work/manufacturing-copilot",

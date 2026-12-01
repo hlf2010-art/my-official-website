@@ -433,11 +433,11 @@ export const galleryConfig: GalleryConfig = {
       location: "上海",
       year: "2026",
       image: "images/cases/sympo-board.jpg",
-      subtitle: "节点式画布上的多 Agent Copilot：编排者调度一组 AI 专家，帮一个人把想法推演到可以动手的程度。",
+      subtitle: "面向前期产品决策的多 Agent 空间画布。通过版本留痕与细粒度回退，解决 AI 改稿即覆盖、决策被长对话淹没的痛点。",
       meta: [
         { label: "角色", value: "独立完成调研、交互、视觉与前端开发" },
         { label: "客户", value: "独立产品" },
-        { label: "领域", value: "节点式画布，多 Agent Copilot" },
+        { label: "领域", value: "多 Agent 空间画布" },
         { label: "周期", value: "2026 年至今" },
         { label: "成果", value: "官网、macOS 桌面应用、浏览器 demo，以及 49 个组件的设计系统" },
       ],
@@ -1247,7 +1247,7 @@ export const sympoConfig: SympoConfig = {
   projectId: "sympo",
   eyebrow: "No. 01",
   title: "Sympo",
-  tagline: "节点式画布上的多 Agent Copilot：编排者调度一组 AI 专家，帮一个人把想法推演到可以动手的程度。",
+  tagline: "面向前期产品决策的多 Agent 空间画布。通过版本留痕与细粒度回退，解决 AI 改稿即覆盖、决策被长对话淹没的痛点。",
   milestonesLabel: "进展",
   milestones: [
     { date: "2026.11.27", title: "官网上线", notes: ["sympoai.pages.dev，目前为测试地址"], gap: "1 天" },

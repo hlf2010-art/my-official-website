@@ -116,11 +116,11 @@ export const galleryConfig: GalleryConfig = {
       location: "Shanghai",
       year: "2026",
       image: "images/cases/sympo-board-en.jpg",
-      subtitle: "A multi-agent copilot on a node canvas. An orchestrator directs a crew of AI specialists to help one person think an idea through until it is ready to act on.",
+      subtitle: "A spatial multi-agent canvas for early product decisions. Visual version trails and granular rollback solve overwritten AI edits and buried chat context.",
       meta: [
         { label: "Role", value: "Research, interaction, visual design and front end, all done independently" },
         { label: "Client", value: "Independent product" },
-        { label: "Field", value: "Node canvas, multi-agent copilot" },
+        { label: "Field", value: "Spatial multi-agent canvas" },
         { label: "Timeline", value: "2026 to present" },
         { label: "Outcome", value: "A website, a macOS desktop app, a browser demo and a 49-component design system" },
       ],
@@ -891,7 +891,7 @@ export const sympoConfig: SympoConfig = {
   projectId: "sympo",
   eyebrow: "No. 01",
   title: "Sympo",
-  tagline: "A multi-agent copilot on a node canvas. An orchestrator directs a crew of AI specialists to help one person think an idea through until it is ready to act on.",
+  tagline: "A spatial multi-agent canvas for early product decisions. Visual version trails and granular rollback solve overwritten AI edits and buried chat context.",
   milestonesLabel: "Progress",
   milestones: [
     { date: "2026.11.27", title: "Website live", notes: ["sympoai.pages.dev, still a test address"], gap: "1 day" },
