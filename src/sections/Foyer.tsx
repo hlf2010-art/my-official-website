@@ -93,7 +93,7 @@ export default function Foyer({ revealed = true }: { revealed?: boolean }) {
           {heroConfig.eyebrow}
         </p>
         <h1 id="foyer-title" className="foyer-title font-serif-display" aria-label={`${heroConfig.titleLine1}${heroConfig.titleLine2}`}>
-          {maskLines([heroConfig.titleLine1, heroConfig.titleLine2])}
+          {maskLines([heroConfig.titleLine1, heroConfig.titleLine2], heroConfig.titleMark)}
         </h1>
         <div className="foyer-body font-sans-body">
           {heroConfig.paragraphs.map((p, i) => (
@@ -173,21 +173,42 @@ export default function Foyer({ revealed = true }: { revealed?: boolean }) {
 
 /* Each title line sits in a mask; its words rise up through the line one
    after another. Whitespace stays plain text so lines wrap normally. */
-function maskLines(lines: string[]) {
+/* Words rise through masks one after another. The marked phrase rises as
+ * one word, and a vermilion line is drawn under it once everything has
+ * landed, like a mark-up on a drawing. */
+function maskLines(lines: string[], mark?: string) {
   let w = 0;
   const seg = typeof Intl !== 'undefined' && 'Segmenter' in Intl ? new Intl.Segmenter(undefined, { granularity: 'word' }) : null;
+  const words = (text: string) => (seg ? Array.from(seg.segment(text), (x) => x.segment) : [text]);
+  const renderWords = (text: string, keyPrefix: string) =>
+    words(text).map((p, pi) =>
+      /^\s+$/.test(p) ? (
+        p
+      ) : (
+        <span key={`${keyPrefix}${pi}`} className="mw" style={{ ['--w' as string]: w++ }}>
+          {p}
+        </span>
+      ),
+    );
   return lines.map((line, li) => {
-    const parts = seg ? Array.from(seg.segment(line), (x) => x.segment) : [line];
+    const at = mark ? line.indexOf(mark) : -1;
     return (
       <span key={li} className="mask-line" aria-hidden="true">
-        {parts.map((p, pi) =>
-          /^\s+$/.test(p) ? (
-            p
-          ) : (
-            <span key={pi} className="mw" style={{ ['--w' as string]: w++ }}>
-              {p}
+        {at < 0 ? (
+          renderWords(line, 'w')
+        ) : (
+          <>
+            {renderWords(line.slice(0, at), 'a')}
+            {/* the mark and the word after it break together (落地的, not 落地|的) */}
+            <span className="mw-keep">
+              <span className="mw mw-mark" style={{ ['--w' as string]: w++ }}>
+                {mark}
+                <span className="mark-line" />
+              </span>
+              {renderWords(words(line.slice(at + mark!.length))[0] ?? '', 'k')}
             </span>
-          ),
+            {renderWords(words(line.slice(at + mark!.length)).slice(1).join(''), 'b')}
+          </>
         )}
       </span>
     );

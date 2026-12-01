@@ -6,14 +6,14 @@
       "locale": "zh",
       "kind": "home",
       "title": "华临风 HUA LINFENG｜产品设计师",
-      "description": "华临风的作品集。工业设计出身，现任 BCG 资深体验设计师，专注企业级 AI 产品；独立开发了多 Agent Copilot Sympo。常驻上海。"
+      "description": "华临风的作品集。工业设计出身，现任 BCG 资深体验设计师。在复杂的真实业务里设计能落地的 AI Agent，并借助 AI 编程工具亲自交付；独立开发了多 Agent Copilot Sympo。常驻上海。"
     },
     {
       "path": "/en",
       "locale": "en",
       "kind": "home",
       "title": "Linfeng Hua｜Product Designer",
-      "description": "Portfolio of Linfeng Hua. Trained in industrial design, Senior Experience Designer at BCG focused on enterprise AI products, and the independent builder of Sympo, a multi-agent copilot. Based in Shanghai."
+      "description": "Portfolio of Linfeng Hua. Trained in industrial design, Senior Experience Designer at BCG. Designs AI agents that hold up in real, complex business, and ships them by directing AI coding tools; independent builder of Sympo, a multi-agent copilot. Based in Shanghai."
     },
     {
       "path": "/zh/about",

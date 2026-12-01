@@ -24,7 +24,7 @@ export const siteConfig: SiteConfig = {
   language: "en",
   siteTitle: "Linfeng Hua｜Product Designer",
   siteDescription:
-    "Portfolio of Linfeng Hua. Trained in industrial design, Senior Experience Designer at BCG focused on enterprise AI products, and the independent builder of Sympo, a multi-agent copilot. Based in Shanghai.",
+    "Portfolio of Linfeng Hua. Trained in industrial design, Senior Experience Designer at BCG. Designs AI agents that hold up in real, complex business, and ships them by directing AI coding tools; independent builder of Sympo, a multi-agent copilot. Based in Shanghai.",
 }
 
 export const navigationConfig: NavigationConfig = {
@@ -42,11 +42,12 @@ export const navigationConfig: NavigationConfig = {
 
 export const heroConfig: HeroConfig = {
   wordmarkText: "LINFENG HUA",
-  eyebrow: "Product designer, based in Shanghai",
-  titleLine1: "I design how people",
-  titleLine2: "and AI share the work.",
+  eyebrow: "A designer who ships, based in Shanghai",
+  titleLine1: "Designing AI agents that hold up",
+  titleLine2: "in real, complex business.",
+  titleMark: "hold up",
   paragraphs: [
-    "Eight years in product and experience design, focused on AI agent products.",
+    "Eight years in product and experience design. I design AI agent products and build them myself by directing AI coding tools.",
   ],
   facts: [
     { label: "Now", value: "Senior Experience Designer, BCG", note: "Previously Senior Digital Product Manager at Capgemini, leading a team of four" },
@@ -735,7 +736,7 @@ export const aboutConfig: AboutConfig = {
   bioParagraphs: [
     "I was born in Nanjing in 1994 and went to the US for high school at 17. Later I studied industrial design at CCA in San Francisco, with a minor in interaction design. In the summer after my third year, I interned at frog.",
     "After returning to Shanghai in 2018, I worked in service design and then digital product management, and joined BCG in 2022. My focus has extended from physical products and apps to how people in an organization work with AI.",
-    "Outside work, I deploy local models, build ComfyUI workflows, and develop Sympo independently. I prefer to turn ideas into something that can be used and tested.",
+    "Outside work, I deploy local models, build ComfyUI workflows, and design and build Sympo on my own. I no longer write code by hand; I direct AI coding tools in plain language and review the key points myself. I prefer to turn ideas into something that can be used and tested.",
   ],
   eduLabel: "Education",
   eduItems: [

@@ -22,6 +22,8 @@ export interface HeroConfig {
   eyebrow: string
   titleLine1: string
   titleLine2: string
+  /** a phrase in the headline marked with a drawn vermilion line */
+  titleMark?: string
   paragraphs: string[]
   /* scannable credentials under the lead line: label + value */
   /* shown under the hero exhibit; `open` marks the availability row */
@@ -322,7 +324,7 @@ export const siteConfig: SiteConfig = {
   language: "zh-CN",
   siteTitle: "华临风 HUA LINFENG｜产品设计师",
   siteDescription:
-    "华临风的作品集。工业设计出身，现任 BCG 资深体验设计师，专注企业级 AI 产品；独立开发了多 Agent Copilot Sympo。常驻上海。",
+    "华临风的作品集。工业设计出身，现任 BCG 资深体验设计师。在复杂的真实业务里设计能落地的 AI Agent，并借助 AI 编程工具亲自交付；独立开发了多 Agent Copilot Sympo。常驻上海。",
 }
 
 export const navigationConfig: NavigationConfig = {
@@ -340,11 +342,12 @@ export const navigationConfig: NavigationConfig = {
 
 export const heroConfig: HeroConfig = {
   wordmarkText: "华临风 HUA LINFENG",
-  eyebrow: "产品设计师，常驻上海",
-  titleLine1: "我设计 AI 产品中",
-  titleLine2: "人与 AI 的分工。",
+  eyebrow: "能交付产品的设计师，常驻上海",
+  titleLine1: "在复杂的真实业务里，",
+  titleLine2: "设计能落地的 AI Agent。",
+  titleMark: "落地",
   paragraphs: [
-    "8 年产品与体验设计经验，专注 AI Agent 产品。",
+    "8 年产品与体验设计经验。我设计 AI Agent 产品，并借助 AI 编程工具亲自实现。",
   ],
   facts: [
     { label: "现任", value: "BCG 资深体验设计师", note: "此前任 Capgemini 高级数字产品经理，带领 4 人团队" },
@@ -1082,7 +1085,7 @@ export const aboutConfig: AboutConfig = {
   bioParagraphs: [
     "我 1994 年出生于南京，17 岁赴美就读高中，随后在旧金山的加州艺术学院（CCA）攻读工业设计，辅修交互设计。本科三年级暑期，我在 frog 实习。",
     "2018 年回到上海后，我先后从事服务设计与数字产品管理，2022 年加入 BCG。我的设计对象也从实体产品、App，逐步扩展到组织中的人与 AI 如何协作。",
-    "工作之外，我在本地部署模型、搭建 ComfyUI 工作流，并独立开发 Sympo。相比停留在概念，我更习惯把想法做成可以使用和检验的东西。",
+    "工作之外，我在本地部署模型、搭建 ComfyUI 工作流，并独立设计和构建 Sympo。如今我已不再手写代码，而是用自然语言指挥 AI 编程工具实现，自己负责关键节点的审阅。相比停留在概念，我更习惯把想法做成可以使用和检验的东西。",
   ],
   eduLabel: "教育",
   eduItems: [

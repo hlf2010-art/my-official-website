@@ -2781,8 +2781,7 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  padding: 22px 18px 18px 24px;
-  border-bottom: 1px solid var(--hairline);
+  padding: 22px 18px 10px 24px;
 }
 .twin-kicker {
   display: flex;
@@ -2987,7 +2986,7 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
 .twin-lead button:hover svg { color: var(--paper); }
 
 /* composer: a pill field with the paper-filled primary button */
-.twin-compose { padding: 12px 16px 16px; border-top: 1px solid var(--hairline); }
+.twin-compose { padding: 8px 16px 16px; }
 .twin-field {
   display: flex;
   align-items: center;
@@ -3301,3 +3300,35 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
   .quicknav-sheet { animation: none; }
 }
 .sympo-more { margin-top: clamp(48px, 7vh, 80px); }
+
+/* ── Hero mark-up: a vermilion line drawn under the marked phrase once the
+   headline has landed (about 1.5s in all); static with reduced motion ── */
+.mw-mark { position: relative; }
+.mark-line {
+  position: absolute;
+  left: -0.04em;
+  right: -0.04em;
+  bottom: 0.02em;
+  height: max(2px, 0.055em);
+  border-radius: 1px;
+  background: var(--signal-hi);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+.foyer.is-lit .mark-line { animation: draw-x 560ms cubic-bezier(0.65, 0, 0.25, 1) 1000ms both; }
+@media (prefers-reduced-motion: reduce) {
+  .mark-line { transform: none !important; animation: none !important; }
+}
+/* the positioning headline: English runs longer, so it sets a step smaller
+   to keep "Designing AI agents that hold up" on one line; on phones the
+   Chinese sets small enough that 真实业务 and 落地的 stay unbroken */
+:lang(en) .foyer-center .foyer-title { font-size: clamp(40px, 4.9vw, 78px); }
+@media (min-width: 1024px) and (max-height: 780px) {
+  :lang(en) .foyer-center .foyer-title { font-size: clamp(38px, 4.4vw, 66px); }
+}
+@media (max-width: 640px) {
+  :lang(zh) .foyer-center .foyer-title { font-size: clamp(27px, 8vw, 40px); }
+  :lang(en) .foyer-center .foyer-title { font-size: clamp(30px, 9vw, 42px); }
+}
+.mw-keep { white-space: nowrap; }
+:lang(zh) .foyer-center .foyer-body { max-width: 44em; }
