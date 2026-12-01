@@ -85,10 +85,10 @@ export const pathConfig: PathConfig = {
   intro:
     "My move into AI products came about gradually, over several years. Industrial design gave me a lasting working habit: build a prototype early and test it in the setting where it will be used. I went on to service design, digital product management and enterprise work at BCG. The subject matter changed over the years, and I kept the habit.",
   stages: [
-    { discipline: "Industrial Design", org: "California College of the Arts", gained: "Advancing design through prototypes tested in real settings" },
-    { discipline: "UX & Service Design", org: "CBi ChinaBridge", gained: "Extending the view from a single product to the full service and its stakeholders" },
-    { discipline: "Digital Product Design & Management", org: "Capgemini", gained: "Coordinating across business, technology and the organization" },
-    { discipline: "Enterprise AI Experience & Workflow Design", org: "BCG", gained: "Defining which work goes to AI and which remains with people" },
+    { discipline: "Industrial Design", org: "CCA", period: "2013 — 2018", gained: "Advancing design through prototypes tested in real settings" },
+    { discipline: "UX & Service Design", org: "CBi ChinaBridge", period: "2019 — 2020", gained: "Extending the view from a single product to the full service and its stakeholders" },
+    { discipline: "Digital Product Design & Management", org: "Capgemini", period: "2020 — 2022", gained: "Coordinating across business, technology and the organization" },
+    { discipline: "Enterprise AI Experience & Workflow Design", org: "BCG", period: "2022 — present", gained: "Defining which work goes to AI and which remains with people" },
   ],
   nowLabel: "NOW",
   statements: [

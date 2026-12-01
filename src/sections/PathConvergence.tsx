@@ -180,7 +180,7 @@ export default function PathConvergence() {
                     <span
                       className="font-serif-display"
                       style={{
-                        fontSize: last ? 'clamp(19px, 2vw, 25px)' : 'clamp(17px, 1.7vw, 22px)',
+                        fontSize: 'clamp(17px, 1.7vw, 22px)',
                         fontWeight: 520,
                         letterSpacing: '-0.02em',
                         color: last ? '#EDEAE3' : 'rgba(237, 234, 227,0.8)',
@@ -190,37 +190,11 @@ export default function PathConvergence() {
                       {s.discipline}
                     </span>
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginTop: 7 }}>
-                    <div
-                      className="font-sans-body"
-                      style={{
-                        fontSize: 11.5,
-                        letterSpacing: '0.12em',
-                        color: 'rgba(237, 234, 227,0.6)',
-                        textTransform: 'uppercase',
-                        textShadow,
-                      }}
-                    >
-                      {s.org}
-                    </div>
-                    {last && (
-                      <span
-                        className="font-sans-body"
-                        style={{
-                          fontSize: 'var(--fs-eyebrow)',
-                          letterSpacing: '0.14em',
-                          color: ACCENT,
-                          border: `1px solid ${ACCENT}55`,
-                          background: `${ACCENT}14`,
-                          borderRadius: 999,
-                          padding: '3px 10px',
-                          whiteSpace: 'nowrap',
-                        }}
-                      >
-                        {pathConfig.nowLabel}
-                      </span>
-                    )}
-                  </div>
+                  {/* one format for every row: organization, then years */}
+                  <p className="font-mono-label path-org" style={{ textShadow }}>
+                    <span>{s.org}</span>
+                    <span className={`path-period${last ? ' is-now' : ''}`}>{s.period}</span>
+                  </p>
                   {isMobile && (
                     <div
                       className="font-sans-body"

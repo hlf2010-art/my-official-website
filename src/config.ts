@@ -384,7 +384,8 @@ export interface PathConfig {
   eyebrow: string
   title: string
   intro: string
-  stages: { discipline: string; org: string; gained: string }[]
+  /** org: the organization's own Latin name, written the same in both languages */
+  stages: { discipline: string; org: string; period: string; gained: string }[]
   nowLabel: string
   statements: string[]
 }
@@ -395,10 +396,10 @@ export const pathConfig: PathConfig = {
   intro:
     "我转向 AI 产品是多年积累的结果。工业设计训练让我养成了一个工作习惯：尽早做出原型，在真实场景中验证。此后我先后从事服务设计、数字产品管理和 BCG 的企业项目，工作对象几经变化，这个习惯一直保留下来。",
   stages: [
-    { discipline: "工业设计", org: "加州艺术学院（CCA）", gained: "以原型推进设计，在真实场景中验证" },
-    { discipline: "用户体验与服务设计", org: "CBi ChinaBridge", gained: "从单一产品扩展到完整的服务链路与相关角色" },
-    { discipline: "数字产品设计与管理", org: "Capgemini 凯捷咨询", gained: "在业务、技术与组织之间协调推进" },
-    { discipline: "企业 AI 体验与工作流设计", org: "BCG 波士顿咨询", gained: "界定哪些工作交给 AI，哪些由人负责" },
+    { discipline: "工业设计", org: "CCA", period: "2013 — 2018", gained: "以原型推进设计，在真实场景中验证" },
+    { discipline: "用户体验与服务设计", org: "CBi ChinaBridge", period: "2019 — 2020", gained: "从单一产品扩展到完整的服务链路与相关角色" },
+    { discipline: "数字产品设计与管理", org: "Capgemini", period: "2020 — 2022", gained: "在业务、技术与组织之间协调推进" },
+    { discipline: "企业 AI 体验与工作流设计", org: "BCG", period: "2022 — 至今", gained: "界定哪些工作交给 AI，哪些由人负责" },
   ],
   nowLabel: "现在",
   statements: [

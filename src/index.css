@@ -3332,3 +3332,8 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
 }
 .mw-keep { white-space: nowrap; }
 :lang(zh) .foyer-center .foyer-body { max-width: 44em; }
+
+/* career path: every row names the organization, then its years */
+.path-org { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0 0; font-size: 11.5px; letter-spacing: 0.06em; color: rgba(237, 234, 227, 0.72); }
+.path-period { color: var(--paper-low); font-variant-numeric: tabular-nums; }
+.path-period.is-now { color: var(--paper-mid); }
