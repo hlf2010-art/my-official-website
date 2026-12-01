@@ -69,6 +69,9 @@ export default function SympoFlagship() {
               <ArrowUpRight size={13} strokeWidth={1.6} aria-hidden="true" />
             </a>
           </div>
+          {/* The board itself is the lit exhibit in the foyer just above, so it
+              is not shown a second time here; only the note about the demo stays. */}
+          <p className="font-mono-label board-note sympo-demo-note"><Video size={13} strokeWidth={1.5} aria-hidden="true" />{c.demoNote}</p>
         </div>
         <dl className="spec">
           {c.facts.map((f) => (
@@ -85,20 +88,6 @@ export default function SympoFlagship() {
           <p key={i}>{p}</p>
         ))}
       </div>
-
-      {/* The board, lit on its vellum mount */}
-      <figure className="sympo-board" data-reveal data-chat-hide>
-        <div className="lamp lamp-wide" aria-hidden="true" />
-        <a className="mount mount-wide" href={c.demoHref} target="_blank" rel="noopener noreferrer" aria-label={`${c.demoLabel} · ${c.title}`} data-cursor="view">
-          <span className="tape tape-tl" aria-hidden="true" />
-          <span className="tape tape-tr" aria-hidden="true" />
-          <img src={publicAsset(c.boardImage)} alt={c.boardAlt} width={2400} height={1500} loading="lazy" decoding="async" />
-        </a>
-        <figcaption className="board-caption">
-          <span className="font-sans-body">{c.boardCaption}</span>
-          <span className="font-mono-label board-note"><Video size={13} strokeWidth={1.5} aria-hidden="true" />{c.demoNote}</span>
-        </figcaption>
-      </figure>
 
       {/* Four roles: name plates, not cards */}
       <div className="sympo-block" data-reveal>

@@ -324,7 +324,7 @@ export const heroConfig: HeroConfig = {
   titleLine1: "我设计 AI 产品中",
   titleLine2: "人与 AI 的分工。",
   paragraphs: [
-    "7 年产品与体验设计经验，专注 AI Agent 产品。从研究、策略到交互、视觉与前端，我都能独立完成。",
+    "8 年产品与体验设计经验，专注 AI Agent 产品。从研究、策略到交互、视觉与前端，我都能独立完成。",
   ],
   facts: [
     { label: "现任", value: "BCG 资深体验设计师" },
@@ -343,7 +343,7 @@ export const heroConfig: HeroConfig = {
     title: "Sympo",
     kind: "独立产品",
     year: "2026",
-    caption: "节点式画布上的多 Agent Copilot：编排者调度一组 AI 专家，帮一个人把想法推演到可以动手的程度。",
+    caption: "Sympo 的画板：按收集、探索、原型与快照四个阶段分区，AI 专家的草稿与使用者的决定都留在板上。",
     logo: "images/logos/sympo-mark.svg",
     image: "images/cases/sympo-board.jpg",
     imageAlt: "Sympo 的板子：左侧是收集到的证据，右侧是 AI 拆解出的若干方向",

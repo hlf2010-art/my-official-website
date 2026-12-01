@@ -2510,3 +2510,16 @@ html { scrollbar-color: rgba(237, 234, 227, 0.18) transparent; scrollbar-width: 
   .foyer-center .foyer-actions { margin-top: 16px; }
   .foyer-center .foyer-stage { margin-top: 40px; }
 }
+
+/* Primary CTA in paper (Mars, 2026-12-01): on the dark floor a paper button is
+   the clearest and calmest action; 朱砂 stays for small marks only. */
+.cta-signal {
+  background: var(--paper);
+  border-color: var(--paper);
+  color: var(--ink);
+  font-weight: 560;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 10px 28px -12px rgba(237, 234, 227, 0.28);
+}
+.cta-signal:hover { background: #FFFFFF; border-color: #FFFFFF; color: var(--ink); }
+.cta-signal:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+.sympo-demo-note { display: flex; align-items: center; gap: 8px; margin: 18px 0 0; font-size: 11px; letter-spacing: 0.04em; color: var(--paper-low); }

@@ -44,7 +44,7 @@ export const heroConfig: HeroConfig = {
   titleLine1: "I design how people",
   titleLine2: "and AI share the work.",
   paragraphs: [
-    "Seven years in product and experience design, focused on AI agent products. I can take a product from research and strategy to interaction, visual design and front end on my own.",
+    "Eight years in product and experience design, focused on AI agent products. I can take a product from research and strategy to interaction, visual design and front end on my own.",
   ],
   facts: [
     { label: "Now", value: "Senior Experience Designer, BCG" },
@@ -63,7 +63,7 @@ export const heroConfig: HeroConfig = {
     title: "Sympo",
     kind: "Independent product",
     year: "2026",
-    caption: "A multi-agent copilot on a node canvas. An orchestrator directs a crew of AI specialists to help one person think an idea through until it is ready to act on.",
+    caption: "The Sympo board, zoned into Gather, Explore, Prototype and Snapshot. The AI specialists' drafts and the person's decisions both stay on it.",
     logo: "images/logos/sympo-mark.svg",
     image: "images/cases/sympo-board-en.jpg",
     imageAlt: "The Sympo board: gathered evidence on the left, the directions the AI forked on the right",
