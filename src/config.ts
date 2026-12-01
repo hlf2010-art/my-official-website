@@ -386,7 +386,7 @@ export const heroConfig: HeroConfig = {
     board: {
       pano: "images/cases/board/sympo-pano.webp",
       chrome: "images/cases/board/sympo-chrome.webp",
-      maps: [0, 1, 2, 3, 4].map((i) => `images/cases/board/sympo-map-${i}.webp`),
+      maps: ["images/cases/board/sympo-map-0.webp", "images/cases/board/sympo-map-1.webp", "images/cases/board/sympo-map-2.webp", "images/cases/board/sympo-map-3.webp", "images/cases/board/sympo-map-4.webp"],
     },
   },
 }
