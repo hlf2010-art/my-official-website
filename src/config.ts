@@ -1233,11 +1233,12 @@ export const sympoConfig: SympoConfig = {
   milestonesLabel: "进展",
   milestones: [
     { date: "2026.11.24", title: "开始开发", gap: "3 天" },
-    { date: "2026.11.27", title: "官网上线", notes: ["sympoai.pages.dev，目前为测试地址"] },
+    { date: "2026.11.27", title: "官网上线", notes: ["sympoai.pages.dev，目前为测试地址"], gap: "1 天" },
+    { date: "2026.11.28", title: "macOS 第一版发布" },
     {
       date: "截至 2026.12",
       title: "种子用户试用中",
-      notes: ["macOS 与 Windows 版本均可打包安装", "已有 10 家一人公司（OPC）试用"],
+      notes: ["Windows 版本完成适配", "已有 10 家一人公司（OPC）试用"],
       now: true,
     },
   ],

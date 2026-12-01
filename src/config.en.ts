@@ -889,11 +889,12 @@ export const sympoConfig: SympoConfig = {
   milestonesLabel: "Progress",
   milestones: [
     { date: "2026.11.24", title: "Development began", gap: "3 days" },
-    { date: "2026.11.27", title: "Website live", notes: ["sympoai.pages.dev, still a test address"] },
+    { date: "2026.11.27", title: "Website live", notes: ["sympoai.pages.dev, still a test address"], gap: "1 day" },
+    { date: "2026.11.28", title: "First macOS release" },
     {
       date: "As of 2026.12",
       title: "In use with seed users",
-      notes: ["macOS and Windows builds both package and install", "Used by 10 one-person companies (OPCs)"],
+      notes: ["Windows version adapted", "Used by 10 one-person companies (OPCs)"],
       now: true,
     },
   ],

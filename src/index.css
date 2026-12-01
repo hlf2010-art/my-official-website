@@ -3055,7 +3055,7 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .milestone {
   position: relative;
@@ -3114,6 +3114,7 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
 .milestones[data-reveal] .milestone::before { transform: scaleX(0); transition: transform 900ms var(--ease-expo); }
 .milestones[data-reveal] .milestone:nth-child(2)::before { transition-delay: 160ms; }
 .milestones[data-reveal] .milestone:nth-child(3)::before { transition-delay: 320ms; }
+.milestones[data-reveal] .milestone:nth-child(4)::before { transition-delay: 480ms; }
 .milestones.is-in .milestone::before { transform: none; }
 
 @media (max-width: 767px) {
