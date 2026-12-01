@@ -42,7 +42,7 @@
 
 ## 5. 时长与缓动
 
-使用项目已有的动效 token，不要为一个组件单独发明时长：
+使用项目已有的动效 token，不要为一个组件单独发明时长；新的节奏（例如逐字打出的速度）也要落成 token。项目还没有时，可以参考下面这套阶梯（变量名只是示例）：
 
 - 按压 120ms（`--dur-press`）
 - hover 300ms（`--dur-hover`）
@@ -67,7 +67,7 @@
 
 ## 7. 三维与 shader 背景
 
-本仓库使用了常驻的 Three.js 流体背景（`FluidBackground`）。这类背景的成本高，需要：
+常驻的 WebGL / Three.js 背景（例如流体 shader）成本高，需要：
 
 - 离屏时暂停渲染。
 - 减少动效偏好时输出静态帧，而不是保持运动。
@@ -99,7 +99,7 @@
 - **中间**：动效进行中，元素是否在合理的位置，是否有遮挡、跳动或闪烁。
 - **结束**：最终状态是否与设计一致。
 
-用 `capture.cjs --click <selector> --after-click <ms>` 截取不同延迟的画面，就能看到中间状态。
+用 `capture.cjs --frames` 冻结页面时钟逐帧截取：加载时的动效用 `--anchor` 定起点，交互触发的动效加 `--click` 或 `--hover`，帧时间从交互那一刻算起（见 `verification-and-critique.md` 第 3 节）。页面时钟控制的是 JS 驱动的动效（GSAP、rAF、定时器、平滑滚动）；CSS transition 与 keyframes 按真实时间运行，需要时用 Web Animations API（`document.getAnimations()`）暂停并定位。
 
 ## 11. 叙事性动效的例子
 
