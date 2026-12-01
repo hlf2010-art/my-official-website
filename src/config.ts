@@ -213,7 +213,9 @@ export interface AgentMethodConfig {
   toolkitLabel: string
   toolkitTitle: string
   toolkitIntro: string
-  toolkit: { name: string; detail: string; projectId?: string }[]
+  /** The workflow, stage by stage: one line on what happens there, and the
+   * tools used at that stage. A tool's detail opens on demand. */
+  toolkit: { title: string; line: string; tools: { name: string; role: string; detail?: string }[] }[]
 }
 
 export interface PaletteConfig {
@@ -1240,17 +1242,42 @@ export const agentMethodConfig: AgentMethodConfig = {
       projectId: "recruiting-platform",
     },
   ],
-  toolkitLabel: "常用工具",
-  toolkitTitle: "日常使用的工具",
-  toolkitIntro: "不同任务选用不同模型。",
+  toolkitLabel: "AI 工作流",
+  toolkitTitle: "我怎样用 AI 做产品",
+  toolkitIntro: "按环节分工，不同的活交给不同的模型。",
   toolkit: [
-    { name: "Claude", detail: "日常主力工具，前端开发主要由它完成。设计工作中会加载 Impeccable 与 frontend-design 两个 skill：缺少约束时，AI 容易重复造轮子，字号与颜色不统一，页面之间风格各异；有了这套规范，产出才能保持一致。" },
-    { name: "Codex", detail: "负责后端代码的编写与审查。" },
-    { name: "Gemini", detail: "主要用于文案撰写。" },
-    { name: "DeepSeek harness", detail: "常用于编写插件。模型决定能力上限，harness 提供的工具与权限，决定它实际能完成多少工作。" },
-    { name: "本地模型", detail: "自行部署，选型偏好混合专家（MoE）架构：每个 token 只激活少量专家，推理速度快；配合量化，并将部分专家卸载至内存，中端显卡也能运行。Sympo 的本地模型是运行在 Mac mini 上的 Qwen3.5 9B。" },
-    { name: "ComfyUI", detail: "用节点搭建图像与视频生成工作流。" },
-    { name: "交叉验证", detail: "重要判断不依赖单一模型。任何模型都可能出错，因此我会让多个模型分别独立判断，再相互核对。" },
+    {
+      title: "定需求",
+      line: "用自然语言讲清目标和约束，设计规范写成 skill，让模型按同一套标准出活。",
+      tools: [
+        { name: "Impeccable", role: "视觉规范", detail: "没有约束时，AI 容易重复造轮子，字号和颜色对不上，页面之间风格不一。加载这套规范后，产出才能保持一致。" },
+        { name: "frontend-design", role: "前端设计规范", detail: "和 Impeccable 一起加载，是我设计工作中用得最多的两个 skill。" },
+      ],
+    },
+    {
+      title: "做实现",
+      line: "按各自擅长的方向分工，我只用自然语言下指令，不再手写代码。",
+      tools: [
+        { name: "Claude", role: "前端开发", detail: "日常用得最多的工具，前端基本由它完成。" },
+        { name: "Codex", role: "后端开发", detail: "后端代码由 Codex 编写，审查也交给它。" },
+        { name: "Gemini", role: "文案" },
+        { name: "DeepSeek harness", role: "插件开发", detail: "模型决定能力上限；harness 给它什么工具、什么权限，决定它实际能做多少事。" },
+        { name: "ComfyUI", role: "图像与视频", detail: "用节点搭建图像和视频的生成流程。" },
+        { name: "本地模型", role: "本地推理", detail: "自己部署，偏好混合专家（MoE）架构：每个 token 只激活少数专家，推理快；再配合量化，把部分专家放到内存里，中端显卡也跑得动。Sympo 的本地模型是跑在 Mac mini 上的 Qwen3.5 9B。" },
+      ],
+    },
+    {
+      title: "审代码",
+      line: "后端代码由 Codex 复审，关键节点的代码我亲自过一遍。",
+      tools: [
+        { name: "Codex", role: "代码审查" },
+      ],
+    },
+    {
+      title: "交叉核对",
+      line: "任何模型都可能出错，所以重要的判断不只问一个模型：让几个模型分别独立判断，再相互核对。",
+      tools: [],
+    },
   ],
 }
 

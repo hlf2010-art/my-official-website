@@ -10,6 +10,8 @@ import {
   Cpu,
   Flag,
   GitCompareArrows,
+  Ruler,
+  LayoutTemplate,
   GitFork,
   Hammer,
   Hand,
@@ -92,6 +94,8 @@ const MAP: Record<string, LucideIcon> = {
   ComfyUI: Workflow,
   交叉验证: GitCompareArrows,
   'Cross-checking': GitCompareArrows,
+  Impeccable: Ruler,
+  'frontend-design': LayoutTemplate,
 };
 
 export function iconFor(label: string): LucideIcon | undefined {

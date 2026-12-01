@@ -878,17 +878,42 @@ export const agentMethodConfig: AgentMethodConfig = {
       projectId: "recruiting-platform",
     },
   ],
-  toolkitLabel: "Toolkit",
-  toolkitTitle: "Tools I use every day",
-  toolkitIntro: "Different tasks, different models.",
+  toolkitLabel: "AI workflow",
+  toolkitTitle: "How I build products with AI",
+  toolkitIntro: "Each stage of the work goes to the model that suits it.",
   toolkit: [
-    { name: "Claude", detail: "My main daily tool; most front-end development runs through it. For design work I load two skills, Impeccable and frontend-design. Without constraints, AI tends to reinvent the wheel: type sizes and colours drift and pages stop matching. With these rules in place, the output stays consistent." },
-    { name: "Codex", detail: "Writes and reviews the back-end code." },
-    { name: "Gemini", detail: "Mainly for copywriting." },
-    { name: "DeepSeek harness", detail: "Used mainly for writing plugins. The model sets the upper limit of capability; the tools and permissions the harness provides determine how much work it can actually complete." },
-    { name: "Local models", detail: "Self-hosted, with a preference for mixture-of-experts (MoE) models: only a few experts activate per token, so inference is fast, and with quantization and some experts offloaded to system memory they run on mid-range GPUs. Sympo's local model is Qwen3.5 9B on a Mac mini." },
-    { name: "ComfyUI", detail: "Node-based workflows for image and video generation." },
-    { name: "Cross-checking", detail: "I do not rely on a single model for important judgments. Any model can be wrong, so I have several models assess the same question independently and then compare their answers." },
+    {
+      title: "Define",
+      line: "I describe the goal and constraints in plain language and hand the design rules over as skills, so every model works to the same standard.",
+      tools: [
+        { name: "Impeccable", role: "Visual rules", detail: "Without constraints, AI tends to reinvent the wheel: type sizes and colours drift and pages stop matching. With these rules loaded, the output stays consistent." },
+        { name: "frontend-design", role: "Front-end design rules", detail: "Loaded together with Impeccable; the two skills I use most in design work." },
+      ],
+    },
+    {
+      title: "Build",
+      line: "Work is split by what each model does best. I direct it in natural language and no longer write code by hand.",
+      tools: [
+        { name: "Claude", role: "Front end", detail: "My most-used tool; nearly all front-end work runs through it." },
+        { name: "Codex", role: "Back end", detail: "Codex writes the back-end code and reviews it too." },
+        { name: "Gemini", role: "Copy" },
+        { name: "DeepSeek harness", role: "Plugins", detail: "The model sets the ceiling; the tools and permissions the harness gives it decide how much it can actually do." },
+        { name: "ComfyUI", role: "Image and video", detail: "Node-based workflows for image and video generation." },
+        { name: "Local models", role: "Local inference", detail: "Self-hosted, with a preference for mixture-of-experts (MoE) models: only a few experts activate per token, so inference is fast, and with quantization and some experts offloaded to system memory they run on mid-range GPUs. Sympo's local model is Qwen3.5 9B on a Mac mini." },
+      ],
+    },
+    {
+      title: "Review",
+      line: "Codex reviews the back-end code, and I go through the code at key points myself.",
+      tools: [
+        { name: "Codex", role: "Code review" },
+      ],
+    },
+    {
+      title: "Cross-check",
+      line: "Important judgments never rest on one model. Several models assess the question independently and I compare their answers, because any model can be wrong.",
+      tools: [],
+    },
   ],
 }
 

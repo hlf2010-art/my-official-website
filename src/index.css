@@ -3461,3 +3461,67 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
   .mount .board-view .board-map { opacity: 0; }
   .mount .board-view .board-pano + .board-chrome + .board-map { opacity: 1; }
 }
+
+/* ——— AI workflow (2026-12-01): replaces the tool inventory ———
+   The heading sits above; the four stages run along one measured line, the
+   same drafting language as the Sympo progress line. Each tool is a single
+   row (mark, name, role); the specifics open in place. */
+.toolkit { display: block; }
+.toolkit-head { position: static !important; max-width: 40em; }
+.flow {
+  list-style: none;
+  margin: clamp(40px, 6vh, 64px) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.flow-stage { position: relative; display: flex; flex-direction: column; padding: 28px 28px 0 0; }
+.flow-stage::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--hairline-strong); }
+.flow-stage:last-child::before { right: 28px; }
+.flow-tick { position: absolute; left: 0; top: -7px; width: 1px; height: 15px; background: var(--paper-mid); }
+.flow-stage:last-child .flow-tick { left: auto; right: 28px; }
+.flow-no { font-size: 11px; letter-spacing: 0.06em; color: var(--signal-hi); font-variant-numeric: tabular-nums; }
+.flow-title { margin: 10px 0 0; font-size: 19px; font-weight: 560; line-height: 1.3; color: var(--paper); }
+.flow-line { margin: 10px 0 0; font-size: 14px; line-height: 1.75; color: var(--paper-mid); text-wrap: pretty; }
+.flow-tools { list-style: none; margin: 20px 0 0; padding: 0; border-top: 1px solid var(--hairline); }
+.flow-tool { border-bottom: 1px solid var(--hairline); }
+.flow-tool summary,
+.flow-tool-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  list-style: none;
+}
+.flow-tool summary { cursor: pointer; }
+.flow-tool summary::-webkit-details-marker { display: none; }
+.flow-tool summary:focus-visible { outline: 1px solid var(--signal-hi); outline-offset: 2px; border-radius: 4px; }
+.flow-tool-name { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; letter-spacing: 0.04em; color: var(--paper); white-space: nowrap; }
+.flow-tool-name .name-glyph { flex: none; color: var(--paper-mid); transition: color var(--dur-hover) ease; }
+.flow-tool-role { justify-self: end; font-size: 13px; color: var(--paper-low); text-align: right; }
+.flow-tool-row::after { content: ""; width: 13px; }
+.flow-tool-more { color: var(--paper-low); transition: transform var(--dur-hover) var(--ease-expo), color var(--dur-hover) ease; }
+.flow-tool summary:hover .flow-tool-more,
+.flow-tool summary:hover .name-glyph { color: var(--signal-hi); }
+.flow-tool summary:hover .name-glyph.brand-mark { color: var(--paper); }
+.flow-tool details[open] .flow-tool-more { transform: rotate(45deg); }
+.flow-tool-detail { margin: 0; padding: 0 0 14px; font-size: 13px; line-height: 1.7; color: var(--paper-mid); }
+.flow-tool details[open] .flow-tool-detail { animation: rise-sm 260ms var(--ease-expo) both; }
+@media (max-width: 1023px) {
+  .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 48px; }
+  .flow-stage:nth-child(2)::before { right: 28px; }
+}
+@media (max-width: 640px) {
+  .flow { grid-template-columns: 1fr; row-gap: 0; }
+  .flow-stage { padding: 0 0 36px 26px; }
+  .flow-stage:last-child { padding-bottom: 0; }
+  .flow-stage::before,
+  .flow-stage:last-child::before,
+  .flow-stage:nth-child(2)::before { left: 0; right: auto; top: 6px; bottom: 0; width: 1px; height: auto; }
+  .flow-tick,
+  .flow-stage:last-child .flow-tick { left: -7px; right: auto; top: 6px; width: 15px; height: 1px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flow-tool details[open] .flow-tool-detail { animation: none; }
+}
