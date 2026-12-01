@@ -34,7 +34,13 @@ export interface HeroConfig {
   paletteHint: string
   chatLinkLabel: string
   /* the one work lit in the foyer */
-  exhibit: { no: string; title: string; kind: string; year: string; caption: string; image: string; imageAlt: string; logo?: string }
+  exhibit: {
+    no: string; title: string; kind: string; year: string; caption: string; image: string; imageAlt: string; logo?: string
+    /** Scroll-driven board: a real capture of all four zones (pano), the app's
+     * own frame with the canvas cut out (chrome), and the overview map at five
+     * camera positions along the pan. When set, the board pans as you scroll. */
+    board?: { pano: string; chrome: string; maps: string[] }
+  }
 }
 
 export interface PhilosophyConfig {
@@ -375,6 +381,11 @@ export const heroConfig: HeroConfig = {
     logo: "images/logos/sympo-mark.svg",
     image: "images/cases/sympo-board.jpg",
     imageAlt: "Sympo 的板子：左侧是收集到的证据，右侧是 AI 拆解出的若干方向",
+    board: {
+      pano: "images/cases/board/sympo-pano.webp",
+      chrome: "images/cases/board/sympo-chrome.webp",
+      maps: [0, 1, 2, 3, 4].map((i) => `images/cases/board/sympo-map-${i}.webp`),
+    },
   },
 }
 

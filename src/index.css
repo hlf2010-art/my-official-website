@@ -3407,3 +3407,57 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
 @media (prefers-reduced-motion: reduce) {
   .origin-mark { transform: none; transition: none; }
 }
+
+/* ——— Hero board, scroll-driven (2026-12-01) ———
+   The exhibit pins while the page scrolls and the camera travels across the
+   real board, Gather to Snapshot. The pano is a capture of all four zones at
+   the app's own 60% zoom; the chrome is the same app with its canvas cut out,
+   so the toolbar, header and notice stay put while the work slides beneath.
+   The overview map crossfades through five captures taken along the pan. */
+.board-pin { position: relative; }
+.board-sticky { position: relative; }
+.board-pin.has-pan .board-sticky { position: sticky; top: 88px; z-index: 1; }
+.board-runway { height: 95vh; }
+.board-view {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 7px;
+  background: #050608;
+}
+.mount .board-view img { border-radius: 0; }
+.mount .board-view .board-pano {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 165%;
+  height: 100%;
+  max-width: none;
+  transform: translate3d(calc(var(--pan, 0) * -39.394%), 0, 0);
+  will-change: transform;
+}
+.mount .board-view .board-chrome { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.mount .board-view .board-map {
+  position: absolute;
+  left: 1%;
+  top: 80.9%;
+  width: 15.25%;
+  height: auto;
+  pointer-events: none;
+  opacity: calc(clamp(0, 1 - var(--m, 0) + var(--i), 1) * clamp(0, 1 + var(--m, 0) - var(--i), 1));
+}
+.mount .board-view .board-map { border-radius: 10px; }
+/* short desktops: the pinned board must fit under the nav */
+.foyer-center .foyer-stage:has(.has-pan) { max-width: min(1160px, calc((100svh - 150px) * 1.6)); }
+@media (max-width: 640px) {
+  .board-runway { height: 70vh; }
+  .foyer-center .foyer-stage:has(.has-pan) { max-width: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .board-pin.has-pan .board-sticky { position: relative; top: auto !important; }
+  .board-runway { display: none; }
+  .mount .board-view .board-pano { transform: none; }
+  .mount .board-view .board-map { opacity: 0; }
+  .mount .board-view .board-pano + .board-chrome + .board-map { opacity: 1; }
+}

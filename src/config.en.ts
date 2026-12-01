@@ -69,6 +69,11 @@ export const heroConfig: HeroConfig = {
     logo: "images/logos/sympo-mark.svg",
     image: "images/cases/sympo-board-en.jpg",
     imageAlt: "The Sympo board: gathered evidence on the left, the directions the AI forked on the right",
+    board: {
+      pano: "images/cases/board/sympo-pano-en.webp",
+      chrome: "images/cases/board/sympo-chrome-en.webp",
+      maps: [0, 1, 2, 3, 4].map((i) => `images/cases/board/sympo-map-en-${i}.webp`),
+    },
   },
 }
 

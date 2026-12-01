@@ -70,6 +70,19 @@ export default function Foyer({ revealed = true }: { revealed?: boolean }) {
       const end = vh * 0.14;
       const p = Math.min(1, Math.max(0, (start - top) / (start - end)));
       stage.style.setProperty('--flat', p.toFixed(3));
+      /* the pan: centre the pinned board in the viewport, then map the
+         runway beneath it to 0..1 */
+      const sticky = stage.querySelector<HTMLElement>('.board-sticky');
+      const runway = stage.querySelector<HTMLElement>('.board-runway');
+      if (sticky && runway) {
+        const h = sticky.offsetHeight;
+        const stick = Math.max(76, (vh - h) / 2 + 28);
+        if (sticky.style.top !== `${stick}px`) sticky.style.top = `${stick}px`;
+        const r = runway.getBoundingClientRect();
+        const pan = Math.min(1, Math.max(0, (stick + h - r.top) / r.height));
+        stage.style.setProperty('--pan', pan.toFixed(4));
+        stage.style.setProperty('--m', (pan * 4).toFixed(3));
+      }
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
@@ -121,25 +134,42 @@ export default function Foyer({ revealed = true }: { revealed?: boolean }) {
       <div ref={stageRef} className="foyer-stage">
         <div className="lamp" aria-hidden="true" />
         <figure className="foyer-exhibit">
-          <span className="foyer-glow" aria-hidden="true" />
-          <button
-            type="button"
-            className="mount"
-            onClick={() => go(heroConfig.ctaTargetId)}
-            aria-label={`${ex.title} · ${heroConfig.ctaText}`}
-            data-cursor="view"
-          >
-            <span className="tape tape-tl" aria-hidden="true" />
-            <span className="tape tape-br" aria-hidden="true" />
-            <img
-              src={publicAsset(ex.image)}
-              alt={ex.imageAlt}
-              width={2400}
-              height={1500}
-              decoding="async"
-              fetchPriority="high"
-            />
-          </button>
+          {/* With a board set, the exhibit pins while you scroll and the camera
+              travels across the four zones; the overview map follows it. */}
+          <div className={`board-pin${ex.board ? ' has-pan' : ''}`}>
+            <div className="board-sticky">
+              <span className="foyer-glow" aria-hidden="true" />
+              <button
+                type="button"
+                className="mount"
+                onClick={() => go(heroConfig.ctaTargetId)}
+                aria-label={`${ex.title} · ${heroConfig.ctaText}`}
+                data-cursor="view"
+              >
+                <span className="tape tape-tl" aria-hidden="true" />
+                <span className="tape tape-br" aria-hidden="true" />
+                {ex.board ? (
+                  <span className="board-view">
+                    <img className="board-pano" src={publicAsset(ex.board.pano)} alt={ex.imageAlt} width={3960} height={1500} decoding="async" fetchPriority="high" />
+                    <img className="board-chrome" src={publicAsset(ex.board.chrome)} alt="" width={2400} height={1500} decoding="async" />
+                    {ex.board.maps.map((m, i) => (
+                      <img key={m} className="board-map" src={publicAsset(m)} alt="" width={366} height={263} decoding="async" style={{ ['--i' as string]: i }} />
+                    ))}
+                  </span>
+                ) : (
+                  <img
+                    src={publicAsset(ex.image)}
+                    alt={ex.imageAlt}
+                    width={2400}
+                    height={1500}
+                    decoding="async"
+                    fetchPriority="high"
+                  />
+                )}
+              </button>
+            </div>
+            {ex.board && <div className="board-runway" aria-hidden="true" />}
+          </div>
           <figcaption className="placard">
             <span className="font-mono-label placard-no">{ex.no}</span>
             <span className="placard-title font-serif-display">
