@@ -42,12 +42,13 @@ export const navigationConfig: NavigationConfig = {
 
 export const heroConfig: HeroConfig = {
   wordmarkText: "LINFENG HUA",
-  eyebrow: "A designer who ships, based in Shanghai",
+  eyebrow: "Based in Shanghai",
   titleLine1: "Designing AI agents that hold up",
   titleLine2: "in real, complex business.",
   titleMark: "hold up",
   paragraphs: [
-    "Eight years in product and experience design. I design AI agent products and build them myself by directing AI coding tools.",
+    "Currently Senior Experience Designer at BCG, former Product Manager at Capgemini, with 8 years of experience across product and design.",
+    "From interaction architecture and UX design to production-grade frontend development, owning the end-to-end product experience from concept to launch.",
   ],
   facts: [
     { label: "Now", value: "Senior Experience Designer, BCG", note: "Previously Senior Digital Product Manager at Capgemini, leading a team of four" },
@@ -675,8 +676,8 @@ export const experienceConfig: ExperienceConfig = {
       logoPath: "images/logos/frog.svg",
     },
   ],
-  clientsLabel: "SELECTED CLIENTS",
-  clientsTitle: "Selected clients",
+  clientsLabel: "CLIENTS",
+  clientsTitle: "Clients served",
   clients: [
     { name: "Ant Group", industry: "Fintech" },
     { name: "AstraZeneca", industry: "Pharma & Healthcare" },
@@ -685,6 +686,7 @@ export const experienceConfig: ExperienceConfig = {
     { name: "BMW", industry: "Automotive" },
     { name: "Hikvision", industry: "AIoT" },
     { name: "Huawei", industry: "Telecom & Tech" },
+    { name: "Foxconn (Hon Hai)", industry: "Electronics Manufacturing" },
   ],
   resumeLabel: "Download Full Résumé",
   resumePath: "resume-linfeng-hua.pdf",
@@ -917,6 +919,13 @@ export const sympoConfig: SympoConfig = {
   sourceHref: "https://github.com/hlf2010-art/Vellum",
   sourceLabel: "GitHub",
   caseLabel: "Read the full case",
+  ledeImage: "images/cases/sympo-decision-en.jpg",
+  ledeAlt: "The Sympo decision panel: the chosen direction B with its reason and sources, directions A and C set aside with their reasons, and a piece of evidence that arrived after the decision",
+  ledeCaption: "Sympo's decision panel, captured from the public demo",
+  ledeNotes: [
+    { top: 60, height: 16, label: "Directions set aside, each with its reason" },
+    { top: 78, height: 16, label: "Evidence that arrived later, with the option to reopen" },
+  ],
   boardImage: "images/cases/sympo-board-en.jpg",
   boardAlt: "The Sympo board: evidence, claims and directions laid out by stage",
   boardCaption: "The Sympo board is organised in four zones: Gather, Explore, Prototype and Snapshot.",

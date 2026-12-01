@@ -246,6 +246,12 @@ export interface SympoConfig {
   boardImage: string
   boardAlt: string
   boardCaption: string
+  /** A real screen beside the origin story. Notes mark regions of the print,
+   * with top and height as percentages of the image height. */
+  ledeImage: string
+  ledeAlt: string
+  ledeCaption: string
+  ledeNotes: { top: number; height: number; label: string }[]
   crewLabel: string
   crewTitle: string
   crew: { name: string; job: string; line: string }[]
@@ -342,12 +348,13 @@ export const navigationConfig: NavigationConfig = {
 
 export const heroConfig: HeroConfig = {
   wordmarkText: "华临风 HUA LINFENG",
-  eyebrow: "能交付产品的设计师，常驻上海",
+  eyebrow: "常驻上海",
   titleLine1: "在复杂的真实业务里，",
   titleLine2: "设计能落地的 AI Agent。",
   titleMark: "落地",
   paragraphs: [
-    "8 年产品与体验设计经验。我设计 AI Agent 产品，并借助 AI 编程工具亲自实现。",
+    "现任 BCG 资深体验设计师，前凯捷产品经理，拥有 8 年产品与设计经验。",
+    "覆盖交互架构、产品体验设计及生产级前端开发，对端到端的产品交付与最终上线体验负责。",
   ],
   facts: [
     { label: "现任", value: "BCG 资深体验设计师", note: "此前任 Capgemini 高级数字产品经理，带领 4 人团队" },
@@ -986,8 +993,8 @@ export const experienceConfig: ExperienceConfig = {
       logoPath: "images/logos/frog.svg",
     },
   ],
-  clientsLabel: "SELECTED CLIENTS",
-  clientsTitle: "部分合作客户",
+  clientsLabel: "CLIENTS",
+  clientsTitle: "服务过的客户",
   clients: [
     { name: "蚂蚁集团", industry: "金融科技" },
     { name: "阿斯利康", industry: "医药健康" },
@@ -996,6 +1003,7 @@ export const experienceConfig: ExperienceConfig = {
     { name: "宝马", industry: "汽车出行" },
     { name: "海康威视", industry: "智能物联" },
     { name: "华为", industry: "通信科技" },
+    { name: "鸿海集团", industry: "电子制造" },
   ],
   resumeLabel: "下载完整简历",
   resumePath: "resume-linfeng-hua.pdf",
@@ -1267,6 +1275,13 @@ export const sympoConfig: SympoConfig = {
   sourceHref: "https://github.com/hlf2010-art/Vellum",
   sourceLabel: "GitHub",
   caseLabel: "阅读完整案例",
+  ledeImage: "images/cases/sympo-decision.jpg",
+  ledeAlt: "Sympo 的决定面板：选定的方向 B 及选择理由、依据来源，被搁置的方向 A 和 C 及各自理由，以及决定之后新增的一条证据",
+  ledeCaption: "Sympo 的决定面板，截自公开 demo",
+  ledeNotes: [
+    { top: 57, height: 17, label: "被搁置的方向，理由一并保留" },
+    { top: 77, height: 17, label: "决定之后出现的新证据，可据此重新选择" },
+  ],
   boardImage: "images/cases/sympo-board.jpg",
   boardAlt: "Sympo 的板子：证据、判断和若干方向按阶段排列",
   boardCaption: "Sympo 的板子按阶段分为收集、探索、原型与快照四个区域。",

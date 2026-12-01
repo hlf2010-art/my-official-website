@@ -3171,10 +3171,10 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
    Hover opens the rail into names on the same glass as the palette. */
 .quicknav {
   position: fixed;
-  left: 14px;
+  left: 6px;
   top: 50%;
   z-index: 90;
-  padding: 10px 8px;
+  padding: 10px 4px;
   border: 1px solid transparent;
   border-radius: 14px;
   opacity: 0;
@@ -3186,10 +3186,10 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
 .quicknav ol, .quicknav-sheet ol { margin: 0; padding: 0; list-style: none; }
 .quicknav a {
   display: grid;
-  grid-template-columns: 28px 0fr 0fr;
+  grid-template-columns: 26px 0fr 0fr;
   align-items: center;
   min-height: 30px;
-  padding: 0 6px;
+  padding: 0 4px;
   border-radius: 8px;
   color: var(--paper-low);
   text-decoration: none;
@@ -3208,8 +3208,12 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
 .quicknav a:hover .qn-tick { width: 20px; }
 .quicknav a:hover { color: var(--paper); }
 .qn-no, .qn-label { overflow: hidden; opacity: 0; transition: opacity 240ms ease; }
-.qn-no { font-size: 10.5px; letter-spacing: 0.06em; padding-left: 8px; }
-.qn-label { font-size: 13px; padding: 0 10px 0 10px; }
+.qn-no { font-size: 10.5px; letter-spacing: 0.06em; }
+.qn-label { font-size: 13px; }
+/* closed, the rail is only its ticks, so it stays clear of the text column;
+   the spacing around the names arrives with them */
+.quicknav:hover .qn-no, .quicknav:focus-within .qn-no { padding-left: 8px; }
+.quicknav:hover .qn-label, .quicknav:focus-within .qn-label { padding: 0 10px; }
 /* open: the rail becomes a list on glass */
 .quicknav:hover,
 .quicknav:focus-within {
@@ -3220,7 +3224,7 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 24px 60px -20px rgba(0, 0, 0, 0.7);
 }
 .quicknav:hover a,
-.quicknav:focus-within a { grid-template-columns: 28px auto 1fr; }
+.quicknav:focus-within a { grid-template-columns: 26px auto 1fr; }
 .quicknav:hover .qn-no, .quicknav:hover .qn-label,
 .quicknav:focus-within .qn-no, .quicknav:focus-within .qn-label { opacity: 1; transition-delay: 120ms; }
 .quicknav:hover a:hover, .quicknav:focus-within a:focus-visible { background: rgba(237, 234, 227, 0.06); }
@@ -3331,9 +3335,75 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
   :lang(en) .foyer-center .foyer-title { font-size: clamp(30px, 9vw, 42px); }
 }
 .mw-keep { white-space: nowrap; }
-:lang(zh) .foyer-center .foyer-body { max-width: 44em; }
+:lang(zh) .foyer-center .foyer-body { max-width: 48em; }
+.foyer-center .foyer-body p { text-wrap: pretty; }
 
 /* career path: every row names the organization, then its years */
 .path-org { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0 0; font-size: 11.5px; letter-spacing: 0.06em; color: rgba(237, 234, 227, 0.72); }
 .path-period { color: var(--paper-low); font-variant-numeric: tabular-nums; }
 .path-period.is-now { color: var(--paper-mid); }
+
+/* ——— Sympo origin: the story on the left, the screen that answers it on
+   the right (2026-12-01). The print is a real capture of the decision
+   panel, pinned on the same vellum as the hero board. Numbered brackets in
+   the sheet's margin tie regions of the print to the legend below it. ——— */
+.sympo-origin {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 400px);
+  align-items: center;
+  gap: clamp(48px, 7vw, 120px);
+  margin-top: clamp(72px, 11vh, 128px);
+}
+.sympo-origin .sympo-lede { margin-top: 0; }
+.origin-figure { margin: 0; }
+.origin-mount { cursor: default; padding: 14px 14px 14px 26px; }
+.origin-mount .tape-tl { left: -30px; }
+.origin-print { position: relative; }
+.origin-print img {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* the panel's own 24px corners, scaled with the print */
+  border-radius: 6% / 3.9%;
+}
+.origin-mark {
+  position: absolute;
+  left: -15px;
+  width: 5px;
+  border: 1px solid var(--signal-hi);
+  border-right: 0;
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 900ms var(--ease-expo) 500ms;
+}
+.origin-mark + .origin-mark { transition-delay: 700ms; }
+.is-in .origin-mark { transform: none; }
+.origin-mark-no {
+  position: absolute;
+  top: 50%;
+  left: -1px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 1px var(--signal-hi);
+  font-size: 9px;
+  letter-spacing: 0;
+  color: var(--signal-hi);
+}
+.origin-legend { margin-top: 22px; font-size: 13px; line-height: 1.6; color: var(--paper-mid); }
+.origin-legend ol { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.origin-legend li { display: grid; grid-template-columns: 28px 1fr; align-items: baseline; }
+.origin-legend-no { font-size: 11px; color: var(--signal-hi); font-variant-numeric: tabular-nums; }
+.origin-source { display: block; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--hairline); font-size: 11px; letter-spacing: 0.04em; color: var(--paper-low); }
+@media (max-width: 1023px) {
+  .sympo-origin { grid-template-columns: minmax(0, 1fr); }
+  .origin-figure { width: 100%; max-width: 400px; }
+  .origin-mount .tape-tl { left: -14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .origin-mark { transform: none; transition: none; }
+}

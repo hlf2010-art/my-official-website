@@ -101,10 +101,39 @@ export default function SympoFlagship() {
         </ol>
       </div>
 
-      <div className="sympo-lede font-sans-body" data-reveal>
-        {c.lede.map((p, i) => (
-          <p key={i}>{p}</p>
-        ))}
+      {/* The origin story, with the screen that answers it: the decision
+          panel keeps the directions set aside and flags evidence that
+          arrives later. Numbered brackets tie the print to the legend. */}
+      <div className="sympo-origin" data-reveal>
+        <div className="sympo-lede font-sans-body">
+          {c.lede.map((p, i) => (
+            <p key={i}>{p}</p>
+          ))}
+        </div>
+        <figure className="origin-figure">
+          <div className="mount origin-mount">
+            <span className="tape tape-tl" aria-hidden="true" />
+            <div className="origin-print">
+              <img src={publicAsset(c.ledeImage)} alt={c.ledeAlt} width={808} height={1216} loading="lazy" decoding="async" />
+              {c.ledeNotes.map((n, i) => (
+                <span key={n.label} className="origin-mark" style={{ top: `${n.top}%`, height: `${n.height}%` }} aria-hidden="true">
+                  <span className="font-mono-label origin-mark-no">{String(i + 1).padStart(2, '0')}</span>
+                </span>
+              ))}
+            </div>
+          </div>
+          <figcaption className="origin-legend font-sans-body">
+            <ol>
+              {c.ledeNotes.map((n, i) => (
+                <li key={n.label}>
+                  <span className="font-mono-label origin-legend-no">{String(i + 1).padStart(2, '0')}</span>
+                  {n.label}
+                </li>
+              ))}
+            </ol>
+            <span className="font-mono-label origin-source">{c.ledeCaption}</span>
+          </figcaption>
+        </figure>
       </div>
 
       {/* Orchestration: Copilot assigns, each subagent sees its own slice of the board.
