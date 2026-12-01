@@ -17,6 +17,7 @@ import Footer from './sections/Footer';
 import AgentMethod from './sections/AgentMethod';
 import { useConfigs, useLang } from './i18n-hooks';
 import { usePrefersReducedMotion } from './hooks/usePrefersReducedMotion';
+import { useIsMobile } from './hooks/useIsMobile';
 import RouteMeta from './components/RouteMeta';
 import { navigateTo, ROUTE_CHANGE_EVENT, routeFromLocation } from './lib/routes';
 import type { PortfolioRoute } from './lib/routes';
@@ -56,6 +57,10 @@ function App() {
   const { getProjectById } = useConfigs();
   const { lang } = useLang();
   const reducedMotion = usePrefersReducedMotion();
+  /* Phones get the still backdrop instead of the WebGL fluid: on a mobile
+   * CPU/GPU the shader monopolised the main thread (Lighthouse mobile: ~170 s
+   * of main-thread work, LCP 16 s), and three.js never even downloads. */
+  const isMobile = useIsMobile();
   const [fluidActive, setFluidActive] = useState(true);
   const [revealed, setRevealed] = useState(false);
   const [route, setRoute] = useState<PortfolioRoute>(() => routeFromLocation());
@@ -393,10 +398,14 @@ function App() {
     <div style={{ position: 'relative' }}>
       <RouteMeta route={route} />
       <Loader onReveal={() => setRevealed(true)} />
-      {revealed && (
-        <Suspense fallback={null}>
-          <FluidBackground isActive={fluidActive} />
-        </Suspense>
+      {isMobile ? (
+        <StaticBackdrop />
+      ) : (
+        revealed && (
+          <Suspense fallback={null}>
+            <FluidBackground isActive={fluidActive} />
+          </Suspense>
+        )
       )}
       {/* Readability scrim — the "mask" over the current. Sits above the WebGL
        * canvas (both zIndex 0, painted later) and below every content layer,

@@ -73,23 +73,12 @@
   font-display: swap;
 }
 
-@font-face {
-  font-family: 'Noto Sans SC';
-  src: url('/fonts/noto-sans-sc-300.woff2') format('woff2');
-  font-weight: 300;
-  font-style: normal;
-  font-display: swap;
-}
-
-/* Full Chinese glyph coverage avoids mixing synthesized and fallback glyphs
-   in user-facing copy such as the AI chat greeting. */
-@font-face {
-  font-family: 'Noto Sans SC';
-  src: url('/fonts/noto-sans-sc-400.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
+/* Noto Sans SC (300, 400) lives in two generated files imported by main.tsx:
+   fonts-sans-subset.css, the site's own copy (loaded up front), and
+   fonts-sans-full.css, the complete family as unicode-range slices under the
+   name 'Noto Sans SC Full' (loaded after first paint). Font stacks list both,
+   so a character outside the subset, e.g. in a chat reply, still renders in
+   Noto Sans SC from a slice fetched on demand. */
 
 @font-face {
   font-family: 'Noto Serif SC';

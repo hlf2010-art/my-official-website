@@ -48,7 +48,7 @@ export const heroConfig: HeroConfig = {
   creds: ["NVIDIA GenAI LLMs", "Azure AI Fundamentals"],
   ctaText: "View Works",
   ctaTargetId: "gallery",
-  ledgerLabel: "Recent AI products · Role",
+  ledgerLabel: "Recent AI products",
   ledgerProjectIds: ["manufacturing-copilot", "briefing-agent", "nora-hiring", "ai-short-drama"],
 }
 

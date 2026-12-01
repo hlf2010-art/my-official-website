@@ -8,7 +8,7 @@ const CSS = `
   --ink: #1C1C1C; --paper: #F2EDE4; --beige: #C8C7BB;
   --line: rgba(242,237,228,0.14);
   color: var(--paper);
-  font-family: 'Instrument Sans', 'Noto Sans SC', 'PingFang SC', sans-serif;
+  font-family: 'Instrument Sans', 'Noto Sans SC', 'Noto Sans SC Full', 'PingFang SC', sans-serif;
   font-size: 15px; line-height: 1.75; letter-spacing: 0.02em;
   padding: 96px 6vw 120px; max-width: 1080px; margin: 0 auto;
   position: relative; z-index: 1; min-height: 100vh;
