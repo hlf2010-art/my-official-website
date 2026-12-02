@@ -3893,3 +3893,24 @@ html[lang^="en"] .coda-line {
 @media (max-width: 640px) {
   .sympo--home .sympo-eyebrow { justify-content: flex-start; }
 }
+
+/* Home exhibit facts: the glyph alone (owner's call, 2026-12-02) — person,
+   building and shapes read without a word next to the value. The word stays
+   for screen readers and as the tooltip; the case page keeps its words,
+   where the labels are more abstract. */
+.exhibit-facts .label-glyph-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.exhibit-facts .label-glyph { gap: 0; }
+.exhibit-facts dl > div { align-items: center; }
+.exhibit-facts dt { padding-top: 0; }
+@media (max-width: 767px) {
+  /* phone facts: glyph beside its value in one row, rows side by side */
+  .exhibit-facts dl > div { display: inline-flex; align-items: center; gap: 8px; }
+  .exhibit-facts dt { padding-top: 0; }
+}
