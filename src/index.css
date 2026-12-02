@@ -55,6 +55,8 @@
     --signal-hi: #DB7255;    /* text-on-ink variant (5.4:1) */
 
     --font-display: 'Geist', 'Noto Sans SC', 'PingFang SC', sans-serif;
+    /* the second voice: only for lines read slowly (Sympo title, coda) */
+    --font-serif: 'Cormorant Garamond', 'Noto Serif SC', 'Songti SC', Georgia, serif;
     --font-body: 'Geist', 'Noto Sans SC', 'PingFang SC', sans-serif;
     --font-mono: 'Geist Mono', 'Noto Sans SC', ui-monospace, monospace;
 
@@ -3863,4 +3865,28 @@ html[lang^="en"] .coda-line { font-size: clamp(24px, 2.8vw, 42px); }
 .agent-method-head .section-lede,
 .toolkit-head .section-lede {
   margin-top: 12px;
+}
+
+/* ═══════════ The second voice ═══════════ */
+/* Everything on the page speaks in Geist / Noto Sans. Two lines answer in
+   the serif: the flagship's name and the closing invitation. Weight 400,
+   so the serif reads as a change of voice rather than a change of volume. */
+.sympo--home .sympo-title {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 0.96;
+  /* Cormorant sits small on the em box: scale up to match the sans line */
+  font-size: clamp(68px, 8.6vw, 136px);
+}
+.coda-line {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.42;
+  font-size: clamp(28px, 3.5vw, 50px);
+}
+html[lang^="en"] .coda-line {
+  font-size: clamp(28px, 3.3vw, 50px);
+  line-height: 1.26;
 }
