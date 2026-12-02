@@ -111,7 +111,7 @@ d.text((MX, 386), "在复杂的真实业务里，设计能落地的 AI Agent。"
 d.line([(MX, 452), (MX + 560, 452)], fill=HAIRLINE, width=1)
 
 # URL + sub line
-tracked(MX, 502, "hualinfeng.vercel.app", F_URL, BONE, tracking=2)
+tracked(MX, 502, "hualinfeng.com", F_URL, BONE, tracking=2)
 d.text((MX, 552), "八年产品与设计经验 · 设计并交付 AI Agent 产品", font=F_SMALL, fill=FAINT, anchor="ls")
 
 # ---------- portrait panel (right) — the bio section's grammar ----------
