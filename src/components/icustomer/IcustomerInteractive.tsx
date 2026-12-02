@@ -288,7 +288,7 @@ export default function IcustomerInteractive({ mode = 'interactive' }: { mode?: 
     if (id === 'visit') setVisitFilter('all');
   };
 
-  const shell: CSSProperties = { width: 'min(100%, 393px)', minHeight: 780, position: 'relative', overflow: 'hidden', borderRadius: 30, background: c.canvas, color: c.text, fontFamily: '"Noto Sans SC", "Noto Sans SC Full", -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif', boxShadow: c.shadow, border: '1px solid rgba(255,255,255,0.72)' };
+  const shell: CSSProperties = { width: 'min(100%, 393px)', minHeight: 780, position: 'relative', overflow: 'hidden', borderRadius: 30, background: c.canvas, color: c.text, fontFamily: '"Noto Sans SC", -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif', boxShadow: c.shadow, border: '1px solid rgba(255,255,255,0.72)' };
   if (selected) {
     return <div data-icustomer-app data-icustomer-mode={mode} style={shell}><DetailPage customer={selected} top={topIds.has(selected.id)} onBack={() => setSelectedId(null)} onToggleTop={toggleTop} onNewVisit={() => interactive && setVisitSheet(true)} />{interactive && visitSheet && <VisitSheet onClose={() => setVisitSheet(false)} onConfirm={confirmVisit} />}{toast && <div role="status" style={{ position: 'absolute', left: 20, right: 20, bottom: 22, zIndex: 20, padding: '12px 14px', borderRadius: 13, background: '#1C1C1E', color: '#fff', textAlign: 'center', fontSize: 13, boxShadow: '0 8px 22px rgba(0,0,0,0.24)' }}>{toast}</div>}</div>;
   }

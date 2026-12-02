@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ArrowUpRight } from 'lucide-react';
 import { useConfigs } from '../i18n-hooks';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
@@ -17,7 +18,7 @@ const ACCENT = '#C8C7BB';
  * copy describes. Rows reveal on scroll; the rail line draws downward.
  */
 export default function PathConvergence() {
-  const { pathConfig } = useConfigs();
+  const { pathConfig, aboutConfig } = useConfigs();
   const isMobile = useIsMobile();
   const reduced = usePrefersReducedMotion();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -79,7 +80,7 @@ export default function PathConvergence() {
             style={{
               fontSize: 'var(--fs-eyebrow)',
               letterSpacing: '0.2em',
-              color: 'rgba(242,237,228,0.6)',
+              color: 'rgba(237, 234, 227,0.6)',
               textTransform: 'uppercase',
               margin: 0,
               marginBottom: 22,
@@ -92,10 +93,10 @@ export default function PathConvergence() {
             className="font-serif-display"
             style={{
               fontSize: 'clamp(30px, 3.4vw, 48px)',
-              fontWeight: 300,
-              letterSpacing: '0.015em',
+              fontWeight: 520,
+              letterSpacing: '-0.02em',
               lineHeight: 1.25,
-              color: '#F2EDE4',
+              color: '#EDEAE3',
               margin: 0,
               marginBottom: 26,
               textShadow,
@@ -109,7 +110,7 @@ export default function PathConvergence() {
               fontSize: 15,
               lineHeight: 2,
               fontWeight: 300,
-              color: 'rgba(242,237,228,0.8)',
+              color: 'rgba(237, 234, 227,0.8)',
               margin: 0,
               maxWidth: 640,
               textShadow,
@@ -132,7 +133,7 @@ export default function PathConvergence() {
                   display: 'flex',
                   gap: isMobile ? 16 : 26,
                   padding: isMobile ? '20px 0' : '24px 0',
-                  borderTop: i === 0 ? 'none' : '1px solid rgba(242,237,228,0.08)',
+                  borderTop: i === 0 ? 'none' : '1px solid rgba(237, 234, 227,0.08)',
                   alignItems: 'flex-start',
                 }}
               >
@@ -152,7 +153,7 @@ export default function PathConvergence() {
                     style={{
                       fontSize: 20,
                       fontWeight: 400,
-                      color: last ? ACCENT : 'rgba(242,237,228,0.62)',
+                      color: last ? ACCENT : 'rgba(237, 234, 227,0.62)',
                       lineHeight: 1,
                       paddingTop: 2,
                     }}
@@ -166,7 +167,7 @@ export default function PathConvergence() {
                         flex: 1,
                         width: 1,
                         marginTop: 10,
-                        background: 'linear-gradient(180deg, rgba(242,237,228,0.22), rgba(242,237,228,0.05))',
+                        background: 'linear-gradient(180deg, rgba(237, 234, 227,0.22), rgba(237, 234, 227,0.05))',
                         transformOrigin: 'top',
                       }}
                     />
@@ -179,47 +180,21 @@ export default function PathConvergence() {
                     <span
                       className="font-serif-display"
                       style={{
-                        fontSize: last ? 'clamp(19px, 2vw, 25px)' : 'clamp(17px, 1.7vw, 22px)',
-                        fontWeight: last ? 400 : 300,
-                        letterSpacing: '0.04em',
-                        color: last ? '#F2EDE4' : 'rgba(242,237,228,0.8)',
+                        fontSize: 'clamp(17px, 1.7vw, 22px)',
+                        fontWeight: 520,
+                        letterSpacing: '-0.02em',
+                        color: last ? '#EDEAE3' : 'rgba(237, 234, 227,0.8)',
                         textShadow,
                       }}
                     >
                       {s.discipline}
                     </span>
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginTop: 7 }}>
-                    <div
-                      className="font-sans-body"
-                      style={{
-                        fontSize: 11.5,
-                        letterSpacing: '0.12em',
-                        color: 'rgba(242,237,228,0.6)',
-                        textTransform: 'uppercase',
-                        textShadow,
-                      }}
-                    >
-                      {s.org}
-                    </div>
-                    {last && (
-                      <span
-                        className="font-sans-body"
-                        style={{
-                          fontSize: 'var(--fs-eyebrow)',
-                          letterSpacing: '0.14em',
-                          color: ACCENT,
-                          border: `1px solid ${ACCENT}55`,
-                          background: `${ACCENT}14`,
-                          borderRadius: 999,
-                          padding: '3px 10px',
-                          whiteSpace: 'nowrap',
-                        }}
-                      >
-                        {pathConfig.nowLabel}
-                      </span>
-                    )}
-                  </div>
+                  {/* one format for every row: organization, then years */}
+                  <p className="font-mono-label path-org" style={{ textShadow }}>
+                    <span>{s.org}</span>
+                    <span className={`path-period${last ? ' is-now' : ''}`}>{s.period}</span>
+                  </p>
                   {isMobile && (
                     <div
                       className="font-sans-body"
@@ -227,10 +202,10 @@ export default function PathConvergence() {
                         fontSize: 12.5,
                         lineHeight: 1.8,
                         fontWeight: 300,
-                        color: last ? 'rgba(242,237,228,0.8)' : 'rgba(242,237,228,0.6)',
+                        color: last ? 'rgba(237, 234, 227,0.8)' : 'rgba(237, 234, 227,0.6)',
                         marginTop: 8,
                         paddingLeft: 10,
-                        borderLeft: `1px solid ${last ? ACCENT + '66' : 'rgba(242,237,228,0.1)'}`,
+                        borderLeft: `1px solid ${last ? ACCENT + '66' : 'rgba(237, 234, 227,0.1)'}`,
                         textShadow,
                       }}
                     >
@@ -247,10 +222,10 @@ export default function PathConvergence() {
                     fontSize: 13,
                     lineHeight: 1.9,
                     fontWeight: 300,
-                    color: last ? 'rgba(242,237,228,0.8)' : 'rgba(242,237,228,0.6)',
+                    color: last ? 'rgba(237, 234, 227,0.8)' : 'rgba(237, 234, 227,0.6)',
                     marginTop: isMobile ? 4 : 3,
                     paddingLeft: isMobile ? 0 : 12,
-                    borderLeft: isMobile ? 'none' : `1px solid ${last ? ACCENT + '66' : 'rgba(242,237,228,0.1)'}`,
+                    borderLeft: isMobile ? 'none' : `1px solid ${last ? ACCENT + '66' : 'rgba(237, 234, 227,0.1)'}`,
                     textShadow,
                     display: isMobile ? 'none' : 'block',
                   }}
@@ -273,7 +248,7 @@ export default function PathConvergence() {
                 fontSize: 15,
                 lineHeight: 2,
                 fontWeight: 300,
-                color: 'rgba(242,237,228,0.8)',
+                color: 'rgba(237, 234, 227,0.8)',
                 margin: 0,
                 textShadow,
               }}
@@ -281,6 +256,16 @@ export default function PathConvergence() {
               {t}
             </p>
           ))}
+          {/* The full itinerary (cities, years, the map) lives on the About page. */}
+          <button
+            type="button"
+            data-path-reveal
+            className="text-link font-sans-body path-more"
+            onClick={() => window.dispatchEvent(new CustomEvent('linfeng-open-about'))}
+          >
+            {aboutConfig.teaserCta}
+            <ArrowUpRight size={13} strokeWidth={1.6} aria-hidden="true" />
+          </button>
         </div>
       </div>
     </section>

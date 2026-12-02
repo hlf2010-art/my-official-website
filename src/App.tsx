@@ -5,26 +5,24 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Navigation from './components/Navigation';
 import WorksIndex from './components/WorksIndex';
+import QuickNav from './components/QuickNav';
 import ChatWidget from './components/ChatWidget';
 import Cursor from './components/Cursor';
 import Loader from './components/Loader';
-import HeroField from './sections/HeroField';
-import PhilosophyCarousel from './sections/PhilosophyCarousel';
-import PathConvergence from './sections/PathConvergence';
+import Foyer from './sections/Foyer';
+import CommandPalette from './components/CommandPalette';
 import ImmersiveGallery from './sections/ImmersiveGallery';
-import Experience from './sections/Experience';
 import Footer from './sections/Footer';
 import AgentMethod from './sections/AgentMethod';
 import { useConfigs, useLang } from './i18n-hooks';
 import { usePrefersReducedMotion } from './hooks/usePrefersReducedMotion';
-import { useIsMobile } from './hooks/useIsMobile';
 import RouteMeta from './components/RouteMeta';
 import { navigateTo, ROUTE_CHANGE_EVENT, routeFromLocation } from './lib/routes';
 import type { PortfolioRoute } from './lib/routes';
+import { installMountSheen } from './lib/mountSheen';
 
 /* Code-split: three.js (WebGL fluid) and the two secondary views leave the
  * entry chunk — the home page paints before they finish streaming. */
-const FluidBackground = lazy(() => import('./components/FluidBackground'));
 const ProjectDetail = lazy(() => import('./pages/ProjectDetail'));
 const AboutPage = lazy(() => import('./pages/about/AboutPage'));
 const TokensPage = lazy(() => import('./pages/TokensPage'));
@@ -47,7 +45,7 @@ function StaticBackdrop() {
         background:
           'radial-gradient(120% 90% at 85% 0%, rgba(200,199,187,0.07), transparent 55%),' +
           'radial-gradient(100% 80% at 8% 100%, rgba(200,199,187,0.05), transparent 60%),' +
-          '#1C1C1C',
+          '#141413',
       }}
     />
   );
@@ -57,11 +55,6 @@ function App() {
   const { getProjectById } = useConfigs();
   const { lang } = useLang();
   const reducedMotion = usePrefersReducedMotion();
-  /* Phones get the still backdrop instead of the WebGL fluid: on a mobile
-   * CPU/GPU the shader monopolised the main thread (Lighthouse mobile: ~170 s
-   * of main-thread work, LCP 16 s), and three.js never even downloads. */
-  const isMobile = useIsMobile();
-  const [fluidActive, setFluidActive] = useState(true);
   const [revealed, setRevealed] = useState(false);
   const [route, setRoute] = useState<PortfolioRoute>(() => routeFromLocation());
   const lenisRef = useRef<Lenis | null>(null);
@@ -71,6 +64,8 @@ function App() {
   const selectedProjectId = route.kind === 'work' ? route.projectId ?? null : null;
   const aboutOpen = route.kind === 'about';
   const selectedProject = selectedProjectId ? getProjectById(selectedProjectId) : null;
+
+  useEffect(() => installMountSheen(), []);
 
   useEffect(() => {
     const syncRoute = () => setRoute(routeFromLocation());
@@ -298,35 +293,6 @@ function App() {
     };
   }, [reducedMotion]);
 
-  useEffect(() => {
-    if (selectedProject || aboutOpen) return;
-    const heroEl = document.getElementById('hero-section');
-    const philEl = document.getElementById('philosophy');
-    const galleryEl = document.getElementById('gallery');
-    const demosEl = document.getElementById('live-demos');
-    if (!heroEl || !philEl || !galleryEl) return;
-
-    const visibility = { hero: true, phil: false, gallery: false, demos: false };
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.target === heroEl) visibility.hero = entry.isIntersecting;
-          if (entry.target === philEl) visibility.phil = entry.isIntersecting;
-          if (entry.target === galleryEl) visibility.gallery = entry.isIntersecting;
-          if (entry.target === demosEl) visibility.demos = entry.isIntersecting;
-        });
-        /* fluid WebGL pauses while the live demos play — frees the main thread */
-        setFluidActive(visibility.hero || visibility.phil || (visibility.gallery && !visibility.demos));
-      },
-      { threshold: 0.05 }
-    );
-
-    observer.observe(heroEl);
-    observer.observe(philEl);
-    observer.observe(galleryEl);
-    if (demosEl) observer.observe(demosEl);
-    return () => observer.disconnect();
-  }, [selectedProject, aboutOpen]);
 
   /* Hidden /tokens route — design-token spec sheet. Bypasses loader, fluid
    * and home sections entirely; behaves like the other reading-first pages. */
@@ -372,6 +338,7 @@ function App() {
         </main>
         <WorksIndex currentId={selectedProjectId} />
         <ChatWidget />
+        <CommandPalette />
         <Cursor />
       </div>
     );
@@ -389,6 +356,7 @@ function App() {
         </main>
         <WorksIndex currentId={selectedProjectId} />
         <ChatWidget />
+        <CommandPalette />
         <Cursor />
       </div>
     );
@@ -398,41 +366,16 @@ function App() {
     <div style={{ position: 'relative' }}>
       <RouteMeta route={route} />
       <Loader onReveal={() => setRevealed(true)} />
-      {isMobile ? (
-        <StaticBackdrop />
-      ) : (
-        revealed && (
-          <Suspense fallback={null}>
-            <FluidBackground isActive={fluidActive} />
-          </Suspense>
-        )
-      )}
-      {/* Readability scrim — the "mask" over the current. Sits above the WebGL
-       * canvas (both zIndex 0, painted later) and below every content layer,
-       * so type stays legible where silk lanes bunch bright. Deepest at
-       * the top (nav zone) and along the left column (hero type); the center
-       * keeps just enough dim to hold white text without flattening the
-       * water. Tune the alpha stops here, not in the shader. */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: 'fixed',
-          inset: 0,
-          zIndex: 0,
-          pointerEvents: 'none',
-          background:
-            'linear-gradient(180deg, rgba(12,10,8,0.32) 0%, rgba(12,10,8,0.10) 16%, rgba(12,10,8,0.12) 42%, rgba(12,10,8,0.18) 78%, rgba(12,10,8,0.36) 100%),' +
-            'linear-gradient(100deg, rgba(12,10,8,0.22) 0%, rgba(12,10,8,0.10) 34%, transparent 60%)',
-        }}
-      />
+      <div className="room-light" aria-hidden="true" />
       <Navigation />
+      <QuickNav />
 
       <main id="main-content">
         <div id="hero-section" style={{ position: 'relative', zIndex: 1 }}>
-          <HeroField revealed={revealed} />
+          <Foyer revealed={revealed} />
         </div>
 
-        {/* Work first: the evidence leads, the story follows. */}
+        {/* Work first: Sympo leads, the BCG projects follow. */}
         <div id="gallery" style={{ position: 'relative', zIndex: 3 }}>
           <ImmersiveGallery onSelect={handleSelectProject} />
         </div>
@@ -441,18 +384,7 @@ function App() {
           <AgentMethod />
         </div>
 
-        <div id="path" style={{ position: 'relative', zIndex: 2 }}>
-          <PathConvergence />
-        </div>
-
-        <div id="philosophy" style={{ position: 'relative', zIndex: 2 }}>
-          <PhilosophyCarousel />
-        </div>
-
         <div style={{ position: 'relative', zIndex: 50 }}>
-          <div id="experience">
-            <Experience />
-          </div>
           <div id="footer">
             <Footer />
           </div>
@@ -460,6 +392,7 @@ function App() {
       </main>
       <WorksIndex currentId={selectedProjectId} />
       <ChatWidget />
+      <CommandPalette />
       <Cursor />
     </div>
   );

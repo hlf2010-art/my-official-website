@@ -151,7 +151,7 @@ async function main() {
   await send('Page.navigate', { url: BASE });
   await sleep(6000);
 
-  /* CopilotShowcase desktop track is 660vh (kora is 640vh) */
+  /* CopilotShowcase desktop track is 660vh (recruiting is 640vh) */
   const trackFound = await evalJs(`(() => {
     const t = [...document.querySelectorAll('div')].find((d) => d.style.height === '660vh');
     if (t) window.__copilotTrack = t;

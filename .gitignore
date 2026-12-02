@@ -7,3 +7,7 @@ dist
 
 .vercel
 .env*
+
+# Local QA screenshots
+validation-shots/
+review-shots/

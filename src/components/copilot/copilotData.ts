@@ -21,7 +21,7 @@ export const C = {
   glowTeal: 'rgba(47,212,167,0.08)',
 };
 
-export const FONT = `'Noto Sans SC', 'Noto Sans SC Full', 'PingFang SC', 'Microsoft YaHei', sans-serif`;
+export const FONT = `'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif`;
 
 export const card: React.CSSProperties = {
   background: C.bgCard,

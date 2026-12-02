@@ -54,7 +54,7 @@ try {
   await waitForPreview();
   await audit({ name: 'mobile-home', url: `${baseUrl}/zh`, flags: [] });
   await audit({ name: 'tablet-case-deep-link', url: `${baseUrl}/zh/work/manufacturing-copilot`, flags: ['--form-factor=desktop', '--screenEmulation.width=768', '--screenEmulation.height=1024', '--screenEmulation.deviceScaleFactor=1', '--screenEmulation.mobile=false'] });
-  await audit({ name: 'desktop-case-deep-link', url: `${baseUrl}/en/work/ai-short-drama`, flags: ['--preset=desktop'] });
+  await audit({ name: 'desktop-case-deep-link', url: `${baseUrl}/en/work/briefing-agent`, flags: ['--preset=desktop'] });
 } finally {
   preview.kill('SIGTERM');
 }

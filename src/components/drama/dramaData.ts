@@ -23,7 +23,7 @@ export const D = {
   glowBlue: 'rgba(54,126,208,0.15)',
 };
 
-export const FONT = `'Noto Sans SC', 'Noto Sans SC Full', 'PingFang SC', 'Microsoft YaHei', sans-serif`;
+export const FONT = `'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif`;
 
 /* Stage body height — window bar (46) + this + board border (2) locks the
    desktop canvas at 1120×668. Poster and live stage must both derive from

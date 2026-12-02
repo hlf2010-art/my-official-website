@@ -29,7 +29,7 @@ const T = '#C8C7BB'; /* the signal */
 const TF = 'rgba(200,199,187,0.16)'; /* signal fill */
 const F = 'rgba(255,255,255,0.05)'; /* object surface */
 const F2 = 'rgba(255,255,255,0.08)'; /* lifted surface */
-const MONO = "'IBM Plex Mono','SF Mono',Menlo,monospace";
+const MONO = "'Geist Mono','SF Mono',Menlo,monospace";
 
 interface FigProps {
   active: boolean;
@@ -564,7 +564,7 @@ function FigShuffle({ active, rm }: FigProps) {
   const L =
     lang === 'en'
       ? { loop: 'rework loop', cause: 'unclear brief', stepSize: 6.5 }
-      : { loop: '返工循环', cause: '根源 · 需求不清', stepSize: 7.5 };
+      : { loop: '返工循环', cause: '根源：需求不清', stepSize: 7.5 };
   return (
     <Svg active={active} rm={rm}>
       {/* rework orbit — the loop that never ships */}
@@ -628,7 +628,7 @@ function FigTiers({ active, rm }: FigProps) {
   const tiers = [
     { x: 50, w: 140, y: 106, no: '01', role: 'Associate' },
     { x: 72, w: 96, y: 72, no: '02', role: 'Consultant' },
-    { x: 94, w: 52, y: 38, no: '03', role: 'PL · Principal' },
+    { x: 94, w: 52, y: 38, no: '03', role: 'PL / Principal' },
   ];
   return (
     <Svg active={active} rm={rm}>
@@ -701,71 +701,7 @@ function FigPipeline({ active, rm }: FigProps) {
   );
 }
 
-/* 成果：散落的版面归入同一套网格 */
-function FigAlign({ active, rm }: FigProps) {
-  const { lang } = useLang();
-  return (
-    <Svg active={active} rm={rm}>
-      <g className="fpulse" style={{ '--plo': 0.25, '--phi': 0.7 } as CSSProperties}>
-        <path d="M30 52 H210 M30 112 H210 M98 52 V112 M152 52 V112" stroke={S3} />
-      </g>
-      {/* Once the cards have found the shared grid, a quiet calibration sweep
-          keeps the system feeling alive without replaying the entrance. */}
-      {active && !rm && (
-        <g opacity="0">
-          <path d="M30 52 V112" stroke={T} strokeWidth={0.8} />
-          <animateTransform
-            attributeName="transform"
-            type="translate"
-            values="0 0;180 0"
-            dur="5.8s"
-            repeatCount="indefinite"
-          />
-          <animate
-            attributeName="opacity"
-            values="0;0.62;0.62;0"
-            keyTimes="0;0.12;0.82;1"
-            dur="5.8s"
-            repeatCount="indefinite"
-          />
-        </g>
-      )}
-      {[
-        { x: 44, o: place(-34, -26, -10) },
-        { x: 98, o: place(0, 28, 8) },
-        { x: 152, o: place(34, -20, 10) },
-      ].map((r, i) => (
-        <g key={r.x} className="fplace" style={{ ...r.o, ...fd(0.3 + i * 0.25) }}>
-          <g>
-            {active && !rm && (
-              <animateTransform
-                attributeName="transform"
-                type="translate"
-                values="0 0;0 -1.8;0 0"
-                keyTimes="0;0.5;1"
-                calcMode="spline"
-                keySplines="0.37 0 0.63 1;0.37 0 0.63 1"
-                dur="4.6s"
-                begin={`${i * 0.55}s`}
-                repeatCount="indefinite"
-              />
-            )}
-            <rect x={r.x} y="64" width="44" height="36" stroke={S} fill={F} />
-            <path d={`M${r.x + 7} 76 h30 M${r.x + 7} 86 h20`} stroke={S3} />
-          </g>
-        </g>
-      ))}
-      <text className="fp" style={fd(1.2)} x="120" y="40" fontSize={lang === 'en' ? 6.5 : 7.5} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S2} textAnchor="middle">
-        {lang === 'en' ? 'scattered layouts' : '散落的版面'}
-      </text>
-      <text className="fp" style={fd(1.4)} x="120" y="136" fontSize={lang === 'en' ? 6.5 : 7.5} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S3} textAnchor="middle">
-        {lang === 'en' ? 'one shared grid · house template' : '归入同一套网格 · 对齐企业模板'}
-      </text>
-    </Svg>
-  );
-}
-
-/* ————————————————————— HireNow ————————————————————— */
+/* ————————————————————— recruiting-platform ————————————————————— */
 
 /* 背景：简历飞越重洋，石沉大海 */
 function FigSink({ active, rm }: FigProps) {
@@ -853,8 +789,8 @@ function FigTwoSides({ active, rm }: FigProps) {
   const { lang } = useLang();
   const L =
     lang === 'en'
-      ? { screening: 'employers · screening', waiting: 'seekers · waiting', stepSize: 7 }
-      : { screening: '雇主 · 在筛', waiting: '求职者 · 在等', stepSize: 8 };
+      ? { screening: 'employers screening', waiting: 'seekers waiting', stepSize: 7 }
+      : { screening: '雇主在筛选', waiting: '求职者在等待', stepSize: 8 };
   return (
     <Svg active={active} rm={rm}>
       {/* the screening side */}
@@ -1315,7 +1251,7 @@ function FigDeskToPhone({ active, rm }: FigProps) {
   const L =
     lang === 'en'
       ? { desk: 'stuck on PC', road: 'reps on the road', stepSize: 6.5 }
-      : { desk: '系统只在 PC 上', road: '代表在路上', stepSize: 7.5 };
+      : { desk: '系统只在 PC 上', road: '代表在外拜访', stepSize: 7.5 };
   return (
     <Svg active={active} rm={rm}>
       <rect className="fd" pathLength={1} x="26" y="44" width="92" height="58" rx="2" stroke={S} fill={F} />
@@ -1460,8 +1396,8 @@ function FigLanes({ active, rm }: FigProps) {
   const { lang } = useLang();
   const lanes =
     lang === 'en'
-      ? ['quote', 'order', 'pay · ship']
-      : ['报价', '下单', '支付 · 发货'];
+      ? ['quote', 'order', 'pay & ship']
+      : ['报价', '下单', '支付与发货'];
   return (
     <Svg active={active} rm={rm}>
       <path className="fd" pathLength={1} d="M24 50 H216 M24 82 H216 M24 114 H216" stroke={S2} strokeWidth={1.2} />
@@ -1498,7 +1434,7 @@ function FigReconnect({ active, rm }: FigProps) {
         {lang === 'en' ? 'broken' : '断点'}
       </text>
       <text className="fp" style={fd(1.1)} x="120" y="66" fontSize={lang === 'en' ? 6.5 : 7.5} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={T} opacity={0.9} textAnchor="middle">
-        {lang === 'en' ? 'reconnected' : '接成实线'}
+        {lang === 'en' ? 'reconnected' : '流程贯通'}
       </text>
       <Traveler d="M28 84 H212" dur="6s" active={active} rm={rm} />
     </Svg>
@@ -1753,8 +1689,8 @@ type FigComponent = (props: FigProps) => ReactElement;
  * Reflection sections intentionally map to undefined: they stay typographic. */
 const FIGURES: Record<string, (FigComponent | undefined)[]> = {
   'manufacturing-copilot': [FigDecompose, FigBarrier, FigScreen, FigDivision, FigBlueprint, undefined],
-  'briefing-agent': [FigShuffle, FigCarousel, FigTiers, FigPipeline, FigAlign, undefined],
-  'nora-hiring': [FigSink, FigBalance, FigTwoSides, FigRadar, FigRing, undefined],
+  'briefing-agent': [FigShuffle, FigCarousel, FigTiers, FigPipeline, undefined],
+  'recruiting-platform': [FigSink, FigBalance, FigTwoSides, FigRadar, FigRing, undefined],
   'ux-metrics': [FigDiscord, FigTimeline, FigQuadrants, FigCascade, FigDashHonest, undefined],
   'dg-portal': [FigSwarm, FigPaths, FigHalve, undefined],
   icustomer: [FigDeskToPhone, FigDayJourney, FigIntoPhone, undefined],

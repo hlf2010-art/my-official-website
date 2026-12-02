@@ -85,7 +85,7 @@ async function main() {
   await sleep(2600);
 
   const out = await evaluate(`(() => {
-    const card = document.querySelector('.kora-radar-card');
+    const card = document.querySelector('.recruit-radar-card');
     if (!card) return 'no card';
     const r = (el) => { const b = el.getBoundingClientRect(); return { w: Math.round(b.width), h: Math.round(b.height) }; };
     const header = card.children[0];

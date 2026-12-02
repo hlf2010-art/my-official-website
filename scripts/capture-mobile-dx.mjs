@@ -161,7 +161,7 @@ async function main() {
   await shot('h9-archive');
 
   // ---------- detail pages: poster → live demo ----------
-  for (const pid of ['manufacturing-copilot', 'briefing-agent', 'nora-hiring']) {
+  for (const pid of ['manufacturing-copilot', 'briefing-agent', 'recruiting-platform']) {
     await scrollToY(0);
     await evaluate(`window.dispatchEvent(new CustomEvent('linfeng-open-project', { detail: '${pid}' }))`);
     await sleep(2600);
@@ -178,8 +178,8 @@ async function main() {
     await evaluate(`window.scrollBy({ top: Math.round(window.innerHeight * 0.75), behavior: 'instant' })`);
     await sleep(900);
     await shot(`d-${pid}-live-mid`);
-    // interact: for kora, open a candidate profile drawer
-    if (pid === 'nora-hiring') {
+    // interact: for recruiting, open a candidate profile drawer
+    if (pid === 'recruiting-platform') {
       await evaluate(`(() => { const btns = Array.from(document.querySelectorAll('button')); const v = btns.find((b) => b.textContent && b.textContent.trim().startsWith('View Profile')); if (v) v.click(); return !!v; })()`);
       await sleep(1200);
       await shot(`d-${pid}-drawer`);

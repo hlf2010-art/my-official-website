@@ -1,12 +1,18 @@
 import { useConfigs, useLang } from '../i18n-hooks';
-import { Mail, Phone, Linkedin, Dribbble, ArrowUpRight, ArrowUp, Sparkles } from 'lucide-react';
+import { Mail, Phone, Linkedin, Dribbble, ArrowUpRight, ArrowUp, Sparkles, MapPin, GraduationCap, Globe2, BadgeCheck } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import WeChatIcon from '../components/icons/WeChatIcon';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { openLinfengChat } from '../lib/chatEvents';
 import { lenisStore } from '../lib/lenis';
+import { publicAsset } from '../lib/publicAsset';
+import { keepWords } from '../lib/keepWords';
 
-function pickEntryIcon(text: string, href?: string, icon?: 'wechat'): LucideIcon | typeof WeChatIcon | null {
+function pickEntryIcon(text: string, href?: string, icon?: 'wechat' | 'pin' | 'school' | 'globe' | 'badge'): LucideIcon | typeof WeChatIcon | null {
+  if (icon === 'pin') return MapPin;
+  if (icon === 'school') return GraduationCap;
+  if (icon === 'globe') return Globe2;
+  if (icon === 'badge') return BadgeCheck;
   if (href && href.startsWith('mailto:')) return Mail;
   if (href && href.startsWith('tel:')) return Phone;
   if (icon === 'wechat') return WeChatIcon;
@@ -18,9 +24,10 @@ function pickEntryIcon(text: string, href?: string, icon?: 'wechat'): LucideIcon
 }
 
 export default function Footer() {
-  const { footerConfig, chatConfig } = useConfigs();
+  const { footerConfig, chatConfig, heroConfig, experienceConfig } = useConfigs();
   const { lang } = useLang();
   const isMobile = useIsMobile();
+  const email = footerConfig.columns.flatMap((c) => c.entries).find((e) => e.href?.startsWith('mailto:'))?.href;
 
   if (!footerConfig.visionText && !footerConfig.brandName && footerConfig.columns.length === 0) {
     return null;
@@ -32,7 +39,7 @@ export default function Footer() {
       style={{
         position: 'relative',
         width: '100%',
-        background: '#1C1C1C',
+        background: '#141413',
         zIndex: 4,
         overflow: 'hidden',
       }}
@@ -66,51 +73,32 @@ export default function Footer() {
         style={{
           position: 'relative',
           zIndex: 1,
-          padding: isMobile ? '14vh 8vw 8vh' : '20vh 8vw 8vh',
+          padding: isMobile ? '12vh 6vw 8vh' : '16vh 8vw 8vh',
         }}
       >
         {footerConfig.visionText && (
-          <div style={{ maxWidth: '720px', marginBottom: isMobile ? '64px' : '120px' }}>
-            <p
-              className="font-serif-display"
-              style={{
-                fontSize: '17px',
-                fontWeight: 300,
-                lineHeight: 2.2,
-                color: 'rgba(242,237,228,0.75)',
-                letterSpacing: '0.02em',
-              }}
-            >
-              {footerConfig.visionText}
-            </p>
-            <button
-              className="font-sans-body"
-              onClick={openLinfengChat}
-              style={{
-                marginTop: '28px',
-                background: 'none',
-                border: 'none',
-                padding: 0,
-                display: 'inline-flex',
-                alignItems: 'center',
-                minHeight: isMobile ? 44 : undefined,
-                gap: '8px',
-                color: 'rgba(242,237,228,0.6)',
-                fontSize: '13px',
-                letterSpacing: '0.12em',
-                cursor: 'pointer',
-                transition: 'color 0.3s ease',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.color = '#C8C7BB';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.color = 'rgba(242,237,228,0.6)';
-              }}
-            >
-              <Sparkles size={13} strokeWidth={1.5} />
-              {chatConfig.entryLabel} →
-            </button>
+          /* The coda: the invitation set large, then the two ways to act on it.
+             Email leads; the résumé and the AI twin follow. */
+          <div className="coda" data-coda>
+            <p className="coda-line font-serif-display">{keepWords(footerConfig.visionText)}</p>
+            <div className="coda-actions">
+              {email && (
+                <a className="cta-signal font-sans-body" href={email}>
+                  <Mail size={15} strokeWidth={1.6} aria-hidden="true" />
+                  {footerConfig.emailCta ?? email.replace('mailto:', '')}
+                </a>
+              )}
+              {heroConfig.resumeLabel && (
+                <a className="ghost-button font-sans-body" href={publicAsset(experienceConfig.resumePath)} target="_blank" rel="noopener noreferrer">
+                  {heroConfig.resumeLabel}
+                  <ArrowUpRight size={14} strokeWidth={1.6} aria-hidden="true" />
+                </a>
+              )}
+              <button type="button" className="text-link font-sans-body coda-chat" onClick={openLinfengChat}>
+                <Sparkles size={13} strokeWidth={1.5} aria-hidden="true" />
+                {chatConfig.entryLabel}
+              </button>
+            </div>
           </div>
         )}
 
@@ -123,7 +111,7 @@ export default function Footer() {
                 : 'repeat(auto-fit, minmax(200px, 1fr))',
               gap: isMobile ? '36px' : '48px',
               paddingBottom: '60px',
-              borderBottom: '1px solid rgba(242,237,228,0.06)',
+              borderBottom: '1px solid rgba(237, 234, 227,0.06)',
             }}
           >
             {footerConfig.columns.map((col) => {
@@ -159,7 +147,7 @@ export default function Footer() {
                         href={entry.href}
                         className="footer-entry"
                         style={{
-                          color: '#F2EDE4',
+                          color: '#EDEAE3',
                           textDecoration: 'none',
                           lineHeight: 1.8,
                           transition: 'opacity 0.4s',
@@ -185,7 +173,7 @@ export default function Footer() {
                         key={idx}
                         className="footer-entry"
                         style={{
-                          color: '#F2EDE4',
+                          color: '#EDEAE3',
                           lineHeight: 1.8,
                           whiteSpace: 'pre-line',
                           display: isMultiLine ? 'block' : 'inline-flex',
@@ -228,7 +216,7 @@ export default function Footer() {
               style={{
                 fontSize: '16px',
                 letterSpacing: '0.15em',
-                color: 'rgba(242,237,228,0.6)',
+                color: 'rgba(237, 234, 227,0.6)',
               }}
             >
               {footerConfig.brandName}
@@ -239,7 +227,7 @@ export default function Footer() {
               className="font-sans-body"
               style={{
                 fontSize: '12px',
-                color: 'rgba(242,237,228,0.6)',
+                color: 'rgba(237, 234, 227,0.6)',
               }}
             >
               {footerConfig.copyright}
@@ -259,9 +247,9 @@ export default function Footer() {
               width: '44px',
               height: '44px',
               borderRadius: '50%',
-              border: '1px solid rgba(242,237,228,0.25)',
+              border: '1px solid rgba(237, 234, 227,0.25)',
               background: 'transparent',
-              color: 'rgba(242,237,228,0.8)',
+              color: 'rgba(237, 234, 227,0.8)',
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',

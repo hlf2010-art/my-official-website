@@ -17,7 +17,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const children = [];
 process.on('exit', () => { for (const c of children.splice(0)) { try { spawnSync('taskkill', ['/F', '/T', '/PID', String(c.pid)], { stdio: 'ignore' }); } catch {} } });
 
-const PROJECTS = ['manufacturing-copilot', 'nora-hiring', 'briefing-agent', 'ai-short-drama'];
+const PROJECTS = ['manufacturing-copilot', 'recruiting-platform', 'briefing-agent', 'ai-short-drama'];
 
 async function main() {
   const browser = spawn(BROWSER, [

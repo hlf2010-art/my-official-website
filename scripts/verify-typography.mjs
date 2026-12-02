@@ -73,13 +73,11 @@ await sleep(9000); // loader curtain + font settle
 
 /* --- font availability --- */
 const fonts = await evalJs(`({
-  cormorant300: document.fonts.check('300 100px "Cormorant Garamond"', 'E'),
-  cormorant400: document.fonts.check('400 100px "Cormorant Garamond"', 'E'),
-  notoSerifSC300: document.fonts.check('300 40px "Noto Serif SC"', '经'),
-  notoSerifSC400: document.fonts.check('400 40px "Noto Serif SC"', '历'),
-  inter400: document.fonts.check('400 16px "Inter"', 'a'),
+  geist400: document.fonts.check('400 16px "Geist"', 'a'),
+  geist600: document.fonts.check('600 40px "Geist"', 'E'),
+  geistMono: document.fonts.check('400 12px "Geist Mono"', '0'),
   notoSansSC400: document.fonts.check('400 16px "Noto Sans SC"', '临'),
-  notoSansSC300: document.fonts.check('300 16px "Noto Sans SC"', '临'),
+  notoSansSC500: document.fonts.check('500 40px "Noto Sans SC"', '临'),
 })`);
 console.log('font checks:', JSON.stringify(fonts));
 

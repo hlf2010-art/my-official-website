@@ -7,8 +7,8 @@ import PageLinks from '../components/PageLinks';
 const COPY = {
   zh: {
     no: '404',
-    title: '这一页不在这里。',
-    body: '链接可能已经过期，或者地址拼错了。作品都还在，从首页或作品索引继续看。',
+    title: '页面不存在。',
+    body: '链接可能已失效，或地址有误。可返回首页，或通过作品索引继续浏览。',
     home: '回到首页',
     index: '打开作品索引',
     docTitle: '页面不存在｜华临风',

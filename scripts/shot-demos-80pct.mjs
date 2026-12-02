@@ -122,7 +122,7 @@ async function main() {
 
   await send('Page.enable');
 
-  const NAMES = ['copilot', 'briefing', 'kora'];
+  const NAMES = ['copilot', 'briefing', 'recruiting'];
   const STOPS = [['start', 0.12], ['mid', 0.5], ['end', 0.9]];
 
   for (const vp of [

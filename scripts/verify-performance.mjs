@@ -21,9 +21,7 @@ const fontBytes = (await Promise.all(fonts.filter((font) => font.endsWith('.woff
 if (fontBytes > 3 * 1024 * 1024) throw new Error(`Font payload exceeds 3MB: ${(fontBytes / 1024 / 1024).toFixed(2)}MB.`);
 
 const assets = await readdir(path.join(dist, 'assets'));
-// Every live demo must stay out of the entry chunk. Names follow the lazy()
-// imports in ImmersiveGallery.tsx and ProjectDetail.tsx.
-for (const demo of ['CopilotShowcase', 'CopilotDashboard', 'BriefingInteractive', 'BriefingBoard', 'KoraInteractive', 'KoraBoard']) {
+for (const demo of ['CopilotShowcase', 'BriefingInteractive', 'RecruitingInteractive', 'DramaInteractive']) {
   if (!assets.some((asset) => asset.startsWith(demo) && asset.endsWith('.js'))) {
     throw new Error(`Missing independently split live-demo chunk: ${demo}.`);
   }

@@ -1,8 +1,8 @@
 /** Diagnostic probe for tablet-band defects found in validation shots:
  *  A. collapse pill ("收起演示") vs BriefingInteractive persona toggle — measure
  *     the geometry at 1440 / 768 / 390 to see exactly where they overlap.
- *  B. KoraInteractive profile drawer at 768 portrait (capture missed it).
- *  C. nora-hiring article horizontal overflow at 768 (a figure looked clipped
+ *  B. RecruitingInteractive profile drawer at 768 portrait (capture missed it).
+ *  C. recruiting-platform article horizontal overflow at 768 (a figure looked clipped
  *     by the viewport's right edge).
  *  Everything is torn down on exit. */
 import { spawn, spawnSync } from 'child_process';
@@ -150,22 +150,22 @@ async function main() {
     await shot(`fix-brix-${tag}`);
   }
 
-  /* ---- B: kora profile drawer at 768 portrait ---- */
+  /* ---- B: recruiting profile drawer at 768 portrait ---- */
   await ensureServer();
   await send('Emulation.setDeviceMetricsOverride', { width: 768, height: 1024, deviceScaleFactor: 2, mobile: true });
-  await openDetail('nora-hiring');
+  await openDetail('recruiting-platform');
   const clicked = await evaluate(`(() => {
     const b = Array.from(document.querySelectorAll('button')).find((x) => x.textContent && x.textContent.trim().startsWith('View Profile'));
     if (b) b.click(); return !!b; })()`);
   await sleep(1300);
   const drawer = await evaluate(`(() => {
-    const d = document.querySelector('.kora-drawer');
-    const wb = document.querySelector('.kora-wb');
+    const d = document.querySelector('.recruit-drawer');
+    const wb = document.querySelector('.recruit-wb');
     const r = (el) => { if (!el) return null; const x = el.getBoundingClientRect();
       return { l: Math.round(x.left), r: Math.round(x.right), w: Math.round(x.width), t: Math.round(x.top) }; };
     return { vw: window.innerWidth, drawer: r(d), wb: r(wb) }; })()`);
-  console.log('kora-drawer @768:', JSON.stringify({ clicked, ...drawer }));
-  await shot('fix-kora-drawer-768');
+  console.log('recruit-drawer @768:', JSON.stringify({ clicked, ...drawer }));
+  await shot('fix-recruit-drawer-768');
 
   /* ---- C: article horizontal overflow at 768, sampled while scrolling ---- */
   await evaluate(`window.scrollTo({ top: 0, behavior: 'instant' })`);

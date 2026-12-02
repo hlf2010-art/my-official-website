@@ -8,7 +8,7 @@ const CSS = `
   --ink: #1C1C1C; --paper: #F2EDE4; --beige: #C8C7BB;
   --line: rgba(242,237,228,0.14);
   color: var(--paper);
-  font-family: 'Instrument Sans', 'Noto Sans SC', 'Noto Sans SC Full', 'PingFang SC', sans-serif;
+  font-family: 'Geist', 'Noto Sans SC', 'PingFang SC', sans-serif;
   font-size: 15px; line-height: 1.75; letter-spacing: 0.02em;
   padding: 96px 6vw 120px; max-width: 1080px; margin: 0 auto;
   position: relative; z-index: 1; min-height: 100vh;
@@ -16,7 +16,7 @@ const CSS = `
 }
 .tk-root .label { font-size: 11px; letter-spacing: 0.28em; text-transform: uppercase; color: rgba(242,237,228,0.52); }
 .tk-root h1 {
-  font-family: 'Cormorant Garamond', 'Noto Serif SC', 'Georgia', serif;
+  font-family: 'Geist', 'Noto Sans SC', 'PingFang SC', sans-serif;
   font-size: clamp(40px, 6vw, 72px); font-weight: 400; letter-spacing: -0.01em;
   line-height: 1.05; margin: 16px 0 12px;
 }
@@ -31,7 +31,7 @@ const CSS = `
 .tk-root .sw .chip { height: 84px; }
 .tk-root .sw .info { padding: 12px 14px; font-size: 12px; }
 .tk-root .sw .name { font-weight: 600; font-size: 13px; margin-bottom: 2px; }
-.tk-root .sw .hex { font-family: 'IBM Plex Mono', 'SF Mono', monospace; color: rgba(242,237,228,0.6); }
+.tk-root .sw .hex { font-family: 'Geist Mono', 'SF Mono', monospace; color: rgba(242,237,228,0.6); }
 .tk-root .sw .use { color: rgba(242,237,228,0.52); margin-top: 6px; line-height: 1.6; }
 .tk-root table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .tk-root th {
@@ -40,7 +40,7 @@ const CSS = `
   padding: 10px 12px; border-bottom: 1px solid var(--line);
 }
 .tk-root td { padding: 12px; border-bottom: 1px solid rgba(242,237,228,0.07); vertical-align: middle; }
-.tk-root .ratio { font-family: 'IBM Plex Mono', 'SF Mono', monospace; font-weight: 600; }
+.tk-root .ratio { font-family: 'Geist Mono', 'SF Mono', monospace; font-weight: 600; }
 .tk-root .badge {
   display: inline-block; font-size: 10.5px; letter-spacing: 0.1em; font-weight: 600;
   padding: 3px 10px; border-radius: 100px;
@@ -48,7 +48,7 @@ const CSS = `
 .tk-root .aaa { background: var(--beige); color: var(--ink); }
 .tk-root .aa { border: 1px solid var(--beige); color: var(--beige); }
 .tk-root code {
-  font-family: 'IBM Plex Mono', 'SF Mono', monospace; font-size: 12.5px;
+  font-family: 'Geist Mono', 'SF Mono', monospace; font-size: 12.5px;
   background: rgba(242,237,228,0.07); padding: 1px 6px; border-radius: 3px;
 }
 .tk-root ul { padding-left: 1.2em; color: rgba(242,237,228,0.75); }
@@ -158,15 +158,15 @@ export default function TokensPage() {
         <li><b>小字透明度下限 0.52。</b>低于此值的文字只允许 ≥24px 的装饰大字,且必须能删除而不丢失信息。</li>
         <li><b>遮罩统一暖化。</b>深色遮罩一律 <code>rgba(28,28,28,α)</code>,禁止 <code>rgba(0,0,0,α)</code> 或冷调 rgb(5,10,15)。</li>
         <li><b>边框与分隔线</b>用 <code>rgba(242,237,228,0.07–0.14)</code>;不用纯灰。</li>
-        <li><b>客户色是展品,不是墙漆。</b>BCG 绿、Kora 靛紫等只在各自展区内使用,绝不外溢到导航、Footer、全局组件。</li>
+        <li><b>客户色是展品,不是墙漆。</b>BCG 绿、招聘平台靛紫等只在各自展区内使用,绝不外溢到导航、Footer、全局组件。</li>
       </ul>
 
       <h2>05 — 客户展区色 Client Accents(局部使用)</h2>
       <div className="client-dots">
         <div className="cd"><span className="dot" style={{ background: '#147B58' }} />BCG 品牌绿 #147B58(白字 5.3:1)</div>
         <div className="cd"><span className="dot" style={{ background: '#5CC693' }} />BCG 提亮翡翠 #5CC693(暗底 7.7:1)</div>
-        <div className="cd"><span className="dot" style={{ background: '#4F46E5' }} />Kora 靛蓝 #4F46E5</div>
-        <div className="cd"><span className="dot" style={{ background: '#8B5CF6' }} />Kora 紫 #8B5CF6</div>
+        <div className="cd"><span className="dot" style={{ background: '#4F46E5' }} />招聘平台 靛蓝 #4F46E5</div>
+        <div className="cd"><span className="dot" style={{ background: '#8B5CF6' }} />招聘平台 紫 #8B5CF6</div>
       </div>
 
       <h2>06 — 材质 Material</h2>

@@ -20,15 +20,6 @@ export const DUR = {
   reveal: 1.1,
 } as const;
 
-/** seconds — the hero's typed decision line. The per-char step is capped so a
- * short line types at a human pace and a long one still finishes within
- * `total`; `blink` is the caret's half-period before it leaves. */
-export const TYPE = {
-  charMax: 0.08,
-  total: 0.75,
-  blink: 0.42,
-} as const;
-
 /** px — the `rise` distance by scale */
 export const RISE = {
   sm: 8,

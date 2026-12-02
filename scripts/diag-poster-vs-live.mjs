@@ -35,7 +35,7 @@ function check(label, cond) {
 
 const PROJECTS = [
   { id: 'manufacturing-copilot', tag: 'copilot' },
-  { id: 'nora-hiring', tag: 'kora' },
+  { id: 'recruiting-platform', tag: 'recruiting' },
   { id: 'briefing-agent', tag: 'brix' },
   { id: 'ai-short-drama', tag: 'drx' },
 ];

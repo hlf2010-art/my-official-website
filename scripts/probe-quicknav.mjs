@@ -107,7 +107,7 @@ async function main() {
   writeFileSync(join(OUT, 'probe-detail.png'), Buffer.from(r2.result.data, 'base64'));
   console.log('saved probe-detail.png');
 
-  /* ——— Mobile emulation: open the nora-hiring case directly ——— */
+  /* ——— Mobile emulation: open the recruiting-platform case directly ——— */
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await send('Page.navigate', { url: BASE });
   await sleep(9500);
@@ -115,7 +115,7 @@ async function main() {
     window.addEventListener('error', (e) => __errs.push('ERR: ' + e.message));
     window.addEventListener('unhandledrejection', (e) => __errs.push('REJ: ' + String(e.reason && e.reason.stack || e.reason).slice(0,400)));
     'hooked'`);
-  await evalJs(`window.dispatchEvent(new CustomEvent("linfeng-open-project",{detail:"nora-hiring"}));`);
+  await evalJs(`window.dispatchEvent(new CustomEvent("linfeng-open-project",{detail:"recruiting-platform"}));`);
   await sleep(5000);
   console.log('mobile errors:', await evalJs(`window.__errs.join('\\n') || 'none'`));
   console.log('mobile pd-top:', await evalJs(`!!document.getElementById('pd-top')`));

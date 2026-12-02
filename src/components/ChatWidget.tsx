@@ -1,14 +1,26 @@
 import { useEffect, useRef, useState } from 'react';
-import { X, Send, Sparkles, Copy, Check, Mail, Phone, Maximize2, Minimize2, FileText, Download, ArrowUpRight, ShieldCheck, ChevronDown } from 'lucide-react';
+import { X, Copy, Check, Mail, Phone, Download, ArrowUpRight, ArrowUp, CornerDownRight, ShieldCheck } from 'lucide-react';
 import { useConfigs, useLang } from '../i18n-hooks';
-import { useIsMobile } from '../hooks/useIsMobile';
 import { lenisStore } from '../lib/lenis';
 import { useDialogFocus } from '../hooks/useDialogFocus';
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { Markdown } from '../lib/markdown';
 import { OPEN_EVENT, SCROLL_SECTION_EVENT, openProjectById } from '../lib/chatEvents';
 import WeChatIcon from './icons/WeChatIcon';
 import { publicAsset } from '../lib/publicAsset';
 import { ROUTE_CHANGE_EVENT } from '../lib/routes';
+
+/**
+ * The AI twin, in the site's own vocabulary.
+ *
+ * Closed, the page's bottom-right corner is lifted to show a second, lit
+ * layer underneath; a small label carries the same live dot the hero uses
+ * for "open to roles". Open, a glass panel grows out of that corner,
+ * built from the parts the rest of the site already uses: mono eyebrows,
+ * hairline rows that answer hover with a moving arrow, plates for the
+ * cases an answer rests on, a paper-filled primary button, and the
+ * privacy terms behind a small shield beside the title.
+ */
 
 type ChatAction =
   | { type: 'navigate'; target: string }
@@ -25,205 +37,72 @@ interface Msg {
 const LEAD_INTENT =
   /(联系|邮箱|微信|电话|招聘|合作|机会|共事|contact|email|e-mail|hire|hiring|collaborat|opportunit|wechat|phone|reach)/i;
 const CHAT_CONTEXT_MESSAGE_LIMIT = 12;
+const FOLD_MS = 240;
 
-/* Symbolic mark for the AI assistant — a spark inside a hairline disc.
-   Extends the entry button's Sparkles + bone-silver language, and stays
-   deliberately distinct from the human portrait in the philosophy section. */
-function AiMark({ size = 26 }: { size?: number }) {
-  return (
-    <span
-      role="img"
-      aria-label="AI assistant"
-      style={{
-        width: size,
-        height: size,
-        borderRadius: '50%',
-        flexShrink: 0,
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        background: 'rgba(200,199,187,0.07)',
-        border: '1px solid rgba(200,199,187,0.38)',
-        boxShadow: '0 2px 10px rgba(0,0,0,0.4)',
-      }}
-    >
-      <Sparkles size={Math.round(size * 0.46)} strokeWidth={1.5} color="#C8C7BB" />
-    </span>
-  );
-}
-
-/* Rich project card inserted into the chat by the show_case_card tool. */
-function CaseCard({ id }: { id: string }) {
+/* A case the answer rests on, drawn as a callout with a leader line. */
+function CaseCallout({ id }: { id: string }) {
   const { getProjectById, chatConfig } = useConfigs();
   const p = getProjectById(id);
   if (!p) return null;
-  const client =
-    p.meta.find((m) => /客户|client/i.test(m.label))?.value ?? p.location;
+  const client = p.meta.find((m) => /客户|client/i.test(m.label))?.value ?? p.location;
   return (
-    <button
-      onClick={() => openProjectById(id)}
-      className="font-sans-body"
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 12,
-        width: '100%',
-        textAlign: 'left',
-        background: 'rgba(255,255,255,0.05)',
-        border: '1px solid rgba(255,255,255,0.13)',
-        borderRadius: '14px',
-        padding: '10px 12px',
-        cursor: 'pointer',
-        transition:
-          'border-color 0.3s var(--ease-expo), background-color 0.3s var(--ease-expo)',
-      }}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.borderColor = 'rgba(200,199,187,0.55)';
-        e.currentTarget.style.background = 'rgba(200,199,187,0.07)';
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.borderColor = 'rgba(255,255,255,0.13)';
-        e.currentTarget.style.background = 'rgba(255,255,255,0.05)';
-      }}
-    >
-      <img
-        src={publicAsset(p.image)}
-        alt={p.title}
-        style={{
-          width: 52,
-          height: 52,
-          borderRadius: '10px',
-          objectFit: 'cover',
-          flexShrink: 0,
-          border: '1px solid rgba(255,255,255,0.1)',
-        }}
-      />
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <p
-          className="font-serif-display"
-          style={{
-            margin: 0,
-            fontSize: '14.5px',
-            fontWeight: 400,
-            letterSpacing: '0.03em',
-            color: '#F2EDE4',
-            whiteSpace: 'nowrap',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-          }}
-        >
-          {p.title}
-        </p>
-        <p
-          style={{
-            margin: '4px 0 0',
-            fontSize: '11px',
-            fontWeight: 300,
-            letterSpacing: '0.04em',
-            color: 'rgba(242,237,228,0.6)',
-            whiteSpace: 'nowrap',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-          }}
-        >
-          {client} · {p.year}
-        </p>
-      </div>
-      <span
-        style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: 4,
-          flexShrink: 0,
-          fontSize: '11px',
-          letterSpacing: '0.06em',
-          color: '#C8C7BB',
-        }}
-      >
-        {chatConfig.caseCtaLabel}
-        <ArrowUpRight size={12} strokeWidth={1.8} />
+    <button type="button" className="twin-plate" onClick={() => openProjectById(id)}>
+      <img src={publicAsset(p.image)} alt="" className="twin-plate-thumb" loading="lazy" decoding="async" />
+      <span className="twin-plate-text">
+        <span className="twin-plate-kicker font-mono-label">{chatConfig.sourceLabel}</span>
+        <span className="twin-plate-title">{p.title}</span>
+        <span className="twin-plate-meta">{client}{'\u3000'}{p.year}</span>
+      </span>
+      <span className="twin-plate-go" aria-label={chatConfig.caseCtaLabel}>
+        <ArrowUpRight size={15} strokeWidth={1.6} aria-hidden="true" />
       </span>
     </button>
   );
 }
 
-/* Résumé download card inserted into the chat by the send_resume tool. */
-function ResumeCard() {
+/* The résumé, attached to the sheet. */
+function ResumeCallout() {
   const { chatConfig, experienceConfig } = useConfigs();
   return (
-    <a
-      href={experienceConfig.resumePath}
-      download
-      className="font-sans-body"
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 12,
-        textDecoration: 'none',
-        background: 'rgba(200,199,187,0.07)',
-        border: '1px solid rgba(200,199,187,0.3)',
-        borderRadius: '14px',
-        padding: '12px 14px',
-        transition:
-          'border-color 0.3s var(--ease-expo), background-color 0.3s var(--ease-expo)',
-      }}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.borderColor = 'rgba(200,199,187,0.6)';
-        e.currentTarget.style.background = 'rgba(200,199,187,0.12)';
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.borderColor = 'rgba(200,199,187,0.3)';
-        e.currentTarget.style.background = 'rgba(200,199,187,0.07)';
-      }}
-    >
-      <FileText size={20} strokeWidth={1.5} color="#C8C7BB" style={{ flexShrink: 0 }} />
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <p
-          className="font-serif-display"
-          style={{ margin: 0, fontSize: '14px', fontWeight: 400, letterSpacing: '0.03em', color: '#F2EDE4' }}
-        >
-          {chatConfig.resumeTitle}
-        </p>
-        <p
-          style={{
-            margin: '3px 0 0',
-            fontSize: '11px',
-            fontWeight: 300,
-            letterSpacing: '0.05em',
-            color: 'rgba(242,237,228,0.6)',
-          }}
-        >
-          {chatConfig.resumeSubtitle}
-        </p>
-      </div>
-      <span
-        style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: 5,
-          flexShrink: 0,
-          fontSize: '11px',
-          letterSpacing: '0.08em',
-          color: '#C8C7BB',
-          border: '1px solid rgba(200,199,187,0.4)',
-          borderRadius: '999px',
-          padding: '8px 14px',
-        }}
-      >
-        <Download size={11} strokeWidth={1.8} />
-        {chatConfig.resumeCtaLabel}
+    <a className="twin-plate" href={publicAsset(experienceConfig.resumePath)} download>
+      <span className="twin-plate-icon" aria-hidden="true"><Download size={16} strokeWidth={1.5} /></span>
+      <span className="twin-plate-text">
+        <span className="twin-plate-kicker font-mono-label">{chatConfig.attachmentLabel}</span>
+        <span className="twin-plate-title">{chatConfig.resumeTitle}</span>
+        <span className="twin-plate-meta">{chatConfig.resumeSubtitle}</span>
       </span>
+      <span className="twin-plate-go font-mono-label">{chatConfig.resumeCtaLabel}</span>
     </a>
+  );
+}
+
+/* Questions as hairline rows; the arrow leans in on hover, like every link on the site. */
+function QuestionList({ label, items, onPick }: { label: string; items: string[]; onPick: (q: string) => void }) {
+  return (
+    <div className="twin-questions chat-msg-in">
+      <p className="twin-eyebrow font-mono-label">{label}</p>
+      <ul>
+        {items.map((q, i) => (
+          <li key={q} style={{ animationDelay: `${80 + i * 60}ms` }}>
+            <button type="button" onClick={() => onPick(q)}>
+              <CornerDownRight className="twin-q-mark" size={14} strokeWidth={1.5} aria-hidden="true" />
+              <span className="twin-q-text">{q}</span>
+              <ArrowUpRight className="twin-q-go" size={14} strokeWidth={1.6} aria-hidden="true" />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
 export default function ChatWidget() {
   const { chatConfig, footerConfig } = useConfigs();
   const { lang } = useLang();
-  const isMobile = useIsMobile();
+  const reduced = usePrefersReducedMotion();
 
   const [open, setOpen] = useState(false);
-  const [expanded, setExpanded] = useState(false);
+  const [closing, setClosing] = useState(false);
   const [pillVisible, setPillVisible] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [followups, setFollowups] = useState<string[]>([]);
@@ -231,7 +110,6 @@ export default function ChatWidget() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [copiedKey, setCopiedKey] = useState('');
-  const [hoveredMsg, setHoveredMsg] = useState<number | null>(null);
   const [navMenuOpen, setNavMenuOpen] = useState(false);
   const [footerInView, setFooterInView] = useState(false);
   const [demoInView, setDemoInView] = useState(false);
@@ -243,11 +121,23 @@ export default function ChatWidget() {
   const launcherRef = useRef<HTMLButtonElement>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
   const wasOpenRef = useRef(false);
+  const foldTimer = useRef(0);
 
+  /* Shrink the panel back into the pill's corner, then unmount it. */
   const closePanel = () => {
-    setOpen(false);
-    setExpanded(false);
+    if (reduced) {
+      setOpen(false);
+      return;
+    }
+    setClosing(true);
+    window.clearTimeout(foldTimer.current);
+    foldTimer.current = window.setTimeout(() => {
+      setOpen(false);
+      setClosing(false);
+      setPrivacyOpen(false);
+    }, FOLD_MS);
   };
+  useEffect(() => () => window.clearTimeout(foldTimer.current), []);
 
   const openFromLauncher = () => {
     returnFocusRef.current = launcherRef.current;
@@ -262,9 +152,9 @@ export default function ChatWidget() {
     onEscape: closePanel,
   });
 
-  // The floating launcher deliberately unmounts while the panel is open. Give
-  // React one post-commit frame to remount it before returning keyboard focus.
-  // For event-driven opens, retain the original trigger when it still exists.
+  // The launcher unmounts while the panel is open. Give React one frame to
+  // remount it before returning keyboard focus; keep the original trigger
+  // for event-driven opens when it still exists.
   useEffect(() => {
     if (open) {
       wasOpenRef.current = true;
@@ -273,11 +163,8 @@ export default function ChatWidget() {
     if (!wasOpenRef.current) return;
     const frame = requestAnimationFrame(() => {
       const trigger = returnFocusRef.current;
-      if (trigger && document.contains(trigger)) {
-        trigger.focus();
-      } else {
-        launcherRef.current?.focus();
-      }
+      if (trigger && document.contains(trigger)) trigger.focus();
+      else launcherRef.current?.focus();
     });
     return () => cancelAnimationFrame(frame);
   }, [open]);
@@ -300,25 +187,19 @@ export default function ChatWidget() {
     };
   }, []);
 
-  /* Hide the floating pill while the footer is on screen — it would cover
-   * the contact/location columns (worst on mobile), and the footer already
-   * offers its own "chat with AI Linfeng" entry, so nothing is lost. */
+  /* The footer has its own entry to the twin, so the pill steps aside
+   * while the footer is on screen. */
   useEffect(() => {
     const footer = document.getElementById('footer');
     if (!footer || !('IntersectionObserver' in window)) return;
-    const observer = new IntersectionObserver(
-      (entries) => setFooterInView(entries[0].isIntersecting),
-      { threshold: 0.05 }
-    );
+    const observer = new IntersectionObserver((entries) => setFooterInView(entries[0].isIntersecting), { threshold: 0.05 });
     observer.observe(footer);
     return () => observer.disconnect();
   }, []);
 
-  /* Step aside while a live demo holds the middle of the screen: the demo
-   * has its own input, send button, skip and progress controls in exactly
-   * the corner the pill occupies. Any element marked [data-chat-hide]
-   * counts; the set is re-scanned after each route change because demos
-   * mount lazily. */
+  /* Live demos have their own controls in this corner; any element marked
+   * [data-chat-hide] hides the pill while it holds the screen. The
+   * set is re-scanned after route changes because demos mount lazily. */
   useEffect(() => {
     if (!('IntersectionObserver' in window)) return;
     const inView = new Set<Element>();
@@ -327,7 +208,7 @@ export default function ChatWidget() {
         entries.forEach((e) => (e.isIntersecting ? inView.add(e.target) : inView.delete(e.target)));
         setDemoInView(inView.size > 0);
       },
-      { rootMargin: '-30% 0px -30% 0px' }
+      { rootMargin: '-30% 0px -30% 0px' },
     );
     let timer = 0;
     const scan = () => {
@@ -351,13 +232,10 @@ export default function ChatWidget() {
   }, []);
 
   useEffect(() => {
-    if (open) {
-      listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
-    }
+    if (open) listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
   }, [open]);
 
-  /* While the chat is open, freeze the page behind it so wheel/touch
-   * scrolls the conversation, not the site. */
+  /* While the panel is open the page behind it holds still. */
   useEffect(() => {
     if (!open) return;
     lenisStore.current?.stop();
@@ -370,12 +248,11 @@ export default function ChatWidget() {
   }, [open]);
 
   useEffect(() => {
-    listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' });
-  }, [messages]);
+    listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: reduced ? 'auto' : 'smooth' });
+  }, [messages, reduced]);
 
   const userTurns = messages.filter((m) => m.role === 'user').length;
-  const showLead =
-    userTurns >= 3 || messages.some((m) => m.role === 'user' && LEAD_INTENT.test(m.content));
+  const showLead = userTurns >= 3 || messages.some((m) => m.role === 'user' && LEAD_INTENT.test(m.content));
 
   const copyText = async (key: string, text: string) => {
     try {
@@ -446,14 +323,13 @@ export default function ChatWidget() {
               });
             }
           } catch {
-            /* partial JSON chunk — wait for more */
+            /* partial JSON chunk; wait for more */
           }
         }
       }
       if (!acc && actions.length === 0) throw new Error('empty_stream');
 
-      /* Attach cards/actions to the reply; if the model spoke no text but did
-       * act, give the reply a minimal voice so the bubble isn't empty. */
+      /* If the model acted without speaking, give the reply a minimal voice. */
       const finalContent = acc || chatConfig.actionFallbackText;
       setMessages((cur) => {
         const copyArr = [...cur];
@@ -468,9 +344,7 @@ export default function ChatWidget() {
       if (nav) scheduleNavigate(nav.target);
     } catch {
       setMessages((cur) =>
-        cur.length > 0 && cur[cur.length - 1].role === 'assistant' && !cur[cur.length - 1].content
-          ? cur.slice(0, -1)
-          : cur
+        cur.length > 0 && cur[cur.length - 1].role === 'assistant' && !cur[cur.length - 1].content ? cur.slice(0, -1) : cur,
       );
       setError(chatConfig.errorText);
     } finally {
@@ -478,566 +352,160 @@ export default function ChatWidget() {
     }
   };
 
-  /* Let the visitor read the reply first, then close the panel and hand them
-   * over to the page — the hand-off IS the magic moment, on every device. */
+  /* Let the visitor read the reply, close the panel, then hand them
+   * over to the place on the page the twin pointed at. */
   const scheduleNavigate = (target: string) => {
     window.setTimeout(() => {
       closePanel();
       window.setTimeout(() => {
-        if (target.startsWith('project:')) {
-          openProjectById(target.slice('project:'.length));
-        } else {
-          window.dispatchEvent(new CustomEvent(SCROLL_SECTION_EVENT, { detail: target }));
-        }
-      }, 380);
+        if (target.startsWith('project:')) openProjectById(target.slice('project:'.length));
+        else window.dispatchEvent(new CustomEvent(SCROLL_SECTION_EVENT, { detail: target }));
+      }, FOLD_MS);
     }, 900);
   };
 
   const pillShown = pillVisible && !footerInView && !demoInView;
-
   const contactEntries = footerConfig.columns.find((c) => /联系|contact/i.test(c.heading))?.entries ?? [];
 
   return (
     <>
-      {/* Floating entry — appears after scrolling past hero */}
+      {/* Closed: the page's corner lifted, a darker lit layer underneath */}
       {!open && !navMenuOpen && (
         <button
           ref={launcherRef}
+          type="button"
           onClick={openFromLauncher}
-          className="font-sans-body chat-pill"
-          style={{
-            position: 'fixed',
-            right: isMobile ? '5vw' : '32px',
-            bottom: isMobile ? 'calc(20px + env(safe-area-inset-bottom, 0px))' : '28px',
-            zIndex: 200,
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            minHeight: isMobile ? 44 : undefined,
-            padding: '12px 22px',
-            borderRadius: '40px',
-            border: '1px solid rgba(255,255,255,0.25)',
-            background: 'rgba(28,28,28,0.72)',
-            backdropFilter: 'blur(14px)',
-            WebkitBackdropFilter: 'blur(14px)',
-            color: '#F2EDE4',
-            fontSize: '12px',
-            letterSpacing: '0.12em',
-            cursor: 'pointer',
-            boxShadow: '0 2px 6px rgba(0,0,0,0.3), 0 10px 28px rgba(0,0,0,0.35)',
-            opacity: pillShown ? 1 : 0,
-            transform: pillShown ? 'translateY(0)' : 'translateY(16px)',
-            pointerEvents: pillShown ? 'auto' : 'none',
-            transition:
-              'opacity 0.5s var(--ease-expo), transform 0.5s var(--ease-expo), border-color 0.3s ease',
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.borderColor = 'rgba(200,199,187,0.7)';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.borderColor = 'rgba(255,255,255,0.25)';
-          }}
+          className={`chat-pill dogear font-sans-body${pillShown ? ' is-shown' : ''}`}
+          aria-hidden={!pillShown}
+          tabIndex={pillShown ? 0 : -1}
         >
-          <Sparkles size={13} strokeWidth={1.5} color="#C8C7BB" />
-          {chatConfig.entryLabel}
+          <span className="dogear-label">
+            <span className="twin-live" aria-hidden="true" />
+            {chatConfig.entryLabel}
+          </span>
+          <span className="dogear-corner" aria-hidden="true">
+            <span className="dogear-under" />
+            <span className="dogear-flap-shadow">
+              <span className="dogear-flap" />
+            </span>
+          </span>
         </button>
       )}
 
-      {/* Panel */}
+      {/* Open: the panel grows out of the pill's corner */}
       {open && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 300 }}>
-          <div
-            onClick={closePanel}
-            style={{ position: 'absolute', inset: 0, background: 'rgba(2,5,8,0.55)' }}
-          />
-          <div
-            ref={dialogRef}
-            role="dialog"
-            aria-modal="true"
-            aria-label={chatConfig.panelTitle}
-            style={{
-              position: 'absolute',
-              right: isMobile ? 0 : expanded ? '50%' : '24px',
-              bottom: isMobile ? 0 : expanded ? '50%' : '24px',
-              top: isMobile ? 0 : 'auto',
-              left: isMobile ? 0 : 'auto',
-              transform: !isMobile && expanded ? 'translate(50%, 50%)' : 'none',
-              width: isMobile ? '100%' : expanded ? 'min(880px, 94vw)' : '400px',
-              height: isMobile ? '100dvh' : expanded ? 'min(820px, 92dvh)' : 'min(640px, 84vh)',
-              transition:
-                'width 0.55s var(--ease-expo), height 0.55s var(--ease-expo), right 0.55s var(--ease-expo), bottom 0.55s var(--ease-expo), transform 0.55s var(--ease-expo)',
-              background: 'rgba(28,28,28,0.9)',
-              backdropFilter: 'blur(24px)',
-              WebkitBackdropFilter: 'blur(24px)',
-              border: '1px solid rgba(255,255,255,0.12)',
-              borderRadius: isMobile ? 0 : '18px',
-              display: 'flex',
-              flexDirection: 'column',
-              overflow: 'hidden',
-              boxShadow: '0 4px 12px rgba(0,0,0,0.35), 0 24px 72px rgba(0,0,0,0.45)',
-              animation: 'rise var(--dur-move) var(--ease-expo)',
-            }}
-          >
-            {/* Header */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'flex-start',
-                justifyContent: 'space-between',
-                padding: isMobile
-                  ? 'calc(22px + env(safe-area-inset-top, 0px)) 22px 16px'
-                  : '22px 22px 16px',
-                borderBottom: '1px solid rgba(255,255,255,0.08)',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                <AiMark size={38} />
-                <div>
-                  <p
-                    className="font-serif-display"
-                    style={{
-                      margin: 0,
-                      fontSize: '20px',
-                      fontWeight: 300,
-                      letterSpacing: '0.06em',
-                      color: '#F2EDE4',
-                    }}
-                  >
-                    {chatConfig.panelTitle}
-                  </p>
-                  <p
-                    className="font-sans-body"
-                    style={{
-                      margin: '6px 0 0',
-                      fontSize: '10px',
-                      letterSpacing: '0.2em',
-                      textTransform: 'uppercase',
-                      color: 'rgba(242,237,228,0.6)',
-                    }}
-                  >
-                    {chatConfig.panelSubtitle}
-                  </p>
-                </div>
+        <div className={`twin-layer${closing ? ' is-closing' : ''}`}>
+          <div className="twin-scrim" onClick={closePanel} />
+          <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={chatConfig.panelTitle} className="twin font-sans-body">
+            <header className="twin-head">
+              <div>
+                <p className="twin-kicker font-mono-label">
+                  <span className="twin-live" aria-hidden="true" />
+                  {chatConfig.panelKicker}
+                </p>
+                <h2 className="twin-title font-serif-display">{chatConfig.panelTitle}</h2>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                {!isMobile && (
-                  <button
-                    onClick={() => setExpanded((v) => !v)}
-                    aria-label={expanded ? 'Collapse' : 'Expand'}
-                    style={{
-                      background: 'none',
-                      border: 'none',
-                      color: 'rgba(242,237,228,0.6)',
-                      cursor: 'pointer',
-                      padding: '4px',
-                      transition: 'color 0.3s var(--ease-expo), transform 0.2s var(--ease-expo)',
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.color = '#F2EDE4';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.color = 'rgba(242,237,228,0.6)';
-                    }}
-                  >
-                    {expanded ? <Minimize2 size={16} strokeWidth={1.5} /> : <Maximize2 size={16} strokeWidth={1.5} />}
-                  </button>
-                )}
+              <div className="twin-head-actions">
                 <button
-                  onClick={() => {
-                    closePanel();
-                  }}
-                  aria-label="Close"
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  color: 'rgba(242,237,228,0.6)',
-                  cursor: 'pointer',
-                  padding: isMobile ? '10px' : '4px',
-                }}
-              >
-                <X size={18} strokeWidth={1.5} />
-              </button>
-              </div>
-            </div>
-
-            {/* Messages */}
-            <div
-              ref={listRef}
-              data-lenis-prevent
-              style={{
-                flex: 1,
-                overflowY: 'auto',
-                overscrollBehavior: 'contain',
-                WebkitOverflowScrolling: 'touch',
-                padding: '20px 22px',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '16px',
-              }}
-            >
-              {/* Greeting */}
-              <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
-                <AiMark size={26} />
-                <div
-                  className="font-sans-body"
-                  style={{
-                    fontSize: '14px',
-                    lineHeight: 1.9,
-                    fontWeight: 400,
-                    color: 'rgba(242,237,228,0.85)',
-                  }}
+                  type="button"
+                  className={`twin-icon-btn${privacyOpen ? ' is-on' : ''}`}
+                  onClick={() => setPrivacyOpen((v) => !v)}
+                  aria-expanded={privacyOpen}
+                  aria-label={`${chatConfig.privacyTitle}：${chatConfig.privacySummary}`}
+                  title={chatConfig.privacyTitle}
                 >
-                  {chatConfig.greeting}
-                </div>
+                  <ShieldCheck size={15} strokeWidth={1.6} />
+                </button>
+                <button type="button" className="twin-icon-btn twin-close" onClick={closePanel} aria-label={lang === 'en' ? 'Close' : '关闭'}>
+                  <X size={16} strokeWidth={1.6} />
+                </button>
               </div>
+            </header>
 
-              {/* Suggestions (only before first user message) */}
+            <div ref={listRef} data-lenis-prevent className="twin-body">
+              <p className="twin-greeting chat-msg-in">{chatConfig.greeting}</p>
+
               {userTurns === 0 && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                  {chatConfig.suggestions.map((s) => (
-                    <button
-                      key={s.label}
-                      onClick={() => send(s.prompt)}
-                      className="font-sans-body"
-                      style={{
-                        textAlign: 'left',
-                        background: 'rgba(255,255,255,0.05)',
-                        border: '1px solid rgba(255,255,255,0.14)',
-                        borderRadius: '12px',
-                        padding: '10px 14px',
-                        color: 'rgba(242,237,228,0.8)',
-                        fontSize: '13px',
-                        fontWeight: 400,
-                        letterSpacing: '0.03em',
-                        cursor: 'pointer',
-                        transition: 'border-color 0.3s var(--ease-expo), background-color 0.3s var(--ease-expo), color 0.3s var(--ease-expo)',
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.borderColor = 'rgba(200,199,187,0.6)';
-                        e.currentTarget.style.background = 'rgba(200,199,187,0.08)';
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.borderColor = 'rgba(255,255,255,0.14)';
-                        e.currentTarget.style.background = 'rgba(255,255,255,0.05)';
-                      }}
-                    >
-                      {s.label}
-                    </button>
-                  ))}
-                </div>
+                <QuestionList
+                  label={chatConfig.suggestionsLabel}
+                  items={chatConfig.suggestions.map((s) => s.label)}
+                  onPick={(label) => send(chatConfig.suggestions.find((s) => s.label === label)?.prompt ?? label)}
+                />
               )}
 
-              {messages.map((m, i) =>
-                m.role === 'user' ? (
-                  <div key={i} className="chat-msg-in" style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                    <div
-                      className="font-sans-body"
-                      style={{
-                        maxWidth: '82%',
-                        background: 'rgba(200,199,187,0.14)',
-                        border: '1px solid rgba(200,199,187,0.3)',
-                        borderRadius: '14px 14px 4px 14px',
-                        padding: '10px 14px',
-                        fontSize: '13.5px',
-                        lineHeight: 1.8,
-                        fontWeight: 400,
-                        color: '#F2EDE4',
-                        whiteSpace: 'pre-wrap',
-                      }}
-                    >
+              {messages.map((m, i) => {
+                const live = busy && i === messages.length - 1;
+                if (m.role === 'user') {
+                  return (
+                    <p key={i} className="twin-q chat-msg-in">
                       {m.content}
-                    </div>
-                  </div>
-                ) : (
-                  <div
-                    key={i}
-                    className="chat-msg-in"
-                    style={{ display: 'flex', alignItems: 'flex-start', gap: 10, position: 'relative' }}
-                    onMouseEnter={() => setHoveredMsg(i)}
-                    onMouseLeave={() => setHoveredMsg(null)}
-                  >
-                    <AiMark size={26} />
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      {busy && i === messages.length - 1 && !m.content ? (
-                        /* Thinking state — model is reasoning before the first token */
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 10, paddingTop: 4 }}>
-                          <span style={{ display: 'inline-flex', gap: 5 }}>
-                            {[0, 1, 2].map((d) => (
-                              <span key={d} className="chat-dot" style={{ animationDelay: `${d * 0.18}s` }} />
-                            ))}
-                          </span>
-                          <span
-                            className="font-sans-body"
-                            style={{ fontSize: '12px', fontWeight: 300, color: 'rgba(242,237,228,0.6)', letterSpacing: '0.05em' }}
-                          >
-                            {chatConfig.thinkingText}
-                          </span>
-                        </div>
-                      ) : (
-                        <div
-                          className="font-sans-body"
-                          style={{
-                            fontSize: '14px',
-                            lineHeight: 1.9,
-                            fontWeight: 400,
-                            color: 'rgba(242,237,228,0.85)',
-                            display: 'flex',
-                            flexDirection: 'column',
-                            gap: 6,
-                          }}
-                        >
+                    </p>
+                  );
+                }
+                return (
+                  <div key={i} className="twin-a chat-msg-in">
+                    {live && !m.content ? (
+                      /* before the first token: the label shimmers while the twin reads */
+                      <p className="twin-thinking font-mono-label">{chatConfig.thinkingText}</p>
+                    ) : (
+                      <>
+                        <div className="twin-a-text">
                           <Markdown text={m.content} />
-                          {busy && i === messages.length - 1 && (
-                            <span className="chat-caret" style={{ color: '#C8C7BB' }}>
-                              ▍
-                            </span>
-                          )}
-                          {/* Agentic payload: case cards + résumé card rendered inline */}
-                          {!(busy && i === messages.length - 1) &&
-                            m.actions?.some((a) => a.type === 'show_case') && (
-                              <div
-                                style={{
-                                  display: 'flex',
-                                  flexDirection: 'column',
-                                  gap: 8,
-                                  marginTop: 6,
-                                }}
-                              >
-                                {m.actions
-                                  .filter(
-                                    (a): a is Extract<ChatAction, { type: 'show_case' }> =>
-                                      a.type === 'show_case'
-                                  )
-                                  .map((a) => (
-                                    <CaseCard key={a.project} id={a.project} />
-                                  ))}
-                              </div>
-                            )}
-                          {!(busy && i === messages.length - 1) &&
-                            m.actions?.some((a) => a.type === 'send_resume') && (
-                              <div style={{ marginTop: 6 }}>
-                                <ResumeCard />
-                              </div>
-                            )}
+                          {live && <span className="chat-caret twin-caret" aria-hidden="true" />}
                         </div>
-                      )}
-                      {/* Action row under the reply — appears on hover once streaming finished */}
-                      {m.content && !(busy && i === messages.length - 1) && (
-                        <div
-                          style={{
-                            marginTop: 2,
-                            height: 22,
-                            display: 'flex',
-                            alignItems: 'center',
-                            opacity: isMobile || hoveredMsg === i || copiedKey === `msg-${i}` ? 1 : 0,
-                            transition: 'opacity 0.3s var(--ease-expo)',
-                          }}
-                        >
-                          <button
-                            onClick={() => copyText(`msg-${i}`, m.content)}
-                            aria-label="Copy reply"
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: 5,
-                              background: 'none',
-                              border: 'none',
-                              padding: '6px 8px',
-                              marginLeft: -4,
-                              cursor: 'pointer',
-                            }}
-                          >
-                            {copiedKey === `msg-${i}` ? (
-                              <Check size={13} strokeWidth={2} color="#C8C7BB" />
-                            ) : (
-                              <Copy size={13} strokeWidth={1.5} color="rgba(242,237,228,0.6)" />
-                            )}
+                        {!live &&
+                          m.actions
+                            ?.filter((a): a is Extract<ChatAction, { type: 'show_case' }> => a.type === 'show_case')
+                            .map((a) => <CaseCallout key={a.project} id={a.project} />)}
+                        {!live && m.actions?.some((a) => a.type === 'send_resume') && <ResumeCallout />}
+                        {!live && m.content && (
+                          <button type="button" className="twin-copy font-mono-label" onClick={() => copyText(`msg-${i}`, m.content)}>
+                            {copiedKey === `msg-${i}` ? <Check size={12} strokeWidth={2} /> : <Copy size={12} strokeWidth={1.6} />}
+                            {chatConfig.copyLabel}
                           </button>
-                        </div>
-                      )}
-                    </div>
+                        )}
+                      </>
+                    )}
                   </div>
-                )
-              )}
+                );
+              })}
 
-              {/* Dynamic follow-up suggestions from the suggest_followups tool */}
-              {!busy && followups.length > 0 && (
-                <div
-                  className="chat-msg-in"
-                  style={{
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    gap: 8,
-                    paddingLeft: 36,
-                  }}
-                >
-                  {followups.map((q) => (
-                    <button
-                      key={q}
-                      onClick={() => send(q)}
-                      className="font-sans-body"
-                      style={{
-                        background: 'rgba(255,255,255,0.04)',
-                        border: '1px solid rgba(255,255,255,0.16)',
-                        borderRadius: '999px',
-                        padding: isMobile ? '10px 16px' : '7px 14px',
-                        fontSize: '12px',
-                        fontWeight: 300,
-                        letterSpacing: '0.04em',
-                        color: 'rgba(242,237,228,0.75)',
-                        cursor: 'pointer',
-                        transition:
-                          'border-color 0.3s var(--ease-expo), background-color 0.3s var(--ease-expo), color 0.3s var(--ease-expo)',
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.borderColor = 'rgba(200,199,187,0.6)';
-                        e.currentTarget.style.background = 'rgba(200,199,187,0.08)';
-                        e.currentTarget.style.color = '#F2EDE4';
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.borderColor = 'rgba(255,255,255,0.16)';
-                        e.currentTarget.style.background = 'rgba(255,255,255,0.04)';
-                        e.currentTarget.style.color = 'rgba(242,237,228,0.75)';
-                      }}
-                    >
-                      {q}
-                    </button>
-                  ))}
-                </div>
-              )}
+              {!busy && followups.length > 0 && <QuestionList label={chatConfig.followupsLabel} items={followups} onPick={send} />}
 
               {error && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <p
-                    className="font-sans-body"
-                    style={{ margin: 0, fontSize: '12px', color: 'rgba(255,150,140,0.8)' }}
-                  >
-                    {error}
-                  </p>
-                  <button
-                    onClick={() => send(lastQuestionRef.current, true)}
-                    className="font-sans-body"
-                    style={{
-                      background: 'none',
-                      border: '1px solid rgba(200,199,187,0.4)',
-                      borderRadius: '999px',
-                      padding: '4px 12px',
-                      fontSize: '11px',
-                      fontWeight: 300,
-                      color: '#C8C7BB',
-                      cursor: 'pointer',
-                      letterSpacing: '0.06em',
-                      transition: 'background-color 0.3s var(--ease-expo)',
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.background = 'rgba(200,199,187,0.1)';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.background = 'none';
-                    }}
-                  >
+                <p className="twin-error">
+                  {error}
+                  <button type="button" className="text-link" onClick={() => send(lastQuestionRef.current, true)}>
                     {chatConfig.retryLabel}
                   </button>
-                </div>
+                </p>
               )}
 
-              {/* Lead capture card */}
               {showLead && !busy && (
-                <div
-                  style={{
-                    border: '1px solid rgba(255,255,255,0.14)',
-                    borderRadius: '14px',
-                    padding: '18px',
-                    background: 'rgba(255,255,255,0.04)',
-                    animation: 'rise var(--dur-move) var(--ease-expo)',
-                  }}
-                >
-                  <p
-                    className="font-serif-display"
-                    style={{
-                      margin: 0,
-                      fontSize: '16px',
-                      fontWeight: 300,
-                      letterSpacing: '0.04em',
-                      color: '#F2EDE4',
-                    }}
-                  >
-                    {chatConfig.leadTitle}
-                  </p>
-                  <p
-                    className="font-sans-body"
-                    style={{
-                      margin: '8px 0 14px',
-                      fontSize: '12.5px',
-                      lineHeight: 1.8,
-                      fontWeight: 400,
-                      color: 'rgba(242,237,228,0.6)',
-                    }}
-                  >
-                    {chatConfig.leadBody}
-                  </p>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <section className="twin-lead chat-msg-in">
+                  <h3>{chatConfig.leadTitle}</h3>
+                  <p>{chatConfig.leadBody}</p>
+                  <ul>
                     {contactEntries.map((entry) => {
-                      const Icon = entry.href?.startsWith('mailto:')
-                        ? Mail
-                        : entry.href?.startsWith('tel:')
-                          ? Phone
-                          : WeChatIcon;
+                      const Icon = entry.href?.startsWith('mailto:') ? Mail : entry.href?.startsWith('tel:') ? Phone : WeChatIcon;
                       const key = entry.text;
                       return (
-                        <button
-                          key={key}
-                          onClick={() => copyText(key, entry.text.replace(/^微信：|^WeChat:\s*/i, ''))}
-                          className="font-sans-body"
-                          style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '10px',
-                            background: 'none',
-                            border: 'none',
-                            padding: '4px 0',
-                            color: 'rgba(242,237,228,0.85)',
-                            fontSize: '13px',
-                            letterSpacing: '0.04em',
-                            cursor: 'pointer',
-                            textAlign: 'left',
-                          }}
-                        >
-                          <Icon size={14} strokeWidth={1.5} color="#C8C7BB" />
-                          <span style={{ flex: 1 }}>{entry.text}</span>
-                          {copiedKey === key ? (
-                            <Check size={13} strokeWidth={2} color="#C8C7BB" />
-                          ) : (
-                            <Copy size={13} strokeWidth={1.5} color="rgba(242,237,228,0.6)" />
-                          )}
-                        </button>
+                        <li key={key}>
+                          <button type="button" onClick={() => copyText(key, entry.text.replace(/^微信：|^WeChat:\s*/i, ''))}>
+                            <Icon size={14} strokeWidth={1.5} />
+                            <span>{entry.text}</span>
+                            {copiedKey === key ? <Check size={13} strokeWidth={2} /> : <Copy size={13} strokeWidth={1.5} />}
+                          </button>
+                        </li>
                       );
                     })}
-                  </div>
-                </div>
+                  </ul>
+                </section>
               )}
             </div>
 
-            {/* Input */}
-            <div
-              style={{
-                position: 'relative',
-                padding: '14px 16px',
-                paddingBottom: 'calc(14px + env(safe-area-inset-bottom, 0px))',
-                borderTop: '1px solid rgba(255,255,255,0.08)',
-              }}
-            >
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '10px',
-                  background: 'rgba(255,255,255,0.06)',
-                  border: '1px solid rgba(255,255,255,0.14)',
-                  borderRadius: '30px',
-                  padding: '6px 8px 6px 18px',
-                }}
-              >
+            <div className="twin-compose">
+              <div className="twin-field">
                 <input
                   ref={inputRef}
                   value={input}
@@ -1047,138 +515,25 @@ export default function ChatWidget() {
                   }}
                   placeholder={chatConfig.placeholder}
                   aria-label={chatConfig.placeholder}
-                  className="font-sans-body"
-                  style={{
-                    flex: 1,
-                    minWidth: 0,
-                    background: 'none',
-                    border: 'none',
-                    outline: 'none',
-                    color: '#F2EDE4',
-                    fontSize: '13.5px',
-                    fontWeight: 400,
-                    letterSpacing: '0.02em',
-                  }}
                 />
-                <button
-                  onClick={() => send(input)}
-                  disabled={busy || !input.trim()}
-                  aria-label="Send"
-                  style={{
-                    width: '36px',
-                    height: '36px',
-                    borderRadius: '50%',
-                    border: 'none',
-                    background: busy || !input.trim() ? 'rgba(255,255,255,0.1)' : '#F2EDE4',
-                    color: busy || !input.trim() ? 'rgba(242,237,228,0.4)' : '#1C1C1C',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    cursor: busy || !input.trim() ? 'default' : 'pointer',
-                    transition: 'background-color 0.3s var(--ease-expo), color 0.3s var(--ease-expo), transform 0.2s var(--ease-expo)',
-                    flexShrink: 0,
-                  }}
-                >
-                  <Send size={14} strokeWidth={1.8} />
+                <button type="button" className="twin-send" onClick={() => send(input)} disabled={busy || !input.trim()} aria-label={chatConfig.sendLabel}>
+                  <ArrowUp size={16} strokeWidth={1.8} aria-hidden="true" />
                 </button>
               </div>
-              <div
-                style={{
-                  marginTop: 5,
-                  display: 'flex',
-                  justifyContent: 'center',
-                }}
-              >
-                <button
-                  type="button"
-                  onClick={() => setPrivacyOpen((value) => !value)}
-                  aria-expanded={privacyOpen}
-                  aria-label={`${chatConfig.privacyTitle}：${chatConfig.privacySummary}`}
-                  title={chatConfig.privacySummary}
-                  className="font-sans-body"
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 4,
-                    padding: '2px 4px',
-                    border: 0,
-                    background: 'transparent',
-                    color: privacyOpen ? '#C8C7BB' : 'rgba(200,199,187,0.58)',
-                    cursor: 'pointer',
-                    fontSize: 10,
-                    fontWeight: 400,
-                    letterSpacing: '0.04em',
-                    transition: 'color 0.25s var(--ease-expo)',
-                  }}
-                >
-                  <ShieldCheck size={10.5} strokeWidth={1.6} />
-                  <span>{chatConfig.privacyTriggerLabel}</span>
-                  <ChevronDown
-                    size={9}
-                    strokeWidth={1.5}
-                    style={{
-                      transform: privacyOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-                      transition: 'transform 0.25s var(--ease-expo)',
-                    }}
-                  />
-                </button>
-              </div>
-              {privacyOpen && (
-                <div
-                  role="note"
-                  className="font-sans-body"
-                  style={{
-                    position: 'absolute',
-                    left: 16,
-                    right: 16,
-                    bottom: 'calc(100% - 7px)',
-                    zIndex: 4,
-                    maxHeight: 'min(300px, 44vh)',
-                    overflowY: 'auto',
-                    padding: '14px 15px',
-                    border: '1px solid rgba(200,199,187,0.24)',
-                    borderRadius: 12,
-                    background: 'rgba(31,31,30,0.98)',
-                    boxShadow: '0 -4px 12px rgba(0,0,0,0.22), 0 16px 44px rgba(0,0,0,0.48)',
-                    color: 'rgba(242,237,228,0.62)',
-                    fontSize: 10.5,
-                    fontWeight: 300,
-                    lineHeight: 1.65,
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 9 }}>
-                    <ShieldCheck size={14} strokeWidth={1.6} color="#C8C7BB" style={{ flexShrink: 0 }} />
-                    <span style={{ color: '#F2EDE4', fontSize: 11.5, fontWeight: 500 }}>
-                      {chatConfig.privacyTitle}
-                    </span>
-                    <span style={{ color: 'rgba(242,237,228,0.6)', fontSize: 10 }}>
-                      {chatConfig.privacySummary}
-                    </span>
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
-                    {chatConfig.privacyDetails.map((detail) => (
-                      <p key={detail} style={{ margin: 0 }}>
-                        {detail}
-                      </p>
-                    ))}
-                  </div>
-                  <a
-                    href={chatConfig.privacyPolicyUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    style={{
-                      display: 'inline-block',
-                      marginTop: 9,
-                      color: '#C8C7BB',
-                      textDecoration: 'none',
-                      borderBottom: '1px solid rgba(200,199,187,0.36)',
-                    }}
-                  >
-                    {chatConfig.privacyPolicyLabel}
-                  </a>
-                </div>
-              )}
             </div>
+
+            {privacyOpen && (
+              <div role="note" className="twin-privacy">
+                <p className="twin-privacy-title">{chatConfig.privacyTitle}</p>
+                <p className="twin-privacy-summary">{chatConfig.privacySummary}</p>
+                {chatConfig.privacyDetails.map((detail) => (
+                  <p key={detail}>{detail}</p>
+                ))}
+                <a href={chatConfig.privacyPolicyUrl} target="_blank" rel="noreferrer">
+                  {chatConfig.privacyPolicyLabel}
+                </a>
+              </div>
+            )}
           </div>
         </div>
       )}

@@ -1,3 +1,4 @@
+import { MousePointerClick, Play } from 'lucide-react';
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { ProjectData } from '../config';
@@ -11,6 +12,7 @@ import FigPlate from '../components/figures/FigPlate';
 import PageLinks from '../components/PageLinks';
 import ChapterNav from '../components/ChapterNav';
 import type { Chapter } from '../components/ChapterNav';
+import { LabelGlyph } from '../lib/labelIcons';
 import { publicAsset } from '../lib/publicAsset';
 import { lenisStore } from '../lib/lenis';
 
@@ -22,13 +24,17 @@ interface Props {
 type CaseSummary = { problem: string; action: string; evidence: string; result: string };
 const caseSummaries = caseAtAGlance as Record<string, { works: Record<string, CaseSummary> }>;
 const CopilotDashboard = lazy(() => import('../components/copilot/CopilotDashboard'));
-const KoraInteractive = lazy(() => import('../components/kora/KoraInteractive'));
-const KoraBoard = lazy(() => import('../components/kora/KoraBoard'));
+const RecruitingInteractive = lazy(() => import('../components/recruiting/RecruitingInteractive'));
+const RecruitingBoard = lazy(() => import('../components/recruiting/RecruitingBoard'));
 const BriefingInteractive = lazy(() => import('../components/briefing/BriefingInteractive'));
 const BriefingBoard = lazy(() => import('../components/briefing/BriefingBoard'));
 const DramaInteractive = lazy(() => import('../components/drama/DramaInteractive'));
 const DramaBoard = lazy(() => import('../components/drama/DramaBoard'));
 const IcustomerInteractive = lazy(() => import('../components/icustomer/IcustomerInteractive'));
+/* Moved here from the home page (2026-12-02): the Copilot scroll walkthrough
+   and the Sympo detail (spec, progress, origin, orchestration). */
+const CopilotShowcase = lazy(() => import('../sections/CopilotShowcase'));
+const SympoFlagship = lazy(() => import('../sections/SympoFlagship'));
 
 /* Staggered entrance helper — inline custom property consumed by .pd-rise */
 const rise = (d: number) => ({ '--d': `${d}s` }) as CSSProperties;
@@ -85,8 +91,8 @@ export default function ProjectDetail({ project, onBack }: Props) {
   const demo =
     project.id === 'manufacturing-copilot'
       ? { label: projectDetailConfig.demoLabel, node: <Suspense fallback={null}><CopilotDashboard mode="interactive" /></Suspense>, poster: <Suspense fallback={null}><CopilotDashboard mode="showcase" progress={1} /></Suspense> }
-      : project.id === 'nora-hiring'
-        ? { label: projectDetailConfig.koraDemoLabel, node: <Suspense fallback={null}><KoraInteractive /></Suspense>, poster: <Suspense fallback={null}><KoraBoard progress={1} /></Suspense> }
+      : project.id === 'recruiting-platform'
+        ? { label: projectDetailConfig.recruitingDemoLabel, node: <Suspense fallback={null}><RecruitingInteractive /></Suspense>, poster: <Suspense fallback={null}><RecruitingBoard progress={1} /></Suspense> }
         : project.id === 'briefing-agent'
           ? { label: projectDetailConfig.briefingDemoLabel, node: <Suspense fallback={null}><BriefingInteractive /></Suspense>, poster: <Suspense fallback={null}><BriefingBoard progress={1} /></Suspense> }
           : project.id === 'ai-short-drama'
@@ -185,7 +191,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
           transition: 'background-color 0.5s ease',
           backdropFilter: scrolled ? 'blur(8px)' : 'none',
           WebkitBackdropFilter: scrolled ? 'blur(8px)' : 'none',
-          backgroundColor: scrolled ? 'rgba(28,28,28,0.7)' : 'transparent',
+          backgroundColor: scrolled ? 'rgba(20,20,19,0.7)' : 'transparent',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 14 : 22 }}>
@@ -275,15 +281,15 @@ export default function ProjectDetail({ project, onBack }: Props) {
                 <span className="fig-no-prefix">CASE.</span>
                 {caseNo}
               </span>
-              {project.location} · {project.year} — {project.title}
+              <span className="meta-pair"><span>{project.title}</span><span>{project.location}</span><span>{project.year}</span></span>
             </div>
             <h1
               className="font-serif-display pd-rise"
               style={{
                 ...rise(0.16),
                 fontSize: 'clamp(46px, 7.2vw, 104px)',
-                fontWeight: 300,
-                letterSpacing: '0.02em',
+                fontWeight: 520,
+                letterSpacing: '-0.02em',
                 lineHeight: 1.06,
                 margin: 0,
                 color: '#ffffff',
@@ -297,8 +303,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
               style={{
                 ...rise(0.3),
                 fontSize: 'clamp(17px, 1.5vw, 23px)',
-                fontWeight: 300,
-                fontStyle: 'italic',
+                fontWeight: 520,
                 lineHeight: 1.7,
                 color: 'rgba(255,255,255,0.78)',
                 margin: '3.4vh 0 0',
@@ -435,7 +440,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
                       minHeight: 44,
                       padding: '13px 30px', borderRadius: 999,
                       border: '1px solid rgba(255,255,255,0.2)',
-                      background: 'rgba(28,28,28,0.72)',
+                      background: 'rgba(20,20,19,0.72)',
                       backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)',
                       color: '#ffffff', fontSize: 13, letterSpacing: '0.14em',
                       cursor: 'pointer',
@@ -443,14 +448,15 @@ export default function ProjectDetail({ project, onBack }: Props) {
                       transition: 'transform 0.3s var(--ease-expo), background-color 0.3s ease',
                     }}
                     onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.05)'; e.currentTarget.style.background = 'rgba(200,199,187,0.85)'; }}
-                    onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1)'; e.currentTarget.style.background = 'rgba(28,28,28,0.72)'; }}
+                    onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1)'; e.currentTarget.style.background = 'rgba(20,20,19,0.72)'; }}
                   >
-                    <span style={{ fontSize: 11 }}>▶</span> {projectDetailConfig.playLabel}
+                    <Play size={13} strokeWidth={1.8} fill="currentColor" aria-hidden="true" /> {projectDetailConfig.playLabel}
                   </button>
                   <div
                     className="font-sans-body"
-                    style={{ fontSize: 11, color: 'rgba(255,255,255,0.78)', letterSpacing: '0.05em', textShadow, padding: '0 8%', textAlign: 'center' }}
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 11.5, color: 'rgba(255,255,255,0.8)', letterSpacing: '0.05em', textShadow, padding: '0 8%', textAlign: 'center' }}
                   >
+                    <MousePointerClick size={14} strokeWidth={1.5} aria-hidden="true" />
                     {demo.label}
                   </div>
                 </div>
@@ -519,13 +525,11 @@ export default function ProjectDetail({ project, onBack }: Props) {
               <div
                 className="font-sans-body"
                 style={{
-                  fontSize: 10,
-                  letterSpacing: '0.28em',
-                  textTransform: 'uppercase',
                   color: 'rgba(255,255,255,0.6)',
+                  lineHeight: 1,
                 }}
               >
-                {m.label}
+                <LabelGlyph label={m.label} size={16} />
               </div>
               <div
                 className="font-sans-body"
@@ -555,7 +559,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
                 [lang === 'zh' ? '结果' : 'Result', caseSummary.result],
               ] as const).map(([label, value], index) => (
                 <div key={label} style={index > 0 && !isMobile ? { borderLeft: '1px solid rgba(255,255,255,0.14)', paddingLeft: 22 } : undefined}>
-                  <div className="font-sans-body" style={{ fontSize: 10, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'rgba(200,199,187,0.75)', marginBottom: 8 }}>{label}</div>
+                  <div className="font-sans-body" style={{ color: 'rgba(200,199,187,0.75)', marginBottom: 10, lineHeight: 1 }}><LabelGlyph label={label} size={16} /></div>
                   <p className="font-sans-body" style={{ fontSize: 13, lineHeight: 1.7, color: 'rgba(255,255,255,0.86)', margin: 0 }}>{value}</p>
                 </div>
               ))}
@@ -563,6 +567,21 @@ export default function ProjectDetail({ project, onBack }: Props) {
           </section>
         )}
       </section>
+
+      {project.id === 'sympo' && (
+        <div id="pd-detail" style={{ padding: isMobile ? '0 6vw' : '0 5vw' }}>
+          <Suspense fallback={null}>
+            <SympoFlagship variant="case" />
+          </Suspense>
+        </div>
+      )}
+      {project.id === 'manufacturing-copilot' && (
+        <div id="pd-walkthrough" data-chat-hide style={{ marginTop: isMobile ? '8vh' : '10vh' }}>
+          <Suspense fallback={null}>
+            <CopilotShowcase />
+          </Suspense>
+        </div>
+      )}
 
       {/* ——— Body: sections on a 12-column editorial grid ——— */}
       <div style={{ padding: isMobile ? '11vh 6vw 0' : '14vh 5vw 0' }}>
@@ -591,8 +610,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
                       className="font-serif-display"
                       style={{
                         fontSize: 'clamp(19px, 1.8vw, 25px)',
-                        fontStyle: 'italic',
-                        fontWeight: 300,
+                        fontWeight: 520,
                         lineHeight: 1.9,
                         color: 'rgba(255,255,255,0.88)',
                         margin: idx === 0 ? 0 : '1.4em 0 0',
@@ -770,7 +788,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
                   style={{
                     gridColumn: isMobile ? 'auto' : '1 / 3',
                     fontSize: 'clamp(26px, 2.6vw, 40px)',
-                    fontWeight: 300,
+                    fontWeight: 520,
                     lineHeight: 1.1,
                     color: 'rgba(255,255,255,0.6)',
                   }}
@@ -783,8 +801,8 @@ export default function ProjectDetail({ project, onBack }: Props) {
                     margin: 0,
                     gridColumn: isMobile ? 'auto' : '3 / 7',
                     fontSize: 20,
-                    fontWeight: 300,
-                    letterSpacing: '0.03em',
+                    fontWeight: 520,
+                    letterSpacing: '-0.02em',
                     lineHeight: 1.5,
                     color: '#ffffff',
                     paddingRight: isMobile ? 0 : 24,

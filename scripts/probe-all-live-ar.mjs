@@ -1,5 +1,5 @@
 /**
- * Verify all live demos (Kora / Briefing / Drama) render on the fixed
+ * Verify all live demos (recruiting / Briefing / Drama) render on the fixed
  * StageFrame design canvas with a stable aspect ratio, on desktop wide,
  * laptop, and mobile viewports.
  *
@@ -27,7 +27,7 @@ const children = [];
 process.on('exit', () => { for (const c of children.splice(0)) { try { spawnSync('taskkill', ['/F', '/T', '/PID', String(c.pid)], { stdio: 'ignore' }); } catch {} } });
 
 const PROJECTS = [
-  { id: 'nora-hiring', split: '.kora-split', wb: '.kora-wb', agent: '.kora-agent', shot: 'kora' },
+  { id: 'recruiting-platform', split: '.recruit-split', wb: '.recruit-wb', agent: '.recruit-agent', shot: 'recruiting' },
   { id: 'briefing-agent', split: '.brix-split', wb: '.brix-wb', agent: '.brix-agent', shot: 'brix' },
   { id: 'ai-short-drama', split: '.drx-split', wb: '.drx-wb', agent: '.drx-agent', shot: 'drx' },
 ];

@@ -154,7 +154,7 @@ async function main() {
 
   // pick a case from the index → detail; pill appears after scroll
   await evalJs(`(() => {
-    const rows = [...document.querySelectorAll('[role="dialog"] button')].filter((b) => b.textContent.includes('海纳'));
+    const rows = [...document.querySelectorAll('[role="dialog"] button')].filter((b) => b.textContent.includes('跨境招聘'));
     if (rows[0]) rows[0].click();
   })()`);
   await sleep(4500);

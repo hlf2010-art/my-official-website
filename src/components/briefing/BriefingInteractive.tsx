@@ -56,7 +56,7 @@ function Bubble({
         }}
       >
         <div style={{
-          fontFamily: `'Cormorant Garamond', serif`,
+          fontFamily: `'Geist', 'Noto Sans SC', 'PingFang SC', sans-serif`,
           fontSize: 11, fontWeight: 600, letterSpacing: '0.04em', marginBottom: 3,
           color: isUser ? B.textLow : B.accent,
           display: 'flex', alignItems: 'baseline', gap: 6,
@@ -466,7 +466,7 @@ export default function BriefingInteractive() {
                     animation: `brix-row-in 0.5s ${EASE_EXPO} both`,
                   }}
                 >
-                  <span style={{ fontSize: 15, color: B.accent, fontFamily: `'Cormorant Garamond', serif`, fontWeight: 500, minWidth: 24 }}>
+                  <span style={{ fontSize: 15, color: B.accent, fontFamily: `'Geist', 'Noto Sans SC', 'PingFang SC', sans-serif`, fontWeight: 500, minWidth: 24 }}>
                     {r.no}
                   </span>
                   <span style={{ fontSize: 12.5, color: B.textHi, fontWeight: 500 }}>{r.title}</span>
@@ -889,7 +889,7 @@ export default function BriefingInteractive() {
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <span style={{ fontSize: 10, color: B.accent, fontFamily: `'Cormorant Garamond', serif`, fontWeight: 600, minWidth: 20 }}>
+                      <span style={{ fontSize: 10, color: B.accent, fontFamily: `'Geist', 'Noto Sans SC', 'PingFang SC', sans-serif`, fontWeight: 600, minWidth: 20 }}>
                         Q{qi + 1}
                       </span>
                       <span style={{ fontSize: 12.5, color: B.textHi }}>{q.q}</span>

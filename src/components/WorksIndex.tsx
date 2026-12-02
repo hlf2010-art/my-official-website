@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { isIndependent } from '../lib/ownership';
 import Lenis from 'lenis';
 import { useConfigs } from '../i18n-hooks';
 import { useIsMobile } from '../hooks/useIsMobile';
@@ -144,16 +145,16 @@ export default function WorksIndex({ currentId }: Props) {
      gallery archive, this index, and the detail page's plate sequence */
   const caseNos = new Map(projects.map((p, idx) => [p.id, String(idx + 1).padStart(2, '0')]));
 
-  /* Three tiers, mirroring the gallery: the three flagship AI cases lead,
-   * the enterprise systems follow, and the independently built personal
-   * project closes. The layering is one small caps label per group plus a
-   * little extra air — no metadata comes back. */
-  const PERSONAL_IDS = new Set(['ai-short-drama']);
-  const rest = projects.slice(3);
+  /* Grouped by ownership first, as Mars asked: independent work, then
+   * company work (AI products, then enterprise systems). One small caps
+   * label per group plus a little extra air; no metadata comes back. */
+  const company = projects.filter((p) => !isIndependent(p.id));
+  /* the AI products are the ones the gallery shows large: the pinned demo and the exhibits */
+  const featured = new Set(['manufacturing-copilot', ...galleryConfig.exhibitIds]);
   const groups = [
-    { label: worksIndexConfig.featuredLabel, items: projects.slice(0, 3) },
-    { label: worksIndexConfig.moreLabel, items: rest.filter((p) => !PERSONAL_IDS.has(p.id)) },
-    { label: worksIndexConfig.personalLabel, items: rest.filter((p) => PERSONAL_IDS.has(p.id)) },
+    { label: worksIndexConfig.personalLabel, items: projects.filter((p) => isIndependent(p.id)) },
+    { label: worksIndexConfig.featuredLabel, items: company.filter((p) => featured.has(p.id)) },
+    { label: worksIndexConfig.moreLabel, items: company.filter((p) => !featured.has(p.id)) },
   ].filter((g) => g.items.length > 0);
 
   /* running stagger index shared by group labels and rows, so the entrance
@@ -171,7 +172,7 @@ export default function WorksIndex({ currentId }: Props) {
         position: 'fixed',
         inset: 0,
         zIndex: 300,
-        /* one step darker than the page (#1C1C1C) so the layer reads as
+        /* one step darker than the page (#141413) so the layer reads as
            a surface above it — flat, no gradient */
         background: '#131211',
         display: 'flex',
@@ -305,8 +306,8 @@ export default function WorksIndex({ currentId }: Props) {
                   style={{
                     display: 'inline-block',
                     fontSize: isMobile ? 'clamp(24px, 6.4vw, 32px)' : 'clamp(28px, 3.8vw, 46px)',
-                    fontWeight: 300,
-                    letterSpacing: '0.02em',
+                    fontWeight: 520,
+                    letterSpacing: '-0.02em',
                     lineHeight: 1.15,
                     color: hovered ? '#C8C7BB' : 'rgba(255,255,255,0.92)',
                     transform: hovered && !isMobile ? 'translateX(8px)' : 'translateX(0)',
