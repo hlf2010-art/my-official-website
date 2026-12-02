@@ -109,6 +109,7 @@ export const galleryConfig: GalleryConfig = {
   exhibitDemoLabel: "Open the demo",
   exhibitReadLabel: "Read the case",
   exhibitRoleLabel: "Role",
+  exhibitKindLabel: "Type",
   archiveLabel: "MORE PROJECTS",
   archiveTitle: "Enterprise systems and digital products",
   projects: [

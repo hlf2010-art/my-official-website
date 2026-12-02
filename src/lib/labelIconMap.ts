@@ -45,6 +45,8 @@ const MAP: Record<string, LucideIcon> = {
   Client: Building2,
   领域: Shapes,
   Domain: Shapes,
+  类型: Shapes,
+  Type: Shapes,
   Field: Shapes,
   周期: Clock3,
   Duration: Clock3,

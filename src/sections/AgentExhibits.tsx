@@ -75,9 +75,14 @@ export default function AgentExhibits() {
                 {caseNos.get(project.id)}
                 {/* the year belongs to the catalogue line, not to the client */}
                 <span className="exhibit-year">{project.year}</span>
-                {project.domain && <span className="exhibit-domain">{project.domain}</span>}
               </span>
               <dl>
+                {project.domain && (
+                  <div>
+                    <dt><LabelGlyph label={galleryConfig.exhibitKindLabel} size={14} /></dt>
+                    <dd>{project.domain}</dd>
+                  </div>
+                )}
                 <div>
                   <dt><LabelGlyph label={galleryConfig.exhibitRoleLabel} size={14} /></dt>
                   <dd>{role}</dd>
