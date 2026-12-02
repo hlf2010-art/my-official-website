@@ -111,7 +111,6 @@ export const galleryConfig: GalleryConfig = {
   exhibitRoleLabel: "Role",
   archiveLabel: "MORE PROJECTS",
   archiveTitle: "Enterprise systems and digital products",
-  ownershipLabels: { independent: "Independent", company: "Company work" },
   projects: [
     {
       id: "sympo",
@@ -206,6 +205,7 @@ export const galleryConfig: GalleryConfig = {
     },
     {
       id: "manufacturing-copilot",
+      domain: "Industrial AI",
       title: "Manufacturing Copilot",
       location: "Shanghai",
       year: "2024",
@@ -213,7 +213,7 @@ export const galleryConfig: GalleryConfig = {
       subtitle: "Designing AI assistance for production scheduling and process tuning, two tasks that depend heavily on senior expertise.",
       meta: [
         { label: "Role", value: "UX Lead" },
-        { label: "Client", value: "BCG client project, Leading EMS manufacturer" },
+        { label: "Client", value: "Leading EMS manufacturer" },
         { label: "Domain", value: "Enterprise AI, Smart Manufacturing" },
         { label: "Duration", value: "3 months" },
         { label: "Outcome", value: "PoC validated by the client and formally greenlit" },
@@ -282,6 +282,7 @@ export const galleryConfig: GalleryConfig = {
     },
     {
       id: "briefing-agent",
+      domain: "Generative workflow",
       title: "DeckBuddy",
       location: "Shanghai",
       year: "2026",
@@ -341,6 +342,7 @@ export const galleryConfig: GalleryConfig = {
     },
     {
       id: "recruiting-platform",
+      domain: "Hiring AI",
       title: "Cross-border developer hiring platform",
       location: "Shanghai",
       year: "2024",
@@ -348,7 +350,7 @@ export const galleryConfig: GalleryConfig = {
       subtitle: "A two-sided matching experience for overseas employers and Chinese tech talent: employers see the reasoning behind each recommendation, candidates see the status of each application.",
       meta: [
         { label: "Role", value: "Product Experience Design" },
-        { label: "Client", value: "BCG client project, a startup backed by a top-tier investor" },
+        { label: "Client", value: "A startup backed by a top-tier investor" },
         { label: "Domain", value: "Two-sided Platform, AI Matching" },
         { label: "Outcome", value: "Core two-sided experience designed from 0 to 1 and launched" },
       ],
@@ -929,6 +931,7 @@ export const agentMethodConfig: AgentMethodConfig = {
 export const sympoConfig: SympoConfig = {
   projectId: "sympo",
   eyebrow: "No. 01",
+  domain: "Multi-agent canvas",
   title: "Sympo",
   tagline: "A spatial multi-agent canvas for early product decisions. Visual version trails and granular rollback solve overwritten AI edits and buried chat context.",
   keyFacts: ["Research, interaction, visual design and front end, done independently", "MVP shipped in 4 days", "10 one-person companies in the private beta"],

@@ -1,5 +1,4 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import Ownership from '../components/Ownership';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import CopilotDashboard from '../components/copilot/CopilotDashboard';
@@ -197,7 +196,6 @@ export default function CopilotShowcase({ onSelect }: { onSelect?: (id: string) 
               textShadow,
             }}
           >
-            <Ownership independent={false} className="ownership-inline" />
             {copilotShowcaseConfig.sectionLabel}
           </div>
           <h2
