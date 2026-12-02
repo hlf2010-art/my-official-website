@@ -1040,6 +1040,7 @@ export const interludeConfig: InterludeConfig = {
 
 export const chatConfig: ChatConfig = {
   entryLabel: "Ask AI Linfeng",
+  entryLabelShort: "AI Linfeng",
   panelTitle: "Ask Linfeng",
   panelKicker: "AI twin",
   greeting:
