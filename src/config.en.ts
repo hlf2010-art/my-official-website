@@ -46,7 +46,7 @@ export const heroConfig: HeroConfig = {
   titleLine2: "in real, complex business.",
   titleMark: "hold up",
   paragraphs: [
-    "Senior Experience Designer at BCG and former Product Manager at Capgemini, with 8 years across product and design, from interaction architecture to production frontend.",
+    "From interaction architecture through to launch. I did Sympo's research, interaction, visual design and frontend alone: AI writes the code, and I review it at the points that matter.",
   ],
   facts: [
     { label: "Now", value: "Senior Experience Designer, BCG", note: "Previously Senior Digital Product Manager at Capgemini, leading a team of four" },
@@ -63,7 +63,7 @@ export const heroConfig: HeroConfig = {
     title: "Sympo",
     kind: "Independent product",
     year: "2026",
-    caption: "The Sympo board, zoned into Gather, Explore, Prototype and Snapshot. The AI specialists' drafts and the person's decisions both stay on it.",
+    caption: "The Sympo board, zoned into Gather, Explore, Prototype and Snapshot. The AI roles' drafts and the person's decisions both stay on it.",
     logo: "images/logos/sympo-mark.svg",
     image: "images/cases/sympo-board-en.jpg",
     imageAlt: "The Sympo board: gathered evidence on the left, the directions the AI forked on the right",
@@ -78,7 +78,7 @@ export const heroConfig: HeroConfig = {
 export const philosophyConfig: PhilosophyConfig = {
   eyebrow: "PHILOSOPHY",
   title: "Less is more.",
-  body: "My design training began in industrial design at CCA; today I am a Senior Experience Designer at BCG. For eight years my focus has stayed on one question: what experience do users need? In the age of AI the answer has not changed, but the boundary between people and AI must be drawn more clearly: AI proposes, people decide. Good human–AI collaboration lets users concentrate on their own goals rather than spend effort managing the system.",
+  body: "For eight years I have been answering one question: what experience do users need? Building AI products has not changed the question. It has added a line that must be drawn clearly: AI drafts, humans finalize. Users should spend their effort on their own goals, not on managing the system.",
   rollingWords: ["EMPATHY", "CLARITY", "RHYTHM", "SYSTEM", "DELIGHT"],
   avatarPath: "/images/avatar.jpg",
 }
@@ -119,7 +119,7 @@ export const galleryConfig: GalleryConfig = {
       location: "Shanghai",
       year: "2026",
       image: "images/cases/sympo-board-en.jpg",
-      subtitle: "A spatial multi-agent canvas for early product decisions. Visual version trails and granular rollback solve overwritten AI edits and buried chat context.",
+      subtitle: "A board for early product decisions: four AI roles draft, you decide, and rejected directions stay on the board with their reasons.",
       meta: [
         { label: "Role", value: "Research, interaction, visual design and front end, all done independently" },
         { label: "Client", value: "Independent product" },
@@ -268,7 +268,7 @@ export const galleryConfig: GalleryConfig = {
           label: "Reflections",
           tone: "reflection",
           paragraphs: [
-            "The project left me with a view that the difficulty in enterprise AI comes down to four questions. Does the AI have the context the task requires? Can the user understand and verify its evidence? Which decisions must stay with people? And how does the system turn every use into reusable organizational knowledge?",
+            "The difficulty in enterprise AI comes down to four questions. Does the AI have the context the task requires? Can the user understand and verify its evidence? Which decisions must stay with people? And how does the system turn every use into reusable organizational knowledge?",
           ],
         },
       ],
@@ -329,7 +329,7 @@ export const galleryConfig: GalleryConfig = {
           tone: "reflection",
           paragraphs: [
             "DeckBuddy was later stopped. General-purpose LLMs caught up quickly: clarifying requests, structuring a narrative and drafting pages were things a general model could now do, and a dedicated vertical agent no longer justified itself.",
-            "The experience left me with a working principle: a vertical agent's value depends on the capability gap between it and general-purpose models. Once that gap narrows, the vertical product no longer has a reason to exist on its own. The list of what stays with people and what goes to the AI still applies, and it is where I start when designing AI products now.",
+            "A vertical agent's value depends on the capability gap between it and general-purpose models. Once that gap narrows, the vertical product no longer has a reason to exist on its own. The list of what stays with people and what goes to the AI still applies, and it is where I start when designing AI products now.",
           ],
         },
       ],
@@ -357,14 +357,12 @@ export const galleryConfig: GalleryConfig = {
           label: "Background",
           statement: "Overseas employers struggled to find suitable candidates, and candidates' applications often went unanswered.",
           paragraphs: [
-            "The platform set out to fix matching efficiency in overseas tech hiring: employers abroad struggled to reach the right Chinese tech talent, and candidates' résumés often went unanswered.",
           ],
         },
         {
           label: "The Challenge",
           statement: "The two sides of the platform depend on each other: a poor experience on either side drives users away on the other.",
           paragraphs: [
-            "The employer and candidate experiences have to work at the same time; if one side falls out of balance, supply on the other side shrinks.",
           ],
         },
         {
@@ -393,7 +391,7 @@ export const galleryConfig: GalleryConfig = {
           label: "Reflections",
           tone: "reflection",
           paragraphs: [
-            "This project taught me two things. First, fairness on a two-sided product does not mean equal treatment: employers and candidates want different things, and each side needs to feel the platform is solving its problem. Second, feedback must be visible: employers continue to trust the system only when they see that their rejections actually change later recommendations.",
+            "First, fairness on a two-sided product does not mean equal treatment: employers and candidates want different things, and each side needs to feel the platform is solving its problem. Second, feedback must be visible: employers continue to trust the system only when they see that their rejections actually change later recommendations.",
           ],
         },
       ],
@@ -460,7 +458,7 @@ export const galleryConfig: GalleryConfig = {
           label: "Reflections",
           tone: "reflection",
           paragraphs: [
-            "This project broadened how I approach experience design, from how to design a good experience to how to show that experience is worth investing in. A metrics system expresses experience in terms that leadership can assess and compare. Although the proposal was not implemented, I have since considered, for each design decision, whether its cost and return can be compared on the same basis.",
+            "The question widened from how to design a good experience to how to show that experience is worth investing in. A metrics system expresses experience in terms that leadership can assess and compare. Although the proposal was not implemented, I have since considered, for each design decision, whether its cost and return can be compared on the same basis.",
           ],
         },
       ],
@@ -511,7 +509,7 @@ export const galleryConfig: GalleryConfig = {
           label: "Reflections",
           tone: "reflection",
           paragraphs: [
-            "This project showed me that the main barrier for a data platform often lies with its users: launch is only the beginning, and whether staff are willing and able to use the tool determines the outcome. In enterprise products since, I have treated user enablement as seriously as feature design.",
+            "The main barrier for a data platform often lies with its users: launch is only the beginning, and whether staff are willing and able to use the tool determines the outcome.",
           ],
         },
       ],
@@ -555,7 +553,7 @@ export const galleryConfig: GalleryConfig = {
           label: "Reflections",
           tone: "reflection",
           paragraphs: [
-            "Auditing the old system, I found that its main problem was that it could not be used when representatives needed it most, between client visits. Since then, I have studied how users actually spend their day before defining the feature scope.",
+            "The old system did not lack features. The problem was that it would not open when representatives needed it most: between client visits.",
           ],
         },
       ],
@@ -600,7 +598,7 @@ export const galleryConfig: GalleryConfig = {
           label: "Reflections",
           tone: "reflection",
           paragraphs: [
-            "In redesigning a legacy system, the difficulty lies in changing how stakeholders view it: whether it serves control first or serves front-line work. On enterprise projects since, I have begun by establishing whom the system primarily serves.",
+            "The hard part of redesigning a legacy system is changing how stakeholders see it: does it serve control first, or the people selling?",
           ],
         },
       ],
@@ -621,7 +619,7 @@ export const mediumsConfig: MediumsConfig = {
       cn: "Enterprise AI",
       en: "AI",
       description:
-        "Use-case selection, human–AI workflows, PoC-to-MVP roadmaps, so that AI becomes part of an organization's daily work.",
+        "Use-case selection, the split between people and AI, PoC-to-MVP roadmaps. The Manufacturing Copilot began with the question 'where could generative AI improve production?' and narrowed to two pilots: scheduling and process tuning.",
     },
     {
       cn: "Narrative & Storytelling",
@@ -761,7 +759,7 @@ export const aboutConfig: AboutConfig = {
 
 export const footerConfig: FooterConfig = {
   visionText:
-    "If your team is building AI agent products and looking for a design lead with both product judgment and hands-on build skills, I would welcome a conversation.",
+    "If your team is building AI agent products and needs a design lead who can set direction and build the prototype too, email me.",
   emailCta: "Email me",
   brandName: "HUA LINFENG",
   columns: [
@@ -931,7 +929,7 @@ export const sympoConfig: SympoConfig = {
   projectId: "sympo",
   eyebrow: "No. 01",
   title: "Sympo",
-  tagline: "A spatial multi-agent canvas for early product decisions. Visual version trails and granular rollback solve overwritten AI edits and buried chat context.",
+  tagline: "A board for early product decisions: four AI roles draft, you decide, and rejected directions stay on the board with their reasons.",
   keyFacts: ["Research, interaction, visual design and front end, done independently", "MVP shipped in 4 days", "10 one-person companies in the private beta"],
   milestonesLabel: "Progress",
   milestones: [
@@ -942,11 +940,11 @@ export const sympoConfig: SympoConfig = {
   ],
   lede: [
     "The project began with a problem of my own. When I used AI to think through something complex, long conversations lost their thread. A chat only scrolls in one direction: settled conclusions and rejected options sink into the history, and in a new window the same suggestions come back.",
-    "Sympo moves the thinking onto a board where evidence, claims and directions sit side by side. Four AI subagents, orchestrated by Copilot, verify evidence, fork directions, build prototypes and critique. Rejected directions are kept along with the reasons; when new evidence arrives, the system asks whether a decision should be revisited.",
+    "Sympo moves the thinking onto a board where evidence, claims and directions sit side by side. Four AI roles, orchestrated by Copilot, verify evidence, fork directions, build prototypes and critique. Rejected directions are kept along with the reasons; when new evidence arrives, the system asks whether a decision should be revisited.",
   ],
   facts: [
     { label: "Role", value: "Research, interaction, visual design and front end, all done independently" },
-    { label: "Architecture", value: "Superagent architecture: one orchestrator directing four specialist subagents" },
+    { label: "Architecture", value: "One Copilot orchestrating four specialist AI roles" },
     { label: "Models", value: "Integrates both cloud and local models, assigned by task" },
     { label: "Platforms", value: "Built for macOS and Windows desktops, with interaction designed across devices" },
     { label: "Development", value: "Front end mainly with Claude; back end written and reviewed by Codex" },

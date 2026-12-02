@@ -98,7 +98,7 @@
       "kind": "work",
       "projectId": "sympo",
       "title": "Sympo｜Linfeng Hua Portfolio",
-      "description": "A spatial multi-agent canvas for early product decisions. Visual version trails and granular rollback solve overwritten AI edits and buried chat context."
+      "description": "A board for early product decisions: four AI roles draft, you decide, and rejected directions stay on the board with their reasons."
     },
     {
       "path": "/zh/work/manufacturing-copilot",
