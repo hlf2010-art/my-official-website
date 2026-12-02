@@ -73,6 +73,8 @@ export default function AgentExhibits() {
               <span className="fig-no">
                 <span className="fig-no-prefix">No.</span>
                 {caseNos.get(project.id)}
+                {/* the year belongs to the catalogue line, not to the client */}
+                <span className="exhibit-year">{project.year}</span>
                 {project.domain && <span className="exhibit-domain">{project.domain}</span>}
               </span>
               <dl>
@@ -82,7 +84,7 @@ export default function AgentExhibits() {
                 </div>
                 <div>
                   <dt><LabelGlyph label={project.meta.find((m) => m.label === '客户' || m.label === 'Client')?.label ?? ''} size={14} /></dt>
-                  <dd>{client}<span className="exhibit-year">{project.year}</span></dd>
+                  <dd>{client}</dd>
                 </div>
               </dl>
             </div>
