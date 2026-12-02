@@ -105,7 +105,7 @@ export const pathConfig: PathConfig = {
 export const galleryConfig: GalleryConfig = {
   sectionLabel: "WORK",
   title: "Selected work",
-  lede: "One independent product and three BCG projects. Client names are withheld for BCG client work.",
+  lede: "",
   exhibitIds: ["manufacturing-copilot", "briefing-agent", "recruiting-platform"],
   exhibitDemoLabel: "Open the demo",
   exhibitReadLabel: "Read the case",

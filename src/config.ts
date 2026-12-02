@@ -447,7 +447,7 @@ export const pathConfig: PathConfig = {
 export const galleryConfig: GalleryConfig = {
   sectionLabel: "作品",
   title: "代表作",
-  lede: "一个独立产品与三个 BCG 项目。BCG 客户项目均已隐去客户名称。",
+  lede: "",
   exhibitIds: ["manufacturing-copilot", "briefing-agent", "recruiting-platform"],
   exhibitDemoLabel: "打开 demo",
   exhibitReadLabel: "阅读案例",
