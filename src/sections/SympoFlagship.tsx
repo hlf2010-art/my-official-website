@@ -6,15 +6,17 @@ import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { publicAsset } from '../lib/publicAsset';
 import { keepWords } from '../lib/keepWords';
 import Ownership from '../components/Ownership';
+import SympoWalk from '../components/sympo/SympoWalk';
 
 /**
  * Sympo in two lengths.
- * home: the board, the name, the two-sentence intro, three key facts and the
- *   actions, all on one centred axis. This is the first work a visitor sees.
+ * home: Sympo's real interface played by scroll (see SympoWalk), then the
+ *   name, the two-sentence intro, three key facts and the actions, all on one
+ *   centred axis. This is the first work a visitor sees.
  * case: the detail moved off the home page (the progress line, the decision
  *   panel and the orchestration), shown under the Sympo case overview. The
  *   spec sheet and the origin story are already covered by the case itself.
- * Each block rises once as it arrives; nothing scrubs.
+ * Text blocks rise once as they arrive; only the board follows the scroll.
  */
 export default function SympoFlagship({ variant = 'home' }: { variant?: 'home' | 'case' }) {
   const { sympoConfig: c } = useConfigs();
@@ -72,13 +74,7 @@ export default function SympoFlagship({ variant = 'home' }: { variant?: 'home' |
   if (variant === 'home') {
     return (
       <section ref={rootRef} className="sympo sympo--home" aria-labelledby="sympo-title">
-        <figure className="sympo-board" data-reveal>
-          <button type="button" className="mount" onClick={openCase} aria-label={`${c.title} · ${c.caseLabel}`} data-cursor="view">
-            <span className="tape tape-tl" aria-hidden="true" />
-            <span className="tape tape-br" aria-hidden="true" />
-            <img src={publicAsset(c.boardImage)} alt={c.boardAlt} width={2400} height={1500} loading="lazy" decoding="async" />
-          </button>
-        </figure>
+        <SympoWalk src={c.walkEmbed} alt={c.walkAlt} label={`${c.title} · ${c.caseLabel}`} onOpen={openCase} />
         <div className="sympo-card" data-reveal>
           <p className="font-mono-label section-eyebrow sympo-eyebrow"><Ownership independent />{c.eyebrow}</p>
           <h3 id="sympo-title" className="sympo-title font-serif-display">{c.title}</h3>
