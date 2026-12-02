@@ -22,9 +22,9 @@ import type {
 
 export const siteConfig: SiteConfig = {
   language: "en",
-  siteTitle: "Linfeng Hua｜Senior Experience Designer, Designing and Shipping AI Agents",
+  siteTitle: "Linfeng Hua｜Senior Digital Expert, Designing and Shipping AI Agents",
   siteDescription:
-    "Portfolio of Linfeng Hua: Senior Experience Designer at BCG, former Product Manager at Capgemini, with 8 years across product and design. Designs AI agents that hold up in real, complex business, and independently takes products from definition to launch. Flagship project: Sympo, a spatial multi-agent canvas. Based in Shanghai.",
+    "Portfolio of Linfeng Hua: Senior Digital Expert at BCG, former Product Manager at Capgemini, with 8 years across product and design. Designs AI agents that hold up in real, complex business, and independently takes products from definition to launch. Flagship project: Sympo, a spatial multi-agent canvas. Based in Shanghai.",
 }
 
 export const navigationConfig: NavigationConfig = {
@@ -46,11 +46,11 @@ export const heroConfig: HeroConfig = {
   titleLine2: "in real, complex business.",
   titleMark: "hold up",
   paragraphs: [
-    "Senior Experience Designer at BCG and former Product Manager at Capgemini, with 8 years across product and design, from interaction architecture to production frontend.",
+    "Senior Digital Expert at BCG and former Product Manager at Capgemini, with 8 years across product and design, from interaction architecture to production frontend.",
   ],
   facts: [
-    { label: "Now", value: "Senior Experience Designer, BCG", note: "Previously Senior Digital Product Manager at Capgemini, leading a team of four" },
-    { label: "Education", value: "Industrial Design, California College of the Arts" },
+    { label: "Now", value: "Senior Digital Expert, BCG", note: "Previously Senior Digital Product Manager at Capgemini, leading a team of four" },
+    { label: "Education", value: "California College of the Arts", note: "Industrial Design · Human-Computer Interaction" },
     { label: "Open to", value: "Design lead or product lead roles at AI-native companies", open: true },
   ],
   resumeLabel: "Download résumé",
@@ -78,7 +78,7 @@ export const heroConfig: HeroConfig = {
 export const philosophyConfig: PhilosophyConfig = {
   eyebrow: "PHILOSOPHY",
   title: "Less is more.",
-  body: "My design training began in industrial design at CCA; today I am a Senior Experience Designer at BCG. For eight years my focus has stayed on one question: what experience do users need? In the age of AI the answer has not changed, but the boundary between people and AI must be drawn more clearly: AI proposes, people decide. Good human–AI collaboration lets users concentrate on their own goals rather than spend effort managing the system.",
+  body: "My design training began in industrial design at CCA; today I am a Senior Digital Expert at BCG. For eight years my focus has stayed on one question: what experience do users need? In the age of AI the answer has not changed, but the boundary between people and AI must be drawn more clearly: AI proposes, people decide. Good human–AI collaboration lets users concentrate on their own goals rather than spend effort managing the system.",
   rollingWords: ["EMPATHY", "CLARITY", "RHYTHM", "SYSTEM", "DELIGHT"],
   avatarPath: "/images/avatar.jpg",
 }
@@ -648,7 +648,7 @@ export const experienceConfig: ExperienceConfig = {
     {
       period: "2022 — Present",
       company: "BCG, Boston Consulting Group",
-      role: "Senior Experience Designer",
+      role: "Senior Digital Expert",
       location: "Shanghai",
       summary:
         "Delivers AI and digital transformation work for large enterprises, mostly Fortune 500 companies in manufacturing, finance and insurance. Over the past two years, responsible for experience design of enterprise AI workflows and for building AI creative workflows, owning experience strategy and product design from opportunity identification to a testable PoC.",

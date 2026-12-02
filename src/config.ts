@@ -360,9 +360,9 @@ export interface ChatConfig {
 
 export const siteConfig: SiteConfig = {
   language: "zh-CN",
-  siteTitle: "华临风 HUA LINFENG｜资深体验设计师，设计并交付 AI Agent 产品",
+  siteTitle: "华临风 HUA LINFENG｜资深数字专家，设计并交付 AI Agent 产品",
   siteDescription:
-    "华临风的作品集。现任 BCG 资深体验设计师，前凯捷产品经理，拥有 8 年产品与设计经验。在复杂的真实业务里设计能落地的 AI Agent，独立完成从产品定义到上线的全流程；代表项目为多 Agent 空间画布 Sympo。常驻上海。",
+    "华临风的作品集。现任 BCG 资深数字专家，前凯捷产品经理，拥有 8 年产品与设计经验。在复杂的真实业务里设计能落地的 AI Agent，独立完成从产品定义到上线的全流程；代表项目为多 Agent 空间画布 Sympo。常驻上海。",
 }
 
 export const navigationConfig: NavigationConfig = {
@@ -384,12 +384,12 @@ export const heroConfig: HeroConfig = {
   titleLine2: "设计能落地的 AI Agent。",
   titleMark: "落地",
   paragraphs: [
-    "现任 BCG 资深体验设计师，前凯捷产品经理，拥有 8 年产品与设计经验。",
+    "现任 BCG 资深数字专家，前凯捷产品经理，拥有 8 年产品与设计经验。",
     "覆盖交互架构、产品体验设计及生产级前端开发，对端到端的产品交付与最终上线体验负责。",
   ],
   facts: [
-    { label: "现任", value: "BCG 资深体验设计师", note: "此前任 Capgemini 高级数字产品经理，带领 4 人团队" },
-    { label: "教育", value: "加州艺术学院（CCA）工业设计" },
+    { label: "现任", value: "BCG 资深数字专家", note: "此前任 Capgemini 高级数字产品经理，带领 4 人团队" },
+    { label: "教育", value: "加州艺术学院（CCA）", note: "工业设计 · 人机交互" },
     { label: "求职意向", value: "AI 原生公司的设计负责人或产品负责人", open: true },
   ],
   resumeLabel: "下载简历",
@@ -417,7 +417,7 @@ export const heroConfig: HeroConfig = {
 export const philosophyConfig: PhilosophyConfig = {
   eyebrow: "PHILOSOPHY",
   title: "少则得",
-  body: "我的设计训练始于 CCA 工业设计，现任 BCG 资深体验设计师。八年来，我关注的始终是同一个问题：用户需要怎样的体验。进入 AI 时代，答案没有改变，人与 AI 的边界则需要界定得更加明确：AI 提供建议，人做决定。理想的人机协作，应让用户专注于自身目标，而无需耗费精力应对系统。",
+  body: "我的设计训练始于 CCA 工业设计，现任 BCG 资深数字专家。八年来，我关注的始终是同一个问题：用户需要怎样的体验。进入 AI 时代，答案没有改变，人与 AI 的边界则需要界定得更加明确：AI 提供建议，人做决定。理想的人机协作，应让用户专注于自身目标，而无需耗费精力应对系统。",
   rollingWords: ["EMPATHY", "CLARITY", "RHYTHM", "SYSTEM", "DELIGHT"],
   avatarPath: "/images/avatar.jpg",
 }
@@ -998,7 +998,7 @@ export const experienceConfig: ExperienceConfig = {
     {
       period: "2022 — 至今",
       company: "BCG 波士顿咨询",
-      role: "Senior Experience Designer",
+      role: "Senior Digital Expert",
       location: "上海",
       summary:
         "为大型企业提供 AI 与数字化转型服务，客户多为世界 500 强，覆盖制造、金融与保险等行业。近两年主要负责企业 AI 工作流的体验设计，以及 AI 创意工作流的搭建；从机会识别到可验证的 PoC，负责体验策略与产品设计。",
