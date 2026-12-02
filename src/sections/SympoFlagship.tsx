@@ -44,6 +44,9 @@ export default function SympoFlagship({ variant = 'home' }: { variant?: 'home' |
 
   const openCase = () => window.dispatchEvent(new CustomEvent('linfeng-open-project', { detail: c.projectId }));
 
+  /* Home: one decision (try it) and one way to read on. The outbound
+     links (website, source) belong to the case page, where a reader who
+     has gone deeper wants them. */
   const actions = (
     <div className="sympo-actions">
       <a className="cta-signal font-sans-body" href={c.demoHref} target="_blank" rel="noopener noreferrer">
@@ -54,6 +57,10 @@ export default function SympoFlagship({ variant = 'home' }: { variant?: 'home' |
         {c.caseLabel}
         <ArrowUpRight size={14} strokeWidth={1.6} aria-hidden="true" />
       </button>
+    </div>
+  );
+  const links = (
+    <div className="sympo-actions sympo-links" data-reveal>
       {c.siteHref && (
         <a className="text-link font-sans-body" href={c.siteHref} target="_blank" rel="noopener noreferrer">
           <Globe size={14} strokeWidth={1.6} aria-hidden="true" />
@@ -96,6 +103,7 @@ export default function SympoFlagship({ variant = 'home' }: { variant?: 'home' |
 
   return (
     <section ref={rootRef} className="sympo sympo--case" aria-label={c.title}>
+      {links}
       {/* Progress as a dimension line: ticks at each date, the span measured
           between them, and an open end where the work continues. */}
       <div className="milestones" data-reveal>
