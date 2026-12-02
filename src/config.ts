@@ -377,8 +377,7 @@ export const heroConfig: HeroConfig = {
   titleLine2: "设计能落地的 AI Agent。",
   titleMark: "落地",
   paragraphs: [
-    "现任 BCG 资深体验设计师，前凯捷产品经理，拥有 8 年产品与设计经验。",
-    "覆盖交互架构、产品体验设计及生产级前端开发，对端到端的产品交付与最终上线体验负责。",
+    "从交互架构一直做到上线。Sympo 的调研、交互、视觉和前端由我一个人完成：代码让 AI 写，关键节点我自己审。",
   ],
   facts: [
     { label: "现任", value: "BCG 资深体验设计师", note: "此前任 Capgemini 高级数字产品经理，带领 4 人团队" },
@@ -395,7 +394,7 @@ export const heroConfig: HeroConfig = {
     title: "Sympo",
     kind: "独立产品",
     year: "2026",
-    caption: "Sympo 的画板：按收集、探索、原型与快照四个阶段分区，AI 专家的草稿与使用者的决定都留在板上。",
+    caption: "Sympo 的画板：按收集、探索、原型与快照四个阶段分区，AI 角色的草稿与使用者的决定都留在板上。",
     logo: "images/logos/sympo-mark.svg",
     image: "images/cases/sympo-board.jpg",
     imageAlt: "Sympo 的画板：左侧为收集到的证据，右侧为 AI 拆解出的若干方向",
@@ -410,7 +409,7 @@ export const heroConfig: HeroConfig = {
 export const philosophyConfig: PhilosophyConfig = {
   eyebrow: "PHILOSOPHY",
   title: "少则得",
-  body: "我的设计训练始于 CCA 工业设计，现任 BCG 资深体验设计师。八年来，我关注的始终是同一个问题：用户需要怎样的体验。进入 AI 时代，答案没有改变，人与 AI 的边界则需要界定得更加明确：AI 提供建议，人做决定。理想的人机协作，应让用户专注于自身目标，而无需耗费精力应对系统。",
+  body: "八年里我一直在回答同一个问题：用户需要怎样的体验。开始做 AI 产品后，问题没变，只是多了一条必须划清的线：AI 起草，人定稿。用户的精力应该花在自己的目标上，不该花在应付系统上。",
   rollingWords: ["EMPATHY", "CLARITY", "RHYTHM", "SYSTEM", "DELIGHT"],
   avatarPath: "/images/avatar.jpg",
 }
@@ -462,7 +461,7 @@ export const galleryConfig: GalleryConfig = {
       location: "上海",
       year: "2026",
       image: "images/cases/sympo-board.jpg",
-      subtitle: "面向前期产品决策的多 Agent 空间画布。通过版本留痕与细粒度回退，解决 AI 改稿即覆盖、决策被长对话淹没的痛点。",
+      subtitle: "一块给前期产品决策用的画板：四个 AI 角色起草，你来拍板；被否决的方向连同理由留在板上。",
       meta: [
         { label: "角色", value: "独立完成调研、交互、视觉与前端开发" },
         { label: "客户", value: "独立产品" },
@@ -611,7 +610,7 @@ export const galleryConfig: GalleryConfig = {
           label: "项目复盘",
           tone: "reflection",
           paragraphs: [
-            "这个项目让我形成一个判断：企业 AI 的难点集中在四个问题上。AI 是否获得了完成任务所需的上下文；用户能否理解并验证 AI 的依据；哪些决策必须继续由人负责；系统如何把每次使用沉淀为组织可复用的知识。",
+            "企业 AI 的难点集中在四个问题上：AI 是否获得了完成任务所需的上下文；用户能否理解并验证 AI 的依据；哪些决策必须继续由人负责；系统如何把每次使用沉淀为组织可复用的知识。",
           ],
         },
       ],
@@ -672,7 +671,7 @@ export const galleryConfig: GalleryConfig = {
           tone: "reflection",
           paragraphs: [
             "DeckBuddy 后来停止了。原因是通用大模型的能力迅速追上：澄清需求、组织叙事、生成初稿，通用模型已经能够胜任，一个专门的垂直 agent 不再有足够的存在价值。",
-            "这段经历让我形成一个判断：垂直 agent 的价值取决于它与通用模型之间的能力差距，差距缩小后，垂直产品就失去了单独存在的理由。项目中梳理出的人与 AI 分工清单仍然适用，也是我之后设计 AI 产品的起点。",
+            "垂直 agent 的价值取决于它与通用模型之间的能力差距，差距缩小后，垂直产品就失去了单独存在的理由。项目中梳理出的人与 AI 分工清单仍然适用，也是我之后设计 AI 产品的起点。",
           ],
         },
       ],
@@ -700,14 +699,12 @@ export const galleryConfig: GalleryConfig = {
           label: "项目背景",
           statement: "海外雇主难以找到合适的人选，求职者的申请也常常得不到回应。",
           paragraphs: [
-            "这个平台要提高海外技术岗招聘的匹配效率：海外雇主很难触达合适的中国技术人才，求职者投出的简历也常常没有回音。",
           ],
         },
         {
           label: "核心痛点",
           statement: "双边平台的两端相互依存，任何一端体验不佳，另一端的用户也会随之流失。",
           paragraphs: [
-            "雇主和求职者两端的体验必须同时成立，任何一端失衡，另一端的供给都会减少。",
           ],
         },
         {
@@ -736,7 +733,7 @@ export const galleryConfig: GalleryConfig = {
           label: "项目复盘",
           tone: "reflection",
           paragraphs: [
-            "这个项目让我认识到两点。其一，双边产品的公平并不意味着平均分配：雇主与求职者的诉求不同，设计需要让每一端都感到平台在为自己解决问题。其二，反馈必须可见：雇主只有看到自己的否决确实改变了后续推荐，才会持续信任系统。",
+            "其一，双边产品的公平并不意味着平均分配：雇主与求职者的诉求不同，设计需要让每一端都感到平台在为自己解决问题。其二，反馈必须可见：雇主只有看到自己的否决确实改变了后续推荐，才会持续信任系统。",
           ],
         },
       ],
@@ -803,7 +800,7 @@ export const galleryConfig: GalleryConfig = {
           label: "项目复盘",
           tone: "reflection",
           paragraphs: [
-            "这个项目让我从更高的层面看待体验设计：问题从「如何设计好的体验」延伸到「如何证明体验值得投入」。指标体系的作用，是把体验表述为管理层能够评估和比较的语言。方案虽未落地，但此后我在做设计决策时，都会先考虑它的成本与收益能否放在同一标准下比较。",
+            "问题从「如何设计好的体验」延伸到「如何证明体验值得投入」。指标体系的作用，是把体验表述为管理层能够评估和比较的语言。方案虽未落地，但此后我在做设计决策时，都会先考虑它的成本与收益能否放在同一标准下比较。",
           ],
         },
       ],
@@ -854,7 +851,7 @@ export const galleryConfig: GalleryConfig = {
           label: "项目复盘",
           tone: "reflection",
           paragraphs: [
-            "这个项目让我认识到，数据平台的主要障碍往往在于使用者：工具上线只是开始，员工是否愿意使用、能否熟练使用，决定了项目的成效。此后在企业产品中，我把用户培训与功能设计放在同等重要的位置。",
+            "数据平台的主要障碍往往在使用者：工具上线只是开始，员工是否愿意用、能否用熟，决定了项目的成效。",
           ],
         },
       ],
@@ -898,7 +895,7 @@ export const galleryConfig: GalleryConfig = {
           label: "项目复盘",
           tone: "reflection",
           paragraphs: [
-            "走查旧系统时我注意到，它的主要问题在于代表最需要它的时候，也就是外出拜访途中，无法使用。此后做产品，我都会先了解用户实际的一天，再确定功能范围。",
+            "旧系统功能并不少，问题是代表最需要它的时候，也就是拜访途中，它打不开。",
           ],
         },
       ],
@@ -943,7 +940,7 @@ export const galleryConfig: GalleryConfig = {
           label: "项目复盘",
           tone: "reflection",
           paragraphs: [
-            "重构一套既有系统，难点在于改变各方看待系统的方式：它首先服务于管控，还是服务于一线业务。此后做企业产品，我都会先明确系统的主要服务对象。",
+            "重构一套既有系统，难的是改变各方看待它的方式：它首先服务于管控，还是服务于一线销售。",
           ],
         },
       ],
@@ -964,7 +961,7 @@ export const mediumsConfig: MediumsConfig = {
       cn: "企业 AI",
       en: "ENTERPRISE AI",
       description:
-        "场景筛选、人机协作流程、从 PoC 到 MVP 的路线图。推动 AI 进入组织的日常工作。",
+        "场景筛选、人机分工、从 PoC 到 MVP 的路线图。智造 Copilot 一开始的问题是「生成式 AI 能改善哪些生产场景」，最后收窄到排产和调参两个试点。",
     },
     {
       cn: "叙事沟通",
@@ -1143,7 +1140,7 @@ export const aboutConfig: AboutConfig = {
 
 export const footerConfig: FooterConfig = {
   visionText:
-    "如果您的团队正在打造 AI Agent 产品，并在寻找一位兼具产品判断与交付能力的设计负责人，欢迎与我联系。",
+    "如果您的团队在做 AI Agent 产品，需要一位既能定方向、也能亲手把原型做出来的设计负责人，欢迎发邮件给我。",
   emailCta: "发邮件给我",
   brandName: "HUA LINFENG",
   columns: [
@@ -1313,7 +1310,7 @@ export const sympoConfig: SympoConfig = {
   projectId: "sympo",
   eyebrow: "No. 01",
   title: "Sympo",
-  tagline: "面向前期产品决策的多 Agent 空间画布。通过版本留痕与细粒度回退，解决 AI 改稿即覆盖、决策被长对话淹没的痛点。",
+  tagline: "一块给前期产品决策用的画板：四个 AI 角色起草，你来拍板；被否决的方向连同理由留在板上。",
   keyFacts: ["独立完成调研、交互、视觉与前端开发", "4 天上线 MVP", "10 家一人公司参与内测"],
   milestonesLabel: "进展",
   milestones: [
@@ -1324,11 +1321,11 @@ export const sympoConfig: SympoConfig = {
   ],
   lede: [
     "这个项目源于我自己的使用痛点：借助 AI 思考复杂问题时，对话一长，脉络就会失控。聊天界面只能线性滚动，已确定的结论与已否决的方案被淹没在记录中，换一个对话窗口，同样的建议又会被重新提出。",
-    "Sympo 将思考过程呈现在一块画板上，证据、判断与方向并列呈现。四个 AI 子 Agent 由 Copilot 统一编排，分别负责核查证据、拆解方向、制作原型和批判性审查。被否决的方向连同理由一并保留；出现新证据时，系统会提示是否需要重新评估。",
+    "Sympo 将思考过程呈现在一块画板上，证据、判断与方向并列呈现。四个 AI 角色由 Copilot 统一编排，分别负责核查证据、拆解方向、制作原型和批判性审查。被否决的方向连同理由一并保留；出现新证据时，系统会提示是否需要重新评估。",
   ],
   facts: [
     { label: "角色", value: "独立完成调研、交互、视觉与前端开发" },
-    { label: "架构", value: "Superagent 架构：一个 Orchestrator 统筹调度四个专职 Subagent" },
+    { label: "架构", value: "一个 Copilot 统一编排四个专职 AI 角色" },
     { label: "模型", value: "同时接入云端模型与本地模型，按任务分配" },
     { label: "平台", value: "适配 macOS 与 Windows 桌面端，并针对多终端设计交互" },
     { label: "开发", value: "前端主要借助 Claude，后端由 Codex 编写并审查" },
