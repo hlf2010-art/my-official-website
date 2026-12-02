@@ -3486,7 +3486,7 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
 .flow-stage:last-child::before { right: 28px; }
 .flow-tick { position: absolute; left: 0; top: -7px; width: 1px; height: 15px; background: var(--paper-mid); }
 .flow-stage:last-child .flow-tick { left: auto; right: 28px; }
-.flow-no { font-size: 11px; letter-spacing: 0.06em; color: var(--signal-hi); font-variant-numeric: tabular-nums; }
+.flow-no { font-size: 11px; letter-spacing: 0.06em; color: var(--paper-low); font-variant-numeric: tabular-nums; }
 .flow-title { margin: 10px 0 0; font-size: 19px; font-weight: 560; line-height: 1.3; color: var(--paper); }
 .flow-line { margin: 10px 0 0; font-size: 14px; line-height: 1.75; color: var(--paper-mid); text-wrap: pretty; }
 .flow-tools { list-style: none; margin: 20px 0 0; padding: 0; border-top: 1px solid var(--hairline); }
@@ -3549,17 +3549,19 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
 .wf.is-scrub { margin-top: clamp(36px, 5vh, 56px); }
 .wf-lane { position: relative; height: 244px; margin: 0 0 20px; }
 
-/* progress along the ruler, and the ticks the card has reached */
+/* progress along the ruler, and the ticks the card has reached. The ruler
+   is an instrument, so its fill is stone; vermilion is kept for the one
+   moment inside the card where a model dissents and a person decides. */
 .wf .flow::before {
   content: ""; position: absolute; z-index: 1; left: 0; top: 0; height: 1px;
-  width: var(--wf-fill, 0px); background: var(--signal-hi);
+  width: var(--wf-fill, 0px); background: var(--stone);
 }
 /* still: the card carries the finished state; the ruler stays as drawn */
 .wf.is-final .flow::before { display: none; }
 .wf .flow-tick { z-index: 2; transition: background-color var(--dur-hover) ease; }
 .wf.is-scrub[data-stage="1"] .flow-stage-1 .flow-tick,
 .wf.is-scrub[data-stage="2"] :is(.flow-stage-1, .flow-stage-2) .flow-tick,
-.wf.is-scrub[data-stage="3"] .flow-tick { background: var(--signal-hi); }
+.wf.is-scrub[data-stage="3"] .flow-tick { background: var(--stone); }
 @media (min-width: 1024px) {
   .wf .flow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
@@ -3689,8 +3691,8 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
 .wf-shipped {
   position: absolute; top: 14px; right: 14px;
   font-size: 11px; letter-spacing: 0.08em; color: var(--paper);
-  background: var(--signal); padding: 5px 9px 4px; border-radius: 2px;
-  outline: 1px solid rgba(219, 114, 85, 0.6); outline-offset: 2px;
+  background: rgba(237, 234, 227, 0.1); padding: 5px 9px 4px; border-radius: 2px;
+  outline: 1px solid rgba(237, 234, 227, 0.42); outline-offset: 2px;
   opacity: 0; transform: rotate(-5deg) scale(1.45);
   transition: opacity 140ms ease, transform var(--dur-move) var(--ease-expo);
 }
@@ -3834,3 +3836,30 @@ html[lang^="en"] .coda-line { font-size: clamp(24px, 2.8vw, 42px); }
 .wf.is-scrub.is-pinned .flow-stage > .flow-title { transition-delay: 60ms; }
 .wf.is-scrub.is-pinned .flow-stage > .flow-line { transition-delay: 120ms; }
 .wf.is-scrub.is-pinned .flow-stage > .flow-tools { transition-delay: 180ms; }
+
+/* ═══════════ Chapter signposts ═══════════ */
+/* Four chapter heads name their chapter; they do not argue. Only the foyer
+   statement and the closing statement keep headline volume. A signpost is
+   the eyebrow, a running-head title one step above the content it
+   introduces (principles 22px, flow titles 19px), and the lede. The board,
+   the columns and the ruler are the real headlines of their chapters. */
+.gallery-head .section-title,
+.agent-method-head .section-title,
+.toolkit-title,
+.archive-title {
+  font-size: clamp(22px, 1.9vw, 28px);
+  font-weight: 560;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+.gallery-head .section-eyebrow,
+.agent-method-head .section-eyebrow,
+.toolkit-head .section-eyebrow,
+.archive-head .section-eyebrow {
+  margin-bottom: 10px;
+}
+.gallery-head .section-lede,
+.agent-method-head .section-lede,
+.toolkit-head .section-lede {
+  margin-top: 12px;
+}

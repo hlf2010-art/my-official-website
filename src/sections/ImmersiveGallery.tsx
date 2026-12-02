@@ -70,32 +70,9 @@ export default function ImmersiveGallery({ onSelect }: Props) {
       {/* Archive projects: one line each, in a narrow centred column */}
       <div id="archive" className="gallery-archive">
         {/* Archive sub-header */}
-        <div style={{ marginBottom: isMobile ? 28 : 40, textAlign: isMobile ? 'left' : 'center' }}>
-          <div
-            className="font-sans-body"
-            style={{
-              fontSize: 'var(--fs-eyebrow)',
-              letterSpacing: '0.25em',
-              color: 'rgba(237, 234, 227,0.6)',
-              textTransform: 'uppercase',
-              marginBottom: 14,
-              textShadow,
-            }}
-          >
-            {galleryConfig.archiveLabel}
-          </div>
-          <h3
-            className="font-serif-display"
-            style={{
-              fontSize: 'clamp(22px, 3vw, 36px)',
-              fontWeight: 520,
-              color: '#EDEAE3',
-              letterSpacing: '-0.02em',
-              lineHeight: 1.2,
-              margin: 0,
-              textShadow,
-            }}
-          >
+        <div className="archive-head" style={{ marginBottom: isMobile ? 28 : 40, textAlign: isMobile ? 'left' : 'center' }}>
+          <p className="font-mono-label section-eyebrow" style={{ textShadow }}>{galleryConfig.archiveLabel}</p>
+          <h3 className="font-serif-display section-title archive-title" style={{ textShadow }}>
             {galleryConfig.archiveTitle}
           </h3>
         </div>
