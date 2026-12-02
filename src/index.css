@@ -3932,3 +3932,19 @@ html[lang^="en"] .coda-line {
   .dogear-word-long { display: none; }
   .dogear-word-short { display: inline; }
 }
+
+/* Lighter chips at the phone's bottom edge (owner, 2026-12-02): one thin
+   line and a breath of ink behind the text — no inset highlight, no drop
+   shadow, no saturation. They should read as marks on the page, not as
+   buttons on top of it. */
+.quicknav-chip-btn,
+.dogear-label {
+  border-color: var(--hairline);
+  background: rgba(20, 20, 19, 0.55);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: none;
+}
+.quicknav-chip-btn { height: 30px; padding: 0 8px 0 10px; }
+.dogear-label { height: 30px; padding: 0 12px 0 10px; font-size: 12.5px; }
+.qn-count { font-size: 11.5px; }
