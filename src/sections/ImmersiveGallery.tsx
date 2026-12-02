@@ -48,16 +48,13 @@ export default function ImmersiveGallery({ onSelect }: Props) {
         position: 'relative',
         zIndex: 2,
         background: 'transparent',
-        paddingTop: isMobile ? 88 : 'clamp(112px, 15vh, 168px)',
+        paddingTop: isMobile ? 56 : 'clamp(72px, 10vh, 120px)',
         paddingBottom: isMobile ? 72 : 'clamp(96px, 13vh, 144px)',
       }}
     >
-      {/* Section header */}
-      <header className="gallery-head">
-        {galleryConfig.sectionLabel && <p className="font-mono-label section-eyebrow" style={{ textShadow }}>{galleryConfig.sectionLabel}</p>}
-        <h2 className="font-serif-display section-title" style={{ textShadow }}>{galleryConfig.title}</h2>
-        {galleryConfig.lede && <p className="font-sans-body section-lede" style={{ textShadow }}>{galleryConfig.lede}</p>}
-      </header>
+      {/* No visible signpost: after the first screen the board itself opens
+          the chapter. The heading stays for the outline and screen readers. */}
+      <h2 className="sr-only">{galleryConfig.title}</h2>
 
       {/* The flagship: board, intro, three facts */}
       <div id="sympo">
