@@ -2614,28 +2614,7 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
 }
 .foyer-fact-note { display: block; margin-top: 6px; font-size: 12.5px; line-height: 1.55; color: var(--paper-low); }
 
-/* Ownership stamp: solid paper chip for independent work, outlined chip
-   for company work. Form carries the difference, not colour. */
-.ownership {
-  display: inline-flex;
-  align-items: center;
-  height: 22px;
-  padding: 0 9px;
-  border-radius: 4px;
-  border: 1px solid var(--paper);
-  font-size: 12px;
-  font-weight: 560;
-  letter-spacing: 0.02em;
-  line-height: 1;
-  text-transform: none;
-  white-space: nowrap;
-  vertical-align: middle;
-}
-.ownership.is-own { background: var(--paper); color: var(--ink); }
-.ownership.is-company { background: transparent; color: var(--paper); border-color: rgba(237, 234, 227, 0.42); }
 .sympo-eyebrow { display: flex; align-items: center; gap: 12px; }
-.ownership-inline { margin-right: 12px; letter-spacing: 0.02em; }
-.exhibit-body > .ownership { margin-bottom: 18px; }
 
 /* the ledger under the hero board: three cells now */
 .foyer-center .foyer-facts.foyer-ledger { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 1080px; }
@@ -3904,3 +3883,20 @@ html[lang^="en"] .coda-line {
 /* Sympo case page: the outbound links (website, source) open the detail,
    a quiet row of text links; the home card keeps only demo + case */
 .sympo-links { margin-top: 0; gap: 22px; }
+
+/* The product kind, two or three words after the case number — one more
+   term in the catalogue line, not a chip */
+.exhibit-domain { color: var(--paper-mid); }
+.exhibit-domain::before { content: '·'; margin: 0 0.7em; opacity: 0.55; }
+.sympo-eyebrow { justify-content: center; }
+.sympo-eyebrow .exhibit-domain { letter-spacing: 0.08em; }
+@media (max-width: 640px) {
+  .sympo--home .sympo-eyebrow { justify-content: flex-start; }
+}
+/* In the facts column the kind takes its own line under the number, so a
+   two-word English kind never wraps mid-term; on phones the facts run in a
+   row and the kind stays inline after its dot. */
+@media (min-width: 768px) {
+  .exhibit-facts .exhibit-domain { display: block; margin-top: 5px; }
+  .exhibit-facts .exhibit-domain::before { content: none; }
+}

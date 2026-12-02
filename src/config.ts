@@ -82,6 +82,10 @@ export interface ProjectData {
   decisions?: DesignDecision[]
   /* optional outbound link — used by the personal open-source project */
   link?: { label: string; href: string }
+  /* what kind of product it is, in two or three words (工业 AI, Hiring AI);
+     set beside the case number on the home exhibits. Ownership lives in the
+     facts column, not here. */
+  domain?: string
 }
 
 export interface GalleryConfig {
@@ -96,7 +100,6 @@ export interface GalleryConfig {
   archiveLabel: string
   archiveTitle: string
   /* the stamp on every project: own work vs. work done for an employer */
-  ownershipLabels: { independent: string; company: string }
   projects: ProjectData[]
 }
 
@@ -249,6 +252,8 @@ export interface PaletteConfig {
 export interface SympoConfig {
   projectId: string
   eyebrow: string
+  /* product kind, shown after the number on the home card */
+  domain: string
   title: string
   tagline: string
   lede: string[]
@@ -453,7 +458,6 @@ export const galleryConfig: GalleryConfig = {
   exhibitRoleLabel: "角色",
   archiveLabel: "更多项目",
   archiveTitle: "企业系统与数字产品",
-  ownershipLabels: { independent: "独立项目", company: "公司项目" },
   projects: [
     {
       id: "sympo",
@@ -548,6 +552,7 @@ export const galleryConfig: GalleryConfig = {
     },
     {
       id: "manufacturing-copilot",
+      domain: "工业 AI",
       title: "智造 Copilot",
       location: "上海",
       year: "2024",
@@ -555,7 +560,7 @@ export const galleryConfig: GalleryConfig = {
       subtitle: "为生产排产与工艺调参这两项高度依赖资深经验的任务，设计 AI 辅助的工作方式。",
       meta: [
         { label: "角色", value: "UX Lead" },
-        { label: "客户", value: "BCG 客户项目，某头部 EMS 制造商" },
+        { label: "客户", value: "某头部 EMS 制造商" },
         { label: "领域", value: "企业 AI，智能制造" },
         { label: "周期", value: "3 个月" },
         { label: "成果", value: "PoC 通过客户验证并被正式立项" },
@@ -624,6 +629,7 @@ export const galleryConfig: GalleryConfig = {
     },
     {
       id: "briefing-agent",
+      domain: "生成式工作流",
       title: "DeckBuddy",
       location: "上海",
       year: "2026",
@@ -683,6 +689,7 @@ export const galleryConfig: GalleryConfig = {
     },
     {
       id: "recruiting-platform",
+      domain: "招聘 AI",
       title: "跨境开发者招聘平台",
       location: "上海",
       year: "2024",
@@ -690,7 +697,7 @@ export const galleryConfig: GalleryConfig = {
       subtitle: "为海外雇主与中国技术人才设计双边匹配体验：雇主能看到推荐依据，求职者能看到申请进度。",
       meta: [
         { label: "角色", value: "产品体验设计" },
-        { label: "客户", value: "BCG 客户项目，一家头部机构投资的初创公司" },
+        { label: "客户", value: "一家头部机构投资的初创公司" },
         { label: "领域", value: "双边平台，AI 匹配" },
         { label: "成果", value: "双边核心体验从 0 到 1 设计并上线" },
       ],
@@ -1310,6 +1317,7 @@ export const agentMethodConfig: AgentMethodConfig = {
 export const sympoConfig: SympoConfig = {
   projectId: "sympo",
   eyebrow: "No. 01",
+  domain: "多 Agent 画布",
   title: "Sympo",
   tagline: "面向前期产品决策的多 Agent 空间画布。通过版本留痕与细粒度回退，解决 AI 改稿即覆盖、决策被长对话淹没的痛点。",
   keyFacts: ["独立完成调研、交互、视觉与前端开发", "4 天上线 MVP", "10 家一人公司参与内测"],

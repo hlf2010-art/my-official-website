@@ -5,7 +5,6 @@ import { useConfigs } from '../i18n-hooks';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { publicAsset } from '../lib/publicAsset';
 import { keepWords } from '../lib/keepWords';
-import Ownership from '../components/Ownership';
 
 /**
  * Sympo in two lengths.
@@ -87,7 +86,7 @@ export default function SympoFlagship({ variant = 'home' }: { variant?: 'home' |
           </button>
         </figure>
         <div className="sympo-card" data-reveal>
-          <p className="font-mono-label section-eyebrow sympo-eyebrow"><Ownership independent />{c.eyebrow}</p>
+          <p className="font-mono-label section-eyebrow sympo-eyebrow">{c.eyebrow}<span className="exhibit-domain">{c.domain}</span></p>
           <h3 id="sympo-title" className="sympo-title font-serif-display">{c.title}</h3>
           <p className="sympo-tagline font-sans-body">{c.tagline}</p>
           <ul className="sympo-keys font-sans-body">
