@@ -27,7 +27,6 @@ export interface HeroConfig {
   paragraphs: string[]
   /* scannable credentials under the lead line: label + value */
   /* shown under the hero exhibit; `open` marks the availability row */
-  facts?: { label: string; value: string; note?: string; open?: boolean }[]
   resumeLabel?: string
   ctaText: string
   ctaTargetId: string
@@ -386,11 +385,6 @@ export const heroConfig: HeroConfig = {
   paragraphs: [
     "现任 BCG 资深数字专家，前凯捷产品经理，拥有 8 年产品与设计经验。",
     "覆盖交互架构、产品体验设计及生产级前端开发，对端到端的产品交付与最终上线体验负责。",
-  ],
-  facts: [
-    { label: "现任", value: "BCG 资深数字专家" },
-    { label: "教育", value: "加州艺术学院（CCA）", note: "工业设计 · 人机交互" },
-    { label: "经验", value: "8 年经验 · 4 个上线的 AI 产品" },
   ],
   resumeLabel: "下载简历",
   ctaText: "查看作品",
