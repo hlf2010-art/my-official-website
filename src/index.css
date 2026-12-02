@@ -3813,3 +3813,24 @@ html[lang^="en"] .coda-line { font-size: clamp(24px, 2.8vw, 42px); }
 @media (min-width: 1024px) {
   :lang(en) .foyer-center .foyer-body { max-width: 48em; }
 }
+
+/* Each stage's text arrives with the card (2026-12-02): while the story is
+   pinned, a stage's number, title, line and tools stay hidden until the card
+   reaches its column, so the card and the words below move on one clock.
+   The ruler and its ticks stay drawn throughout. */
+.wf.is-scrub.is-pinned .flow-stage > :not(.flow-tick) {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity var(--dur-enter) var(--ease-expo), transform var(--dur-enter) var(--ease-expo);
+}
+.wf.is-scrub.is-pinned .flow-stage-1 > :not(.flow-tick),
+.wf.is-scrub.is-pinned:is([data-stage="2"], [data-stage="3"]) .flow-stage-2 > :not(.flow-tick),
+.wf.is-scrub.is-pinned[data-stage="3"] .flow-stage-3 > :not(.flow-tick) {
+  opacity: 1;
+  transform: none;
+}
+.wf.is-scrub.is-pinned .flow-stage-1 > :not(.flow-tick) { transition-delay: 0ms; }
+.wf.is-scrub.is-pinned .flow-stage > .flow-no { transition-delay: 0ms; }
+.wf.is-scrub.is-pinned .flow-stage > .flow-title { transition-delay: 60ms; }
+.wf.is-scrub.is-pinned .flow-stage > .flow-line { transition-delay: 120ms; }
+.wf.is-scrub.is-pinned .flow-stage > .flow-tools { transition-delay: 180ms; }
