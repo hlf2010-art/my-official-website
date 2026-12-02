@@ -1142,7 +1142,7 @@ export const aboutConfig: AboutConfig = {
 
 export const footerConfig: FooterConfig = {
   visionText:
-    "如果您的团队正在打造 AI Agent 产品，并在寻找一位兼具产品判断与交付能力的设计负责人，欢迎与我联系。",
+    "如果您的团队正在打造 AI\u00A0Agent 产品，并在寻找一位兼具产品判断与交付能力的设计负责人，欢迎与我联系。",
   emailCta: "发邮件给我",
   brandName: "HUA LINFENG",
   columns: [
