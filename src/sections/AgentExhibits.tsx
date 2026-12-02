@@ -1,5 +1,8 @@
 import { useEffect, useRef } from 'react';
-import { ArrowUpRight, Play } from 'lucide-react';
+import Ownership from '../components/Ownership';
+import { isIndependent } from '../lib/ownership';
+import { ArrowUpRight, Flag, Play } from 'lucide-react';
+import { LabelGlyph } from '../lib/labelIcons';
 import { useConfigs } from '../i18n-hooks';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
@@ -64,32 +67,39 @@ export default function AgentExhibits() {
         return (
           <article
             key={project.id}
+            id={`case-${project.id}`}
             className={`exhibit${flip ? ' exhibit-flip' : ''}`}
             aria-labelledby={`exhibit-${project.id}`}
           >
             <div className="exhibit-facts font-mono-label">
               <span className="fig-no">
-                <span className="fig-no-prefix">CASE.</span>
+                <span className="fig-no-prefix">No.</span>
                 {caseNos.get(project.id)}
               </span>
               <dl>
                 <div>
-                  <dt>{galleryConfig.exhibitRoleLabel}</dt>
+                  <dt><LabelGlyph label={galleryConfig.exhibitRoleLabel} size={14} /></dt>
                   <dd>{role}</dd>
                 </div>
                 <div>
-                  <dt>{project.year}</dt>
-                  <dd>{client}</dd>
+                  <dt><LabelGlyph label={project.meta.find((m) => m.label === '客户' || m.label === 'Client')?.label ?? ''} size={14} /></dt>
+                  <dd>{client}<span className="exhibit-year">{project.year}</span></dd>
                 </div>
               </dl>
             </div>
 
             <div className="exhibit-body">
+              <Ownership independent={isIndependent(project.id)} />
               <h3 id={`exhibit-${project.id}`} className="exhibit-title font-serif-display">
                 {project.title}
               </h3>
               <p className="exhibit-thesis font-serif-display">{project.subtitle}</p>
-              {outcome && <p className="exhibit-outcome font-sans-body">{outcome}</p>}
+              {outcome && (
+                <p className="exhibit-outcome font-sans-body">
+                  <Flag size={14} strokeWidth={1.5} aria-hidden="true" />
+                  {outcome}
+                </p>
+              )}
               <div className="exhibit-actions">
                 <button type="button" className="exhibit-play font-sans-body" onClick={() => open(project.id, '#project-demo')}>
                   <Play size={13} strokeWidth={1.6} aria-hidden="true" />
@@ -109,10 +119,7 @@ export default function AgentExhibits() {
               aria-label={`${galleryConfig.exhibitDemoLabel} · ${project.title}`}
               data-cursor="view"
             >
-              <span className="fig-corner fig-corner-tl" />
-              <span className="fig-corner fig-corner-tr" />
-              <span className="fig-corner fig-corner-bl" />
-              <span className="fig-corner fig-corner-br" />
+              <span className="tape tape-tl" aria-hidden="true" />
               <img src={publicAsset(project.image)} alt="" loading="lazy" decoding="async" width={1024} height={640} />
             </button>
           </article>

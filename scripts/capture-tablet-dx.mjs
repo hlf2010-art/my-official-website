@@ -146,7 +146,7 @@ async function main() {
   }
 
   // detail pages, portrait
-  for (const pid of ['nora-hiring', 'briefing-agent', 'manufacturing-copilot']) {
+  for (const pid of ['recruiting-platform', 'briefing-agent', 'manufacturing-copilot']) {
     await ensureServer();
     await send('Page.navigate', { url: BASE });
     for (let i = 0; i < 40; i++) {
@@ -174,7 +174,7 @@ async function main() {
     await evaluate(`window.scrollBy({ top: Math.round(window.innerHeight * 0.8), behavior: 'instant' })`);
     await sleep(800);
     await shot(`tp-${pid}-live-3`);
-    if (pid === 'nora-hiring') {
+    if (pid === 'recruiting-platform') {
       await evaluate(`(() => { const b = Array.from(document.querySelectorAll('button')).find((x) => x.textContent && x.textContent.trim().startsWith('View Profile')); if (b) b.click(); return !!b; })()`);
       await sleep(1200);
       await shot(`tp-${pid}-drawer`);
@@ -219,7 +219,7 @@ async function main() {
   }
   let openedL = false;
   for (let i = 0; i < 40 && !openedL; i++) {
-    if (i % 4 === 0) await evaluate(`window.dispatchEvent(new CustomEvent('linfeng-open-project', { detail: 'nora-hiring' }))`);
+    if (i % 4 === 0) await evaluate(`window.dispatchEvent(new CustomEvent('linfeng-open-project', { detail: 'recruiting-platform' }))`);
     await sleep(500);
     openedL = await evaluate(`!!document.querySelector('#project-demo [data-demo-play]')`);
   }
@@ -229,7 +229,7 @@ async function main() {
     await sleep(900);
     await evaluate(`(() => { const b = document.querySelector('[data-demo-play]'); if (b) b.click(); return !!b; })()`);
     await sleep(2200);
-    await shot('tl-nora-hiring-live');
+    await shot('tl-recruiting-platform-live');
   }
 
   ws.close();

@@ -151,7 +151,7 @@ async function main() {
   };
   /* wait until the app has mounted (h1 present) AND the Loader curtain
      (.loader-pct) has unmounted. Checking body text for "%" misfires on
-     page content like the Kora "94%" match cards. */
+     page content like the recruiting "94%" match cards. */
   const waitLoaded = async () => {
     const t0 = Date.now();
     while (Date.now() - t0 < 45000) {

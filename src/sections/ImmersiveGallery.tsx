@@ -1,67 +1,27 @@
-import { lazy, Suspense, useEffect, useRef, useState, type ComponentType, type LazyExoticComponent } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { useConfigs } from '../i18n-hooks';
 import { useIsMobile } from '../hooks/useIsMobile';
 import FloatingPreview from '../components/FloatingPreview';
 import AgentExhibits from './AgentExhibits';
+import SympoFlagship from './SympoFlagship';
 
 interface Props {
   onSelect: (id: string) => void;
 }
 
-/* The live demo carries a dense application surface. Keep it out of the
-   entry chunk and only ask for the module shortly before its stage enters
-   the viewport. One live demo on the home page; the other AI products are
-   editorial exhibits that open their demo on the case page. */
-const CopilotShowcase = lazy(() => import('./CopilotShowcase'));
-
-function DeferredLiveDemo({
-  component: Component,
-  onSelect,
-}: {
-  component: LazyExoticComponent<ComponentType<Props>>;
-  onSelect: Props['onSelect'];
-}) {
-  const hostRef = useRef<HTMLDivElement>(null);
-  const [shouldLoad, setShouldLoad] = useState(false);
-
-  useEffect(() => {
-    const host = hostRef.current;
-    if (!host) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        setShouldLoad(true);
-        observer.disconnect();
-      },
-      { rootMargin: '900px 0px' },
-    );
-    observer.observe(host);
-    return () => observer.disconnect();
-  }, []);
-
-  return (
-    <div ref={hostRef} aria-busy={!shouldLoad} style={{ minHeight: shouldLoad ? undefined : '105svh' }}>
-      {shouldLoad && (
-        <Suspense fallback={null}>
-          <Component onSelect={onSelect} />
-        </Suspense>
-      )}
-    </div>
-  );
-}
-
-/* The live demo and the exhibits already present these — the archive list
- * below carries everything else. */
-const FEATURED_IDS = ['manufacturing-copilot'];
+/* Selected work, on one centred axis: Sympo leads as a full-width board,
+ * the BCG projects follow as image-and-text spreads, and the archive list
+ * carries everything else. The Copilot scroll demo now opens its case page. */
+const FEATURED_IDS = ['sympo'];
 
 export default function ImmersiveGallery({ onSelect }: Props) {
   const { galleryConfig } = useConfigs();
   const textShadow = '0 2px 24px rgba(14,11,8,0.5)';
   const PROJECTS = galleryConfig.projects;
   const archiveProjects = PROJECTS.filter((p) => !FEATURED_IDS.includes(p.id) && !galleryConfig.exhibitIds.includes(p.id));
-  /* CASE.NN numbering runs across the whole catalog: the three live demos
-     hold 01–03, the archive rows carry 04+. Same numbers as the works index. */
+  /* CASE.NN numbering runs across the whole catalog: the four selected works
+     hold 01–04, the archive rows carry 05+. Same numbers as the works index. */
   const caseNos = new Map(PROJECTS.map((p, idx) => [p.id, String(idx + 1).padStart(2, '0')]));
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const isMobile = useIsMobile();
@@ -88,41 +48,35 @@ export default function ImmersiveGallery({ onSelect }: Props) {
         position: 'relative',
         zIndex: 2,
         background: 'transparent',
-        paddingTop: '15vh',
-        paddingBottom: '15vh',
+        paddingTop: isMobile ? 88 : 'clamp(112px, 15vh, 168px)',
+        paddingBottom: isMobile ? 72 : 'clamp(96px, 13vh, 144px)',
       }}
     >
       {/* Section header */}
-      <header style={{ padding: '0 6vw', marginBottom: isMobile ? '6vh' : '9vh', maxWidth: 1100 }}>
-        <p className="font-mono-label section-eyebrow" style={{ textShadow }}>{galleryConfig.sectionLabel}</p>
+      <header className="gallery-head">
+        {galleryConfig.sectionLabel && <p className="font-mono-label section-eyebrow" style={{ textShadow }}>{galleryConfig.sectionLabel}</p>}
         <h2 className="font-serif-display section-title" style={{ textShadow }}>{galleryConfig.title}</h2>
         {galleryConfig.lede && <p className="font-sans-body section-lede" style={{ textShadow }}>{galleryConfig.lede}</p>}
       </header>
 
-      {/* Lead exhibit — the one scroll-driven live demo */}
-      <div id="live-demos" data-chat-hide>
-        <DeferredLiveDemo component={CopilotShowcase} onSelect={onSelect} />
+      {/* The flagship: board, intro, three facts */}
+      <div id="sympo">
+        <SympoFlagship variant="home" />
       </div>
 
-      {/* The other AI products — editorial spreads */}
+      {/* The BCG projects: image and text, alternating sides */}
       <AgentExhibits />
 
-      {/* Archive projects — the ones without live demos get the classic cards */}
-      <div
-        style={{
-          position: 'relative',
-          padding: '0 6vw',
-          marginTop: isMobile ? '12vh' : '18vh',
-        }}
-      >
+      {/* Archive projects: one line each, in a narrow centred column */}
+      <div id="archive" className="gallery-archive">
         {/* Archive sub-header */}
-        <div style={{ marginBottom: isMobile ? '5vh' : '8vh' }}>
+        <div style={{ marginBottom: isMobile ? 28 : 40, textAlign: isMobile ? 'left' : 'center' }}>
           <div
             className="font-sans-body"
             style={{
               fontSize: 'var(--fs-eyebrow)',
               letterSpacing: '0.25em',
-              color: 'rgba(242,237,228,0.6)',
+              color: 'rgba(237, 234, 227,0.6)',
               textTransform: 'uppercase',
               marginBottom: 14,
               textShadow,
@@ -134,9 +88,9 @@ export default function ImmersiveGallery({ onSelect }: Props) {
             className="font-serif-display"
             style={{
               fontSize: 'clamp(22px, 3vw, 36px)',
-              fontWeight: 300,
-              color: '#F2EDE4',
-              letterSpacing: '0.015em',
+              fontWeight: 520,
+              color: '#EDEAE3',
+              letterSpacing: '-0.02em',
               lineHeight: 1.2,
               margin: 0,
               textShadow,
@@ -170,16 +124,17 @@ export default function ImmersiveGallery({ onSelect }: Props) {
                 onMouseEnter={() => setHoveredId(project.id)}
                 onMouseLeave={() => setHoveredId(null)}
                 style={{
-                  display: 'flex',
-                  flexDirection: isMobile ? 'column' : 'row',
+                  /* desktop: a fixed meta column so years and outcomes line up row to row */
+                  display: isMobile ? 'flex' : 'grid',
+                  flexDirection: 'column',
+                  gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 22rem)',
                   alignItems: isMobile ? 'flex-start' : 'baseline',
-                  justifyContent: 'space-between',
                   gap: isMobile ? 6 : 24,
                   padding: isMobile ? '18px 0' : '26px 0',
-                  borderTop: i === 0 ? '1px solid rgba(242,237,228,0.14)' : 'none',
-                  borderBottom: '1px solid rgba(242,237,228,0.14)',
+                  borderTop: i === 0 ? '1px solid rgba(237, 234, 227,0.14)' : 'none',
+                  borderBottom: '1px solid rgba(237, 234, 227,0.14)',
                   cursor: 'pointer',
-                  background: hovered ? 'rgba(242,237,228,0.05)' : 'transparent',
+                  background: hovered ? 'rgba(237, 234, 227,0.05)' : 'transparent',
                   transition: 'background 0.4s var(--ease-expo)',
                 }}
               >
@@ -192,9 +147,9 @@ export default function ImmersiveGallery({ onSelect }: Props) {
                     className="font-serif-display"
                     style={{
                       fontSize: isMobile ? 18 : 22,
-                      fontWeight: 300,
-                      color: '#F2EDE4',
-                      letterSpacing: '0.015em',
+                      fontWeight: 520,
+                      color: '#EDEAE3',
+                      letterSpacing: '-0.02em',
                       margin: 0,
                       textShadow,
                       transform: hovered ? 'translateX(6px)' : 'translateX(0)',
@@ -208,7 +163,7 @@ export default function ImmersiveGallery({ onSelect }: Props) {
                     style={{
                       fontSize: 12,
                       fontWeight: 300,
-                      color: 'rgba(242,237,228,0.8)',
+                      color: 'rgba(237, 234, 227,0.8)',
                       letterSpacing: '0.04em',
                       textShadow,
                     }}
@@ -227,14 +182,16 @@ export default function ImmersiveGallery({ onSelect }: Props) {
                   <span
                     className="font-sans-body"
                     style={{
+                      flex: isMobile ? undefined : 1,
                       fontSize: 11,
                       fontWeight: 300,
-                      color: 'rgba(242,237,228,0.6)',
+                      color: 'rgba(237, 234, 227,0.6)',
                       letterSpacing: '0.08em',
                       textShadow,
                     }}
                   >
-                    {project.year} · {outcome}
+                    <span style={{ display: 'inline-block', minWidth: isMobile ? undefined : '3.6em', marginRight: isMobile ? 10 : 0 }}>{project.year}</span>
+                    <span>{outcome}</span>
                   </span>
                   <ArrowUpRight
                     size={15}

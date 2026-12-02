@@ -41,7 +41,7 @@ const ONLY = process.argv[2] ? process.argv[2].split(',') : null;
 const ALL_PROJECTS = {
   'manufacturing-copilot': ['decompose', 'barrier', 'screen', 'division', 'blueprint'],
   'briefing-agent': ['shuffle', 'carousel', 'tiers', 'pipeline', 'align'],
-  'nora-hiring': ['sink', 'balance', 'twosides', 'radar', 'ring'],
+  'recruiting-platform': ['sink', 'balance', 'twosides', 'radar', 'ring'],
   'ux-metrics': ['discord', 'timeline', 'quadrants', 'cascade', 'dashhonest'],
   'dg-portal': ['swarm', 'paths', 'halve'],
   icustomer: ['desktophone', 'dayjourney', 'intophone'],

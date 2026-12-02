@@ -50,8 +50,8 @@ const CORRIDOR_SLOTS: Record<string, [number, number]> = {
 };
 
 const TEAL = '200,199,187';
-const INK = '242,237,228';
-const MONO = `'IBM Plex Mono', 'SF Mono', Menlo, monospace`;
+const INK = '237, 234, 227';
+const MONO = `'Geist Mono', 'SF Mono', Menlo, monospace`;
 
 /* Canvas has no letter-spacing — draw the latin caption glyph by glyph. */
 function drawSpacedText(
@@ -299,7 +299,7 @@ const JourneyCanvas = forwardRef<JourneyCanvasHandle, Props>(function JourneyCan
         const latinPx = 8.5 * SU;
         const coordPx = 7.5 * SU;
 
-        ctx.font = `${namePx}px 'Cormorant Garamond', 'Noto Serif SC', serif`;
+        ctx.font = `${namePx}px 'Geist', 'Noto Sans SC', 'PingFang SC', sans-serif`;
         ctx.textAlign = side === 'left' ? 'right' : 'left';
         ctx.textBaseline = 'alphabetic';
         ctx.fillStyle = `rgba(${INK},${alpha})`;

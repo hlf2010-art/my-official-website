@@ -1,12 +1,12 @@
 /**
- * Visual regression check for the top navigation bars + KoraShowcase keyframes.
+ * Visual regression check for the top navigation bars + RecruitingShowcase keyframes.
  *
  * Usage: npm run verify:visual
  *
  * Boots a temporary Vite dev server (or reuses one already on :7100),
  * drives headless Edge via CDP, and captures:
  *   1. homepage + project-detail top bar (transparent vs scrolled/blurred)
- *   2. KoraShowcase scroll keyframes at p≈0.85 / 0.92 / 1.0, with DOM
+ *   2. RecruitingShowcase scroll keyframes at p≈0.85 / 0.92 / 1.0, with DOM
  *      assertions: the Skill Map cascade must fully land (90 / 78 / 84)
  *      before the chat sheet covers the card at p≈0.9, and the finale
  *      must show the chat + match cards.
@@ -184,23 +184,23 @@ async function main() {
   await sleep(1000);
   await shot('4-detail-scrolled.png');
 
-  /* 3. KoraShowcase scroll keyframes — the Skill Map cascade must fully
+  /* 3. RecruitingShowcase scroll keyframes — the Skill Map cascade must fully
         land before the chat sheet rises at p≈0.9 and covers the card */
   await send('Page.navigate', { url: BASE });
   await sleep(6000); // fresh load: vite transform + fonts + intro animations
 
   const trackFound = await evalJs(`(() => {
-    /* locate the Kora subtree via a stable marker, then climb to its
+    /* locate the recruiting subtree via a stable marker, then climb to its
        vh-sized scroll track — other showcases (Copilot/Briefing) have
        their own tall tracks and must not be matched */
-    const marker = document.querySelector('.kora-radar-card');
+    const marker = document.querySelector('.recruit-radar-card');
     if (!marker) return false;
     let el = marker;
     while (el && !/^\\d+vh$/.test(el.style?.height || '')) el = el.parentElement;
-    if (el) window.__koraTrack = el;
+    if (el) window.__recruitTrack = el;
     return Boolean(el);
   })()`);
-  if (!trackFound) throw new Error('KoraShowcase track (vh-sized ancestor of .kora-radar-card) not found on homepage');
+  if (!trackFound) throw new Error('RecruitingShowcase track (vh-sized ancestor of .recruit-radar-card) not found on homepage');
 
   /* Lenis keeps its own scroll target and can pull the position back —
      re-assert instant scrolls until the *measured* raw progress holds at q,
@@ -210,14 +210,14 @@ async function main() {
     let raw = null;
     while (Date.now() - t0 < 15000) {
       await evalJs(`(() => {
-        const t = window.__koraTrack;
+        const t = window.__recruitTrack;
         const y = t.getBoundingClientRect().top + window.scrollY + ${q} * (t.offsetHeight - window.innerHeight);
         window.scrollTo({ top: y, behavior: 'instant' });
         window.dispatchEvent(new Event('scroll'));
       })()`);
       await sleep(500);
       raw = await evalJs(`(() => {
-        const t = window.__koraTrack;
+        const t = window.__recruitTrack;
         const docTop = t.getBoundingClientRect().top + window.scrollY;
         return (window.scrollY - docTop) / (t.offsetHeight - window.innerHeight);
       })()`);
@@ -248,12 +248,12 @@ async function main() {
   };
 
   const KEYFRAMES = [
-    { q: 0.85, name: '5-kora-p085-cascade.png', asserts: null },
+    { q: 0.85, name: '5-recruit-p085-cascade.png', asserts: null },
     {
       q: 0.92,
-      name: '6-kora-p092-skillmap-done.png',
+      name: '6-recruit-p092-skillmap-done.png',
       asserts: async () => {
-        const vals = await evalJs(`[...document.querySelectorAll('.kora-radar-card span')]
+        const vals = await evalJs(`[...document.querySelectorAll('.recruit-radar-card span')]
           .map((s) => s.textContent.trim())
           .filter((t) => /^\\d+$/.test(t))`);
         check('Skill Map cascade fully landed by p=0.92 (90/78/84)',
@@ -262,11 +262,11 @@ async function main() {
     },
     {
       q: 1.0,
-      name: '7-kora-p100-finale.png',
+      name: '7-recruit-p100-finale.png',
       asserts: async () => {
         const ok = await waitFor(`(() => {
           const t = document.body.textContent || '';
-          return t.includes('Meet HireNow') && t.includes('94%');
+          return t.includes('Meet your') && t.includes('94%');
         })()`);
         check('finale shows chat sheet + match cards at p=1.0', ok);
       },
@@ -283,7 +283,7 @@ async function main() {
         must raise Experience's weight and lift c3 (deepest experience)
         from 85% to 86%, all derived from the dimension model */
   await evalJs(
-    'window.dispatchEvent(new CustomEvent("linfeng-open-project",{detail:"nora-hiring"}));'
+    'window.dispatchEvent(new CustomEvent("linfeng-open-project",{detail:"recruiting-platform"}));'
   );
   /* Detail demo uses a facade: poster first, live demo mounts on play */
   const playUp = await waitFor(`(() => {
@@ -291,11 +291,11 @@ async function main() {
     if (b) { b.click(); return true; }
     return false;
   })()`);
-  if (!playUp) throw new Error('detail play button (nora-hiring) did not appear');
-  const boardUp = await waitFor(`[...document.querySelectorAll('.kora-grid div')]
+  if (!playUp) throw new Error('detail play button (recruiting-platform) did not appear');
+  const boardUp = await waitFor(`[...document.querySelectorAll('.recruit-grid div')]
     .some((d) => d.childElementCount === 0 && d.textContent.trim() === 'Lily Tang')`);
-  if (!boardUp) throw new Error('interactive demo (nora-hiring) did not mount');
-  await evalJs('document.querySelector(".kora-split")?.scrollIntoView({ block: "center" });');
+  if (!boardUp) throw new Error('interactive demo (recruiting-platform) did not mount');
+  await evalJs('document.querySelector(".recruit-split")?.scrollIntoView({ block: "center" });');
   await sleep(1200);
 
   /* a candidate name can also appear as a leaf in the chat/compare panel —
@@ -303,7 +303,7 @@ async function main() {
      'View Profile' and 'Not a Fit' buttons); the bounded climb (6 levels,
      card root is 3 above the name) can never reach a shared panel ancestor */
   const cardOf = (name) => `(() => {
-    const leaves = [...document.querySelectorAll('.kora-grid div')]
+    const leaves = [...document.querySelectorAll('.recruit-grid div')]
       .filter((d) => d.childElementCount === 0 && d.textContent.trim() === '${name}');
     for (const nameEl of leaves) {
       let el = nameEl;
@@ -327,7 +327,7 @@ async function main() {
   await evalJs(`[...document.querySelectorAll('button')]
     .find((b) => b.textContent.trim() === 'Not senior enough')?.click();`);
   await sleep(2800); // chat reply + model commit at 720ms + 650ms score tween
-  await shot('8-kora-interactive-reject.png');
+  await shot('8-recruit-interactive-reject.png');
 
   const c3Score = await evalJs(`(() => {
     const card = ${cardOf('Corey Wang')};
@@ -339,12 +339,12 @@ async function main() {
   check('weighted model re-weights on reject: c3 = 86% after "Not senior enough"', c3Score === '86%');
 
   /* 5. Mobile viewport (390px) — same reject flow under the stacked
-        .kora-split column layout, plus a horizontal-overflow guard */
+        .recruit-split column layout, plus a horizontal-overflow guard */
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await send('Page.navigate', { url: BASE });
   await sleep(6000);
   await evalJs(
-    'window.dispatchEvent(new CustomEvent("linfeng-open-project",{detail:"nora-hiring"}));'
+    'window.dispatchEvent(new CustomEvent("linfeng-open-project",{detail:"recruiting-platform"}));'
   );
   /* Detail demo uses a facade: poster first, live demo mounts on play */
   const mobilePlayUp = await waitFor(`(() => {
@@ -352,10 +352,10 @@ async function main() {
     if (b) { b.click(); return true; }
     return false;
   })()`);
-  if (!mobilePlayUp) throw new Error('detail play button (nora-hiring, mobile) did not appear');
-  const mobileBoardUp = await waitFor(`[...document.querySelectorAll('.kora-grid div')]
+  if (!mobilePlayUp) throw new Error('detail play button (recruiting-platform, mobile) did not appear');
+  const mobileBoardUp = await waitFor(`[...document.querySelectorAll('.recruit-grid div')]
     .some((d) => d.childElementCount === 0 && d.textContent.trim() === 'Lily Tang')`);
-  if (!mobileBoardUp) throw new Error('interactive demo (nora-hiring, mobile) did not mount');
+  if (!mobileBoardUp) throw new Error('interactive demo (recruiting-platform, mobile) did not mount');
 
   /* scrollIntoView gets swallowed by Lenis under mobile emulation —
      re-assert instant window scrolls against live element geometry */
@@ -373,8 +373,8 @@ async function main() {
     }
   };
 
-  await scrollToEl('document.querySelector(".kora-wb")', 8);
-  await shot('9-kora-mobile-employer.png');
+  await scrollToEl('document.querySelector(".recruit-wb")', 8);
+  await shot('9-recruit-mobile-employer.png');
 
   const mobileReject = await evalJs(`(() => {
     const card = ${cardOf('Lily Tang')};
@@ -387,8 +387,8 @@ async function main() {
   await evalJs(`[...document.querySelectorAll('button')]
     .find((b) => b.textContent.trim() === 'Not senior enough')?.click();`);
   await sleep(2800);
-  await scrollToEl('document.querySelector(".kora-wb")', 8);
-  await shot('10-kora-mobile-reject.png');
+  await scrollToEl('document.querySelector(".recruit-wb")', 8);
+  await shot('10-recruit-mobile-reject.png');
 
   const c3Mobile = await evalJs(`(() => {
     const card = ${cardOf('Corey Wang')};

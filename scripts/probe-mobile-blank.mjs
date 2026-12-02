@@ -75,7 +75,7 @@ async function main() {
   await send('Page.navigate', { url: BASE });
   await sleep(5000);
 
-  await evaluate(`window.dispatchEvent(new CustomEvent('linfeng-open-project', { detail: 'nora-hiring' }))`);
+  await evaluate(`window.dispatchEvent(new CustomEvent('linfeng-open-project', { detail: 'recruiting-platform' }))`);
   await sleep(3000);
 
   const info = await evaluate(`(() => {
@@ -95,7 +95,7 @@ async function main() {
 
   const r2 = await send('Page.captureScreenshot', { format: 'jpeg', quality: 74 });
   const { writeFileSync } = await import('fs');
-  writeFileSync(join(ROOT, 'validation-shots', 'mobile', 'probe-nora.jpg'), Buffer.from(r2.result.data, 'base64'));
+  writeFileSync(join(ROOT, 'validation-shots', 'mobile', 'probe-recruiting.jpg'), Buffer.from(r2.result.data, 'base64'));
   console.log('probe shot saved');
 
   ws.close();

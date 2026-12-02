@@ -159,7 +159,7 @@ async function main() {
   await send('Page.navigate', { url: BASE });
   await sleep(6000);
 
-  const projects = ['manufacturing-copilot', 'nora-hiring', 'briefing-agent', 'ux-metrics', 'dg-portal', 'icustomer', 'bk-ostore'];
+  const projects = ['manufacturing-copilot', 'recruiting-platform', 'briefing-agent', 'ux-metrics', 'dg-portal', 'icustomer', 'bk-ostore'];
   for (const pid of projects) {
     await evalJs('window.scrollTo(0, 0);');
     await evalJs(`window.dispatchEvent(new CustomEvent("linfeng-open-project",{detail:"${pid}"}));`);

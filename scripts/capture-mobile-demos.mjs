@@ -93,7 +93,7 @@ async function main() {
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
 
-  for (const pid of ['nora-hiring', 'briefing-agent', 'manufacturing-copilot']) {
+  for (const pid of ['recruiting-platform', 'briefing-agent', 'manufacturing-copilot']) {
     await send('Page.navigate', { url: BASE });
     for (let i = 0; i < 40; i++) {
       const ready = await evaluate(`!!document.querySelector('#live-demos')`);
@@ -126,7 +126,7 @@ async function main() {
     await sleep(800);
     await shot(`x-${pid}-live-3`);
     // interactions per project
-    if (pid === 'nora-hiring') {
+    if (pid === 'recruiting-platform') {
       await evaluate(`(() => { const b = Array.from(document.querySelectorAll('button')).find((x) => x.textContent && x.textContent.trim().startsWith('View Profile')); if (b) b.click(); return !!b; })()`);
       await sleep(1200);
       await shot(`x-${pid}-drawer`);

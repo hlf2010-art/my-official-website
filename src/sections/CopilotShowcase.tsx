@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import Ownership from '../components/Ownership';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import CopilotDashboard from '../components/copilot/CopilotDashboard';
@@ -30,7 +31,9 @@ const STORY_END = 0.85;
  * Apple-product-page style: the story plays as you scroll, reverses as
  * you scroll back.
  */
-export default function CopilotShowcase({ onSelect }: { onSelect: (id: string) => void }) {
+/* onSelect is optional: on the Copilot case page the walkthrough already
+ * sits inside the case, so the closing call to action is left out. */
+export default function CopilotShowcase({ onSelect }: { onSelect?: (id: string) => void }) {
   const { copilotShowcaseConfig } = useConfigs();
   const isMobile = useIsMobile();
   const reduced = usePrefersReducedMotion();
@@ -194,14 +197,15 @@ export default function CopilotShowcase({ onSelect }: { onSelect: (id: string) =
               textShadow,
             }}
           >
+            <Ownership independent={false} className="ownership-inline" />
             {copilotShowcaseConfig.sectionLabel}
           </div>
           <h2
             className="font-serif-display"
             style={{
               fontSize: isMobile ? 'clamp(26px, 6.4vw, 38px)' : 'clamp(34px, 3.8vw, 56px)',
-              fontWeight: 300,
-              letterSpacing: '0.06em',
+              fontWeight: 520,
+              letterSpacing: '-0.02em',
               lineHeight: 1.15,
               margin: 0,
               marginBottom: 12,
@@ -264,14 +268,16 @@ export default function CopilotShowcase({ onSelect }: { onSelect: (id: string) =
           }}
         >
           <CopilotDashboard mode="showcase" progress={storyP} />
-          <ShowcaseCTA
-            label={copilotShowcaseConfig.ctaLabel}
-            progress={storyP}
-            start={0.95}
-            accent="#A84B32"
-            hoverText="#F2EDE4"
-            onClick={() => onSelect('manufacturing-copilot')}
-          />
+          {onSelect && (
+            <ShowcaseCTA
+              label={copilotShowcaseConfig.ctaLabel}
+              progress={storyP}
+              start={0.95}
+              accent="#A84B32"
+              hoverText="#EDEAE3"
+              onClick={() => onSelect('manufacturing-copilot')}
+            />
+          )}
         </div>
       </div>
     </div>

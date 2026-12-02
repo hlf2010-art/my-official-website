@@ -9,6 +9,8 @@ import { navigateTo, ROUTE_CHANGE_EVENT, routeForLocale, routeFromLocation } fro
 export type { Lang } from './i18n-hooks';
 
 const STORAGE_KEY = 'site-lang';
+const LANG_OUT_MS = 200;
+const LANG_IN_MS = 560;
 
 export function LangProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>(() => {
@@ -20,7 +22,31 @@ export function LangProvider({ children }: { children: ReactNode }) {
     }
   });
 
+  /* Switching language: the page content dims and softens for a moment,
+   * the words change while nothing is legible, then it settles back. The
+   * nav stays put, so the pill's thumb slides on its own. */
   const setLang = (l: Lang) => {
+    const root = document.documentElement;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || l === lang || root.classList.contains('is-lang-out')) {
+      applyLang(l);
+      return;
+    }
+    root.classList.remove('is-lang-in');
+    root.classList.add('is-lang-out');
+    window.setTimeout(() => {
+      applyLang(l);
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          root.classList.remove('is-lang-out');
+          root.classList.add('is-lang-in');
+          window.setTimeout(() => root.classList.remove('is-lang-in'), LANG_IN_MS);
+        }),
+      );
+    }, LANG_OUT_MS);
+  };
+
+  const applyLang = (l: Lang) => {
     const current = routeFromLocation();
     const route = current.kind === 'tokens' || current.kind === 'not-found' ? { kind: 'home' as const, locale: l } : routeForLocale(current, l);
     navigateTo(route, { replace: current.locale === l, hash: window.location.hash });
