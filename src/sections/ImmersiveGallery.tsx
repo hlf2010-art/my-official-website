@@ -54,7 +54,7 @@ export default function ImmersiveGallery({ onSelect }: Props) {
     >
       {/* Section header */}
       <header className="gallery-head">
-        <p className="font-mono-label section-eyebrow" style={{ textShadow }}>{galleryConfig.sectionLabel}</p>
+        {galleryConfig.sectionLabel && <p className="font-mono-label section-eyebrow" style={{ textShadow }}>{galleryConfig.sectionLabel}</p>}
         <h2 className="font-serif-display section-title" style={{ textShadow }}>{galleryConfig.title}</h2>
         {galleryConfig.lede && <p className="font-sans-body section-lede" style={{ textShadow }}>{galleryConfig.lede}</p>}
       </header>

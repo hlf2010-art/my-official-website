@@ -103,7 +103,7 @@ export const pathConfig: PathConfig = {
 }
 
 export const galleryConfig: GalleryConfig = {
-  sectionLabel: "WORK",
+  sectionLabel: "",
   title: "Selected work",
   lede: "",
   exhibitIds: ["manufacturing-copilot", "briefing-agent", "recruiting-platform"],

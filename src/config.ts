@@ -445,7 +445,7 @@ export const pathConfig: PathConfig = {
 }
 
 export const galleryConfig: GalleryConfig = {
-  sectionLabel: "作品",
+  sectionLabel: "",
   title: "代表作",
   lede: "",
   exhibitIds: ["manufacturing-copilot", "briefing-agent", "recruiting-platform"],
