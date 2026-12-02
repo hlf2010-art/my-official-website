@@ -691,7 +691,7 @@ export const galleryConfig: GalleryConfig = {
       subtitle: "为海外雇主与中国技术人才设计双边匹配体验：雇主能看到推荐依据，求职者能看到申请进度。",
       meta: [
         { label: "角色", value: "产品体验设计" },
-        { label: "客户", value: "BCG 客户项目，一家头部机构投资的初创公司（名称已脱敏）" },
+        { label: "客户", value: "BCG 客户项目，一家头部机构投资的初创公司" },
         { label: "领域", value: "双边平台，AI 匹配" },
         { label: "成果", value: "双边核心体验从 0 到 1 设计并上线" },
       ],
@@ -1211,7 +1211,7 @@ export const worksIndexConfig: WorksIndexConfig = {
 export const copilotShowcaseConfig: CopilotShowcaseConfig = {
   sectionLabel: "BCG，客户为某头部 EMS 制造商",
   title: "智造 Copilot 演示",
-  caption: "随页面滚动，演示依次呈现：从一个宽泛的问题，到车间中一条可确认、也可否决的建议。",
+  caption: "从一个宽泛的问题，到车间中一条可确认、也可否决的建议。",
   scenes: [
     "客户最初的问题非常宽泛：生成式 AI 能改善哪些生产场景？",
     "按四个维度筛选试点，选定最依赖资深经验的工艺调参。",
@@ -1227,7 +1227,7 @@ export const copilotShowcaseConfig: CopilotShowcaseConfig = {
 export const agentMethodConfig: AgentMethodConfig = {
   eyebrow: "工作方式",
   title: "设计 AI 产品的四条原则",
-  intro: "我的工作重心，是界定哪些环节交给 AI、哪些必须由人负责，并把这条边界落实到界面上。以下原则均来自实际项目。",
+  intro: "我的工作重心，是界定哪些环节交给 AI、哪些必须由人负责，并把这条边界落实到界面上。",
   sourceLabel: "出自",
   principles: [
     {

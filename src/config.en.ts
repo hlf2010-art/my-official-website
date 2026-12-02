@@ -349,7 +349,7 @@ export const galleryConfig: GalleryConfig = {
       subtitle: "A two-sided matching experience for overseas employers and Chinese tech talent: employers see the reasoning behind each recommendation, candidates see the status of each application.",
       meta: [
         { label: "Role", value: "Product Experience Design" },
-        { label: "Client", value: "BCG client project, a startup backed by a top-tier investor (name withheld)" },
+        { label: "Client", value: "BCG client project, a startup backed by a top-tier investor" },
         { label: "Domain", value: "Two-sided Platform, AI Matching" },
         { label: "Outcome", value: "Core two-sided experience designed from 0 to 1 and launched" },
       ],
@@ -830,7 +830,7 @@ export const worksIndexConfig: WorksIndexConfig = {
 export const copilotShowcaseConfig: CopilotShowcaseConfig = {
   sectionLabel: "BCG, for a leading EMS manufacturer",
   title: "Manufacturing Copilot demo",
-  caption: "As you scroll, the demo moves from a broad initial question to a recommendation on the floor that can be accepted or rejected.",
+  caption: "From a broad initial question to a recommendation on the floor that can be accepted or rejected.",
   scenes: [
     "The client's initial question was broad: where can generative AI improve production?",
     "Pilots were assessed on four dimensions; process tuning, the task most dependent on senior expertise, was selected.",
@@ -846,7 +846,7 @@ export const copilotShowcaseConfig: CopilotShowcaseConfig = {
 export const agentMethodConfig: AgentMethodConfig = {
   eyebrow: "How I work",
   title: "Four principles for designing AI products",
-  intro: "Most of my work is deciding which steps go to the AI and which must stay with people, then building that boundary into the interface. Each principle below comes from a real project.",
+  intro: "Most of my work is deciding which steps go to the AI and which must stay with people, then building that boundary into the interface.",
   sourceLabel: "From",
   principles: [
     {
