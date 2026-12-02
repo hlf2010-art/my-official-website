@@ -58,7 +58,6 @@ export default function AgentExhibits() {
       {exhibits.map((project, i) => {
         const meta = (zh: string, en: string) =>
           project.meta.find((m) => m.label === zh || m.label === en)?.value ?? '';
-        const role = meta('角色', 'Role');
         const client = meta('客户', 'Client');
         const outcome = meta('成果', 'Outcome');
         const flip = !isMobile && i % 2 === 1;
@@ -83,10 +82,6 @@ export default function AgentExhibits() {
                     <dd>{project.domain}</dd>
                   </div>
                 )}
-                <div>
-                  <dt><LabelGlyph label={galleryConfig.exhibitRoleLabel} size={14} /></dt>
-                  <dd>{role}</dd>
-                </div>
                 <div>
                   <dt><LabelGlyph label={project.meta.find((m) => m.label === '客户' || m.label === 'Client')?.label ?? ''} size={14} /></dt>
                   <dd>{client}</dd>
