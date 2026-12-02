@@ -185,7 +185,7 @@ export const galleryConfig: GalleryConfig = {
           statement: "49 components, one tokens.json.",
           paragraphs: [
             "Colour, type and spacing all come from a single tokens.json, and every body-text colour meets WCAG AA contrast. Several scripts check that the app and the design system stay in sync, and that no two semantic colours sit too close together.",
-            "The product site is built from the app's own cards, connectors and colours, with no screenshots: A to D mark directions only, green and red mean only support and objection, and abandoned ideas sit under a translucent layer of vellum, still visible, with the reason written on top.",
+            "The product site is built from the app's own cards, connectors and colours, with no screenshots: A to D mark directions only, green and red mean only support and objection, and abandoned ideas sit under a translucent overlay, still visible, with the reason written on top.",
           ],
         },
         {
