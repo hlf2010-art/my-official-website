@@ -1505,7 +1505,7 @@ a {
   position: relative;
   display: block;
   width: 100%;
-  padding: clamp(12px, 1.4vw, 22px);
+  padding: clamp(6px, 0.7vw, 10px);
   border: 1px solid var(--vellum-edge);
   border-radius: 3px;
   background:
@@ -2349,9 +2349,10 @@ html { scrollbar-color: rgba(237, 234, 227, 0.18) transparent; scrollbar-width: 
 }
 /* Nav search: icon only; the shortcut lives in the tooltip and still works */
 .nav-palette { width: 32px; height: 32px; padding: 0; gap: 0; justify-content: center; }
-/* Softer corners on the vellum sheet (Mars, 2026-11-30); the print inside follows the curve */
+/* Softer corners on the vellum sheet (Mars, 2026-11-30); the print inside follows the curve.
+   Thinner mat (2026-12-02): padding roughly halved, inner radius ≈ outer − padding. */
 .mount { border-radius: 14px; }
-.mount img { border-radius: 7px; }
+.mount img { border-radius: 5px; }
 .placard-title { display: inline-flex; align-items: center; gap: 9px; }
 .placard-logo { width: 20px; height: 20px; flex-shrink: 0; }
 
