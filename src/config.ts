@@ -388,9 +388,9 @@ export const heroConfig: HeroConfig = {
     "覆盖交互架构、产品体验设计及生产级前端开发，对端到端的产品交付与最终上线体验负责。",
   ],
   facts: [
-    { label: "现任", value: "BCG 资深数字专家", note: "此前任 Capgemini 高级数字产品经理，带领 4 人团队" },
+    { label: "现任", value: "BCG 资深数字专家", note: "此前任 Capgemini 高级数字产品经理" },
     { label: "教育", value: "加州艺术学院（CCA）", note: "工业设计 · 人机交互" },
-    { label: "求职意向", value: "AI 原生公司的设计负责人或产品负责人", open: true },
+    { label: "经验", value: "8 年经验 · 4 个上线的 AI 产品" },
   ],
   resumeLabel: "下载简历",
   ctaText: "查看作品",

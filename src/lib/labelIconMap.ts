@@ -1,6 +1,8 @@
 import type { LucideIcon } from 'lucide-react';
 import {
+  Briefcase,
   Building2,
+  GraduationCap,
   CircleHelp,
   FileSearch,
   Footprints,
@@ -38,6 +40,13 @@ import {
  * Labels without an entry render as text, unchanged.
  */
 const MAP: Record<string, LucideIcon> = {
+  /* foyer facts */
+  现任: Briefcase,
+  Now: Briefcase,
+  教育: GraduationCap,
+  Education: GraduationCap,
+  经验: Layers,
+  Experience: Layers,
   /* case facts */
   角色: UserRound,
   Role: UserRound,

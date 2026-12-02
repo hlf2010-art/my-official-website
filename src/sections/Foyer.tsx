@@ -2,6 +2,7 @@ import { ArrowDown, ArrowRight, Download } from 'lucide-react';
 import { useConfigs } from '../i18n-hooks';
 import { publicAsset } from '../lib/publicAsset';
 import { keepWords } from '../lib/keepWords';
+import { LabelGlyph } from '../lib/labelIcons';
 
 /**
  * The foyer: one centred statement that fits the first screen. Headline,
@@ -48,7 +49,7 @@ export default function Foyer({ revealed = true }: { revealed?: boolean }) {
           <dl className="foyer-facts foyer-ledger font-sans-body">
             {heroConfig.facts.map((f, i) => (
               <div key={f.label} className={`foyer-fact${f.open ? ' is-open' : ''}`} style={{ ['--f' as string]: i }}>
-                <dt className="font-mono-label">{f.label}</dt>
+                <dt className="font-mono-label"><LabelGlyph label={f.label} size={13} /></dt>
                 <dd>
                   {f.value}
                   {f.note && <span className="foyer-fact-note">{f.note}</span>}
