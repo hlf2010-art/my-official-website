@@ -1,8 +1,7 @@
-import { ArrowDown, ArrowRight, Download } from 'lucide-react';
+import { ArrowDown, Download } from 'lucide-react';
 import { useConfigs } from '../i18n-hooks';
 import { publicAsset } from '../lib/publicAsset';
 import { keepWords } from '../lib/keepWords';
-import { LabelGlyph } from '../lib/labelIcons';
 
 /**
  * The foyer: one centred statement that fits the first screen. Headline,
@@ -11,7 +10,7 @@ import { LabelGlyph } from '../lib/labelIcons';
  * one scroll down, so nothing here competes with it.
  */
 export default function Foyer({ revealed = true }: { revealed?: boolean }) {
-  const { heroConfig, experienceConfig, aboutConfig } = useConfigs();
+  const { heroConfig, experienceConfig } = useConfigs();
 
   const go = (id: string) => window.dispatchEvent(new CustomEvent('linfeng-scroll-section', { detail: id }));
 
@@ -45,23 +44,6 @@ export default function Foyer({ revealed = true }: { revealed?: boolean }) {
             </a>
           )}
         </div>
-        {heroConfig.facts && (
-          <dl className="foyer-facts foyer-ledger font-sans-body">
-            {heroConfig.facts.map((f, i) => (
-              <div key={f.label} className={`foyer-fact${f.open ? ' is-open' : ''}`} style={{ ['--f' as string]: i }}>
-                <dt className="font-mono-label"><LabelGlyph label={f.label} size={13} /></dt>
-                <dd>
-                  {f.value}
-                  {f.note && <span className="foyer-fact-note">{f.note}</span>}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        )}
-        <button type="button" className="text-link foyer-more font-sans-body foyer-in" style={{ ['--i' as string]: 8 }} onClick={() => go('about')}>
-          <span>{aboutConfig.teaserCta}</span>
-          <ArrowRight size={14} strokeWidth={1.6} aria-hidden="true" />
-        </button>
       </div>
     </section>
   );
