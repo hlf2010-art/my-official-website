@@ -24,7 +24,7 @@ export const siteConfig: SiteConfig = {
   language: "en",
   siteTitle: "Linfeng Hua｜Senior Experience Designer, Designing and Shipping AI Agents",
   siteDescription:
-    "Portfolio of Linfeng Hua: Senior Experience Designer at BCG, former Product Manager at Capgemini, with 8 years across product and design. Designs AI agents that hold up in real, complex business, and independently takes products from definition to launch. Flagship project: Sympo, a spatial multi-agent canvas. Based in Shanghai.",
+    "Portfolio of Linfeng Hua: Senior Experience Designer at BCG, former Product Manager at Capgemini, with 8 years across product and design. Designs AI agents that hold up in real, complex business, and independently takes products from definition to launch. Flagship project: Sympo, a multi-agent decision board. Based in Shanghai.",
 }
 
 export const navigationConfig: NavigationConfig = {
@@ -123,7 +123,7 @@ export const galleryConfig: GalleryConfig = {
       meta: [
         { label: "Role", value: "Research, interaction, visual design and front end, all done independently" },
         { label: "Client", value: "Independent product" },
-        { label: "Field", value: "Spatial multi-agent canvas" },
+        { label: "Field", value: "Multi-agent decision board" },
         { label: "Timeline", value: "2026 to present" },
         { label: "Outcome", value: "A website, a macOS desktop app, a browser demo and a 49-component design system" },
       ],
@@ -954,8 +954,6 @@ export const sympoConfig: SympoConfig = {
   demoHref: "https://sympo-demo.pages.dev/",
   demoLabel: "Try the demo",
   demoNote: "The demo replays one real recorded run: local Qwen3.5 9B, 29 November 2026.",
-  sourceHref: "https://github.com/hlf2010-art/Vellum",
-  sourceLabel: "GitHub",
   caseLabel: "Read the full case",
   ledeImage: "images/cases/sympo-decision-en.jpg",
   ledeAlt: "The Sympo decision panel: the chosen direction B with its reason and sources, directions A and C set aside with their reasons, and a piece of evidence that arrived after the decision",

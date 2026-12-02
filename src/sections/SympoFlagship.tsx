@@ -61,11 +61,13 @@ export default function SympoFlagship({ variant = 'home' }: { variant?: 'home' |
           <ArrowUpRight size={13} strokeWidth={1.6} aria-hidden="true" />
         </a>
       )}
-      <a className="text-link font-sans-body" href={c.sourceHref} target="_blank" rel="noopener noreferrer">
-        <Github size={14} strokeWidth={1.6} aria-hidden="true" />
-        {c.sourceLabel}
-        <ArrowUpRight size={13} strokeWidth={1.6} aria-hidden="true" />
-      </a>
+      {c.sourceHref && (
+        <a className="text-link font-sans-body" href={c.sourceHref} target="_blank" rel="noopener noreferrer">
+          <Github size={14} strokeWidth={1.6} aria-hidden="true" />
+          {c.sourceLabel}
+          <ArrowUpRight size={13} strokeWidth={1.6} aria-hidden="true" />
+        </a>
+      )}
     </div>
   );
 

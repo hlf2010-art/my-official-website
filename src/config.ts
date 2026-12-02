@@ -263,8 +263,8 @@ export interface SympoConfig {
   demoHref: string
   demoLabel: string
   demoNote: string
-  sourceHref: string
-  sourceLabel: string
+  sourceHref?: string
+  sourceLabel?: string
   siteHref?: string
   siteLabel?: string
   caseLabel: string
@@ -355,7 +355,7 @@ export const siteConfig: SiteConfig = {
   language: "zh-CN",
   siteTitle: "华临风 HUA LINFENG｜资深体验设计师，设计并交付 AI Agent 产品",
   siteDescription:
-    "华临风的作品集。现任 BCG 资深体验设计师，前凯捷产品经理，拥有 8 年产品与设计经验。在复杂的真实业务里设计能落地的 AI Agent，独立完成从产品定义到上线的全流程；代表项目为多 Agent 空间画布 Sympo。常驻上海。",
+    "华临风的作品集。现任 BCG 资深体验设计师，前凯捷产品经理，拥有 8 年产品与设计经验。在复杂的真实业务里设计能落地的 AI Agent，独立完成从产品定义到上线的全流程；代表项目为多 Agent 决策白板 Sympo。常驻上海。",
 }
 
 export const navigationConfig: NavigationConfig = {
@@ -394,10 +394,10 @@ export const heroConfig: HeroConfig = {
     title: "Sympo",
     kind: "独立产品",
     year: "2026",
-    caption: "Sympo 的画板：按收集、探索、原型与快照四个阶段分区，AI 角色的草稿与使用者的决定都留在板上。",
+    caption: "Sympo 的白板：按收集、探索、原型与快照四个阶段分区，AI 角色的草稿与使用者的决定都留在板上。",
     logo: "images/logos/sympo-mark.svg",
     image: "images/cases/sympo-board.jpg",
-    imageAlt: "Sympo 的画板：左侧为收集到的证据，右侧为 AI 拆解出的若干方向",
+    imageAlt: "Sympo 的白板：左侧为收集到的证据，右侧为 AI 拆解出的若干方向",
     board: {
       pano: "images/cases/board/sympo-pano.webp",
       chrome: "images/cases/board/sympo-chrome.webp",
@@ -461,11 +461,11 @@ export const galleryConfig: GalleryConfig = {
       location: "上海",
       year: "2026",
       image: "images/cases/sympo-board.jpg",
-      subtitle: "一块给前期产品决策用的画板：四个 AI 角色起草，你来拍板；被否决的方向连同理由留在板上。",
+      subtitle: "一块给前期产品决策用的白板：四个 AI 角色起草，你来拍板；被否决的方向连同理由留在板上。",
       meta: [
         { label: "角色", value: "独立完成调研、交互、视觉与前端开发" },
         { label: "客户", value: "独立产品" },
-        { label: "领域", value: "多 Agent 空间画布" },
+        { label: "领域", value: "多 Agent 决策白板" },
         { label: "周期", value: "2026 年至今" },
         { label: "成果", value: "官网、macOS 桌面应用、浏览器 demo，以及 49 个组件的设计系统" },
       ],
@@ -485,7 +485,7 @@ export const galleryConfig: GalleryConfig = {
           paragraphs: [
             "Scout 负责核查证据，Strategist 负责拆解方向，Wright 负责制作原型，Critic 负责对照来源进行审查。每个角色只承担自己的职责；发言之前，都会先收到一份简报：当前处于哪个阶段、哪些事项已经确定、哪些尚未确定、各项证据的可靠程度如何。",
             "四个角色由 Copilot 统一编排。Copilot 根据请求判断需要哪些角色，最多指派两个，并为每个写明任务；每个子 Agent 只接收与其职责相关的上下文。在规划模式下或我要求审查时，子 Agent 的草稿交由 Critic 对照板上的来源复核。最后，Copilot 整合各方报告，形成一条回答。",
-            "阶段不需要手动切换，由画板上的内容自动推算：尚无经人认可的判断时处于「收集」；有判断但未选定方向时处于「探索」；选定方向后进入「原型」；原型冻结后进入「快照」。每个阶段由谁主导、谁不应介入，我写成了一份约定。任何 AI 功能违反这份约定，都按缺陷处理。",
+            "阶段不需要手动切换，由白板上的内容自动推算：尚无经人认可的判断时处于「收集」；有判断但未选定方向时处于「探索」；选定方向后进入「原型」；原型冻结后进入「快照」。每个阶段由谁主导、谁不应介入，我写成了一份约定。任何 AI 功能违反这份约定，都按缺陷处理。",
           ],
         },
         {
@@ -493,7 +493,7 @@ export const galleryConfig: GalleryConfig = {
           statement: "AI 生成的内容，默认是草稿。",
           paragraphs: [
             "AI 生成的卡片，经我确认保留后才生效。已保留的内容，AI 只能提出修改建议，不能直接修改，更不能删除。",
-            "失败的方向不会被删除。测试未通过时，结果与原因记录在卡片上，保留在画板中，便于日后回溯；这一结果同时写入记忆，避免 AI 再次推荐同样的方案。",
+            "失败的方向不会被删除。测试未通过时，结果与原因记录在卡片上，保留在白板中，便于日后回溯；这一结果同时写入记忆，避免 AI 再次推荐同样的方案。",
             "AI 的观点只能标注为「提议」，不能标注为「观察到的事实」。真实世界的证据由人来获取：AI 可以协助准备访谈问题、落地页与测试方案，但测试本身由人执行。",
             "每个问题都为使用者保留一行自由作答，AI 给出的选项仅供参考。",
           ],
@@ -510,8 +510,8 @@ export const galleryConfig: GalleryConfig = {
           label: "Critic 的审查机制",
           statement: "Critic 先独立下结论，只在与 Strategist 意见不同时提出反对。",
           paragraphs: [
-            "当新证据出现、某项决定可能需要重新评估时，Critic 先独立阅读画板并写下结论，再查看 Strategist 的判断。两者一致时保持沉默；只有意见相左时才提出反对。反对必须指向具体卡片，并给出可执行的核查方法，否则不予显示。",
-            "Critic 有独立的评测集：一组画板中，一半是刻意设置的错误解读（例如把一条论坛帖子当作推翻决定的证据），另一半是正确解读，用以检验其能否识别错误解读，同时不误判正确解读。其中两块画板为中文。",
+            "当新证据出现、某项决定可能需要重新评估时，Critic 先独立阅读白板并写下结论，再查看 Strategist 的判断。两者一致时保持沉默；只有意见相左时才提出反对。反对必须指向具体卡片，并给出可执行的核查方法，否则不予显示。",
+            "Critic 有独立的评测集：一组白板中，一半是刻意设置的错误解读（例如把一条论坛帖子当作推翻决定的证据），另一半是正确解读，用以检验其能否识别错误解读，同时不误判正确解读。其中两块白板为中文。",
           ],
         },
         {
@@ -534,14 +534,14 @@ export const galleryConfig: GalleryConfig = {
           label: "当前进展",
           tone: "reflection",
           paragraphs: [
-            "Sympo 的官网于 2026 年 11 月 27 日上线（目前为测试地址），macOS 第一版于 11 月 28 日发布，Windows 版本也已完成适配；目前已有 10 家一人公司（OPC）作为种子用户试用。浏览器 demo 可以直接体验：画板上是一个 AI 剪辑 agent 的既有决定，放入一条新的内测数据后，可以看到四个角色如何重新检查这项决定，最终由使用者决定保留还是重新开启。demo 回放的是一次真实运行的录制（本地 Qwen3.5 9B，2026 年 11 月 29 日），而非手写的模拟数据。",
+            "Sympo 的官网于 2026 年 11 月 27 日上线（目前为测试地址），macOS 第一版于 11 月 28 日发布，Windows 版本也已完成适配；目前已有 10 家一人公司（OPC）作为种子用户试用。浏览器 demo 可以直接体验：白板上是一个 AI 剪辑 agent 的既有决定，放入一条新的内测数据后，可以看到四个角色如何重新检查这项决定，最终由使用者决定保留还是重新开启。demo 回放的是一次真实运行的录制（本地 Qwen3.5 9B，2026 年 11 月 29 日），而非手写的模拟数据。",
           ],
         },
       ],
       decisions: [
         { title: "AI 的产出默认是草稿", rationale: "AI 生成的卡片经人确认保留后才生效；已保留的内容，AI 只能提出修改建议，不能直接修改。" },
-        { title: "失败的方向保留在画板上", rationale: "测试未通过时记录结果与原因，便于回溯；该结果写入记忆，避免 AI 重复推荐同一方案。" },
-        { title: "Critic 先独立判断", rationale: "先阅读画板并写下结论，再参考 Strategist；意见一致时保持沉默，提出反对时必须指向具体卡片并给出核查方法。" },
+        { title: "失败的方向保留在白板上", rationale: "测试未通过时记录结果与原因，便于回溯；该结果写入记忆，避免 AI 重复推荐同一方案。" },
+        { title: "Critic 先独立判断", rationale: "先阅读白板并写下结论，再参考 Strategist；意见一致时保持沉默，提出反对时必须指向具体卡片并给出核查方法。" },
         { title: "暂不做 24 小时在线的 agent", rationale: "本地优先、人在场。后台常驻运行带来成本与隐私问题，也容易让使用者感到失控，待确有必要时再评估。" },
         { title: "重任务上云，轻任务在本地", rationale: "本地 9B 模型负责对话与打标签，拆解方向与综合判断交给云端；设每日预算，并预留四分之一给重任务。" },
       ],
@@ -1310,7 +1310,7 @@ export const sympoConfig: SympoConfig = {
   projectId: "sympo",
   eyebrow: "No. 01",
   title: "Sympo",
-  tagline: "一块给前期产品决策用的画板：四个 AI 角色起草，你来拍板；被否决的方向连同理由留在板上。",
+  tagline: "一块给前期产品决策用的白板：四个 AI 角色起草，你来拍板；被否决的方向连同理由留在板上。",
   keyFacts: ["独立完成调研、交互、视觉与前端开发", "4 天上线 MVP", "10 家一人公司参与内测"],
   milestonesLabel: "进展",
   milestones: [
@@ -1321,7 +1321,7 @@ export const sympoConfig: SympoConfig = {
   ],
   lede: [
     "这个项目源于我自己的使用痛点：借助 AI 思考复杂问题时，对话一长，脉络就会失控。聊天界面只能线性滚动，已确定的结论与已否决的方案被淹没在记录中，换一个对话窗口，同样的建议又会被重新提出。",
-    "Sympo 将思考过程呈现在一块画板上，证据、判断与方向并列呈现。四个 AI 角色由 Copilot 统一编排，分别负责核查证据、拆解方向、制作原型和批判性审查。被否决的方向连同理由一并保留；出现新证据时，系统会提示是否需要重新评估。",
+    "Sympo 将思考过程呈现在一块白板上，证据、判断与方向并列呈现。四个 AI 角色由 Copilot 统一编排，分别负责核查证据、拆解方向、制作原型和批判性审查。被否决的方向连同理由一并保留；出现新证据时，系统会提示是否需要重新评估。",
   ],
   facts: [
     { label: "角色", value: "独立完成调研、交互、视觉与前端开发" },
@@ -1335,8 +1335,6 @@ export const sympoConfig: SympoConfig = {
   demoHref: "https://sympo-demo.pages.dev/",
   demoLabel: "体验 demo",
   demoNote: "demo 回放的是一次真实运行的录制：本地 Qwen3.5 9B，2026 年 11 月 29 日。",
-  sourceHref: "https://github.com/hlf2010-art/Vellum",
-  sourceLabel: "GitHub",
   caseLabel: "阅读完整案例",
   ledeImage: "images/cases/sympo-decision.jpg",
   ledeAlt: "Sympo 的决定面板：选定的方向 B 及选择理由、依据来源，被搁置的方向 A 和 C 及各自理由，以及决定之后新增的一条证据",
@@ -1346,8 +1344,8 @@ export const sympoConfig: SympoConfig = {
     { top: 77, height: 17, label: "决定之后出现的新证据，可据此重新选择" },
   ],
   boardImage: "images/cases/sympo-board.jpg",
-  boardAlt: "Sympo 的画板：证据、判断和若干方向按阶段排列",
-  boardCaption: "Sympo 的画板按阶段分为收集、探索、原型与快照四个区域。",
+  boardAlt: "Sympo 的白板：证据、判断和若干方向按阶段排列",
+  boardCaption: "Sympo 的白板按阶段分为收集、探索、原型与快照四个区域。",
   crewLabel: "四个 AI 角色",
   crewTitle: "每个角色只负责一项工作，发言前先读一份当前阶段的简报。",
   crew: [
@@ -1396,7 +1394,7 @@ export const sympoConfig: SympoConfig = {
     {
       date: "Critic",
       title: "先独立判断，再参考他人",
-      body: "Critic 先独立阅读画板并写下结论，再查看 Strategist 的判断；两者一致时保持沉默，提出反对时必须指向具体卡片，并给出可执行的核查方法。Critic 有独立的评测集，其中一半画板是刻意设置的错误解读。",
+      body: "Critic 先独立阅读白板并写下结论，再查看 Strategist 的判断；两者一致时保持沉默，提出反对时必须指向具体卡片，并给出可执行的核查方法。Critic 有独立的评测集，其中一半白板是刻意设置的错误解读。",
     },
   ],
   systemLabel: "设计系统",
