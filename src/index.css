@@ -3957,3 +3957,6 @@ html[lang^="en"] .coda-line {
   .exhibit-facts dd { font-size: 12px; line-height: 1; }
   .exhibit-facts .label-glyph svg { width: 13px; height: 13px; }
 }
+/* the kind keeps its own case inside the uppercase eyebrow (多 Agent 画布) */
+.sympo-eyebrow .exhibit-domain { text-transform: none; letter-spacing: 0.04em; }
+.sympo-eyebrow { gap: 0; }

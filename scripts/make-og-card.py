@@ -104,7 +104,7 @@ x = tracked(x + 22, base, "·", F_NAME_CJK, BONE)
 tracked(x + 22, base, "华临风", F_NAME_CJK, IVORY, tracking=4)
 
 # Role / tagline
-tracked(MX, 336, "Senior Experience Designer @ BCG", F_ROLE, (169, 166, 158), tracking=1)
+tracked(MX, 336, "Senior Digital Expert @ BCG", F_ROLE, (169, 166, 158), tracking=1)
 d.text((MX, 386), "让复杂系统被理解、被信任、被采用。", font=F_TAG, fill=MUTED, anchor="ls")
 
 # Hairline
