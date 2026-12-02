@@ -49,7 +49,7 @@ export const heroConfig: HeroConfig = {
     "Senior Digital Expert at BCG and former Product Manager at Capgemini, with 8 years across product and design, from interaction architecture to production frontend.",
   ],
   facts: [
-    { label: "Now", value: "Senior Digital Expert, BCG", note: "Previously Senior Digital Product Manager at Capgemini" },
+    { label: "Now", value: "Senior Digital Expert, BCG" },
     { label: "Education", value: "California College of the Arts", note: "Industrial Design · Human-Computer Interaction" },
     { label: "Experience", value: "8 years · 4 shipped AI products" },
   ],
