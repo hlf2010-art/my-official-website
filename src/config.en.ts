@@ -34,7 +34,6 @@ export const navigationConfig: NavigationConfig = {
   links: [
     { label: "Work", targetId: "gallery" },
     { label: "How I work", targetId: "method" },
-    { label: "Experience", targetId: "path" },
     { label: "About", targetId: "about" },
     { label: "Contact", targetId: "footer" },
   ],
@@ -57,7 +56,7 @@ export const heroConfig: HeroConfig = {
   ],
   resumeLabel: "Download résumé",
   ctaText: "View work",
-  ctaTargetId: "sympo",
+  ctaTargetId: "gallery",
   paletteHint: "Search work",
   chatLinkLabel: "Ask my AI twin",
   exhibit: {
@@ -104,10 +103,10 @@ export const pathConfig: PathConfig = {
 }
 
 export const galleryConfig: GalleryConfig = {
-  sectionLabel: "COMPANY WORK",
-  title: "BCG client work and earlier projects",
-  lede: "The first case is Manufacturing Copilot, a BCG client project; its demo unfolds as you scroll. Client names are withheld for all BCG projects.",
-  exhibitIds: ["briefing-agent", "recruiting-platform"],
+  sectionLabel: "WORK",
+  title: "Selected work",
+  lede: "One independent product and three BCG projects. Client names are withheld for BCG client work.",
+  exhibitIds: ["manufacturing-copilot", "briefing-agent", "recruiting-platform"],
   exhibitDemoLabel: "Open the demo",
   exhibitReadLabel: "Read the case",
   exhibitRoleLabel: "Role",
@@ -848,33 +847,26 @@ export const agentMethodConfig: AgentMethodConfig = {
   eyebrow: "How I work",
   title: "Four principles for designing AI products",
   intro: "Most of my work is deciding which steps go to the AI and which must stay with people, then building that boundary into the interface. Each principle below comes from a real project.",
-  loopLabel: "AI proposes, a person decides, the result feeds the next round",
-  loop: [
-    { key: "Context", detail: "The AI knows where things stand and what is settled" },
-    { key: "Propose", detail: "It offers options, with its reasoning" },
-    { key: "Decide", detail: "A person decides and can reject the proposal" },
-    { key: "Learn", detail: "Accepted and rejected options are recorded for the next round" },
-  ],
   sourceLabel: "From",
   principles: [
     {
       title: "What the AI produces is a draft by default",
-      body: "In Sympo, cards the AI generates land in a draft area and only count once I keep them. On kept content, the AI can suggest edits but cannot change it directly.",
+      body: "AI output lands in a draft area and takes effect only after a person confirms it.",
       projectId: "sympo",
     },
     {
       title: "People must always be able to say no",
-      body: "Every Manufacturing Copilot recommendation waits for human confirmation, shows its evidence, and takes no extra effort to reject. Operators adopt the recommendations once they are sure they can overrule them.",
+      body: "Every recommendation shows its evidence, and rejecting one costs nothing extra.",
       projectId: "manufacturing-copilot",
     },
     {
       title: "Failed directions stay on the record",
-      body: "In Sympo, a direction that fails is not deleted. It stays on the board with the reason, and goes into memory so the AI does not propose it again.",
+      body: "A failed direction is kept with its reason, so the AI does not propose it again.",
       projectId: "sympo",
     },
     {
       title: "Reasons for rejection feed back",
-      body: "On the cross-border developer hiring platform, an employer who rejects a candidate picks a reason. Each reason adjusts the weight of one matching dimension, and the system states what it learned.",
+      body: "Employers pick a reason when they reject a candidate, and the matching weights adjust to it.",
       projectId: "recruiting-platform",
     },
   ],
@@ -941,6 +933,7 @@ export const sympoConfig: SympoConfig = {
   eyebrow: "No. 01",
   title: "Sympo",
   tagline: "A spatial multi-agent canvas for early product decisions. Visual version trails and granular rollback solve overwritten AI edits and buried chat context.",
+  keyFacts: ["Research, interaction, visual design and front end, done independently", "MVP shipped in 4 days", "10 one-person companies in the private beta"],
   milestonesLabel: "Progress",
   milestones: [
     { date: "2026.11.27", title: "Website live", notes: ["sympoai.pages.dev, still a test address"], gap: "1 day" },
@@ -1095,9 +1088,8 @@ export const paletteConfig: PaletteConfig = {
   groups: { work: "Work", go: "Go to", contact: "Contact", settings: "Settings" },
   sections: [
     { id: "sympo", label: "Sympo", hint: "Independent" },
-    { id: "gallery", label: "Company work", hint: "BCG client work and earlier projects" },
+    { id: "gallery", label: "Selected work", hint: "Sympo and BCG projects" },
     { id: "method", label: "How I work", hint: "Design principles and tools" },
-    { id: "path", label: "Experience", hint: "2016 to present" },
     { id: "about", label: "About me", hint: "Background" },
     { id: "footer", label: "Contact", hint: "Email, WeChat, phone" },
   ],

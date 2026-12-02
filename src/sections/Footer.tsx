@@ -73,7 +73,7 @@ export default function Footer() {
         style={{
           position: 'relative',
           zIndex: 1,
-          padding: isMobile ? '16vh 6vw 8vh' : '24vh 8vw 8vh',
+          padding: isMobile ? '12vh 6vw 8vh' : '16vh 8vw 8vh',
         }}
       >
         {footerConfig.visionText && (

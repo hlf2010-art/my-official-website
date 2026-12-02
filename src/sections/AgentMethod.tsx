@@ -1,130 +1,14 @@
-import { createElement, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { keepWords } from '../lib/keepWords';
 import { useConfigs } from '../i18n-hooks';
-import { iconFor } from '../lib/labelIconMap';
-import { useIsMobile } from '../hooks/useIsMobile';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import WorkflowFlow from './WorkflowFlow';
 
-/* ——— The loop ——————————————————————————————————————————————
- * Context → Propose → Decide → Learn, drawn as a ring. A single token
- * travels it. The timing is the argument: the token moves quickly through
- * the machine's steps and *waits* at Decide, the human node, the only one
- * set in the signal colour. Pauses while offscreen; static under reduced
- * motion. */
-const HOLD = [1100, 1100, 2200, 1100]; // ms resting at each node — the human step holds twice as long
-const TRAVEL = 900; // ms between nodes
-const R = 92;
-const C = 120;
-const nodeAngle = (i: number) => -Math.PI / 2 + (i * Math.PI) / 2; // N, E, S, W
-const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-
-function AgentLoop({ steps, label }: { steps: { key: string; detail: string }[]; label: string }) {
-  const reduced = usePrefersReducedMotion();
-  const hostRef = useRef<HTMLDivElement>(null);
-  const tokenRef = useRef<SVGCircleElement>(null);
-  const [active, setActive] = useState(0);
-
-  useEffect(() => {
-    if (reduced) return;
-    const host = hostRef.current;
-    if (!host) return;
-    let raf = 0;
-    let visible = false;
-    let last = performance.now();
-    let t = 0; // ms into the cycle
-    const cycle = HOLD.reduce((a, b) => a + b, 0) + TRAVEL * 4;
-    let shown = -1;
-
-    const frame = (now: number) => {
-      raf = requestAnimationFrame(frame);
-      const dt = Math.min(64, now - last);
-      last = now;
-      if (!visible) return;
-      t = (t + dt) % cycle;
-      /* walk the schedule: hold at node i, then travel to i+1 */
-      let acc = 0;
-      let angle = nodeAngle(0);
-      let at = 0;
-      for (let i = 0; i < 4; i++) {
-        if (t < acc + HOLD[i]) {
-          angle = nodeAngle(i);
-          at = i;
-          break;
-        }
-        acc += HOLD[i];
-        if (t < acc + TRAVEL) {
-          const k = easeInOut((t - acc) / TRAVEL);
-          angle = nodeAngle(i) + k * (Math.PI / 2);
-          at = k > 0.5 ? (i + 1) % 4 : i;
-          break;
-        }
-        acc += TRAVEL;
-      }
-      const tok = tokenRef.current;
-      if (tok) {
-        tok.setAttribute('cx', String(C + R * Math.cos(angle)));
-        tok.setAttribute('cy', String(C + R * Math.sin(angle)));
-      }
-      if (at !== shown) {
-        shown = at;
-        setActive(at);
-      }
-    };
-    const io = new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting;
-      last = performance.now();
-    });
-    io.observe(host);
-    raf = requestAnimationFrame(frame);
-    return () => {
-      cancelAnimationFrame(raf);
-      io.disconnect();
-    };
-  }, [reduced]);
-
-  return (
-    <figure ref={hostRef} className="agent-loop" aria-label={label}>
-      <svg viewBox="0 0 240 240" width="240" height="240" aria-hidden="true">
-        <circle cx={C} cy={C} r={R} fill="none" stroke="rgba(255,255,255,0.14)" strokeWidth="1" />
-        <circle cx={C} cy={C} r={R} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="1" strokeDasharray="1 5" transform={`rotate(45 ${C} ${C})`} />
-        {steps.map((_, i) => {
-          const a = nodeAngle(i);
-          const human = i === 2;
-          const lit = reduced || active === i;
-          return (
-            <circle
-              key={i}
-              cx={C + R * Math.cos(a)}
-              cy={C + R * Math.sin(a)}
-              r={human ? 6 : 4.5}
-              fill={lit ? (human ? 'var(--signal)' : 'var(--paper)') : 'var(--ink)'}
-              stroke={human ? 'var(--signal)' : 'rgba(237, 234, 227,0.6)'}
-              strokeWidth="1"
-              style={{ transition: 'fill 0.4s var(--ease-expo)' }}
-            />
-          );
-        })}
-        {!reduced && <circle ref={tokenRef} cx={C} cy={C - R} r="2.5" fill="var(--paper)" />}
-      </svg>
-      <ol className="agent-loop-steps">
-        {steps.map((s, i) => (
-          <li key={s.key} className={`${reduced || active === i ? 'is-active' : ''}${i === 2 ? ' is-human' : ''}`}>
-            <span className="agent-loop-no" aria-hidden="true">{(() => { const I = iconFor(s.key); return I ? createElement(I, { size: 15, strokeWidth: 1.5 }) : String(i + 1).padStart(2, '0'); })()}</span>
-            <span className="agent-loop-key font-serif-display">{s.key}</span>
-            <span className="agent-loop-detail font-sans-body">{keepWords(s.detail)}</span>
-          </li>
-        ))}
-      </ol>
-      <figcaption className="font-mono-label agent-loop-caption">{label}</figcaption>
-    </figure>
-  );
-}
-
+/* Ways of working, on the page axis: a centred head, the four principles as
+ * four short columns (each links to the project it came from), then the AI
+ * workflow told through one task card. */
 export default function AgentMethod() {
   const { agentMethodConfig: cfg, galleryConfig } = useConfigs();
-  const isMobile = useIsMobile();
   const reduced = usePrefersReducedMotion();
   const listRef = useRef<HTMLOListElement>(null);
 
@@ -167,7 +51,6 @@ export default function AgentMethod() {
             {cfg.title}
           </h2>
           <p className="font-sans-body section-lede">{cfg.intro}</p>
-          {!isMobile && <AgentLoop steps={cfg.loop} label={cfg.loopLabel} />}
         </header>
 
         <ol ref={listRef} className="principles">
@@ -185,7 +68,6 @@ export default function AgentMethod() {
             </li>
           ))}
         </ol>
-        {isMobile && <AgentLoop steps={cfg.loop} label={cfg.loopLabel} />}
       </div>
 
       <WorkflowFlow cfg={cfg} />

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { ArrowRightLeft, ArrowUpRight, Github, Globe, MessageSquareText, Network, Play } from 'lucide-react';
-import { LabelGlyph, NameGlyph } from '../lib/labelIcons';
+import { NameGlyph } from '../lib/labelIcons';
 import { useConfigs } from '../i18n-hooks';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { publicAsset } from '../lib/publicAsset';
@@ -8,12 +8,15 @@ import { keepWords } from '../lib/keepWords';
 import Ownership from '../components/Ownership';
 
 /**
- * The flagship room, kept to what a visitor needs on the home page: the
- * spec placard, the progress line, the story and the orchestration. The
- * rules, decision log and design system are on the case page. Each block
- * rises once as it arrives; nothing scrubs.
+ * Sympo in two lengths.
+ * home: the board, the name, the two-sentence intro, three key facts and the
+ *   actions, all on one centred axis. This is the first work a visitor sees.
+ * case: the detail moved off the home page (the progress line, the decision
+ *   panel and the orchestration), shown under the Sympo case overview. The
+ *   spec sheet and the origin story are already covered by the case itself.
+ * Each block rises once as it arrives; nothing scrubs.
  */
-export default function SympoFlagship() {
+export default function SympoFlagship({ variant = 'home' }: { variant?: 'home' | 'case' }) {
   const { sympoConfig: c } = useConfigs();
   const reduced = usePrefersReducedMotion();
   const rootRef = useRef<HTMLElement>(null);
@@ -41,47 +44,58 @@ export default function SympoFlagship() {
 
   const openCase = () => window.dispatchEvent(new CustomEvent('linfeng-open-project', { detail: c.projectId }));
 
-  return (
-    <section ref={rootRef} className="sympo" aria-labelledby="sympo-title">
-      {/* Placard: name, one line, the spec sheet, the actions */}
-      <header className="sympo-head" data-reveal>
-        <div>
-          <p className="font-mono-label section-eyebrow sympo-eyebrow"><Ownership independent />{c.eyebrow}</p>
-          <h2 id="sympo-title" className="sympo-title font-serif-display">{c.title}</h2>
-          <p className="sympo-tagline font-sans-body">{c.tagline}</p>
-          <div className="sympo-actions">
-            <a className="cta-signal font-sans-body" href={c.demoHref} target="_blank" rel="noopener noreferrer">
-              <Play size={14} strokeWidth={1.6} aria-hidden="true" />
-              {c.demoLabel}
-            </a>
-            <button type="button" className="ghost-button font-sans-body" onClick={openCase}>
-              {c.caseLabel}
-              <ArrowUpRight size={14} strokeWidth={1.6} aria-hidden="true" />
-            </button>
-            {c.siteHref && (
-              <a className="text-link font-sans-body" href={c.siteHref} target="_blank" rel="noopener noreferrer">
-                <Globe size={14} strokeWidth={1.6} aria-hidden="true" />
-                {c.siteLabel}
-                <ArrowUpRight size={13} strokeWidth={1.6} aria-hidden="true" />
-              </a>
-            )}
-            <a className="text-link font-sans-body" href={c.sourceHref} target="_blank" rel="noopener noreferrer">
-              <Github size={14} strokeWidth={1.6} aria-hidden="true" />
-              {c.sourceLabel}
-              <ArrowUpRight size={13} strokeWidth={1.6} aria-hidden="true" />
-            </a>
-          </div>
-        </div>
-        <dl className="spec">
-          {c.facts.map((f) => (
-            <div key={f.label} className="spec-row">
-              <dt className="font-mono-label spec-glyph"><LabelGlyph label={f.label} size={16} /></dt>
-              <dd className="font-sans-body">{f.value}</dd>
-            </div>
-          ))}
-        </dl>
-      </header>
+  const actions = (
+    <div className="sympo-actions">
+      <a className="cta-signal font-sans-body" href={c.demoHref} target="_blank" rel="noopener noreferrer">
+        <Play size={14} strokeWidth={1.6} aria-hidden="true" />
+        {c.demoLabel}
+      </a>
+      <button type="button" className="ghost-button font-sans-body" onClick={openCase}>
+        {c.caseLabel}
+        <ArrowUpRight size={14} strokeWidth={1.6} aria-hidden="true" />
+      </button>
+      {c.siteHref && (
+        <a className="text-link font-sans-body" href={c.siteHref} target="_blank" rel="noopener noreferrer">
+          <Globe size={14} strokeWidth={1.6} aria-hidden="true" />
+          {c.siteLabel}
+          <ArrowUpRight size={13} strokeWidth={1.6} aria-hidden="true" />
+        </a>
+      )}
+      <a className="text-link font-sans-body" href={c.sourceHref} target="_blank" rel="noopener noreferrer">
+        <Github size={14} strokeWidth={1.6} aria-hidden="true" />
+        {c.sourceLabel}
+        <ArrowUpRight size={13} strokeWidth={1.6} aria-hidden="true" />
+      </a>
+    </div>
+  );
 
+  if (variant === 'home') {
+    return (
+      <section ref={rootRef} className="sympo sympo--home" aria-labelledby="sympo-title">
+        <figure className="sympo-board" data-reveal>
+          <button type="button" className="mount" onClick={openCase} aria-label={`${c.title} · ${c.caseLabel}`} data-cursor="view">
+            <span className="tape tape-tl" aria-hidden="true" />
+            <span className="tape tape-br" aria-hidden="true" />
+            <img src={publicAsset(c.boardImage)} alt={c.boardAlt} width={2400} height={1500} loading="lazy" decoding="async" />
+          </button>
+        </figure>
+        <div className="sympo-card" data-reveal>
+          <p className="font-mono-label section-eyebrow sympo-eyebrow"><Ownership independent />{c.eyebrow}</p>
+          <h3 id="sympo-title" className="sympo-title font-serif-display">{c.title}</h3>
+          <p className="sympo-tagline font-sans-body">{c.tagline}</p>
+          <ul className="sympo-keys font-sans-body">
+            {c.keyFacts.map((k) => (
+              <li key={k}>{k}</li>
+            ))}
+          </ul>
+          {actions}
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section ref={rootRef} className="sympo sympo--case" aria-label={c.title}>
       {/* Progress as a dimension line: ticks at each date, the span measured
           between them, and an open end where the work continues. */}
       <div className="milestones" data-reveal>
@@ -105,10 +119,10 @@ export default function SympoFlagship() {
           panel keeps the directions set aside and flags evidence that
           arrives later. Numbered brackets tie the print to the legend. */}
       <div className="sympo-origin" data-reveal>
+        {/* the origin itself is the case's first chapter; here only the
+            mechanism, beside the screen that shows it */}
         <div className="sympo-lede font-sans-body">
-          {c.lede.map((p, i) => (
-            <p key={i}>{p}</p>
-          ))}
+          <p>{c.lede[c.lede.length - 1]}</p>
         </div>
         <figure className="origin-figure">
           <div className="mount origin-mount">
@@ -141,7 +155,7 @@ export default function SympoFlagship() {
       <div className="sympo-block sympo-block--orch" data-reveal>
         <div className="sympo-block-head">
           <p className="font-mono-label section-eyebrow">{c.orchLabel}</p>
-          <h3 className="sympo-h3 font-serif-display">{keepWords(c.orchTitle)}</h3>
+          <h2 className="sympo-h3 font-serif-display">{keepWords(c.orchTitle)}</h2>
         </div>
         <figure className="orch">
           {c.orchImage ? (
@@ -190,15 +204,6 @@ export default function SympoFlagship() {
         </figure>
       </div>
 
-      {/* The rules, decision log and design system live on the case page;
-          the home page keeps the placard, progress, story and orchestration
-          so the other projects arrive sooner. */}
-      <div className="sympo-more" data-reveal>
-        <button type="button" className="ghost-button font-sans-body" onClick={openCase}>
-          {c.caseLabel}
-          <ArrowUpRight size={14} strokeWidth={1.6} aria-hidden="true" />
-        </button>
-      </div>
     </section>
   );
 }

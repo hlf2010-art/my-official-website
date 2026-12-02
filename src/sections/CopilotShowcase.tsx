@@ -31,7 +31,9 @@ const STORY_END = 0.85;
  * Apple-product-page style: the story plays as you scroll, reverses as
  * you scroll back.
  */
-export default function CopilotShowcase({ onSelect }: { onSelect: (id: string) => void }) {
+/* onSelect is optional: on the Copilot case page the walkthrough already
+ * sits inside the case, so the closing call to action is left out. */
+export default function CopilotShowcase({ onSelect }: { onSelect?: (id: string) => void }) {
   const { copilotShowcaseConfig } = useConfigs();
   const isMobile = useIsMobile();
   const reduced = usePrefersReducedMotion();
@@ -266,14 +268,16 @@ export default function CopilotShowcase({ onSelect }: { onSelect: (id: string) =
           }}
         >
           <CopilotDashboard mode="showcase" progress={storyP} />
-          <ShowcaseCTA
-            label={copilotShowcaseConfig.ctaLabel}
-            progress={storyP}
-            start={0.95}
-            accent="#A84B32"
-            hoverText="#EDEAE3"
-            onClick={() => onSelect('manufacturing-copilot')}
-          />
+          {onSelect && (
+            <ShowcaseCTA
+              label={copilotShowcaseConfig.ctaLabel}
+              progress={storyP}
+              start={0.95}
+              accent="#A84B32"
+              hoverText="#EDEAE3"
+              onClick={() => onSelect('manufacturing-copilot')}
+            />
+          )}
         </div>
       </div>
     </div>

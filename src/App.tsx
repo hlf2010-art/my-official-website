@@ -10,9 +10,7 @@ import ChatWidget from './components/ChatWidget';
 import Cursor from './components/Cursor';
 import Loader from './components/Loader';
 import Foyer from './sections/Foyer';
-import SympoFlagship from './sections/SympoFlagship';
 import CommandPalette from './components/CommandPalette';
-import PathConvergence from './sections/PathConvergence';
 import ImmersiveGallery from './sections/ImmersiveGallery';
 import Footer from './sections/Footer';
 import AgentMethod from './sections/AgentMethod';
@@ -377,22 +375,13 @@ function App() {
           <Foyer revealed={revealed} />
         </div>
 
-        {/* The flagship gets its own room. */}
-        <div id="sympo" style={{ position: 'relative', zIndex: 2 }}>
-          <SympoFlagship />
-        </div>
-
-        {/* Work first: the evidence leads, the story follows. */}
+        {/* Work first: Sympo leads, the BCG projects follow. */}
         <div id="gallery" style={{ position: 'relative', zIndex: 3 }}>
           <ImmersiveGallery onSelect={handleSelectProject} />
         </div>
 
         <div id="method" style={{ position: 'relative', zIndex: 4 }}>
           <AgentMethod />
-        </div>
-
-        <div id="path" style={{ position: 'relative', zIndex: 2 }}>
-          <PathConvergence />
         </div>
 
         <div style={{ position: 'relative', zIndex: 50 }}>

@@ -1,101 +1,16 @@
-import { useEffect, useRef } from 'react';
-import { ArrowDown, Download } from 'lucide-react';
+import { ArrowDown, ArrowRight, Download } from 'lucide-react';
 import { useConfigs } from '../i18n-hooks';
-import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { publicAsset } from '../lib/publicAsset';
 import { keepWords } from '../lib/keepWords';
 
 /**
- * The foyer. One work is lit as you walk in: Sympo, mounted on a sheet of
- * vellum on the wall, with a placard beside it. Everything else is dark and
- * quiet. The light is a warm key from the top left, like a lamp over a
- * drafting table, and it leans a little toward the pointer when you look
- * closely. The lights come up once, after the loader lifts.
+ * The foyer: one centred statement that fits the first screen. Headline,
+ * two lines of summary, the actions, and the record a recruiter checks first
+ * (current role, education, what Mars is looking for). The work itself starts
+ * one scroll down, so nothing here competes with it.
  */
 export default function Foyer({ revealed = true }: { revealed?: boolean }) {
-  const { heroConfig, experienceConfig } = useConfigs();
-  const reduced = usePrefersReducedMotion();
-  const stageRef = useRef<HTMLDivElement>(null);
-  const ex = heroConfig.exhibit;
-
-  /* The lamp leans toward the pointer: a few dozen pixels, eased, never chasing. */
-  useEffect(() => {
-    const stage = stageRef.current;
-    if (!stage || reduced) return;
-    let raf = 0;
-    let tx = 0;
-    let ty = 0;
-    let x = 0;
-    let y = 0;
-    const tick = () => {
-      x += (tx - x) * 0.08;
-      y += (ty - y) * 0.08;
-      stage.style.setProperty('--dx', `${x.toFixed(1)}px`);
-      stage.style.setProperty('--dy', `${y.toFixed(1)}px`);
-      raf = Math.abs(tx - x) > 0.2 || Math.abs(ty - y) > 0.2 ? requestAnimationFrame(tick) : 0;
-    };
-    const onMove = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse') return;
-      const r = stage.getBoundingClientRect();
-      tx = ((e.clientX - r.left) / r.width - 0.5) * 80;
-      ty = ((e.clientY - r.top) / r.height - 0.5) * 50;
-      if (!raf) raf = requestAnimationFrame(tick);
-    };
-    const onLeave = () => {
-      tx = 0;
-      ty = 0;
-      if (!raf) raf = requestAnimationFrame(tick);
-    };
-    stage.addEventListener('pointermove', onMove);
-    stage.addEventListener('pointerleave', onLeave);
-    return () => {
-      cancelAnimationFrame(raf);
-      stage.removeEventListener('pointermove', onMove);
-      stage.removeEventListener('pointerleave', onLeave);
-    };
-  }, [reduced]);
-
-  /* The board arrives tilted back, like a sheet propped on a drafting table,
-     and straightens as it scrolls up toward you. Progress goes to a CSS
-     variable; no layout work per frame. */
-  useEffect(() => {
-    const stage = stageRef.current;
-    if (!stage || reduced) return;
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const vh = window.innerHeight;
-      const top = stage.getBoundingClientRect().top;
-      const start = vh * 0.72;
-      const end = vh * 0.14;
-      const p = Math.min(1, Math.max(0, (start - top) / (start - end)));
-      stage.style.setProperty('--flat', p.toFixed(3));
-      /* the pan: centre the pinned board in the viewport, then map the
-         runway beneath it to 0..1 */
-      const sticky = stage.querySelector<HTMLElement>('.board-sticky');
-      const runway = stage.querySelector<HTMLElement>('.board-runway');
-      if (sticky && runway) {
-        const h = sticky.offsetHeight;
-        const stick = Math.max(76, (vh - h) / 2 + 28);
-        if (sticky.style.top !== `${stick}px`) sticky.style.top = `${stick}px`;
-        const r = runway.getBoundingClientRect();
-        const pan = Math.min(1, Math.max(0, (stick + h - r.top) / r.height));
-        stage.style.setProperty('--pan', pan.toFixed(4));
-        stage.style.setProperty('--m', (pan * 4).toFixed(3));
-      }
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-    };
-  }, [reduced]);
+  const { heroConfig, experienceConfig, aboutConfig } = useConfigs();
 
   const go = (id: string) => window.dispatchEvent(new CustomEvent('linfeng-scroll-section', { detail: id }));
 
@@ -129,62 +44,6 @@ export default function Foyer({ revealed = true }: { revealed?: boolean }) {
             </a>
           )}
         </div>
-      </div>
-
-      <div ref={stageRef} className="foyer-stage">
-        <div className="lamp" aria-hidden="true" />
-        <figure className="foyer-exhibit">
-          {/* With a board set, the exhibit pins while you scroll and the camera
-              travels across the four zones; the overview map follows it. */}
-          <div className={`board-pin${ex.board ? ' has-pan' : ''}`}>
-            <div className="board-sticky">
-              <span className="foyer-glow" aria-hidden="true" />
-              <button
-                type="button"
-                className="mount"
-                onClick={() => go(heroConfig.ctaTargetId)}
-                aria-label={`${ex.title} · ${heroConfig.ctaText}`}
-                data-cursor="view"
-              >
-                <span className="tape tape-tl" aria-hidden="true" />
-                <span className="tape tape-br" aria-hidden="true" />
-                {ex.board ? (
-                  <span className="board-view">
-                    <img className="board-pano" src={publicAsset(ex.board.pano)} alt={ex.imageAlt} width={3960} height={1500} decoding="async" fetchPriority="high" />
-                    <img className="board-chrome" src={publicAsset(ex.board.chrome)} alt="" width={2400} height={1500} decoding="async" />
-                    {ex.board.maps.map((m, i) => (
-                      <img key={m} className="board-map" src={publicAsset(m)} alt="" width={366} height={263} decoding="async" style={{ ['--i' as string]: i }} />
-                    ))}
-                  </span>
-                ) : (
-                  <img
-                    src={publicAsset(ex.image)}
-                    alt={ex.imageAlt}
-                    width={2400}
-                    height={1500}
-                    decoding="async"
-                    fetchPriority="high"
-                  />
-                )}
-              </button>
-            </div>
-            {ex.board && <div className="board-runway" aria-hidden="true" />}
-          </div>
-          <figcaption className="placard">
-            <span className="font-mono-label placard-no">{ex.no}</span>
-            <span className="placard-title font-serif-display">
-              {ex.logo && <img className="placard-logo" src={publicAsset(ex.logo)} alt="" width={20} height={20} decoding="async" />}
-              {ex.title}
-            </span>
-            <span className="font-mono-label placard-meta">
-              <span>{ex.kind}</span>
-              <span>{ex.year}</span>
-            </span>
-            <span className="placard-caption font-sans-body">{ex.caption}</span>
-          </figcaption>
-        </figure>
-        {/* The record, under the exhibit: kept off the first screen so the
-            headline and one line of summary are all the eye has to read. */}
         {heroConfig.facts && (
           <dl className="foyer-facts foyer-ledger font-sans-body">
             {heroConfig.facts.map((f, i) => (
@@ -198,6 +57,10 @@ export default function Foyer({ revealed = true }: { revealed?: boolean }) {
             ))}
           </dl>
         )}
+        <button type="button" className="text-link foyer-more font-sans-body foyer-in" style={{ ['--i' as string]: 8 }} onClick={() => go('about')}>
+          <span>{aboutConfig.teaserCta}</span>
+          <ArrowRight size={14} strokeWidth={1.6} aria-hidden="true" />
+        </button>
       </div>
     </section>
   );

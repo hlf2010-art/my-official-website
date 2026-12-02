@@ -25,14 +25,11 @@ export default function QuickNav() {
   const [active, setActive] = useState(0);
   const [shown, setShown] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [demoInView, setDemoInView] = useState(false);
   const chipRef = useRef<HTMLDivElement>(null);
 
   const items = useMemo<Item[]>(() => {
     const no = (id: string) => String(galleryConfig.projects.findIndex((p) => p.id === id) + 1).padStart(2, '0');
     const list: Item[] = [{ key: 'sympo', target: 'sympo', no: no('sympo'), label: sympoConfig.title }];
-    const copilot = getProjectById('manufacturing-copilot');
-    if (copilot) list.push({ key: copilot.id, target: 'live-demos', no: no(copilot.id), label: copilot.title });
     galleryConfig.exhibitIds.forEach((id) => {
       const p = getProjectById(id);
       if (p) list.push({ key: id, target: `case-${id}`, no: no(id), label: p.title });
@@ -73,16 +70,7 @@ export default function QuickNav() {
     };
   }, [items]);
 
-  /* The live demo keeps its own controls along the bottom edge on phones,
-   * so the chip steps aside while the demo holds the screen. */
-  useEffect(() => {
-    const demo = document.getElementById('live-demos');
-    if (!demo || !('IntersectionObserver' in window)) return;
-    const io = new IntersectionObserver((entries) => setDemoInView(entries[0].isIntersecting), { rootMargin: '-20% 0px -20% 0px' });
-    io.observe(demo);
-    return () => io.disconnect();
-  }, []);
-  const chipShown = shown && !demoInView;
+  const chipShown = shown;
 
   /* the phone list folds away by itself once the visitor leaves the projects */
   const sheetVisible = sheetOpen && chipShown;

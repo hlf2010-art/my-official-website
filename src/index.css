@@ -2361,9 +2361,11 @@ html { scrollbar-color: rgba(237, 234, 227, 0.18) transparent; scrollbar-width: 
    3 the Sympo board rises out of the dark with a warm bloom, tilted back like
    a sheet on a drafting table, and straightens as you scroll toward it. */
 .foyer.foyer-center {
-  display: block;
-  min-height: 0;
-  padding: clamp(120px, 15vh, 168px) 5vw 72px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: max(100svh, 680px);
+  padding: clamp(104px, 13vh, 148px) 5vw clamp(56px, 8vh, 88px);
   text-align: center;
 }
 .foyer-center .foyer-copy { display: flex; flex-direction: column; align-items: center; max-width: 1120px; margin: 0 auto; }
@@ -2381,10 +2383,10 @@ html { scrollbar-color: rgba(237, 234, 227, 0.18) transparent; scrollbar-width: 
 
 .foyer-center .foyer-facts {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   width: 100%;
-  max-width: 1080px;
-  margin: 40px auto 0;
+  max-width: 960px;
+  margin: clamp(40px, 7vh, 72px) auto 0;
   text-align: left;
 }
 .foyer-fact { position: relative; display: block; padding: 16px 20px 0 0; }
@@ -2397,7 +2399,9 @@ html { scrollbar-color: rgba(237, 234, 227, 0.18) transparent; scrollbar-width: 
 .foyer.is-lit .foyer-fact dt,
 .foyer.is-lit .foyer-fact dd { animation: rise-sm 700ms var(--ease-expo) calc(920ms + var(--f, 0) * 90ms) both; }
 
-.foyer-center .foyer-actions { justify-content: center; margin-top: 22px; }
+.foyer-center .foyer-actions { justify-content: center; margin-top: 36px; }
+.foyer-more { margin-top: 28px; }
+.foyer.is-lit .foyer-more.foyer-in { animation-delay: 1500ms; }
 .foyer-actions.foyer-in { animation-delay: 1400ms !important; }
 
 /* words rising through masks */
@@ -2433,9 +2437,11 @@ html { scrollbar-color: rgba(237, 234, 227, 0.18) transparent; scrollbar-width: 
 
 @media (max-width: 1023px) {
   .foyer-center .foyer-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 18px; max-width: 640px; }
+  .foyer-center .foyer-fact.is-open { grid-column: 1 / -1; }
 }
 @media (max-width: 640px) {
-  .foyer.foyer-center { padding: 112px 20px 48px; text-align: left; }
+  .foyer.foyer-center { min-height: 0; padding: 112px 20px 56px; text-align: left; }
+  .foyer-more { align-self: flex-start; }
   .foyer-center .foyer-copy { align-items: stretch; }
   .foyer-center .foyer-title,
   :lang(en) .foyer-center .foyer-title { align-items: flex-start; font-size: clamp(34px, 10vw, 46px); }
@@ -2583,11 +2589,11 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
 }
 .kw { white-space: nowrap; }
 
-/* Hero, lighter: headline, one line, two buttons. The record sits under
-   the exhibit as a ledger, so the first screen has one place to look. */
+/* Hero, lighter: headline, two lines, two buttons, then the record as a
+   ledger. All of it fits the first screen; the work starts below. */
 .foyer-center .foyer-body p { font-size: 18px; color: var(--paper-mid); }
 .foyer-center .foyer-actions { margin-top: 36px; }
-.foyer-center .foyer-ledger { max-width: 1160px; margin: clamp(56px, 8vh, 88px) auto 0; }
+.foyer-center .foyer-ledger { max-width: 960px; margin: clamp(44px, 7vh, 72px) auto 0; }
 .foyer-fact.is-open dt { display: flex; align-items: center; gap: 8px; }
 .foyer-fact.is-open dt::before {
   content: '';
@@ -2600,7 +2606,7 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
 @media (max-width: 640px) {
   .foyer-center .foyer-body p { font-size: 16px; }
   .foyer-center .foyer-actions { margin-top: 28px; }
-  .foyer-center .foyer-ledger { margin-top: 44px; }
+  .foyer-center .foyer-ledger { margin-top: 36px; }
 }
 .foyer-fact-note { display: block; margin-top: 6px; font-size: 12.5px; line-height: 1.55; color: var(--paper-low); }
 
@@ -3538,7 +3544,7 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
 .wf.is-scrub .flow { margin-top: 0; }
 .wf-pin { position: relative; z-index: 1; }
 .wf.is-pinned .wf-pin { position: sticky; }
-.wf-runway { height: 110vh; }
+.wf-runway { height: 74vh; }
 .wf.is-scrub:not(.is-pinned) .wf-runway { display: none; }
 .wf.is-scrub { margin-top: clamp(36px, 5vh, 56px); }
 .wf-lane { position: relative; height: 244px; margin: 0 0 20px; }
@@ -3705,4 +3711,105 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
 .wf.is-final .wf-shipped { transition: none; }
 @media (max-width: 640px) {
   .wf-final { margin-top: 32px; max-width: none; }
+}
+
+/* ——— Home, trimmed (2026-12-02) ———
+   One centred axis down the page. Single-focus content (the hero, the
+   Sympo board, section heads, the archive list) sits on the axis; the BCG
+   spreads read image and text side by side inside the same 1240px column.
+   Paragraphs longer than two lines stay left-aligned. */
+.gallery-head { max-width: 760px; margin: 0 auto clamp(56px, 9vh, 96px); padding: 0 6vw; text-align: center; box-sizing: content-box; }
+.gallery-head .section-eyebrow { justify-content: center; }
+.gallery-head .section-lede { margin-left: auto; margin-right: auto; }
+
+.sympo.sympo--home { padding: 0 6vw; border-top: 0; background: none; text-align: center; }
+.sympo--home .sympo-board { max-width: 1160px; margin: 0 auto; text-align: left; }
+.sympo--home .sympo-card { max-width: 760px; margin: clamp(40px, 6vh, 64px) auto 0; }
+.sympo--home .sympo-eyebrow { justify-content: center; }
+.sympo--home .sympo-title { font-size: clamp(56px, 7vw, 112px); line-height: 0.92; }
+.sympo--home .sympo-tagline { max-width: 32em; margin: 22px auto 0; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.6; color: var(--paper-mid); }
+.sympo-keys {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.sympo-keys li { padding: 4px 20px; font-size: 14px; line-height: 1.5; color: var(--paper); }
+.sympo-keys li + li { border-left: 1px solid var(--hairline-strong); }
+.sympo--home .sympo-actions { justify-content: center; margin-top: 32px; }
+
+.exhibits { max-width: 1240px; margin-left: auto; margin-right: auto; box-sizing: content-box; }
+.gallery-archive { position: relative; max-width: 880px; margin: clamp(96px, 14vh, 160px) auto 0; padding: 0 6vw; box-sizing: content-box; }
+
+@media (max-width: 640px) {
+  .gallery-head,
+  .sympo.sympo--home { padding: 0 20px; text-align: left; }
+  .gallery-head .section-eyebrow,
+  .sympo--home .sympo-eyebrow { justify-content: flex-start; }
+  .sympo--home .sympo-card { margin-top: 28px; }
+  .sympo--home .sympo-tagline { margin-left: 0; }
+  .sympo-keys { flex-direction: column; justify-content: flex-start; margin-top: 20px; border-top: 1px solid var(--hairline); }
+  .sympo-keys li { padding: 10px 0; border-bottom: 1px solid var(--hairline); }
+  .sympo-keys li + li { border-left: 0; }
+  .sympo--home .sympo-actions { justify-content: flex-start; }
+  .gallery-archive { padding: 0 20px; }
+}
+
+/* Sympo detail on its case page */
+.sympo.sympo--case { padding: clamp(72px, 10vh, 120px) 0 0; border-top: 0; background: none; }
+.sympo-head--case { display: block; }
+.sympo-head--case .spec { max-width: 860px; }
+
+/* Ways of working, centred head, principles as four short columns */
+.agent-method-grid { display: block; max-width: 1240px; margin: 0 auto; }
+.agent-method-head { position: static; max-width: 760px; margin: 0 auto; text-align: center; }
+.agent-method-head .section-eyebrow { justify-content: center; }
+.agent-method-head .section-lede { margin-left: auto; margin-right: auto; }
+.principles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: clamp(48px, 7vh, 72px);
+  border-top: 1px solid var(--hairline-strong);
+}
+.principle { display: flex; flex-direction: column; gap: 0; padding: 24px 24px 4px 0; border-top: 0; }
+.principle + .principle { padding-left: 24px; border-left: 1px solid var(--hairline); }
+.principle:last-child { border-bottom: 0; }
+.principle-no { padding-top: 0; margin-bottom: 14px; }
+.principle-title { font-size: clamp(19px, 1.45vw, 22px); line-height: 1.35; }
+.principle-body { margin-top: 10px; font-size: 14px; line-height: 1.7; }
+.principle-source { margin-top: auto; padding-top: 10px; }
+.agent-method .toolkit { max-width: 1240px; margin-left: auto; margin-right: auto; margin-top: clamp(88px, 12vh, 136px); }
+.agent-method .toolkit-head { max-width: 760px; margin: 0 auto; text-align: center; }
+.agent-method .toolkit-head .section-eyebrow { justify-content: center; }
+.agent-method .toolkit-head .section-lede { margin-left: auto; margin-right: auto; }
+@media (max-width: 1023px) {
+  .principles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .principle:nth-child(odd) { padding-left: 0; border-left: 0; }
+  .principle:nth-child(n + 3) { border-top: 1px solid var(--hairline); }
+}
+@media (max-width: 640px) {
+  .agent-method-head,
+  .agent-method .toolkit-head { text-align: left; }
+  .agent-method-head .section-eyebrow,
+  .agent-method .toolkit-head .section-eyebrow { justify-content: flex-start; }
+  .principles { grid-template-columns: minmax(0, 1fr); }
+  .principle,
+  .principle + .principle { padding: 20px 0 4px; border-left: 0; }
+  .principle + .principle { border-top: 1px solid var(--hairline); }
+}
+
+/* The coda on the page axis, one step smaller */
+.coda { margin-left: auto; margin-right: auto; text-align: center; }
+.coda-line { margin-left: auto; margin-right: auto; font-size: clamp(26px, 3.2vw, 46px); line-height: 1.34; }
+html[lang^="en"] .coda-line { font-size: clamp(24px, 2.8vw, 42px); }
+.coda-actions { justify-content: center; }
+@media (max-width: 640px) {
+  .coda { text-align: left; }
+  .coda-actions { justify-content: flex-start; }
+}
+/* English runs longer: a wider measure keeps each hero paragraph to two lines */
+@media (min-width: 1024px) {
+  :lang(en) .foyer-center .foyer-body { max-width: 48em; }
 }

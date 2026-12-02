@@ -206,8 +206,6 @@ export interface AgentMethodConfig {
   eyebrow: string
   title: string
   intro: string
-  loopLabel: string
-  loop: { key: string; detail: string }[]
   sourceLabel: string
   principles: { title: string; body: string; projectId: string }[]
   toolkitLabel: string
@@ -256,6 +254,8 @@ export interface SympoConfig {
   tagline: string
   lede: string[]
   facts: { label: string; value: string }[]
+  /** The three facts under the intro on the home page */
+  keyFacts: string[]
   /** Progress drawn as a dimension line. `gap` labels the span to the next
    * point; `now` marks the current state (live dot, open-ended line). */
   milestonesLabel: string
@@ -365,7 +365,6 @@ export const navigationConfig: NavigationConfig = {
   links: [
     { label: "作品", targetId: "gallery" },
     { label: "工作方式", targetId: "method" },
-    { label: "履历", targetId: "path" },
     { label: "关于", targetId: "about" },
     { label: "联系", targetId: "footer" },
   ],
@@ -388,7 +387,7 @@ export const heroConfig: HeroConfig = {
   ],
   resumeLabel: "下载简历",
   ctaText: "查看作品",
-  ctaTargetId: "sympo",
+  ctaTargetId: "gallery",
   paletteHint: "搜索作品",
   chatLinkLabel: "向我的 AI 分身提问",
   exhibit: {
@@ -446,10 +445,10 @@ export const pathConfig: PathConfig = {
 }
 
 export const galleryConfig: GalleryConfig = {
-  sectionLabel: "公司项目",
-  title: "BCG 客户项目与过往作品",
-  lede: "首个案例是 BCG 客户项目智造 Copilot，演示会随页面滚动逐步展开。BCG 客户项目均已隐去客户名称。",
-  exhibitIds: ["briefing-agent", "recruiting-platform"],
+  sectionLabel: "作品",
+  title: "代表作",
+  lede: "一个独立产品与三个 BCG 项目。BCG 客户项目均已隐去客户名称。",
+  exhibitIds: ["manufacturing-copilot", "briefing-agent", "recruiting-platform"],
   exhibitDemoLabel: "打开 demo",
   exhibitReadLabel: "阅读案例",
   exhibitRoleLabel: "角色",
@@ -1229,33 +1228,26 @@ export const agentMethodConfig: AgentMethodConfig = {
   eyebrow: "工作方式",
   title: "设计 AI 产品的四条原则",
   intro: "我的工作重心，是界定哪些环节交给 AI、哪些必须由人负责，并把这条边界落实到界面上。以下原则均来自实际项目。",
-  loopLabel: "AI 提议，人做决定，结果回流至下一轮",
-  loop: [
-    { key: "上下文", detail: "让 AI 了解当前进度与已确定的事项" },
-    { key: "提议", detail: "AI 给出选项，并附上依据" },
-    { key: "决定", detail: "由人决定，可以否决" },
-    { key: "回流", detail: "采纳与否决均被记录，供下一轮参考" },
-  ],
   sourceLabel: "出自",
   principles: [
     {
       title: "AI 的产出，默认是草稿",
-      body: "在 Sympo 中，AI 生成的卡片先进入草稿区，经我确认保留后才生效。已保留的内容，AI 只能提出修改建议，不能直接改动。",
+      body: "AI 生成的内容先进入草稿区，经人确认后生效。",
       projectId: "sympo",
     },
     {
       title: "人必须随时可以否决",
-      body: "智造 Copilot 的每条建议都需人工确认，并附带依据，否决没有额外成本。一线人员确定自己可以否决，才会采纳建议。",
+      body: "每条建议附带依据，否决没有额外成本。",
       projectId: "manufacturing-copilot",
     },
     {
       title: "失败的方向要如实保留",
-      body: "在 Sympo 中，验证失败的方向不会被删除，而是连同原因保留在画板上，并写入记忆，避免 AI 再次推荐同一方案。",
+      body: "验证失败的方向连同原因保留，避免 AI 重复推荐。",
       projectId: "sympo",
     },
     {
       title: "否决的理由要回流",
-      body: "在跨境开发者招聘平台中，雇主否决候选人时需选择理由，每个理由对应一个匹配维度的权重调整，系统随即说明它学到了什么。",
+      body: "雇主否决时选择理由，系统据此调整匹配权重。",
       projectId: "recruiting-platform",
     },
   ],
@@ -1322,6 +1314,7 @@ export const sympoConfig: SympoConfig = {
   eyebrow: "No. 01",
   title: "Sympo",
   tagline: "面向前期产品决策的多 Agent 空间画布。通过版本留痕与细粒度回退，解决 AI 改稿即覆盖、决策被长对话淹没的痛点。",
+  keyFacts: ["独立完成调研、交互、视觉与前端开发", "4 天上线 MVP", "10 家一人公司参与内测"],
   milestonesLabel: "进展",
   milestones: [
     { date: "2026.11.27", title: "官网上线", notes: ["sympoai.pages.dev，目前为测试地址"], gap: "1 天" },
@@ -1476,9 +1469,8 @@ export const paletteConfig: PaletteConfig = {
   groups: { work: "作品", go: "跳到", contact: "联系", settings: "设置" },
   sections: [
     { id: "sympo", label: "Sympo", hint: "独立项目" },
-    { id: "gallery", label: "公司项目", hint: "BCG 客户项目与过往作品" },
+    { id: "gallery", label: "代表作", hint: "Sympo 与 BCG 项目" },
     { id: "method", label: "工作方式", hint: "设计原则与工具" },
-    { id: "path", label: "履历", hint: "2016 至今" },
     { id: "about", label: "关于我", hint: "个人经历" },
     { id: "footer", label: "联系方式", hint: "邮件、微信、电话" },
   ],

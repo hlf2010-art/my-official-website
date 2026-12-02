@@ -31,6 +31,10 @@ const BriefingBoard = lazy(() => import('../components/briefing/BriefingBoard'))
 const DramaInteractive = lazy(() => import('../components/drama/DramaInteractive'));
 const DramaBoard = lazy(() => import('../components/drama/DramaBoard'));
 const IcustomerInteractive = lazy(() => import('../components/icustomer/IcustomerInteractive'));
+/* Moved here from the home page (2026-12-02): the Copilot scroll walkthrough
+   and the Sympo detail (spec, progress, origin, orchestration). */
+const CopilotShowcase = lazy(() => import('../sections/CopilotShowcase'));
+const SympoFlagship = lazy(() => import('../sections/SympoFlagship'));
 
 /* Staggered entrance helper — inline custom property consumed by .pd-rise */
 const rise = (d: number) => ({ '--d': `${d}s` }) as CSSProperties;
@@ -563,6 +567,21 @@ export default function ProjectDetail({ project, onBack }: Props) {
           </section>
         )}
       </section>
+
+      {project.id === 'sympo' && (
+        <div id="pd-detail" style={{ padding: isMobile ? '0 6vw' : '0 5vw' }}>
+          <Suspense fallback={null}>
+            <SympoFlagship variant="case" />
+          </Suspense>
+        </div>
+      )}
+      {project.id === 'manufacturing-copilot' && (
+        <div id="pd-walkthrough" data-chat-hide style={{ marginTop: isMobile ? '8vh' : '10vh' }}>
+          <Suspense fallback={null}>
+            <CopilotShowcase />
+          </Suspense>
+        </div>
+      )}
 
       {/* ——— Body: sections on a 12-column editorial grid ——— */}
       <div style={{ padding: isMobile ? '11vh 6vw 0' : '14vh 5vw 0' }}>
