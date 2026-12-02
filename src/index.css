@@ -2598,12 +2598,13 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
 .foyer-center .foyer-ledger { max-width: 960px; margin: clamp(44px, 7vh, 72px) auto 0; }
 .foyer-fact.is-open dt { display: flex; align-items: center; gap: 8px; }
 .foyer-fact.is-open dt::before {
+  /* a quiet marker in the page's own stone: the first screen keeps one
+     signal colour (the vermilion mark under 落地) */
   content: '';
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #6FBF8B;
-  box-shadow: 0 0 0 3px rgba(111, 191, 139, 0.14);
+  background: var(--stone);
 }
 @media (max-width: 640px) {
   .foyer-center .foyer-body p { font-size: 16px; }
@@ -3898,3 +3899,7 @@ html[lang^="en"] .coda-line {
   font-size: clamp(28px, 3.3vw, 50px);
   line-height: 1.26;
 }
+
+/* Sympo case page: the outbound links (website, source) open the detail,
+   a quiet row of text links; the home card keeps only demo + case */
+.sympo-links { margin-top: 0; gap: 22px; }
