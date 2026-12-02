@@ -46,8 +46,7 @@ export const heroConfig: HeroConfig = {
   titleLine2: "in real, complex business.",
   titleMark: "hold up",
   paragraphs: [
-    "Currently Senior Experience Designer at BCG, former Product Manager at Capgemini, with 8 years of experience across product and design.",
-    "From interaction architecture and UX design to production-grade frontend development, owning the end-to-end product experience from concept to launch.",
+    "Senior Experience Designer at BCG and former Product Manager at Capgemini, with 8 years across product and design, from interaction architecture to production frontend.",
   ],
   facts: [
     { label: "Now", value: "Senior Experience Designer, BCG", note: "Previously Senior Digital Product Manager at Capgemini, leading a team of four" },
@@ -292,7 +291,7 @@ export const galleryConfig: GalleryConfig = {
         { label: "Role", value: "Initiator, Product Lead" },
         { label: "Client", value: "Leading consultancy, internal product" },
         { label: "Domain", value: "AI workflow, presentation production" },
-        { label: "Outcome", value: "Secured internal investment; stopped once general-purpose LLMs caught up" },
+        { label: "Outcome", value: "Secured internal investment" },
       ],
       sections: [
         {

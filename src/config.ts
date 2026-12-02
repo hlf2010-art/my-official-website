@@ -634,7 +634,7 @@ export const galleryConfig: GalleryConfig = {
         { label: "角色", value: "发起人，Product Lead" },
         { label: "客户", value: "头部咨询公司，内部产品" },
         { label: "领域", value: "AI 工作流，演示稿制作" },
-        { label: "成果", value: "获内部投资立项；通用大模型能力追上后停止" },
+        { label: "成果", value: "获内部投资立项" },
       ],
       sections: [
         {
