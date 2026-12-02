@@ -325,6 +325,8 @@ export interface ChatSuggestion {
 
 export interface ChatConfig {
   entryLabel: string
+  /* the phone's bottom edge is narrow: a two-word form of the entry */
+  entryLabelShort: string
   panelTitle: string
   /* mono eyebrow above the panel title */
   panelKicker: string
@@ -1427,6 +1429,7 @@ export const interludeConfig: InterludeConfig = {
 
 export const chatConfig: ChatConfig = {
   entryLabel: "与 AI 临风对话",
+  entryLabelShort: "AI 临风",
   panelTitle: "问华临风",
   panelKicker: "AI 分身",
   greeting:

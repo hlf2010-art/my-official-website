@@ -3913,3 +3913,21 @@ html[lang^="en"] .coda-line {
   .exhibit-facts dl > div { display: inline-flex; align-items: center; gap: 8px; }
   .exhibit-facts dt { padding-top: 0; }
 }
+
+/* ═══════════ Phone bottom edge: two different objects ═══════════ */
+/* Left, the project readout: mono count in a small-radius chip, like a
+   counter. Right, the chat entry: the round pill with its live dot, in a
+   two-word form. Different shape, half the words each. */
+.quicknav-chip-btn {
+  gap: 6px;
+  height: 32px;
+  max-width: none;
+  padding: 0 9px 0 11px;
+  border-radius: 8px;
+}
+.qn-count { font-size: 12px; letter-spacing: 0.06em; }
+.dogear-word-short { display: none; }
+@media (max-width: 767px) {
+  .dogear-word-long { display: none; }
+  .dogear-word-short { display: inline; }
+}
