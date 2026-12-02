@@ -1,6 +1,4 @@
 import { useEffect, useRef } from 'react';
-import Ownership from '../components/Ownership';
-import { isIndependent } from '../lib/ownership';
 import { ArrowUpRight, Flag, Play } from 'lucide-react';
 import { LabelGlyph } from '../lib/labelIcons';
 import { useConfigs } from '../i18n-hooks';
@@ -60,7 +58,6 @@ export default function AgentExhibits() {
       {exhibits.map((project, i) => {
         const meta = (zh: string, en: string) =>
           project.meta.find((m) => m.label === zh || m.label === en)?.value ?? '';
-        const role = meta('角色', 'Role');
         const client = meta('客户', 'Client');
         const outcome = meta('成果', 'Outcome');
         const flip = !isMobile && i % 2 === 1;
@@ -75,21 +72,24 @@ export default function AgentExhibits() {
               <span className="fig-no">
                 <span className="fig-no-prefix">No.</span>
                 {caseNos.get(project.id)}
+                {/* the year belongs to the catalogue line, not to the client */}
+                <span className="exhibit-year">{project.year}</span>
               </span>
               <dl>
-                <div>
-                  <dt><LabelGlyph label={galleryConfig.exhibitRoleLabel} size={14} /></dt>
-                  <dd>{role}</dd>
-                </div>
+                {project.domain && (
+                  <div>
+                    <dt><LabelGlyph label={galleryConfig.exhibitKindLabel} size={14} /></dt>
+                    <dd>{project.domain}</dd>
+                  </div>
+                )}
                 <div>
                   <dt><LabelGlyph label={project.meta.find((m) => m.label === '客户' || m.label === 'Client')?.label ?? ''} size={14} /></dt>
-                  <dd>{client}<span className="exhibit-year">{project.year}</span></dd>
+                  <dd>{client}</dd>
                 </div>
               </dl>
             </div>
 
             <div className="exhibit-body">
-              <Ownership independent={isIndependent(project.id)} />
               <h3 id={`exhibit-${project.id}`} className="exhibit-title font-serif-display">
                 {project.title}
               </h3>

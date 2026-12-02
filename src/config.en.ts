@@ -22,9 +22,9 @@ import type {
 
 export const siteConfig: SiteConfig = {
   language: "en",
-  siteTitle: "Linfeng Hua｜Senior Experience Designer, Designing and Shipping AI Agents",
+  siteTitle: "Linfeng Hua｜Senior Digital Expert, Designing and Shipping AI Agents",
   siteDescription:
-    "Portfolio of Linfeng Hua: Senior Experience Designer at BCG, former Product Manager at Capgemini, with 8 years across product and design. Designs AI agents that hold up in real, complex business, and independently takes products from definition to launch. Flagship project: Sympo, a spatial multi-agent canvas. Based in Shanghai.",
+    "Portfolio of Linfeng Hua: Senior Digital Expert at BCG, former Product Manager at Capgemini, with 8 years across product and design. Designs AI agents that hold up in real, complex business, and independently takes products from definition to launch. Flagship project: Sympo, a spatial multi-agent canvas. Based in Shanghai.",
 }
 
 export const navigationConfig: NavigationConfig = {
@@ -33,7 +33,7 @@ export const navigationConfig: NavigationConfig = {
   quickNavWord: "Work",
   links: [
     { label: "Work", targetId: "gallery" },
-    { label: "How I work", targetId: "method" },
+    { label: "Design philosophy", targetId: "method" },
     { label: "About", targetId: "about" },
     { label: "Contact", targetId: "footer" },
   ],
@@ -46,12 +46,7 @@ export const heroConfig: HeroConfig = {
   titleLine2: "in real, complex business.",
   titleMark: "hold up",
   paragraphs: [
-    "Senior Experience Designer at BCG and former Product Manager at Capgemini, with 8 years across product and design, from interaction architecture to production frontend.",
-  ],
-  facts: [
-    { label: "Now", value: "Senior Experience Designer, BCG", note: "Previously Senior Digital Product Manager at Capgemini, leading a team of four" },
-    { label: "Education", value: "Industrial Design, California College of the Arts" },
-    { label: "Open to", value: "Design lead or product lead roles at AI-native companies", open: true },
+    "Senior Digital Expert at BCG and former Product Manager at Capgemini, with 8 years across product and design, from interaction architecture to production frontend.",
   ],
   resumeLabel: "Download résumé",
   ctaText: "View work",
@@ -78,7 +73,7 @@ export const heroConfig: HeroConfig = {
 export const philosophyConfig: PhilosophyConfig = {
   eyebrow: "PHILOSOPHY",
   title: "Less is more.",
-  body: "My design training began in industrial design at CCA; today I am a Senior Experience Designer at BCG. For eight years my focus has stayed on one question: what experience do users need? In the age of AI the answer has not changed, but the boundary between people and AI must be drawn more clearly: AI proposes, people decide. Good human–AI collaboration lets users concentrate on their own goals rather than spend effort managing the system.",
+  body: "My design training began in industrial design at CCA; today I am a Senior Digital Expert at BCG. For eight years my focus has stayed on one question: what experience do users need? In the age of AI the answer has not changed, but the boundary between people and AI must be drawn more clearly: AI proposes, people decide. Good human–AI collaboration lets users concentrate on their own goals rather than spend effort managing the system.",
   rollingWords: ["EMPATHY", "CLARITY", "RHYTHM", "SYSTEM", "DELIGHT"],
   avatarPath: "/images/avatar.jpg",
 }
@@ -109,9 +104,9 @@ export const galleryConfig: GalleryConfig = {
   exhibitDemoLabel: "Open the demo",
   exhibitReadLabel: "Read the case",
   exhibitRoleLabel: "Role",
+  exhibitKindLabel: "Type",
   archiveLabel: "MORE PROJECTS",
   archiveTitle: "Enterprise systems and digital products",
-  ownershipLabels: { independent: "Independent", company: "Company work" },
   projects: [
     {
       id: "sympo",
@@ -206,6 +201,7 @@ export const galleryConfig: GalleryConfig = {
     },
     {
       id: "manufacturing-copilot",
+      domain: "Industrial AI",
       title: "Manufacturing Copilot",
       location: "Shanghai",
       year: "2024",
@@ -213,7 +209,7 @@ export const galleryConfig: GalleryConfig = {
       subtitle: "Designing AI assistance for production scheduling and process tuning, two tasks that depend heavily on senior expertise.",
       meta: [
         { label: "Role", value: "UX Lead" },
-        { label: "Client", value: "BCG client project, Leading EMS manufacturer" },
+        { label: "Client", value: "Leading EMS manufacturer" },
         { label: "Domain", value: "Enterprise AI, Smart Manufacturing" },
         { label: "Duration", value: "3 months" },
         { label: "Outcome", value: "PoC validated by the client and formally greenlit" },
@@ -282,6 +278,7 @@ export const galleryConfig: GalleryConfig = {
     },
     {
       id: "briefing-agent",
+      domain: "Generative workflow",
       title: "DeckBuddy",
       location: "Shanghai",
       year: "2026",
@@ -341,6 +338,7 @@ export const galleryConfig: GalleryConfig = {
     },
     {
       id: "recruiting-platform",
+      domain: "Hiring AI",
       title: "Cross-border developer hiring platform",
       location: "Shanghai",
       year: "2024",
@@ -348,7 +346,7 @@ export const galleryConfig: GalleryConfig = {
       subtitle: "A two-sided matching experience for overseas employers and Chinese tech talent: employers see the reasoning behind each recommendation, candidates see the status of each application.",
       meta: [
         { label: "Role", value: "Product Experience Design" },
-        { label: "Client", value: "BCG client project, a startup backed by a top-tier investor" },
+        { label: "Client", value: "A startup backed by a top-tier investor" },
         { label: "Domain", value: "Two-sided Platform, AI Matching" },
         { label: "Outcome", value: "Core two-sided experience designed from 0 to 1 and launched" },
       ],
@@ -645,7 +643,7 @@ export const experienceConfig: ExperienceConfig = {
     {
       period: "2022 — Present",
       company: "BCG, Boston Consulting Group",
-      role: "Senior Experience Designer",
+      role: "Senior Digital Expert",
       location: "Shanghai",
       summary:
         "Delivers AI and digital transformation work for large enterprises, mostly Fortune 500 companies in manufacturing, finance and insurance. Over the past two years, responsible for experience design of enterprise AI workflows and for building AI creative workflows, owning experience strategy and product design from opportunity identification to a testable PoC.",
@@ -761,7 +759,7 @@ export const aboutConfig: AboutConfig = {
 
 export const footerConfig: FooterConfig = {
   visionText:
-    "If your team is building AI agent products and looking for a design lead with both product judgment and hands-on build skills, I would welcome a conversation.",
+    "If your team is building AI\u00A0agent products and looking for a design lead with both product judgment and hands-on build skills, I would welcome a conversation.",
   emailCta: "Email me",
   brandName: "HUA LINFENG",
   columns: [
@@ -843,10 +841,9 @@ export const copilotShowcaseConfig: CopilotShowcaseConfig = {
 }
 
 export const agentMethodConfig: AgentMethodConfig = {
-  eyebrow: "How I work",
+  eyebrow: "Design philosophy",
   title: "Four principles for designing AI products",
-  intro: "Most of my work is deciding which steps go to the AI and which must stay with people, then building that boundary into the interface.",
-  sourceLabel: "From",
+  intro: "Most of my work is deciding which steps go to the AI and which must stay with people, then building that boundary into the interface. All four come from shipped products.",
   principles: [
     {
       title: "What the AI produces is a draft by default",
@@ -930,6 +927,7 @@ export const agentMethodConfig: AgentMethodConfig = {
 export const sympoConfig: SympoConfig = {
   projectId: "sympo",
   eyebrow: "No. 01",
+  domain: "Multi-agent canvas",
   title: "Sympo",
   tagline: "A spatial multi-agent canvas for early product decisions. Visual version trails and granular rollback solve overwritten AI edits and buried chat context.",
   keyFacts: ["Research, interaction, visual design and front end, done independently", "MVP shipped in 4 days", "10 one-person companies in the private beta"],
@@ -1037,6 +1035,7 @@ export const interludeConfig: InterludeConfig = {
 
 export const chatConfig: ChatConfig = {
   entryLabel: "Ask AI Linfeng",
+  entryLabelShort: "AI Linfeng",
   panelTitle: "Ask Linfeng",
   panelKicker: "AI twin",
   greeting:
@@ -1088,7 +1087,7 @@ export const paletteConfig: PaletteConfig = {
   sections: [
     { id: "sympo", label: "Sympo", hint: "Independent" },
     { id: "gallery", label: "Selected work", hint: "Sympo and BCG projects" },
-    { id: "method", label: "How I work", hint: "Design principles and tools" },
+    { id: "method", label: "Design philosophy", hint: "Design principles and tools" },
     { id: "about", label: "About me", hint: "Background" },
     { id: "footer", label: "Contact", hint: "Email, WeChat, phone" },
   ],

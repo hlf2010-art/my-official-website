@@ -104,15 +104,15 @@ x = tracked(x + 22, base, "·", F_NAME_CJK, BONE)
 tracked(x + 22, base, "华临风", F_NAME_CJK, IVORY, tracking=4)
 
 # Role / tagline
-tracked(MX, 336, "Senior Experience Designer @ BCG", F_ROLE, (169, 166, 158), tracking=1)
-d.text((MX, 386), "让复杂系统被理解、被信任、被采用。", font=F_TAG, fill=MUTED, anchor="ls")
+tracked(MX, 336, "Senior Digital Expert @ BCG", F_ROLE, (169, 166, 158), tracking=1)
+d.text((MX, 386), "在复杂的真实业务里，设计能落地的 AI Agent。", font=F_TAG, fill=MUTED, anchor="ls")
 
 # Hairline
 d.line([(MX, 452), (MX + 560, 452)], fill=HAIRLINE, width=1)
 
 # URL + sub line
-tracked(MX, 502, "hualinfeng.vercel.app", F_URL, BONE, tracking=2)
-d.text((MX, 552), "八年企业级体验设计 · 专注 AI 与商业转型", font=F_SMALL, fill=FAINT, anchor="ls")
+tracked(MX, 502, "hualinfeng.com", F_URL, BONE, tracking=2)
+d.text((MX, 552), "八年产品与设计经验 · 设计并交付 AI Agent 产品", font=F_SMALL, fill=FAINT, anchor="ls")
 
 # ---------- portrait panel (right) — the bio section's grammar ----------
 portrait_src = Image.open(ROOT / "public" / "images" / "avatar.jpg").convert("RGB")

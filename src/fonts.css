@@ -4,7 +4,10 @@
    browser, and single-file exports inlined the font twice because of it.
    Chinese body text uses the full Noto Sans SC family at 300/400 because chat
    replies can contain any character; the 500 heading face is a subset of the
-   published copy (npm run fonts:subset). */
+   published copy (npm run fonts:subset).
+   The serif pair is the page's second voice, used only where a line is meant
+   to be read slowly (the Sympo title, the closing coda): Cormorant Garamond
+   400 for Latin, Noto Serif SC 400 subset for Han. */
 @font-face {
   font-family: 'Geist';
   src: url('/fonts/geist-latin-wght.woff2') format('woff2');
@@ -34,6 +37,22 @@
   font-family: 'Noto Sans SC';
   src: url('/fonts/noto-sans-sc-500-subset.woff2') format('woff2');
   font-weight: 500 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Cormorant Garamond';
+  src: url('/fonts/cormorant-garamond-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Noto Serif SC';
+  src: url('/fonts/noto-serif-sc-400-subset.woff2') format('woff2');
+  font-weight: 400;
   font-style: normal;
   font-display: swap;
 }

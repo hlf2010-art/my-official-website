@@ -133,13 +133,21 @@ export default function QuickNav() {
             {list}
           </nav>
         )}
-        <button type="button" className="quicknav-chip-btn" aria-expanded={sheetVisible} onClick={() => setSheetOpen(!sheetVisible)}>
+        {/* a readout, not a pill: the count alone, the name lives in the
+            list it opens — and the form stays distinct from the chat entry
+            on the other side of the same edge */}
+        <button
+          type="button"
+          className="quicknav-chip-btn"
+          aria-expanded={sheetVisible}
+          aria-label={`${navigationConfig.quickNavLabel} · ${items[active]?.label ?? navigationConfig.quickNavWord}`}
+          onClick={() => setSheetOpen(!sheetVisible)}
+        >
           <span className="font-mono-label qn-count">
             {String(active + 1).padStart(2, '0')}
             <span className="qn-count-of">/{String(items.length).padStart(2, '0')}</span>
           </span>
-          <span className="qn-chip-label">{items[active]?.label ?? navigationConfig.quickNavWord}</span>
-          <ChevronUp className="qn-chip-caret" size={14} strokeWidth={1.6} aria-hidden="true" />
+          <ChevronUp className="qn-chip-caret" size={13} strokeWidth={1.6} aria-hidden="true" />
         </button>
       </div>
     </>
