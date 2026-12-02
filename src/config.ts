@@ -97,6 +97,7 @@ export interface GalleryConfig {
   exhibitDemoLabel: string
   exhibitReadLabel: string
   exhibitRoleLabel: string
+  exhibitKindLabel: string
   archiveLabel: string
   archiveTitle: string
   /* the stamp on every project: own work vs. work done for an employer */
@@ -456,6 +457,7 @@ export const galleryConfig: GalleryConfig = {
   exhibitDemoLabel: "打开 demo",
   exhibitReadLabel: "阅读案例",
   exhibitRoleLabel: "角色",
+  exhibitKindLabel: "类型",
   archiveLabel: "更多项目",
   archiveTitle: "企业系统与数字产品",
   projects: [

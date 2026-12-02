@@ -3892,10 +3892,3 @@ html[lang^="en"] .coda-line {
 @media (max-width: 640px) {
   .sympo--home .sympo-eyebrow { justify-content: flex-start; }
 }
-/* In the facts column the kind takes its own line under the number, so a
-   two-word English kind never wraps mid-term; on phones the facts run in a
-   row and the kind stays inline after its dot. */
-@media (min-width: 768px) {
-  .exhibit-facts .exhibit-domain { display: block; margin-top: 5px; }
-  .exhibit-facts .exhibit-domain::before { content: none; }
-}
