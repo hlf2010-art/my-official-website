@@ -33,7 +33,7 @@ export const navigationConfig: NavigationConfig = {
   quickNavWord: "Work",
   links: [
     { label: "Work", targetId: "gallery" },
-    { label: "How I work", targetId: "method" },
+    { label: "Design philosophy", targetId: "method" },
     { label: "About", targetId: "about" },
     { label: "Contact", targetId: "footer" },
   ],
@@ -843,10 +843,9 @@ export const copilotShowcaseConfig: CopilotShowcaseConfig = {
 }
 
 export const agentMethodConfig: AgentMethodConfig = {
-  eyebrow: "How I work",
+  eyebrow: "Design philosophy",
   title: "Four principles for designing AI products",
-  intro: "Most of my work is deciding which steps go to the AI and which must stay with people, then building that boundary into the interface.",
-  sourceLabel: "From",
+  intro: "Most of my work is deciding which steps go to the AI and which must stay with people, then building that boundary into the interface. All four come from shipped products.",
   principles: [
     {
       title: "What the AI produces is a draft by default",
@@ -1088,7 +1087,7 @@ export const paletteConfig: PaletteConfig = {
   sections: [
     { id: "sympo", label: "Sympo", hint: "Independent" },
     { id: "gallery", label: "Selected work", hint: "Sympo and BCG projects" },
-    { id: "method", label: "How I work", hint: "Design principles and tools" },
+    { id: "method", label: "Design philosophy", hint: "Design principles and tools" },
     { id: "about", label: "About me", hint: "Background" },
     { id: "footer", label: "Contact", hint: "Email, WeChat, phone" },
   ],

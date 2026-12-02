@@ -206,7 +206,6 @@ export interface AgentMethodConfig {
   eyebrow: string
   title: string
   intro: string
-  sourceLabel: string
   principles: { title: string; body: string; projectId: string }[]
   toolkitLabel: string
   toolkitTitle: string
@@ -364,7 +363,7 @@ export const navigationConfig: NavigationConfig = {
   quickNavWord: "作品",
   links: [
     { label: "作品", targetId: "gallery" },
-    { label: "工作方式", targetId: "method" },
+    { label: "设计哲学", targetId: "method" },
     { label: "关于", targetId: "about" },
     { label: "联系", targetId: "footer" },
   ],
@@ -1225,10 +1224,9 @@ export const copilotShowcaseConfig: CopilotShowcaseConfig = {
 }
 
 export const agentMethodConfig: AgentMethodConfig = {
-  eyebrow: "工作方式",
+  eyebrow: "设计哲学",
   title: "设计 AI 产品的四条原则",
-  intro: "我的工作重心，是界定哪些环节交给 AI、哪些必须由人负责，并把这条边界落实到界面上。",
-  sourceLabel: "出自",
+  intro: "我的工作重心，是界定哪些环节交给 AI、哪些必须由人负责，并把这条边界落实到界面上。四条均来自已上线的项目。",
   principles: [
     {
       title: "AI 的产出，默认是草稿",
@@ -1470,7 +1468,7 @@ export const paletteConfig: PaletteConfig = {
   sections: [
     { id: "sympo", label: "Sympo", hint: "独立项目" },
     { id: "gallery", label: "代表作", hint: "Sympo 与 BCG 项目" },
-    { id: "method", label: "工作方式", hint: "设计原则与工具" },
+    { id: "method", label: "设计哲学", hint: "设计原则与工具" },
     { id: "about", label: "关于我", hint: "个人经历" },
     { id: "footer", label: "联系方式", hint: "邮件、微信、电话" },
   ],
