@@ -1114,7 +1114,7 @@ export const aboutConfig: AboutConfig = {
       name: "旧金山",
       latin: "SAN FRANCISCO",
       year: 2013,
-      caption: "就读于 CCA 工业设计专业，辅修交互设计。",
+      caption: "就读于 CCA 工业设计专业，辅修人机交互。",
       coords: "37.77°N 122.42°W",
     },
     {
@@ -1140,14 +1140,14 @@ export const aboutConfig: AboutConfig = {
     {
       period: "2013 — 2018",
       school: "CCA 加州艺术学院",
-      detail: "工业设计学士，辅修交互设计",
+      detail: "工业设计学士，辅修人机交互",
     },
   ],
-  contactCtaLabel: "与我联系",
+  contactCtaLabel: "联系临风",
   contactCtaHref: "mailto:hualinfeng2020@gmail.com",
   teaserLabel: "经历",
   teaserTitle: "经历",
-  teaserLine: "我在南京长大，17 岁赴美求学，2018 年回到上海工作。",
+  teaserLine: "临风在南京长大，17 岁赴美求学，2018 年回到上海工作。",
   teaserCta: "查看完整经历",
 }
 
@@ -1181,7 +1181,7 @@ export const footerConfig: FooterConfig = {
       entries: [
         { text: "中国上海", icon: "pin" },
         { text: "高中与本科均在美国就读", icon: "globe" },
-        { text: "CCA 工业设计学士，辅修交互设计", icon: "school" },
+        { text: "CCA 工业设计学士，辅修人机交互", icon: "school" },
       ],
     },
   ],

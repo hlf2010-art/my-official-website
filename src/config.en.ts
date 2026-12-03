@@ -720,7 +720,7 @@ export const aboutConfig: AboutConfig = {
       name: "San Francisco",
       latin: "旧金山",
       year: 2013,
-      caption: "Industrial design at CCA, with a minor in interaction design.",
+      caption: "Industrial design at CCA, with a minor in human-computer interaction.",
       coords: "37.77°N 122.42°W",
     },
     {
@@ -728,7 +728,7 @@ export const aboutConfig: AboutConfig = {
       name: "Shanghai",
       latin: "上海",
       year: 2018,
-      caption: "Returned in 2018 and have worked in Shanghai since.",
+      caption: "Returned in 2018 and has worked in Shanghai since.",
       coords: "31.23°N 121.47°E",
     },
   ],
@@ -746,14 +746,14 @@ export const aboutConfig: AboutConfig = {
     {
       period: "2013 — 2018",
       school: "California College of the Arts",
-      detail: "BFA Industrial Design, Minor in Interaction Design",
+      detail: "BFA Industrial Design, Minor in Human-Computer Interaction",
     },
   ],
   contactCtaLabel: "Get in touch",
   contactCtaHref: "mailto:hualinfeng2020@gmail.com",
   teaserLabel: "Experience",
   teaserTitle: "Experience",
-  teaserLine: "I grew up in Nanjing, studied in the US from the age of 17, and returned to work in Shanghai in 2018.",
+  teaserLine: "Linfeng grew up in Nanjing, studied in the US from the age of 17, and returned to work in Shanghai in 2018.",
   teaserCta: "View full background",
 }
 
@@ -787,7 +787,7 @@ export const footerConfig: FooterConfig = {
       entries: [
         { text: "Shanghai, China", icon: "pin" },
         { text: "High school and college in the US", icon: "globe" },
-        { text: "BFA Industrial Design, CCA, Minor in Interaction Design", icon: "school" },
+        { text: "BFA Industrial Design, CCA, Minor in Human-Computer Interaction", icon: "school" },
       ],
     },
   ],
