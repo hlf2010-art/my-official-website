@@ -791,6 +791,13 @@ a {
   animation: figBlink 2.6s ease-in-out infinite;
   animation-delay: var(--fd, 0s);
 }
+/* a blinking label never drops below what it needs to be read (0.15 is
+   1.5:1); dots keep the full blink */
+.fig-active text.fblink { animation-name: figBlinkText; }
+@keyframes figBlinkText {
+  0%, 100% { opacity: 0.68; }
+  50% { opacity: 1; }
+}
 @keyframes figBlink {
   0%,
   100% {
@@ -3444,13 +3451,21 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
 .wf.is-scrub .flow-tool summary,
 .wf.is-scrub .flow-tool-row { min-height: 34px; }
 
-/* tools in use light up, the rest step back */
-.wf .flow-tool { transition: opacity var(--dur-move) var(--ease-expo); }
-.wf .flow-tool .flow-tool-name { transition: color var(--dur-move) var(--ease-expo); }
-.wf.is-scrub[data-stage="2"] .flow-tool.wf-dim-build { opacity: 0.32; }
+/* tools in use light up, the rest step back. By colour, not opacity: a
+   stepped-back tool still reads at paper-low (5:1; opacity 0.32 measured
+   1.6:1), and the tools in use gain a step to keep the contrast between
+   the two (2026-12-03). The glyph is the only thing that fades. */
+.wf .flow-tool :is(.flow-tool-name, .flow-tool-role, .flow-tool-detail, .name-glyph) {
+  transition: color var(--dur-move) var(--ease-expo), opacity var(--dur-move) var(--ease-expo);
+}
+.wf.is-scrub[data-stage="2"] .flow-tool.wf-dim-build :is(.flow-tool-name, .flow-tool-detail),
+.wf.is-scrub[data-stage="3"] .flow-stage-2 .flow-tool:not(.wf-lit-review) :is(.flow-tool-name, .flow-tool-detail) { color: var(--paper-low); }
+.wf.is-scrub[data-stage="2"] .flow-tool.wf-dim-build .name-glyph,
+.wf.is-scrub[data-stage="3"] .flow-stage-2 .flow-tool:not(.wf-lit-review) .name-glyph { opacity: 0.4; }
+.wf.is-scrub[data-stage="2"] .flow-tool.wf-lit-build .flow-tool-role,
+.wf.is-scrub[data-stage="3"] .flow-tool.wf-lit-review .flow-tool-role { color: var(--paper-mid); }
 .wf.is-scrub[data-stage="2"] .flow-tool.wf-lit-build .name-glyph:not(.brand-mark),
 .wf.is-scrub[data-stage="3"] .flow-tool.wf-lit-review .name-glyph:not(.brand-mark) { color: var(--signal-hi); }
-.wf.is-scrub[data-stage="3"] .flow-stage-2 .flow-tool:not(.wf-lit-review) { opacity: 0.32; }
 
 /* the card */
 .wf-card { margin: 0; }
@@ -3903,7 +3918,9 @@ html[lang^="en"] .coda-line {
 .quicknav-chip-btn,
 .dogear-label {
   border-color: var(--hairline);
-  background: rgba(20, 20, 19, 0.55);
+  /* 0.82, not 0.55: over a light screenshot the thinner breath let the
+     label fall to ~2:1. Over the dark page it looks the same. */
+  background: rgba(20, 20, 19, 0.82);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   box-shadow: none;

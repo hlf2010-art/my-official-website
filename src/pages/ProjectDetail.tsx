@@ -191,7 +191,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
           transition: 'background-color 0.5s ease',
           backdropFilter: scrolled ? 'blur(8px)' : 'none',
           WebkitBackdropFilter: scrolled ? 'blur(8px)' : 'none',
-          backgroundColor: scrolled ? 'rgba(20,20,19,0.7)' : 'transparent',
+          backgroundColor: scrolled ? 'rgba(20,20,19,0.82)' : 'transparent',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 14 : 22 }}>
