@@ -15,7 +15,6 @@ import type {
   CopilotShowcaseConfig,
   InterludeConfig,
   SympoConfig,
-  PaletteConfig,
   ChatConfig,
   ProjectData,
 } from './config'
@@ -51,7 +50,6 @@ export const heroConfig: HeroConfig = {
   resumeLabel: "Download résumé",
   ctaText: "View work",
   ctaTargetId: "gallery",
-  paletteHint: "Search work",
   chatLinkLabel: "Ask my AI twin",
   exhibit: {
     no: "No. 01",
@@ -1085,25 +1083,6 @@ export function getProjectById(id: string): ProjectData | undefined {
   return galleryConfig.projects.find((p) => p.id === id)
 }
 
-export const paletteConfig: PaletteConfig = {
-  placeholder: "Find a project, jump to a section, or get in touch…",
-  ariaLabel: "Command palette",
-  empty: "No results. Try another keyword, or ask my AI twin.",
-  groups: { work: "Work", go: "Go to", contact: "Contact", settings: "Settings" },
-  sections: [
-    { id: "sympo", label: "Sympo", hint: "Independent" },
-    { id: "gallery", label: "Selected work", hint: "Sympo and BCG projects" },
-    { id: "method", label: "Design philosophy", hint: "Design principles and tools" },
-    { id: "about", label: "About me", hint: "Background" },
-    { id: "footer", label: "Contact", hint: "Email, WeChat, phone" },
-  ],
-  copyEmail: "Copy email",
-  copied: "Copied",
-  resume: "Download résumé (PDF)",
-  chat: "Ask my AI twin",
-  switchLang: "切换到中文",
-  footHint: "↑↓ select   ↵ open   esc close",
-}
 
 /* Taken off the site for now (2026-11-30). Kept here so the case can come
    back by moving it into galleryConfig.projects and restoring its route. */

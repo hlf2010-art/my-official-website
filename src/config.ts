@@ -30,7 +30,6 @@ export interface HeroConfig {
   resumeLabel?: string
   ctaText: string
   ctaTargetId: string
-  paletteHint: string
   chatLinkLabel: string
   /* the one work lit in the foyer */
   exhibit: {
@@ -235,19 +234,6 @@ export interface AgentMethodConfig {
   }
 }
 
-export interface PaletteConfig {
-  placeholder: string
-  ariaLabel: string
-  empty: string
-  groups: { work: string; go: string; contact: string; settings: string }
-  sections: { id: string; label: string; hint: string }[]
-  copyEmail: string
-  copied: string
-  resume: string
-  chat: string
-  switchLang: string
-  footHint: string
-}
 
 export interface SympoConfig {
   projectId: string
@@ -395,7 +381,6 @@ export const heroConfig: HeroConfig = {
   resumeLabel: "下载简历",
   ctaText: "查看作品",
   ctaTargetId: "gallery",
-  paletteHint: "搜索作品",
   chatLinkLabel: "向我的 AI 分身提问",
   exhibit: {
     no: "No. 01",
@@ -1479,25 +1464,6 @@ export function getProjectById(id: string): ProjectData | undefined {
   return galleryConfig.projects.find((p) => p.id === id)
 }
 
-export const paletteConfig: PaletteConfig = {
-  placeholder: "搜索作品、跳转章节或获取联系方式…",
-  ariaLabel: "命令面板",
-  empty: "未找到匹配结果。可尝试其他关键词，或向我的 AI 分身提问。",
-  groups: { work: "作品", go: "跳到", contact: "联系", settings: "设置" },
-  sections: [
-    { id: "sympo", label: "Sympo", hint: "独立项目" },
-    { id: "gallery", label: "代表作", hint: "Sympo 与 BCG 项目" },
-    { id: "method", label: "设计哲学", hint: "设计原则与工具" },
-    { id: "about", label: "关于我", hint: "个人经历" },
-    { id: "footer", label: "联系方式", hint: "邮件、微信、电话" },
-  ],
-  copyEmail: "复制邮箱",
-  copied: "已复制",
-  resume: "下载简历（PDF）",
-  chat: "问我的 AI 分身",
-  switchLang: "Switch to English",
-  footHint: "↑↓ 选择　↵ 打开　esc 关闭",
-}
 
 /* Taken off the site for now (2026-11-30). Kept here so the case can come
    back by moving it into galleryConfig.projects and restoring its route. */
