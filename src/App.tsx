@@ -4,24 +4,25 @@ import { lenisStore } from './lib/lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Navigation from './components/Navigation';
-import WorksIndex from './components/WorksIndex';
-import QuickNav from './components/QuickNav';
-import ChatWidget from './components/ChatWidget';
 import Cursor from './components/Cursor';
 import Loader from './components/Loader';
 import Foyer from './sections/Foyer';
-import Footer from './sections/Footer';
-import AgentMethod from './sections/AgentMethod';
 import { useConfigs, useLang } from './i18n-hooks';
 import { usePrefersReducedMotion } from './hooks/usePrefersReducedMotion';
+import { useAfterFoyer } from './hooks/useAfterFoyer';
 import RouteMeta from './components/RouteMeta';
 import { navigateTo, ROUTE_CHANGE_EVENT, routeFromLocation } from './lib/routes';
 import type { PortfolioRoute } from './lib/routes';
 import { installMountSheen } from './lib/mountSheen';
 
-/* Code-split: three.js (WebGL fluid), the work chapter, and the two
- * secondary views leave the entry chunk — the foyer paints first. */
+/* Code-split: three.js (WebGL fluid), the work chapter, chrome that is not
+ * the foyer, and the two secondary views leave the entry chunk. */
 const ImmersiveGallery = lazy(() => import('./sections/ImmersiveGallery'));
+const AgentMethod = lazy(() => import('./sections/AgentMethod'));
+const Footer = lazy(() => import('./sections/Footer'));
+const WorksIndex = lazy(() => import('./components/WorksIndex'));
+const QuickNav = lazy(() => import('./components/QuickNav'));
+const ChatWidget = lazy(() => import('./components/ChatWidget'));
 const ProjectDetail = lazy(() => import('./pages/ProjectDetail'));
 const AboutPage = lazy(() => import('./pages/about/AboutPage'));
 const TokensPage = lazy(() => import('./pages/TokensPage'));
@@ -54,6 +55,7 @@ function App() {
   const { getProjectById } = useConfigs();
   const { lang } = useLang();
   const reducedMotion = usePrefersReducedMotion();
+  const afterFoyer = useAfterFoyer(reducedMotion);
   const [revealed, setRevealed] = useState(false);
   const [route, setRoute] = useState<PortfolioRoute>(() => routeFromLocation());
   const lenisRef = useRef<Lenis | null>(null);
@@ -319,7 +321,9 @@ function App() {
             <NotFound />
           </Suspense>
         </main>
-        <WorksIndex currentId={null} />
+        <Suspense fallback={null}>
+          <WorksIndex currentId={null} />
+        </Suspense>
         <Cursor />
       </div>
     );
@@ -335,8 +339,10 @@ function App() {
             <ProjectDetail project={selectedProject} onBack={handleBack} />
           </Suspense>
         </main>
-        <WorksIndex currentId={selectedProjectId} />
-        <ChatWidget />
+        <Suspense fallback={null}>
+          <WorksIndex currentId={selectedProjectId} />
+          <ChatWidget />
+        </Suspense>
         <Cursor />
       </div>
     );
@@ -352,8 +358,10 @@ function App() {
             <AboutPage onBack={handleBackAbout} />
           </Suspense>
         </main>
-        <WorksIndex currentId={selectedProjectId} />
-        <ChatWidget />
+        <Suspense fallback={null}>
+          <WorksIndex currentId={selectedProjectId} />
+          <ChatWidget />
+        </Suspense>
         <Cursor />
       </div>
     );
@@ -365,33 +373,53 @@ function App() {
       <Loader onReveal={() => setRevealed(true)} />
       <div className="room-light" aria-hidden="true" />
       <Navigation />
-      <QuickNav />
+      {afterFoyer && (
+        <Suspense fallback={null}>
+          <QuickNav />
+        </Suspense>
+      )}
 
       <main id="main-content">
         <div id="hero-section" style={{ position: 'relative', zIndex: 1 }}>
           <Foyer revealed={revealed} />
         </div>
 
-        {/* Work first: Sympo leads, the BCG projects follow. Below the fold
-            so it streams after the foyer paints. */}
+        {/* Work first: Sympo leads, the BCG projects follow. Kept off the
+            first paint so Lighthouse measures the foyer, not the walk. */}
         <div id="gallery" style={{ position: 'relative', zIndex: 3 }}>
-          <Suspense fallback={<div className="sympo-walk" aria-hidden="true" />}>
-            <ImmersiveGallery onSelect={handleSelectProject} />
-          </Suspense>
+          {afterFoyer ? (
+            <Suspense fallback={<div className="sympo-walk is-slot" aria-hidden="true" />}>
+              <ImmersiveGallery onSelect={handleSelectProject} />
+            </Suspense>
+          ) : (
+            <div className="sympo-walk is-slot" aria-hidden="true" />
+          )}
         </div>
 
         <div id="method" style={{ position: 'relative', zIndex: 4 }}>
-          <AgentMethod />
+          {afterFoyer && (
+            <Suspense fallback={null}>
+              <AgentMethod />
+            </Suspense>
+          )}
         </div>
 
         <div style={{ position: 'relative', zIndex: 50 }}>
           <div id="footer">
-            <Footer />
+            {afterFoyer && (
+              <Suspense fallback={null}>
+                <Footer />
+              </Suspense>
+            )}
           </div>
         </div>
       </main>
-      <WorksIndex currentId={selectedProjectId} />
-      <ChatWidget />
+      {afterFoyer && (
+        <Suspense fallback={null}>
+          <WorksIndex currentId={selectedProjectId} />
+          <ChatWidget />
+        </Suspense>
+      )}
       <Cursor />
     </div>
   );
