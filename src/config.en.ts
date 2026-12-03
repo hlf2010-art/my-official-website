@@ -737,9 +737,9 @@ export const aboutConfig: AboutConfig = {
   bioLabel: "About",
   bioTitle: "Linfeng Hua",
   bioParagraphs: [
-    "I was born in Nanjing in 1994 and went to the US for high school at 17. Later I studied industrial design at CCA in San Francisco, with a minor in interaction design. In the summer after my third year, I interned at frog.",
-    "After returning to Shanghai in 2018, I worked in service design and then digital product management, and joined BCG in 2022. My focus has extended from physical products and apps to how people in an organization work with AI.",
-    "Outside work, I deploy local models, build ComfyUI workflows, and design and build Sympo on my own. I no longer write code by hand; I direct AI coding tools in plain language and review the key points myself. I prefer to turn ideas into something that can be used and tested.",
+    "Linfeng moved to the U.S. at 17 and studied at California College of the Arts (CCA), majoring in Industrial Design with a minor in Human-Computer Interaction.",
+    "Returning to Shanghai in 2018, he worked in service design and digital product management before joining BCG in 2022. His focus has expanded from individual products and services to human-AI collaboration strategy within organizations.",
+    "Outside of work, he is an AI tinkerer and independent builder. Back in 2024, he was already deploying local models with Ollama and building custom creative workflows in ComfyUI. Since then, he has designed and built multiple products from scratch—spanning browser extensions, desktop and cross-platform apps, a personal AI agent, and AI harness plugins—with three currently live and publicly available.",
   ],
   eduLabel: "Education",
   eduItems: [
