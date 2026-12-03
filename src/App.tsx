@@ -10,7 +10,6 @@ import ChatWidget from './components/ChatWidget';
 import Cursor from './components/Cursor';
 import Loader from './components/Loader';
 import Foyer from './sections/Foyer';
-import ImmersiveGallery from './sections/ImmersiveGallery';
 import Footer from './sections/Footer';
 import AgentMethod from './sections/AgentMethod';
 import { useConfigs, useLang } from './i18n-hooks';
@@ -20,8 +19,9 @@ import { navigateTo, ROUTE_CHANGE_EVENT, routeFromLocation } from './lib/routes'
 import type { PortfolioRoute } from './lib/routes';
 import { installMountSheen } from './lib/mountSheen';
 
-/* Code-split: three.js (WebGL fluid) and the two secondary views leave the
- * entry chunk — the home page paints before they finish streaming. */
+/* Code-split: three.js (WebGL fluid), the work chapter, and the two
+ * secondary views leave the entry chunk — the foyer paints first. */
+const ImmersiveGallery = lazy(() => import('./sections/ImmersiveGallery'));
 const ProjectDetail = lazy(() => import('./pages/ProjectDetail'));
 const AboutPage = lazy(() => import('./pages/about/AboutPage'));
 const TokensPage = lazy(() => import('./pages/TokensPage'));
@@ -372,9 +372,12 @@ function App() {
           <Foyer revealed={revealed} />
         </div>
 
-        {/* Work first: Sympo leads, the BCG projects follow. */}
+        {/* Work first: Sympo leads, the BCG projects follow. Below the fold
+            so it streams after the foyer paints. */}
         <div id="gallery" style={{ position: 'relative', zIndex: 3 }}>
-          <ImmersiveGallery onSelect={handleSelectProject} />
+          <Suspense fallback={<div className="sympo-walk" aria-hidden="true" />}>
+            <ImmersiveGallery onSelect={handleSelectProject} />
+          </Suspense>
         </div>
 
         <div id="method" style={{ position: 'relative', zIndex: 4 }}>

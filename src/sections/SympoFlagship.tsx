@@ -1,11 +1,50 @@
-import { useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ArrowRightLeft, ArrowUpRight, FlaskConical, Github, Globe, MessageSquareText, Network, Play, Timer, User } from 'lucide-react';
 import { NameGlyph } from '../lib/labelIcons';
 import { useConfigs } from '../i18n-hooks';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { publicAsset } from '../lib/publicAsset';
 import { keepWords } from '../lib/keepWords';
-import SympoWalk from '../components/sympo/SympoWalk';
+import { lenisStore } from '../lib/lenis';
+
+const SympoWalk = lazy(() => import('../components/sympo/SympoWalk'));
+
+function WalkPlaceholder() {
+  const reduced = usePrefersReducedMotion();
+  return <div className={`sympo-walk${reduced ? ' is-still' : ''}`} aria-hidden="true" />;
+}
+
+/** The captured board stays off the first paint. The foyer is a full screen
+ *  above it, so the chunk and the ~200KB embed load once the visitor leaves
+ *  that screen (or lands on #sympo). The CSS track keeps its height. */
+function HomeWalk(props: { src: string; alt: string; label: string; onOpen: () => void }) {
+  const [ready, setReady] = useState(
+    () => typeof window !== 'undefined' && window.location.hash === '#sympo',
+  );
+  useEffect(() => {
+    if (ready) return;
+    const y = () => Math.max(window.scrollY, lenisStore.current?.scroll ?? 0);
+    const onScroll = () => {
+      if (y() < 48) return;
+      setReady(true);
+      window.removeEventListener('scroll', onScroll);
+      lenisStore.current?.off('scroll', onScroll);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    const t = window.setTimeout(() => lenisStore.current?.on('scroll', onScroll), 0);
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener('scroll', onScroll);
+      lenisStore.current?.off('scroll', onScroll);
+    };
+  }, [ready]);
+  if (!ready) return <WalkPlaceholder />;
+  return (
+    <Suspense fallback={<WalkPlaceholder />}>
+      <SympoWalk {...props} />
+    </Suspense>
+  );
+}
 
 /**
  * Sympo in two lengths.
@@ -83,7 +122,7 @@ export default function SympoFlagship({ variant = 'home' }: { variant?: 'home' |
   if (variant === 'home') {
     return (
       <section ref={rootRef} className="sympo sympo--home" aria-labelledby="sympo-title">
-        <SympoWalk src={c.walkEmbed} alt={c.walkAlt} label={`${c.title} · ${c.caseLabel}`} onOpen={openCase} />
+        <HomeWalk src={c.walkEmbed} alt={c.walkAlt} label={`${c.title} · ${c.caseLabel}`} onOpen={openCase} />
         <div className="sympo-card" data-reveal>
           <p className="font-mono-label section-eyebrow sympo-eyebrow">{c.eyebrow}<span className="exhibit-domain">{c.domain}</span></p>
           <h3 id="sympo-title" className="sympo-title font-serif-display">{c.title}</h3>

@@ -3636,7 +3636,12 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
 /* Sympo's real interface, played by scroll: a tall track with a sticky
    stage. The board inside is an iframe of the captured demo, scaled from
    its own viewport to the screen size SympoWalk computes. */
-.sympo-walk { position: relative; height: calc(100svh + 230vh); }
+.sympo-walk {
+  position: relative;
+  height: calc(100svh + 230vh);
+  content-visibility: auto;
+  contain-intrinsic-size: auto calc(100svh + 230vh);
+}
 .sympo-walk-pin {
   position: sticky;
   top: 0;
@@ -3648,6 +3653,7 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
   box-sizing: border-box;
 }
 .sympo-walk.is-still { height: auto; }
+.sympo-walk.is-still:empty { min-height: min(72svh, 640px); }
 .sympo-walk.is-still .sympo-walk-pin { position: relative; height: auto; padding-top: 0; }
 .sympo--home .sympo-board--walk { width: fit-content; max-width: 100%; margin: 0 auto; }
 .sympo-stage { width: fit-content; cursor: pointer; }
@@ -3682,7 +3688,10 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
 }
 .sympo-stage-open:focus-visible { outline: 2px solid var(--signal-hi, #fff); outline-offset: 4px; }
 @media (max-width: 767px) {
-  .sympo-walk { height: calc(100svh + 200vh); }
+  .sympo-walk {
+    height: calc(100svh + 200vh);
+    contain-intrinsic-size: auto calc(100svh + 200vh);
+  }
   .sympo-walk-pin { padding-top: 60px; padding-bottom: 64px; }
 }
 
