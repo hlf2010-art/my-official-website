@@ -3412,7 +3412,7 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
   display: block;
   aspect-ratio: 16 / 10;
   overflow: hidden;
-  border-radius: 7px;
+  border-radius: 5px;
   background: #050608;
 }
 .mount .board-view img { border-radius: 0; }
@@ -3724,6 +3724,59 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
 .sympo-keys li { padding: 4px 20px; font-size: 14px; line-height: 1.5; color: var(--paper); }
 .sympo-keys li + li { border-left: 1px solid var(--hairline-strong); }
 .sympo--home .sympo-actions { justify-content: center; margin-top: 32px; }
+
+/* Sympo's real interface, played by scroll: a tall track with a sticky
+   stage. The board inside is an iframe of the captured demo, scaled from
+   its own viewport to the screen size SympoWalk computes. */
+.sympo-walk { position: relative; height: calc(100svh + 230vh); }
+.sympo-walk-pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 56px;
+  box-sizing: border-box;
+}
+.sympo-walk.is-still { height: auto; }
+.sympo-walk.is-still .sympo-walk-pin { position: relative; height: auto; padding-top: 0; }
+.sympo--home .sympo-board--walk { width: fit-content; max-width: 100%; margin: 0 auto; }
+.sympo-stage { width: fit-content; cursor: pointer; }
+.sympo-stage:hover, .sympo-stage:focus-within { transform: none; }
+.sympo-screen {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  border-radius: 5px;
+  background: #050608;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55), 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+.sympo-screen iframe {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  border: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+  color-scheme: dark;
+}
+.sympo-stage-open {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  cursor: pointer;
+}
+.sympo-stage-open:focus-visible { outline: 2px solid var(--signal-hi, #fff); outline-offset: 4px; }
+@media (max-width: 767px) {
+  .sympo-walk { height: calc(100svh + 200vh); }
+  .sympo-walk-pin { padding-top: 60px; padding-bottom: 64px; }
+}
 
 .exhibits { max-width: 1240px; margin-left: auto; margin-right: auto; box-sizing: content-box; }
 .gallery-archive { position: relative; max-width: 880px; margin: clamp(96px, 14vh, 160px) auto 0; padding: 0 6vw; box-sizing: content-box; }
