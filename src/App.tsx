@@ -10,7 +10,6 @@ import ChatWidget from './components/ChatWidget';
 import Cursor from './components/Cursor';
 import Loader from './components/Loader';
 import Foyer from './sections/Foyer';
-import CommandPalette from './components/CommandPalette';
 import ImmersiveGallery from './sections/ImmersiveGallery';
 import Footer from './sections/Footer';
 import AgentMethod from './sections/AgentMethod';
@@ -338,7 +337,6 @@ function App() {
         </main>
         <WorksIndex currentId={selectedProjectId} />
         <ChatWidget />
-        <CommandPalette />
         <Cursor />
       </div>
     );
@@ -356,7 +354,6 @@ function App() {
         </main>
         <WorksIndex currentId={selectedProjectId} />
         <ChatWidget />
-        <CommandPalette />
         <Cursor />
       </div>
     );
@@ -392,7 +389,6 @@ function App() {
       </main>
       <WorksIndex currentId={selectedProjectId} />
       <ChatWidget />
-      <CommandPalette />
       <Cursor />
     </div>
   );

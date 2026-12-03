@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { Menu, Search, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { useConfigs, useLang } from '../i18n-hooks';
 import type { Lang } from '../i18n-hooks';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { useDialogFocus } from '../hooks/useDialogFocus';
 import { lenisStore } from '../lib/lenis';
 import Magnetic from './Magnetic';
-import { openPalette, paletteKeyLabel } from '../lib/palette';
 
 function BrandLogo({ size }: { size: number }) {
   return (
@@ -182,10 +181,6 @@ export default function Navigation() {
                 {item.label}
               </button>
             ))}
-            <button type="button" className="nav-palette font-sans-body" onClick={openPalette} title={lang === 'en' ? `Search (${paletteKeyLabel()})` : `搜索（${paletteKeyLabel()}）`}>
-              <Search size={15} strokeWidth={1.6} aria-hidden="true" />
-              <span className="sr-only">{lang === 'en' ? 'Search' : '搜索'}</span>
-            </button>
             <LangToggle />
           </div>
         )}
