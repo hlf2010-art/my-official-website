@@ -3,7 +3,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import { publicAsset } from '../../lib/publicAsset';
-import { lenisStore } from '../../lib/lenis';
 import type { SympoPlayer, WalkLayout } from './sympoWalkthrough';
 
 interface Frame {
@@ -31,6 +30,14 @@ function fitFrame(layout: WalkLayout, availW: number, availH: number, pinned: bo
   return { vw, vh: Math.round(vw / 1.6), w, h };
 }
 
+function frameFromWindow(layout: WalkLayout, pinned: boolean): Frame {
+  if (typeof window === 'undefined') return { vw: 1440, vh: 900, w: 1152, h: 720 };
+  const pad = 24;
+  const availW = Math.max(0, window.innerWidth - 2 * pad);
+  const availH = window.innerHeight - (layout === 'phone' ? 150 : 96) - 2 * pad;
+  return fitFrame(layout, availW, availH, pinned);
+}
+
 /**
  * Sympo's real interface, played by scroll. A tall track holds a sticky
  * stage; the stage shows the board captured from the public demo, and every
@@ -39,6 +46,9 @@ function fitFrame(layout: WalkLayout, availW: number, availH: number, pinned: bo
  *
  * With reduced motion the track collapses and the board shows its last
  * frame, still.
+ *
+ * Mounted only after the visitor leaves the foyer (see SympoFlagship), so
+ * this file and the ~200KB embed stay off the first paint.
  */
 export default function SympoWalk({ src, alt, label, onOpen }: { src: string; alt: string; label: string; onOpen: () => void }) {
   const reduced = usePrefersReducedMotion();
@@ -52,34 +62,8 @@ export default function SympoWalk({ src, alt, label, onOpen }: { src: string; al
   const frameRef = useRef<HTMLIFrameElement>(null);
   const playerRef = useRef<SympoPlayer | null>(null);
   const progressRef = useRef(reduced ? 1 : 0);
-  const [frame, setFrame] = useState<Frame>({ vw: 1440, vh: 900, w: 1152, h: 720 });
+  const [frame, setFrame] = useState<Frame>(() => frameFromWindow(layout, pinned));
   const [loaded, setLoaded] = useState(0);
-  /* The captured board is ~200KB of HTML, fonts and media. Keep those bytes
-     off the first paint: the foyer is a full screen above this walk, so the
-     embed loads once the visitor actually leaves that screen (or lands on
-     #sympo). Intersection alone is not enough — if 100svh is short, the
-     track can peek into the first viewport. */
-  const [active, setActive] = useState(
-    () => typeof window !== 'undefined' && window.location.hash === '#sympo',
-  );
-
-  useEffect(() => {
-    if (active) return;
-    const y = () => Math.max(window.scrollY, lenisStore.current?.scroll ?? 0);
-    const onScroll = () => {
-      if (y() < 48) return;
-      setActive(true);
-      window.removeEventListener('scroll', onScroll);
-      lenisStore.current?.off('scroll', onScroll);
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    const t = window.setTimeout(() => lenisStore.current?.on('scroll', onScroll), 0);
-    return () => {
-      window.clearTimeout(t);
-      window.removeEventListener('scroll', onScroll);
-      lenisStore.current?.off('scroll', onScroll);
-    };
-  }, [active]);
 
   /* size the screen to the column and the viewport height */
   useLayoutEffect(() => {
@@ -109,7 +93,6 @@ export default function SympoWalk({ src, alt, label, onOpen }: { src: string; al
 
   /* one player per loaded document and layout */
   useEffect(() => {
-    if (!active) return;
     const doc = frameRef.current?.contentDocument;
     if (!loaded || !doc || !doc.querySelector('[data-sx="world"]')) return;
     let cancelled = false;
@@ -127,7 +110,7 @@ export default function SympoWalk({ src, alt, label, onOpen }: { src: string; al
       cancelled = true;
       playerRef.current = null;
     };
-  }, [active, loaded, layout]);
+  }, [loaded, layout]);
 
   /* a new frame size relays out the board: re-read its geometry */
   useEffect(() => {
@@ -140,9 +123,9 @@ export default function SympoWalk({ src, alt, label, onOpen }: { src: string; al
   /* scroll → progress → frame, one to one */
   useLayoutEffect(() => {
     const track = trackRef.current;
-    if (!track || !pinned || !active) {
-      progressRef.current = pinned ? progressRef.current : 1;
-      playerRef.current?.seek(progressRef.current);
+    if (!track || !pinned) {
+      progressRef.current = 1;
+      playerRef.current?.seek(1);
       return;
     }
     const apply = (p: number) => {
@@ -170,7 +153,7 @@ export default function SympoWalk({ src, alt, label, onOpen }: { src: string; al
       ro.disconnect();
       st.kill();
     };
-  }, [pinned, active]);
+  }, [pinned]);
 
   const onLoad = useCallback(() => setLoaded((n) => n + 1), []);
   const scale = frame.w / frame.vw;
@@ -185,7 +168,7 @@ export default function SympoWalk({ src, alt, label, onOpen }: { src: string; al
             <div className="sympo-screen" style={{ width: frame.w, height: frame.h }}>
               <iframe
                 ref={frameRef}
-                src={active ? publicAsset(src) : undefined}
+                src={publicAsset(src)}
                 title={alt}
                 aria-hidden="true"
                 tabIndex={-1}
