@@ -3734,6 +3734,10 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
   content-visibility: auto;
   contain-intrinsic-size: auto calc(100svh + 230vh);
 }
+.sympo-walk.is-slot {
+  height: 100svh;
+  contain-intrinsic-size: auto 100svh;
+}
 .sympo-walk-pin {
   position: sticky;
   top: 0;
@@ -3783,6 +3787,10 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
   .sympo-walk {
     height: calc(100svh + 200vh);
     contain-intrinsic-size: auto calc(100svh + 200vh);
+  }
+  .sympo-walk.is-slot {
+    height: 100svh;
+    contain-intrinsic-size: auto 100svh;
   }
   .sympo-walk-pin { padding-top: 60px; padding-bottom: 64px; }
 }
