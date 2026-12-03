@@ -187,7 +187,7 @@ export const galleryConfig: GalleryConfig = {
           label: "Current status",
           tone: "reflection",
           paragraphs: [
-            "Sympo's website went live on 27 November 2026 (still at a test address), the first macOS version was released on 28 November, and the Windows version has since been adapted. Ten one-person companies (OPCs) are using it as seed users. The browser demo is available now: the board holds a decision an AI video-editing agent has already made. Add a new piece of beta data and watch the four roles re-examine that decision, then choose whether to keep it or reopen it. The demo replays a real recorded run (local Qwen3.5 9B, 29 November 2026), not hand-written mock data.",
+            "Sympo's website went live on 27 November 2026, the first macOS version was released on 28 November, and the Windows version has since been adapted. Ten one-person companies (OPCs) are using it as seed users. The browser demo is available now: the board holds a decision an AI video-editing agent has already made. Add a new piece of beta data and watch the four roles re-examine that decision, then choose whether to keep it or reopen it. The demo replays a real recorded run (local Qwen3.5 9B, 29 November 2026), not hand-written mock data.",
           ],
         },
       ],
@@ -933,7 +933,7 @@ export const sympoConfig: SympoConfig = {
   keyFacts: ["Research, interaction, visual design and front end, done independently", "MVP shipped in 4 days", "10 one-person companies in the private beta"],
   milestonesLabel: "Progress",
   milestones: [
-    { date: "2026.11.27", title: "Website live", notes: ["sympoai.pages.dev, still a test address"], gap: "1 day" },
+    { date: "2026.11.27", title: "Website live", notes: ["sympoai.com"], gap: "1 day" },
     { date: "2026.11.28", title: "MVP live", notes: ["First macOS release, four days after work began on November 24"] },
     { date: "2026.12", title: "Windows version adapted" },
     { date: "As of 2026.12", title: "In private beta", notes: ["10 one-person companies (OPCs) in the beta"], now: true },
@@ -949,7 +949,7 @@ export const sympoConfig: SympoConfig = {
     { label: "Platforms", value: "Built for macOS and Windows desktops, with interaction designed across devices" },
     { label: "Development", value: "Front end mainly with Claude; back end written and reviewed by Codex" },
   ],
-  siteHref: "https://sympoai.pages.dev/",
+  siteHref: "https://sympoai.com",
   siteLabel: "Website",
   demoHref: "https://sympo-demo.pages.dev/",
   demoLabel: "Try the demo",
