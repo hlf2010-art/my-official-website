@@ -55,6 +55,8 @@
     --signal-hi: #DB7255;    /* text-on-ink variant (5.4:1) */
 
     --font-display: 'Geist', 'Noto Sans SC', 'PingFang SC', sans-serif;
+    /* the second voice: only for lines read slowly (Sympo title, coda) */
+    --font-serif: 'Cormorant Garamond', 'Noto Serif SC', 'Songti SC', Georgia, serif;
     --font-body: 'Geist', 'Noto Sans SC', 'PingFang SC', sans-serif;
     --font-mono: 'Geist Mono', 'Noto Sans SC', ui-monospace, monospace;
 
@@ -1505,7 +1507,7 @@ a {
   position: relative;
   display: block;
   width: 100%;
-  padding: clamp(12px, 1.4vw, 22px);
+  padding: clamp(6px, 0.7vw, 10px);
   border: 1px solid var(--vellum-edge);
   border-radius: 3px;
   background:
@@ -2208,13 +2210,13 @@ html { scrollbar-color: rgba(237, 234, 227, 0.18) transparent; scrollbar-width: 
 .exhibit-facts dl > div { display: grid; grid-template-columns: 16px minmax(0, 1fr); column-gap: 10px; align-items: start; }
 .exhibit-facts dt { padding-top: 2px; letter-spacing: 0; }
 .exhibit-facts dd { margin: 0; }
-.exhibit-year { display: block; margin-top: 2px; color: var(--paper-low); font-variant-numeric: tabular-nums; }
+.exhibit-year { color: var(--paper-low); font-variant-numeric: tabular-nums; }
+.exhibit-year::before { content: '·'; margin: 0 0.7em; opacity: 0.55; }
 .exhibit-outcome { display: flex; align-items: flex-start; gap: 10px; padding-left: 0; border-left: 0; }
 .exhibit-outcome svg { flex-shrink: 0; margin-top: 0.42em; color: var(--signal-hi); }
 @media (max-width: 767px) {
   .exhibit-facts dt { display: block; }
   .exhibit-facts dl > div { grid-template-columns: 14px auto; column-gap: 8px; }
-  .exhibit-year { display: inline; margin: 0 0 0 10px; }
 }
 .kbd-button { padding: 0 7px 0 14px; gap: 10px; }
 .nav-palette { padding: 0 4px 0 11px; }
@@ -2349,9 +2351,10 @@ html { scrollbar-color: rgba(237, 234, 227, 0.18) transparent; scrollbar-width: 
 }
 /* Nav search: icon only; the shortcut lives in the tooltip and still works */
 .nav-palette { width: 32px; height: 32px; padding: 0; gap: 0; justify-content: center; }
-/* Softer corners on the vellum sheet (Mars, 2026-11-30); the print inside follows the curve */
+/* Softer corners on the vellum sheet (Mars, 2026-11-30); the print inside follows the curve.
+   Thinner mat (2026-12-02): padding roughly halved, inner radius ≈ outer − padding. */
 .mount { border-radius: 14px; }
-.mount img { border-radius: 7px; }
+.mount img { border-radius: 5px; }
 .placard-title { display: inline-flex; align-items: center; gap: 9px; }
 .placard-logo { width: 20px; height: 20px; flex-shrink: 0; }
 
@@ -2596,12 +2599,13 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
 .foyer-center .foyer-ledger { max-width: 960px; margin: clamp(44px, 7vh, 72px) auto 0; }
 .foyer-fact.is-open dt { display: flex; align-items: center; gap: 8px; }
 .foyer-fact.is-open dt::before {
+  /* a quiet marker in the page's own stone: the first screen keeps one
+     signal colour (the vermilion mark under 落地) */
   content: '';
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #6FBF8B;
-  box-shadow: 0 0 0 3px rgba(111, 191, 139, 0.14);
+  background: var(--stone);
 }
 @media (max-width: 640px) {
   .foyer-center .foyer-body p { font-size: 16px; }
@@ -2610,28 +2614,7 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
 }
 .foyer-fact-note { display: block; margin-top: 6px; font-size: 12.5px; line-height: 1.55; color: var(--paper-low); }
 
-/* Ownership stamp: solid paper chip for independent work, outlined chip
-   for company work. Form carries the difference, not colour. */
-.ownership {
-  display: inline-flex;
-  align-items: center;
-  height: 22px;
-  padding: 0 9px;
-  border-radius: 4px;
-  border: 1px solid var(--paper);
-  font-size: 12px;
-  font-weight: 560;
-  letter-spacing: 0.02em;
-  line-height: 1;
-  text-transform: none;
-  white-space: nowrap;
-  vertical-align: middle;
-}
-.ownership.is-own { background: var(--paper); color: var(--ink); }
-.ownership.is-company { background: transparent; color: var(--paper); border-color: rgba(237, 234, 227, 0.42); }
 .sympo-eyebrow { display: flex; align-items: center; gap: 12px; }
-.ownership-inline { margin-right: 12px; letter-spacing: 0.02em; }
-.exhibit-body > .ownership { margin-bottom: 18px; }
 
 /* the ledger under the hero board: three cells now */
 .foyer-center .foyer-facts.foyer-ledger { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 1080px; }
@@ -3486,7 +3469,7 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
 .flow-stage:last-child::before { right: 28px; }
 .flow-tick { position: absolute; left: 0; top: -7px; width: 1px; height: 15px; background: var(--paper-mid); }
 .flow-stage:last-child .flow-tick { left: auto; right: 28px; }
-.flow-no { font-size: 11px; letter-spacing: 0.06em; color: var(--signal-hi); font-variant-numeric: tabular-nums; }
+.flow-no { font-size: 11px; letter-spacing: 0.06em; color: var(--paper-low); font-variant-numeric: tabular-nums; }
 .flow-title { margin: 10px 0 0; font-size: 19px; font-weight: 560; line-height: 1.3; color: var(--paper); }
 .flow-line { margin: 10px 0 0; font-size: 14px; line-height: 1.75; color: var(--paper-mid); text-wrap: pretty; }
 .flow-tools { list-style: none; margin: 20px 0 0; padding: 0; border-top: 1px solid var(--hairline); }
@@ -3549,17 +3532,19 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
 .wf.is-scrub { margin-top: clamp(36px, 5vh, 56px); }
 .wf-lane { position: relative; height: 244px; margin: 0 0 20px; }
 
-/* progress along the ruler, and the ticks the card has reached */
+/* progress along the ruler, and the ticks the card has reached. The ruler
+   is an instrument, so its fill is stone; vermilion is kept for the one
+   moment inside the card where a model dissents and a person decides. */
 .wf .flow::before {
   content: ""; position: absolute; z-index: 1; left: 0; top: 0; height: 1px;
-  width: var(--wf-fill, 0px); background: var(--signal-hi);
+  width: var(--wf-fill, 0px); background: var(--stone);
 }
 /* still: the card carries the finished state; the ruler stays as drawn */
 .wf.is-final .flow::before { display: none; }
 .wf .flow-tick { z-index: 2; transition: background-color var(--dur-hover) ease; }
 .wf.is-scrub[data-stage="1"] .flow-stage-1 .flow-tick,
 .wf.is-scrub[data-stage="2"] :is(.flow-stage-1, .flow-stage-2) .flow-tick,
-.wf.is-scrub[data-stage="3"] .flow-tick { background: var(--signal-hi); }
+.wf.is-scrub[data-stage="3"] .flow-tick { background: var(--stone); }
 @media (min-width: 1024px) {
   .wf .flow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
@@ -3689,8 +3674,8 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
 .wf-shipped {
   position: absolute; top: 14px; right: 14px;
   font-size: 11px; letter-spacing: 0.08em; color: var(--paper);
-  background: var(--signal); padding: 5px 9px 4px; border-radius: 2px;
-  outline: 1px solid rgba(219, 114, 85, 0.6); outline-offset: 2px;
+  background: rgba(237, 234, 227, 0.1); padding: 5px 9px 4px; border-radius: 2px;
+  outline: 1px solid rgba(237, 234, 227, 0.42); outline-offset: 2px;
   opacity: 0; transform: rotate(-5deg) scale(1.45);
   transition: opacity 140ms ease, transform var(--dur-move) var(--ease-expo);
 }
@@ -3887,3 +3872,145 @@ html[lang^="en"] .coda-line { font-size: clamp(24px, 2.8vw, 42px); }
 .wf.is-scrub.is-pinned .flow-stage > .flow-title { transition-delay: 60ms; }
 .wf.is-scrub.is-pinned .flow-stage > .flow-line { transition-delay: 120ms; }
 .wf.is-scrub.is-pinned .flow-stage > .flow-tools { transition-delay: 180ms; }
+
+/* ═══════════ Chapter signposts ═══════════ */
+/* Four chapter heads name their chapter; they do not argue. Only the foyer
+   statement and the closing statement keep headline volume. A signpost is
+   the eyebrow, a running-head title one step above the content it
+   introduces (principles 22px, flow titles 19px), and the lede. The board,
+   the columns and the ruler are the real headlines of their chapters. */
+.gallery-head .section-title,
+.agent-method-head .section-title,
+.toolkit-title,
+.archive-title {
+  /* the signposts speak in the serif, small: voice tells them apart from
+     the bold sans content below, so size no longer has to */
+  font-family: var(--font-serif);
+  font-size: clamp(23px, 2vw, 30px);
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+}
+:lang(zh) .gallery-head .section-title,
+:lang(zh) .agent-method-head .section-title,
+:lang(zh) .toolkit-title,
+:lang(zh) .archive-title {
+  letter-spacing: 0.02em;
+}
+.gallery-head .section-eyebrow,
+.agent-method-head .section-eyebrow,
+.toolkit-head .section-eyebrow,
+.archive-head .section-eyebrow {
+  margin-bottom: 10px;
+}
+.gallery-head .section-lede,
+.agent-method-head .section-lede,
+.toolkit-head .section-lede {
+  margin-top: 12px;
+}
+
+/* ═══════════ The second voice ═══════════ */
+/* Everything on the page speaks in Geist / Noto Sans. Two lines answer in
+   the serif: the flagship's name and the closing invitation. Weight 400,
+   so the serif reads as a change of voice rather than a change of volume. */
+.sympo--home .sympo-title {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 0.96;
+  /* Cormorant sits small on the em box: scale up to match the sans line */
+  font-size: clamp(68px, 8.6vw, 136px);
+}
+.coda-line {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.42;
+  font-size: clamp(28px, 3.5vw, 50px);
+}
+html[lang^="en"] .coda-line {
+  font-size: clamp(28px, 3.3vw, 50px);
+  line-height: 1.26;
+}
+
+/* Sympo case page: the outbound links (website, source) open the detail,
+   a quiet row of text links; the home card keeps only demo + case */
+.sympo-links { margin-top: 0; gap: 22px; }
+
+/* The product kind, two or three words after the case number — one more
+   term in the catalogue line, not a chip */
+.exhibit-domain { color: var(--paper-mid); }
+.exhibit-domain::before { content: '·'; margin: 0 0.7em; opacity: 0.55; }
+.sympo-eyebrow { justify-content: center; }
+.sympo-eyebrow .exhibit-domain { letter-spacing: 0.08em; }
+@media (max-width: 640px) {
+  .sympo--home .sympo-eyebrow { justify-content: flex-start; }
+}
+
+/* Home exhibit facts: the glyph alone (owner's call, 2026-12-02) — person,
+   building and shapes read without a word next to the value. The word stays
+   for screen readers and as the tooltip; the case page keeps its words,
+   where the labels are more abstract. */
+.exhibit-facts .label-glyph-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.exhibit-facts .label-glyph { gap: 0; }
+.exhibit-facts dl > div { align-items: center; }
+.exhibit-facts dt { padding-top: 0; }
+@media (max-width: 767px) {
+  /* phone facts: glyph beside its value in one row, rows side by side */
+  .exhibit-facts dl > div { display: inline-flex; align-items: center; gap: 8px; }
+  .exhibit-facts dt { padding-top: 0; }
+}
+
+/* ═══════════ Phone bottom edge: two different objects ═══════════ */
+/* Left, the project readout: mono count in a small-radius chip, like a
+   counter. Right, the chat entry: the round pill with its live dot, in a
+   two-word form. Different shape, half the words each. */
+.quicknav-chip-btn {
+  gap: 6px;
+  height: 32px;
+  max-width: none;
+  padding: 0 9px 0 11px;
+  border-radius: 8px;
+}
+.qn-count { font-size: 12px; letter-spacing: 0.06em; }
+.dogear-word-short { display: none; }
+@media (max-width: 767px) {
+  .dogear-word-long { display: none; }
+  .dogear-word-short { display: inline; }
+}
+
+/* Lighter chips at the phone's bottom edge (owner, 2026-12-02): one thin
+   line and a breath of ink behind the text — no inset highlight, no drop
+   shadow, no saturation. They should read as marks on the page, not as
+   buttons on top of it. */
+.quicknav-chip-btn,
+.dogear-label {
+  border-color: var(--hairline);
+  background: rgba(20, 20, 19, 0.55);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: none;
+}
+.quicknav-chip-btn { height: 30px; padding: 0 8px 0 10px; }
+.dogear-label { height: 30px; padding: 0 12px 0 10px; font-size: 12.5px; }
+.qn-count { font-size: 11.5px; }
+/* Phone facts row: one line, one size, one centre. The number line was a
+   smaller face aligned by baseline against glyph+value pairs whose own
+   baseline comes from the glyph, so the three parts drifted. */
+@media (max-width: 767px) {
+  .exhibit-facts { align-items: center; gap: 12px 20px; }
+  .exhibit-facts .fig-no { display: inline-flex; align-items: center; font-size: 12px; line-height: 1; }
+  .exhibit-facts dl { align-items: center; gap: 20px; }
+  .exhibit-facts dd { font-size: 12px; line-height: 1; }
+  .exhibit-facts .label-glyph svg { width: 13px; height: 13px; }
+}
+/* the kind keeps its own case inside the uppercase eyebrow (多 Agent 画布) */
+.sympo-eyebrow .exhibit-domain { text-transform: none; letter-spacing: 0.04em; }
+.sympo-eyebrow { gap: 0; }

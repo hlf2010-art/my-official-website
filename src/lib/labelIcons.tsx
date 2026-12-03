@@ -9,7 +9,7 @@ export function LabelGlyph({ label, size = 15, className = '' }: { label: string
   const Icon = iconFor(label);
   if (!Icon) return <>{label}</>;
   return (
-    <span className={`label-glyph ${className}`}>
+    <span className={`label-glyph ${className}`} title={label}>
       {createElement(Icon, { size, strokeWidth: 1.5, 'aria-hidden': true })}
       <span className="label-glyph-text">{label}</span>
     </span>

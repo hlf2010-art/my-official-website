@@ -42,6 +42,16 @@ try {
     `--text-file=${charsetFile}`,
     '--unicodes=U+0020-007E',
   ]);
+  // The serif is the page's second voice (the Sympo title, the coda). Only
+  // published copy is set in it, so the same source-character subset serves;
+  // Latin in those lines comes from Cormorant Garamond, a committed asset.
+  await execFileAsync('pyftsubset', [
+    path.join(root, 'node_modules/@fontsource/noto-serif-sc/files/noto-serif-sc-chinese-simplified-400-normal.woff2'),
+    `--output-file=${path.join(outputRoot, 'noto-serif-sc-400-subset.woff2')}`,
+    '--flavor=woff2',
+    `--text-file=${charsetFile}`,
+    '--unicodes=U+0020-007E',
+  ]);
 
   const webFaces = [
     ['@fontsource/noto-sans-sc/files/noto-sans-sc-chinese-simplified-400-normal.woff2', 'noto-sans-sc-400.woff2'],

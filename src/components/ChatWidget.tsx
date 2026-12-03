@@ -381,7 +381,8 @@ export default function ChatWidget() {
         >
           <span className="dogear-label">
             <span className="twin-live" aria-hidden="true" />
-            {chatConfig.entryLabel}
+            <span className="dogear-word-long">{chatConfig.entryLabel}</span>
+            <span className="dogear-word-short" aria-hidden="true">{chatConfig.entryLabelShort}</span>
           </span>
           <span className="dogear-corner" aria-hidden="true">
             <span className="dogear-under" />

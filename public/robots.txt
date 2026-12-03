@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://hualinfeng.vercel.app/sitemap.xml
+Sitemap: https://hualinfeng.com/sitemap.xml

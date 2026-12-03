@@ -27,7 +27,6 @@ export interface HeroConfig {
   paragraphs: string[]
   /* scannable credentials under the lead line: label + value */
   /* shown under the hero exhibit; `open` marks the availability row */
-  facts?: { label: string; value: string; note?: string; open?: boolean }[]
   resumeLabel?: string
   ctaText: string
   ctaTargetId: string
@@ -82,6 +81,10 @@ export interface ProjectData {
   decisions?: DesignDecision[]
   /* optional outbound link — used by the personal open-source project */
   link?: { label: string; href: string }
+  /* what kind of product it is, in two or three words (工业 AI, Hiring AI);
+     set beside the case number on the home exhibits. Ownership lives in the
+     facts column, not here. */
+  domain?: string
 }
 
 export interface GalleryConfig {
@@ -93,10 +96,10 @@ export interface GalleryConfig {
   exhibitDemoLabel: string
   exhibitReadLabel: string
   exhibitRoleLabel: string
+  exhibitKindLabel: string
   archiveLabel: string
   archiveTitle: string
   /* the stamp on every project: own work vs. work done for an employer */
-  ownershipLabels: { independent: string; company: string }
   projects: ProjectData[]
 }
 
@@ -206,7 +209,6 @@ export interface AgentMethodConfig {
   eyebrow: string
   title: string
   intro: string
-  sourceLabel: string
   principles: { title: string; body: string; projectId: string }[]
   toolkitLabel: string
   toolkitTitle: string
@@ -250,6 +252,8 @@ export interface PaletteConfig {
 export interface SympoConfig {
   projectId: string
   eyebrow: string
+  /* product kind, shown after the number on the home card */
+  domain: string
   title: string
   tagline: string
   lede: string[]
@@ -324,6 +328,8 @@ export interface ChatSuggestion {
 
 export interface ChatConfig {
   entryLabel: string
+  /* the phone's bottom edge is narrow: a two-word form of the entry */
+  entryLabelShort: string
   panelTitle: string
   /* mono eyebrow above the panel title */
   panelKicker: string
@@ -357,9 +363,9 @@ export interface ChatConfig {
 
 export const siteConfig: SiteConfig = {
   language: "zh-CN",
-  siteTitle: "华临风 HUA LINFENG｜资深体验设计师，设计并交付 AI Agent 产品",
+  siteTitle: "华临风 HUA LINFENG｜资深数字专家，设计并交付 AI Agent 产品",
   siteDescription:
-    "华临风的作品集。现任 BCG 资深体验设计师，前凯捷产品经理，拥有 8 年产品与设计经验。在复杂的真实业务里设计能落地的 AI Agent，独立完成从产品定义到上线的全流程；代表项目为多 Agent 空间画布 Sympo。常驻上海。",
+    "华临风的作品集。现任 BCG 资深数字专家，前凯捷产品经理，拥有 8 年产品与设计经验。在复杂的真实业务里设计能落地的 AI Agent，独立完成从产品定义到上线的全流程；代表项目为多 Agent 空间画布 Sympo。常驻上海。",
 }
 
 export const navigationConfig: NavigationConfig = {
@@ -368,7 +374,7 @@ export const navigationConfig: NavigationConfig = {
   quickNavWord: "作品",
   links: [
     { label: "作品", targetId: "gallery" },
-    { label: "工作方式", targetId: "method" },
+    { label: "设计哲学", targetId: "method" },
     { label: "关于", targetId: "about" },
     { label: "联系", targetId: "footer" },
   ],
@@ -381,13 +387,8 @@ export const heroConfig: HeroConfig = {
   titleLine2: "设计能落地的 AI Agent。",
   titleMark: "落地",
   paragraphs: [
-    "现任 BCG 资深体验设计师，前凯捷产品经理，拥有 8 年产品与设计经验。",
+    "现任 BCG 资深数字专家，前凯捷产品经理，拥有 8 年产品与设计经验。",
     "覆盖交互架构、产品体验设计及生产级前端开发，对端到端的产品交付与最终上线体验负责。",
-  ],
-  facts: [
-    { label: "现任", value: "BCG 资深体验设计师", note: "此前任 Capgemini 高级数字产品经理，带领 4 人团队" },
-    { label: "教育", value: "加州艺术学院（CCA）工业设计" },
-    { label: "求职意向", value: "AI 原生公司的设计负责人或产品负责人", open: true },
   ],
   resumeLabel: "下载简历",
   ctaText: "查看作品",
@@ -414,7 +415,7 @@ export const heroConfig: HeroConfig = {
 export const philosophyConfig: PhilosophyConfig = {
   eyebrow: "PHILOSOPHY",
   title: "少则得",
-  body: "我的设计训练始于 CCA 工业设计，现任 BCG 资深体验设计师。八年来，我关注的始终是同一个问题：用户需要怎样的体验。进入 AI 时代，答案没有改变，人与 AI 的边界则需要界定得更加明确：AI 提供建议，人做决定。理想的人机协作，应让用户专注于自身目标，而无需耗费精力应对系统。",
+  body: "我的设计训练始于 CCA 工业设计，现任 BCG 资深数字专家。八年来，我关注的始终是同一个问题：用户需要怎样的体验。进入 AI 时代，答案没有改变，人与 AI 的边界则需要界定得更加明确：AI 提供建议，人做决定。理想的人机协作，应让用户专注于自身目标，而无需耗费精力应对系统。",
   rollingWords: ["EMPATHY", "CLARITY", "RHYTHM", "SYSTEM", "DELIGHT"],
   avatarPath: "/images/avatar.jpg",
 }
@@ -456,9 +457,9 @@ export const galleryConfig: GalleryConfig = {
   exhibitDemoLabel: "打开 demo",
   exhibitReadLabel: "阅读案例",
   exhibitRoleLabel: "角色",
+  exhibitKindLabel: "类型",
   archiveLabel: "更多项目",
   archiveTitle: "企业系统与数字产品",
-  ownershipLabels: { independent: "独立项目", company: "公司项目" },
   projects: [
     {
       id: "sympo",
@@ -553,6 +554,7 @@ export const galleryConfig: GalleryConfig = {
     },
     {
       id: "manufacturing-copilot",
+      domain: "工业 AI",
       title: "智造 Copilot",
       location: "上海",
       year: "2024",
@@ -560,7 +562,7 @@ export const galleryConfig: GalleryConfig = {
       subtitle: "为生产排产与工艺调参这两项高度依赖资深经验的任务，设计 AI 辅助的工作方式。",
       meta: [
         { label: "角色", value: "UX Lead" },
-        { label: "客户", value: "BCG 客户项目，某头部 EMS 制造商" },
+        { label: "客户", value: "某头部 EMS 制造商" },
         { label: "领域", value: "企业 AI，智能制造" },
         { label: "周期", value: "3 个月" },
         { label: "成果", value: "PoC 通过客户验证并被正式立项" },
@@ -629,6 +631,7 @@ export const galleryConfig: GalleryConfig = {
     },
     {
       id: "briefing-agent",
+      domain: "生成式工作流",
       title: "DeckBuddy",
       location: "上海",
       year: "2026",
@@ -688,6 +691,7 @@ export const galleryConfig: GalleryConfig = {
     },
     {
       id: "recruiting-platform",
+      domain: "招聘 AI",
       title: "跨境开发者招聘平台",
       location: "上海",
       year: "2024",
@@ -695,7 +699,7 @@ export const galleryConfig: GalleryConfig = {
       subtitle: "为海外雇主与中国技术人才设计双边匹配体验：雇主能看到推荐依据，求职者能看到申请进度。",
       meta: [
         { label: "角色", value: "产品体验设计" },
-        { label: "客户", value: "BCG 客户项目，一家头部机构投资的初创公司" },
+        { label: "客户", value: "一家头部机构投资的初创公司" },
         { label: "领域", value: "双边平台，AI 匹配" },
         { label: "成果", value: "双边核心体验从 0 到 1 设计并上线" },
       ],
@@ -992,7 +996,7 @@ export const experienceConfig: ExperienceConfig = {
     {
       period: "2022 — 至今",
       company: "BCG 波士顿咨询",
-      role: "Senior Experience Designer",
+      role: "Senior Digital Expert",
       location: "上海",
       summary:
         "为大型企业提供 AI 与数字化转型服务，客户多为世界 500 强，覆盖制造、金融与保险等行业。近两年主要负责企业 AI 工作流的体验设计，以及 AI 创意工作流的搭建；从机会识别到可验证的 PoC，负责体验策略与产品设计。",
@@ -1147,7 +1151,7 @@ export const aboutConfig: AboutConfig = {
 
 export const footerConfig: FooterConfig = {
   visionText:
-    "如果您的团队正在打造 AI Agent 产品，并在寻找一位兼具产品判断与交付能力的设计负责人，欢迎与我联系。",
+    "如果您的团队正在打造 AI\u00A0Agent 产品，并在寻找一位兼具产品判断与交付能力的设计负责人，欢迎与我联系。",
   emailCta: "发邮件给我",
   brandName: "HUA LINFENG",
   columns: [
@@ -1229,10 +1233,9 @@ export const copilotShowcaseConfig: CopilotShowcaseConfig = {
 }
 
 export const agentMethodConfig: AgentMethodConfig = {
-  eyebrow: "工作方式",
+  eyebrow: "设计哲学",
   title: "设计 AI 产品的四条原则",
-  intro: "我的工作重心，是界定哪些环节交给 AI、哪些必须由人负责，并把这条边界落实到界面上。",
-  sourceLabel: "出自",
+  intro: "我的工作重心，是界定哪些环节交给 AI、哪些必须由人负责，并把这条边界落实到界面上。四条均来自已上线的项目。",
   principles: [
     {
       title: "AI 的产出，默认是草稿",
@@ -1316,6 +1319,7 @@ export const agentMethodConfig: AgentMethodConfig = {
 export const sympoConfig: SympoConfig = {
   projectId: "sympo",
   eyebrow: "No. 01",
+  domain: "多 Agent 画布",
   title: "Sympo",
   tagline: "面向前期产品决策的多 Agent 空间画布。通过版本留痕与细粒度回退，解决 AI 改稿即覆盖、决策被长对话淹没的痛点。",
   keyFacts: ["独立完成调研、交互、视觉与前端开发", "4 天上线 MVP", "10 家一人公司参与内测"],
@@ -1425,6 +1429,7 @@ export const interludeConfig: InterludeConfig = {
 
 export const chatConfig: ChatConfig = {
   entryLabel: "与 AI 临风对话",
+  entryLabelShort: "AI 临风",
   panelTitle: "问华临风",
   panelKicker: "AI 分身",
   greeting:
@@ -1476,7 +1481,7 @@ export const paletteConfig: PaletteConfig = {
   sections: [
     { id: "sympo", label: "Sympo", hint: "独立项目" },
     { id: "gallery", label: "代表作", hint: "Sympo 与 BCG 项目" },
-    { id: "method", label: "工作方式", hint: "设计原则与工具" },
+    { id: "method", label: "设计哲学", hint: "设计原则与工具" },
     { id: "about", label: "关于我", hint: "个人经历" },
     { id: "footer", label: "联系方式", hint: "邮件、微信、电话" },
   ],

@@ -5,7 +5,6 @@ import { useConfigs } from '../i18n-hooks';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { publicAsset } from '../lib/publicAsset';
 import { keepWords } from '../lib/keepWords';
-import Ownership from '../components/Ownership';
 import SympoWalk from '../components/sympo/SympoWalk';
 
 /**
@@ -46,6 +45,9 @@ export default function SympoFlagship({ variant = 'home' }: { variant?: 'home' |
 
   const openCase = () => window.dispatchEvent(new CustomEvent('linfeng-open-project', { detail: c.projectId }));
 
+  /* Home: one decision (try it) and one way to read on. The outbound
+     links (website, source) belong to the case page, where a reader who
+     has gone deeper wants them. */
   const actions = (
     <div className="sympo-actions">
       <a className="cta-signal font-sans-body" href={c.demoHref} target="_blank" rel="noopener noreferrer">
@@ -56,6 +58,10 @@ export default function SympoFlagship({ variant = 'home' }: { variant?: 'home' |
         {c.caseLabel}
         <ArrowUpRight size={14} strokeWidth={1.6} aria-hidden="true" />
       </button>
+    </div>
+  );
+  const links = (
+    <div className="sympo-actions sympo-links" data-reveal>
       {c.siteHref && (
         <a className="text-link font-sans-body" href={c.siteHref} target="_blank" rel="noopener noreferrer">
           <Globe size={14} strokeWidth={1.6} aria-hidden="true" />
@@ -76,7 +82,7 @@ export default function SympoFlagship({ variant = 'home' }: { variant?: 'home' |
       <section ref={rootRef} className="sympo sympo--home" aria-labelledby="sympo-title">
         <SympoWalk src={c.walkEmbed} alt={c.walkAlt} label={`${c.title} · ${c.caseLabel}`} onOpen={openCase} />
         <div className="sympo-card" data-reveal>
-          <p className="font-mono-label section-eyebrow sympo-eyebrow"><Ownership independent />{c.eyebrow}</p>
+          <p className="font-mono-label section-eyebrow sympo-eyebrow">{c.eyebrow}<span className="exhibit-domain">{c.domain}</span></p>
           <h3 id="sympo-title" className="sympo-title font-serif-display">{c.title}</h3>
           <p className="sympo-tagline font-sans-body">{c.tagline}</p>
           <ul className="sympo-keys font-sans-body">
@@ -92,6 +98,7 @@ export default function SympoFlagship({ variant = 'home' }: { variant?: 'home' |
 
   return (
     <section ref={rootRef} className="sympo sympo--case" aria-label={c.title}>
+      {links}
       {/* Progress as a dimension line: ticks at each date, the span measured
           between them, and an open end where the work continues. */}
       <div className="milestones" data-reveal>
