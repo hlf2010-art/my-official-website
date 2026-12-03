@@ -3379,7 +3379,7 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
   border-radius: 50%;
   background: var(--ink);
   box-shadow: 0 0 0 1px var(--signal-hi);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   letter-spacing: 0;
   color: var(--signal-hi);
 }
@@ -4050,3 +4050,25 @@ html[lang^="zh"] .sympo-keys strong { margin-right: 0; }
   .sympo-key-stop { display: inline; }
   .sympo-key-icon { align-self: center; }
 }
+
+/* ——— The lamp lights the room, never the reading (2026-12-03) ———
+   Measured with the lamp on and off (WCAG contrast against the brightest
+   background under each run, 845 runs across home, about, two cases and
+   the chat panel; pointer lamp tested over the mounts). Three places let
+   the light under small text: */
+
+/* 1. The workflow card's lamp gradient sits right under its 10-11px
+   labels: paper-low fell to 4.18:1 (4.67 unlit). Lift paper-low one step
+   on this lit surface only; 4.70 and 4.96 measured, the hierarchy holds. */
+.wf-card { --paper-low: #949088; }
+
+/* 2. The pointer sheen washed the origin panel's numbered marks (5.49 ->
+   4.22). They are annotations on the mat, not part of the print: set them
+   above the sheen. */
+.origin-mark { z-index: 3; }
+
+/* 3. On the Sympo stage the sheen crossed the live interface and lifted
+   its darkest pixels by ~20 levels, pushing the product's quieter text
+   under 4.5:1. The lamp lights the vellum around the screen, not the
+   screen. */
+.sympo-stage::before { z-index: 0; }
