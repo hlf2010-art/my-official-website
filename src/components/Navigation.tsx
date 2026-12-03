@@ -128,7 +128,7 @@ export default function Navigation() {
           alignItems: 'center',
           justifyContent: 'space-between',
           transition: 'background-color 0.5s ease',
-          backgroundColor: scrolled || menuOpen ? 'rgba(20, 20, 19, 0.7)' : 'transparent',
+          backgroundColor: scrolled || menuOpen ? 'rgba(20, 20, 19, 0.82)' : 'transparent',
           backdropFilter: scrolled || menuOpen ? 'blur(8px)' : 'none',
           WebkitBackdropFilter: scrolled || menuOpen ? 'blur(8px)' : 'none',
         }}
