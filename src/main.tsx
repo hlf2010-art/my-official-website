@@ -9,3 +9,17 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </LangProvider>
 )
+
+function loadCjkFonts() {
+  void import('./fonts-cjk.css')
+}
+function onFirstInput() {
+  loadCjkFonts()
+  window.removeEventListener('scroll', onFirstInput)
+  window.removeEventListener('pointerdown', onFirstInput)
+  window.removeEventListener('keydown', onFirstInput)
+}
+window.addEventListener('scroll', onFirstInput, { passive: true })
+window.addEventListener('pointerdown', onFirstInput)
+window.addEventListener('keydown', onFirstInput)
+
