@@ -536,7 +536,7 @@ export const galleryConfig: GalleryConfig = {
           label: "当前进展",
           tone: "reflection",
           paragraphs: [
-            "Sympo 的官网于 2026 年 11 月 27 日上线（目前为测试地址），macOS 第一版于 11 月 28 日发布，Windows 版本也已完成适配；目前已有 10 家一人公司（OPC）作为种子用户试用。浏览器 demo 可以直接体验：画板上是一个 AI 剪辑 agent 的既有决定，放入一条新的内测数据后，可以看到四个角色如何重新检查这项决定，最终由使用者决定保留还是重新开启。demo 回放的是一次真实运行的录制（本地 Qwen3.5 9B，2026 年 11 月 29 日），而非手写的模拟数据。",
+            "Sympo 的官网于 2026 年 11 月 27 日上线，macOS 第一版于 11 月 28 日发布，Windows 版本也已完成适配；目前已有 10 家一人公司（OPC）作为种子用户试用。浏览器 demo 可以直接体验：画板上是一个 AI 剪辑 agent 的既有决定，放入一条新的内测数据后，可以看到四个角色如何重新检查这项决定，最终由使用者决定保留还是重新开启。demo 回放的是一次真实运行的录制（本地 Qwen3.5 9B，2026 年 11 月 29 日），而非手写的模拟数据。",
           ],
         },
       ],
@@ -1321,7 +1321,7 @@ export const sympoConfig: SympoConfig = {
   keyFacts: ["独立完成调研、交互、视觉与前端开发", "4 天上线 MVP", "10 家一人公司参与内测"],
   milestonesLabel: "进展",
   milestones: [
-    { date: "2026.11.27", title: "官网上线", notes: ["sympoai.pages.dev，目前为测试地址"], gap: "1 天" },
+    { date: "2026.11.27", title: "官网上线", notes: ["sympoai.com"], gap: "1 天" },
     { date: "2026.11.28", title: "MVP 上线", notes: ["macOS 第一版，自 11 月 24 日开工用时 4 天"] },
     { date: "2026.12", title: "Windows 版本完成适配" },
     { date: "截至 2026.12", title: "内测中", notes: ["已有 10 家一人公司（OPC）参与内测"], now: true },
@@ -1337,7 +1337,7 @@ export const sympoConfig: SympoConfig = {
     { label: "平台", value: "适配 macOS 与 Windows 桌面端，并针对多终端设计交互" },
     { label: "开发", value: "前端主要借助 Claude，后端由 Codex 编写并审查" },
   ],
-  siteHref: "https://sympoai.pages.dev/",
+  siteHref: "https://sympoai.com",
   siteLabel: "官网",
   demoHref: "https://sympo-demo.pages.dev/",
   demoLabel: "体验 demo",
