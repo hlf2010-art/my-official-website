@@ -15,7 +15,6 @@ import type {
   CopilotShowcaseConfig,
   InterludeConfig,
   SympoConfig,
-  PaletteConfig,
   ChatConfig,
   ProjectData,
 } from './config'
@@ -51,7 +50,6 @@ export const heroConfig: HeroConfig = {
   resumeLabel: "Download résumé",
   ctaText: "View work",
   ctaTargetId: "gallery",
-  paletteHint: "Search work",
   chatLinkLabel: "Ask my AI twin",
   exhibit: {
     no: "No. 01",
@@ -720,7 +718,7 @@ export const aboutConfig: AboutConfig = {
       name: "San Francisco",
       latin: "旧金山",
       year: 2013,
-      caption: "Industrial design at CCA, with a minor in interaction design.",
+      caption: "Industrial design at CCA, with a minor in human-computer interaction.",
       coords: "37.77°N 122.42°W",
     },
     {
@@ -728,7 +726,7 @@ export const aboutConfig: AboutConfig = {
       name: "Shanghai",
       latin: "上海",
       year: 2018,
-      caption: "Returned in 2018 and have worked in Shanghai since.",
+      caption: "Returned in 2018 and has worked in Shanghai since.",
       coords: "31.23°N 121.47°E",
     },
   ],
@@ -737,23 +735,23 @@ export const aboutConfig: AboutConfig = {
   bioLabel: "About",
   bioTitle: "Linfeng Hua",
   bioParagraphs: [
-    "I was born in Nanjing in 1994 and went to the US for high school at 17. Later I studied industrial design at CCA in San Francisco, with a minor in interaction design. In the summer after my third year, I interned at frog.",
-    "After returning to Shanghai in 2018, I worked in service design and then digital product management, and joined BCG in 2022. My focus has extended from physical products and apps to how people in an organization work with AI.",
-    "Outside work, I deploy local models, build ComfyUI workflows, and design and build Sympo on my own. I no longer write code by hand; I direct AI coding tools in plain language and review the key points myself. I prefer to turn ideas into something that can be used and tested.",
+    "Linfeng moved to the U.S. at 17 and studied at California College of the Arts (CCA), majoring in Industrial Design with a minor in Human-Computer Interaction.",
+    "Returning to Shanghai in 2018, he worked in service design and digital product management before joining BCG in 2022. His focus has expanded from individual products and services to human-AI collaboration strategy within organizations.",
+    "Outside of work, he is an AI tinkerer and independent builder. Back in 2024, he was already deploying local models with Ollama and building custom creative workflows in ComfyUI. Since then, he has designed and built multiple products from scratch—spanning browser extensions, desktop and cross-platform apps, a personal AI agent, and AI harness plugins—with three currently live and publicly available.",
   ],
   eduLabel: "Education",
   eduItems: [
     {
       period: "2013 — 2018",
       school: "California College of the Arts",
-      detail: "BFA Industrial Design, Minor in Interaction Design",
+      detail: "BFA Industrial Design, Minor in Human-Computer Interaction",
     },
   ],
   contactCtaLabel: "Get in touch",
   contactCtaHref: "mailto:hualinfeng2020@gmail.com",
   teaserLabel: "Experience",
   teaserTitle: "Experience",
-  teaserLine: "I grew up in Nanjing, studied in the US from the age of 17, and returned to work in Shanghai in 2018.",
+  teaserLine: "Linfeng grew up in Nanjing, studied in the US from the age of 17, and returned to work in Shanghai in 2018.",
   teaserCta: "View full background",
 }
 
@@ -787,7 +785,7 @@ export const footerConfig: FooterConfig = {
       entries: [
         { text: "Shanghai, China", icon: "pin" },
         { text: "High school and college in the US", icon: "globe" },
-        { text: "BFA Industrial Design, CCA, Minor in Interaction Design", icon: "school" },
+        { text: "BFA Industrial Design, CCA, Minor in Human-Computer Interaction", icon: "school" },
       ],
     },
   ],
@@ -1085,25 +1083,6 @@ export function getProjectById(id: string): ProjectData | undefined {
   return galleryConfig.projects.find((p) => p.id === id)
 }
 
-export const paletteConfig: PaletteConfig = {
-  placeholder: "Find a project, jump to a section, or get in touch…",
-  ariaLabel: "Command palette",
-  empty: "No results. Try another keyword, or ask my AI twin.",
-  groups: { work: "Work", go: "Go to", contact: "Contact", settings: "Settings" },
-  sections: [
-    { id: "sympo", label: "Sympo", hint: "Independent" },
-    { id: "gallery", label: "Selected work", hint: "Sympo and BCG projects" },
-    { id: "method", label: "Design philosophy", hint: "Design principles and tools" },
-    { id: "about", label: "About me", hint: "Background" },
-    { id: "footer", label: "Contact", hint: "Email, WeChat, phone" },
-  ],
-  copyEmail: "Copy email",
-  copied: "Copied",
-  resume: "Download résumé (PDF)",
-  chat: "Ask my AI twin",
-  switchLang: "切换到中文",
-  footHint: "↑↓ select   ↵ open   esc close",
-}
 
 /* Taken off the site for now (2026-11-30). Kept here so the case can come
    back by moving it into galleryConfig.projects and restoring its route. */
