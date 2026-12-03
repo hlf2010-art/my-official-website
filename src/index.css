@@ -3412,7 +3412,7 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
   display: block;
   aspect-ratio: 16 / 10;
   overflow: hidden;
-  border-radius: 7px;
+  border-radius: 5px;
   background: #050608;
 }
 .mount .board-view img { border-radius: 0; }
@@ -3748,7 +3748,7 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
   position: relative;
   z-index: 1;
   overflow: hidden;
-  border-radius: 7px;
+  border-radius: 5px;
   background: #050608;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55), 0 8px 24px rgba(0, 0, 0, 0.35);
 }
