@@ -1,0 +1,22 @@
+/* Fonts for the Sympo board embed: Inter and Noto Sans SC (both OFL, subset
+   by scripts/capture-sympo-embed.mjs) and the site's own Geist Mono. */
+@font-face{font-family:"Inter Var";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter.woff2) format("woff2")}
+@font-face{font-family:"Vellum Sans SC";font-style:normal;font-weight:100 900;font-display:swap;unicode-range:U+3000-303F,U+3400-9FFF,U+FF00-FFEF;src:url(fonts/noto-sans-sc.woff2) format("woff2")}
+@font-face{font-family:"Lumen Mono";font-style:normal;font-weight:100 900;font-display:swap;src:url(../../fonts/geist-mono-latin-wght.woff2) format("woff2")}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--canvas,#050608)}
+*,*::before,*::after{transition:none!important;animation:none!important;caret-color:transparent}
+body{pointer-events:none;user-select:none}
+[data-sx="note"]{transform-origin:var(--tail-x,50%) 0}
+.hub-mk:not(.busy) .ring{opacity:0}
+.sx-frame{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:top left;border-radius:inherit}
+.dec-panel :is(p,.dv-rt,.dv-q),.adv-note{text-wrap:pretty}
+.sx-since :is(.dv-rt,.sx-reading){text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
+.dv-head{padding-top:14px}
+.dv-head .dv-t{align-self:flex-start}
+.dv-head b{line-height:30px}
+.dv-since.sx-since{background:var(--card-2);box-shadow:inset 0 0 0 1px var(--hair)}
+.dv-since.sx-since .dv-row{align-items:flex-start}
+.dv-since.sx-since .dv-rt{display:block;-webkit-line-clamp:unset;line-clamp:none;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.45}
+.sx-reading{margin:6px 0 0 22px;font:450 12.5px/1.45 var(--ui);color:var(--label-2)}
+#sx-cursor{position:absolute;left:0;top:0;z-index:200;width:22px;height:22px;pointer-events:none;transform-origin:3px 2px;will-change:transform;filter:drop-shadow(0 2px 4px rgba(0,0,0,.45))}
+#sx-cursor svg{display:block;width:100%;height:100%}

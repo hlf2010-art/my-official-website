@@ -275,6 +275,10 @@ export interface SympoConfig {
   boardImage: string
   boardAlt: string
   boardCaption: string
+  /** The captured board the home page plays on scroll (public/embeds/sympo),
+   * and what it shows, for screen readers. */
+  walkEmbed: string
+  walkAlt: string
   /** A real screen beside the origin story. Notes mark regions of the print,
    * with top and height as percentages of the image height. */
   ledeImage: string
@@ -1355,6 +1359,8 @@ export const sympoConfig: SympoConfig = {
   boardImage: "images/cases/sympo-board.jpg",
   boardAlt: "Sympo 的画板：证据、判断和若干方向按阶段排列",
   boardCaption: "Sympo 的画板按阶段分为收集、探索、原型与快照四个区域。",
+  walkEmbed: "embeds/sympo/board.zh.html",
+  walkAlt: "Sympo 的真实界面，随页面滚动播放 demo 里录制的一次运行：方向 B 已被选定，新增的内测证据反驳了它，Strategist 与 Critic 对照来源复核后给出结论，使用者打开决定面板，选择重新选择或仍然成立。",
   crewLabel: "四个 AI 角色",
   crewTitle: "每个角色只负责一项工作，发言前先读一份当前阶段的简报。",
   crew: [
