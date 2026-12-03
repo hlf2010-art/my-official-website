@@ -30,7 +30,6 @@ export interface HeroConfig {
   resumeLabel?: string
   ctaText: string
   ctaTargetId: string
-  paletteHint: string
   chatLinkLabel: string
   /* the one work lit in the foyer */
   exhibit: {
@@ -235,19 +234,6 @@ export interface AgentMethodConfig {
   }
 }
 
-export interface PaletteConfig {
-  placeholder: string
-  ariaLabel: string
-  empty: string
-  groups: { work: string; go: string; contact: string; settings: string }
-  sections: { id: string; label: string; hint: string }[]
-  copyEmail: string
-  copied: string
-  resume: string
-  chat: string
-  switchLang: string
-  footHint: string
-}
 
 export interface SympoConfig {
   projectId: string
@@ -259,7 +245,9 @@ export interface SympoConfig {
   lede: string[]
   facts: { label: string; value: string }[]
   /** The three facts under the intro on the home page */
-  keyFacts: string[]
+  /** Under the intro: an icon, a bold lead, then a quiet continuation in
+   * the same line (Solo. Research, interaction…). */
+  keyFacts: { icon: 'solo' | 'days' | 'beta'; lead: string; text: string }[]
   /** Progress drawn as a dimension line. `gap` labels the span to the next
    * point; `now` marks the current state (live dot, open-ended line). */
   milestonesLabel: string
@@ -393,7 +381,6 @@ export const heroConfig: HeroConfig = {
   resumeLabel: "下载简历",
   ctaText: "查看作品",
   ctaTargetId: "gallery",
-  paletteHint: "搜索作品",
   chatLinkLabel: "向我的 AI 分身提问",
   exhibit: {
     no: "No. 01",
@@ -1112,7 +1099,7 @@ export const aboutConfig: AboutConfig = {
       name: "旧金山",
       latin: "SAN FRANCISCO",
       year: 2013,
-      caption: "就读于 CCA 工业设计专业，辅修交互设计。",
+      caption: "就读于 CCA 工业设计专业，辅修人机交互。",
       coords: "37.77°N 122.42°W",
     },
     {
@@ -1129,23 +1116,23 @@ export const aboutConfig: AboutConfig = {
   bioLabel: "关于",
   bioTitle: "华临风",
   bioParagraphs: [
-    "我 1994 年出生于南京，17 岁赴美就读高中，随后在旧金山的加州艺术学院（CCA）攻读工业设计，辅修交互设计。本科三年级暑期，我在 frog 实习。",
-    "2018 年回到上海后，我先后从事服务设计与数字产品管理，2022 年加入 BCG。我的设计对象也从实体产品、App，逐步扩展到组织中的人与 AI 如何协作。",
-    "工作之外，我在本地部署模型、搭建 ComfyUI 工作流，并独立设计和构建 Sympo。如今我已不再手写代码，而是用自然语言指挥 AI 编程工具实现，自己负责关键节点的审阅。相比停留在概念，我更习惯将想法落实为可使用、可检验的原型。",
+    "临风 17 岁赴美高中求学，本科就读于加州艺术学院，主修工业设计、辅修人机交互。",
+    "2018 年回到上海，先后从事服务设计与数字产品管理，2022 年加入 BCG。工作重心从具体产品与服务，逐步扩展到组织中人与 AI 的协作策略与体验。",
+    "工作之外，他也是 AI 极客与独立构建者。早在 2024 年，他就用 Ollama 部署过本地模型，并用 ComfyUI 搭建过个人创作工作流。此后，他从零设计与开发了多款产品，涵盖浏览器插件、桌面端与多终端 App、个人 AI Agent 和 AI Harness 插件，目前已有三款上线并开放使用。",
   ],
   eduLabel: "教育",
   eduItems: [
     {
       period: "2013 — 2018",
       school: "CCA 加州艺术学院",
-      detail: "工业设计学士，辅修交互设计",
+      detail: "工业设计学士，辅修人机交互",
     },
   ],
-  contactCtaLabel: "与我联系",
+  contactCtaLabel: "联系临风",
   contactCtaHref: "mailto:hualinfeng2020@gmail.com",
   teaserLabel: "经历",
   teaserTitle: "经历",
-  teaserLine: "我在南京长大，17 岁赴美求学，2018 年回到上海工作。",
+  teaserLine: "临风在南京长大，17 岁赴美求学，2018 年回到上海工作。",
   teaserCta: "查看完整经历",
 }
 
@@ -1179,7 +1166,7 @@ export const footerConfig: FooterConfig = {
       entries: [
         { text: "中国上海", icon: "pin" },
         { text: "高中与本科均在美国就读", icon: "globe" },
-        { text: "CCA 工业设计学士，辅修交互设计", icon: "school" },
+        { text: "CCA 工业设计学士，辅修人机交互", icon: "school" },
       ],
     },
   ],
@@ -1322,7 +1309,11 @@ export const sympoConfig: SympoConfig = {
   domain: "多 Agent 画布",
   title: "Sympo",
   tagline: "面向前期产品决策的多 Agent 空间画布。通过版本留痕与细粒度回退，解决 AI 改稿即覆盖、决策被长对话淹没的痛点。",
-  keyFacts: ["独立完成调研、交互、视觉与前端开发", "4 天上线 MVP", "10 家一人公司参与内测"],
+  keyFacts: [
+    { icon: "solo", lead: "一个人。", text: "调研、交互、视觉到前端" },
+    { icon: "days", lead: "4 天。", text: "从开工到 MVP 上线" },
+    { icon: "beta", lead: "有人在用。", text: "10 家一人公司参与内测" },
+  ],
   milestonesLabel: "进展",
   milestones: [
     { date: "2026.11.27", title: "官网上线", notes: ["sympoai.com"], gap: "1 天" },
@@ -1473,25 +1464,6 @@ export function getProjectById(id: string): ProjectData | undefined {
   return galleryConfig.projects.find((p) => p.id === id)
 }
 
-export const paletteConfig: PaletteConfig = {
-  placeholder: "搜索作品、跳转章节或获取联系方式…",
-  ariaLabel: "命令面板",
-  empty: "未找到匹配结果。可尝试其他关键词，或向我的 AI 分身提问。",
-  groups: { work: "作品", go: "跳到", contact: "联系", settings: "设置" },
-  sections: [
-    { id: "sympo", label: "Sympo", hint: "独立项目" },
-    { id: "gallery", label: "代表作", hint: "Sympo 与 BCG 项目" },
-    { id: "method", label: "设计哲学", hint: "设计原则与工具" },
-    { id: "about", label: "关于我", hint: "个人经历" },
-    { id: "footer", label: "联系方式", hint: "邮件、微信、电话" },
-  ],
-  copyEmail: "复制邮箱",
-  copied: "已复制",
-  resume: "下载简历（PDF）",
-  chat: "问我的 AI 分身",
-  switchLang: "Switch to English",
-  footHint: "↑↓ 选择　↵ 打开　esc 关闭",
-}
 
 /* Taken off the site for now (2026-11-30). Kept here so the case can come
    back by moving it into galleryConfig.projects and restoring its route. */

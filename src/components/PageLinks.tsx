@@ -12,7 +12,9 @@ import { LangToggle } from './Navigation';
 export default function PageLinks({ current }: { current?: 'about' }) {
   const { navigationConfig } = useConfigs();
   const isMobile = useIsMobile();
-  const links = navigationConfig.links.filter((l) => ['gallery', 'about', 'footer'].includes(l.targetId));
+  /* Same tabs, type and spacing as the home navigation, so the bar does not
+   * change when a visitor moves between pages. */
+  const links = navigationConfig.links;
 
   const go = (id: string) => {
     if (id === 'gallery') {
@@ -23,7 +25,7 @@ export default function PageLinks({ current }: { current?: 'about' }) {
   };
 
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 8 : 20 }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 8 : 14 }}>
       {!isMobile &&
         links.map((l) => (
           <button
@@ -35,10 +37,10 @@ export default function PageLinks({ current }: { current?: 'about' }) {
             style={{
               background: 'none',
               border: 'none',
-              color: '#FFFFFF',
+              color: '#EDEAE3',
               opacity: current === 'about' && l.targetId === 'about' ? 1 : 0.72,
-              fontSize: 14,
-              letterSpacing: '0.08em',
+              fontSize: '13.5px',
+              letterSpacing: '0',
               padding: '12px 8px',
               cursor: 'pointer',
               transition: 'opacity 0.4s ease',
@@ -49,7 +51,7 @@ export default function PageLinks({ current }: { current?: 'about' }) {
             {l.label}
           </button>
         ))}
-      <div style={{ marginLeft: isMobile ? 0 : 12 }}>
+      <div>
         <LangToggle compact={isMobile} />
       </div>
     </div>
