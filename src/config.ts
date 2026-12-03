@@ -259,11 +259,8 @@ export interface SympoConfig {
   lede: string[]
   facts: { label: string; value: string }[]
   /** The three facts under the intro on the home page */
-  /** Lit on the dimmed board on wide screens (icon top-left, bold lead +
-   * quiet continuation, like a keycap legend); a plain list under the title
-   * on narrow ones. `\n` marks the preferred line break on the board card
-   * (the card keeps its proportions as the board scales, so it holds); the
-   * list ignores it. */
+  /** Under the intro: an icon, a bold lead, then a quiet continuation in
+   * the same line (Solo. Research, interaction…). */
   keyFacts: { icon: 'solo' | 'days' | 'beta'; lead: string; text: string }[]
   /** Progress drawn as a dimension line. `gap` labels the span to the next
    * point; `now` marks the current state (live dot, open-ended line). */
@@ -280,6 +277,10 @@ export interface SympoConfig {
   boardImage: string
   boardAlt: string
   boardCaption: string
+  /** The captured board the home page plays on scroll (public/embeds/sympo),
+   * and what it shows, for screen readers. */
+  walkEmbed: string
+  walkAlt: string
   /** A real screen beside the origin story. Notes mark regions of the print,
    * with top and height as percentages of the image height. */
   ledeImage: string
@@ -1324,9 +1325,9 @@ export const sympoConfig: SympoConfig = {
   title: "Sympo",
   tagline: "面向前期产品决策的多 Agent 空间画布。通过版本留痕与细粒度回退，解决 AI 改稿即覆盖、决策被长对话淹没的痛点。",
   keyFacts: [
-    { icon: "solo", lead: "一个人。", text: "调研、交互、\n视觉到前端" },
-    { icon: "days", lead: "4 天。", text: "从开工到\nMVP 上线" },
-    { icon: "beta", lead: "有人在用。", text: "10 家\n一人公司参与内测" },
+    { icon: "solo", lead: "一个人。", text: "调研、交互、视觉到前端" },
+    { icon: "days", lead: "4 天。", text: "从开工到 MVP 上线" },
+    { icon: "beta", lead: "有人在用。", text: "10 家一人公司参与内测" },
   ],
   milestonesLabel: "进展",
   milestones: [
@@ -1364,6 +1365,8 @@ export const sympoConfig: SympoConfig = {
   boardImage: "images/cases/sympo-board.jpg",
   boardAlt: "Sympo 的画板：证据、判断和若干方向按阶段排列",
   boardCaption: "Sympo 的画板按阶段分为收集、探索、原型与快照四个区域。",
+  walkEmbed: "embeds/sympo/board.zh.html",
+  walkAlt: "Sympo 的真实界面，随页面滚动播放 demo 里录制的一次运行：方向 B 已被选定，新增的内测证据反驳了它，Strategist 与 Critic 对照来源复核后给出结论，使用者打开决定面板，选择重新选择或仍然成立。",
   crewLabel: "四个 AI 角色",
   crewTitle: "每个角色只负责一项工作，发言前先读一份当前阶段的简报。",
   crew: [

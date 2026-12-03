@@ -1503,14 +1503,11 @@ a {
 }
 .lamp-wide { left: -8%; top: -30%; width: 80%; height: 120%; opacity: 1; }
 
-/* the mat between the vellum's edge and the print; shared with overlays
-   that sit on the print (the board facts) */
-:root { --mat: clamp(6px, 0.7vw, 10px); }
 .mount {
   position: relative;
   display: block;
   width: 100%;
-  padding: var(--mat);
+  padding: clamp(6px, 0.7vw, 10px);
   border: 1px solid var(--vellum-edge);
   border-radius: 3px;
   background:
@@ -3415,7 +3412,7 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
   display: block;
   aspect-ratio: 16 / 10;
   overflow: hidden;
-  border-radius: 7px;
+  border-radius: 5px;
   background: #050608;
 }
 .mount .board-view img { border-radius: 0; }
@@ -3728,6 +3725,59 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
 .sympo-keys li + li { border-left: 1px solid var(--hairline-strong); }
 .sympo--home .sympo-actions { justify-content: center; margin-top: 32px; }
 
+/* Sympo's real interface, played by scroll: a tall track with a sticky
+   stage. The board inside is an iframe of the captured demo, scaled from
+   its own viewport to the screen size SympoWalk computes. */
+.sympo-walk { position: relative; height: calc(100svh + 230vh); }
+.sympo-walk-pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 56px;
+  box-sizing: border-box;
+}
+.sympo-walk.is-still { height: auto; }
+.sympo-walk.is-still .sympo-walk-pin { position: relative; height: auto; padding-top: 0; }
+.sympo--home .sympo-board--walk { width: fit-content; max-width: 100%; margin: 0 auto; }
+.sympo-stage { width: fit-content; cursor: pointer; }
+.sympo-stage:hover, .sympo-stage:focus-within { transform: none; }
+.sympo-screen {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  border-radius: 5px;
+  background: #050608;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55), 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+.sympo-screen iframe {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  border: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+  color-scheme: dark;
+}
+.sympo-stage-open {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  cursor: pointer;
+}
+.sympo-stage-open:focus-visible { outline: 2px solid var(--signal-hi, #fff); outline-offset: 4px; }
+@media (max-width: 767px) {
+  .sympo-walk { height: calc(100svh + 200vh); }
+  .sympo-walk-pin { padding-top: 60px; padding-bottom: 64px; }
+}
+
 .exhibits { max-width: 1240px; margin-left: auto; margin-right: auto; box-sizing: content-box; }
 .gallery-archive { position: relative; max-width: 880px; margin: clamp(96px, 14vh, 160px) auto 0; padding: 0 6vw; box-sizing: content-box; }
 
@@ -3965,113 +4015,38 @@ html[lang^="en"] .coda-line {
 .sympo-eyebrow .exhibit-domain { text-transform: none; letter-spacing: 0.04em; }
 .sympo-eyebrow { gap: 0; }
 
-/* ——— Sympo board: dim the canvas, light the facts (prototype, 2026-12-03) ———
-   The key facts stop being a list beside the board and become nodes on it,
-   the way a keyboard can carry a product's features on its own keys. The
-   board drops to a backdrop; three cards, the same shape as the board's
-   nodes and aligned to its node columns, carry the claims. Hierarchy comes
-   from light, not size. The lamp (the pointer) brings the board back up
-   where it passes; the cards' text never dims with it. */
-@property --lamp-r {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 1px;
+/* ——— Sympo key facts: icon, bold lead, quiet continuation (2026-12-03) ———
+   Three columns, icon over text, like a keycap's legend. One two-tone rule,
+   the same white + grey step the intro uses: the lead states it, the rest
+   backs it up. Phones keep the ruled rows. */
+.sympo--home .sympo-keys {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 720px;
+  margin-left: auto;
+  margin-right: auto;
 }
-.board-dim {
-  position: absolute;
-  inset: var(--mat);
-  z-index: 1;
-  border-radius: 5px;
-  pointer-events: none;
-  background: rgba(10, 10, 11, 0.62);
-  -webkit-mask-image: radial-gradient(circle var(--lamp-r) at var(--mx, 50%) var(--my, 50%), transparent 30%, #000 100%);
-  mask-image: radial-gradient(circle var(--lamp-r) at var(--mx, 50%) var(--my, 50%), transparent 30%, #000 100%);
-  transition: --lamp-r 700ms var(--ease-expo);
-}
-.sympo-board .mount:hover .board-dim { --lamp-r: 320px; }
-
-.board-facts {
-  position: absolute;
-  inset: var(--mat);
-  z-index: 3;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  pointer-events: none;
-  container-type: inline-size;
-  transition: transform var(--dur-move) var(--ease-expo);
-}
-/* ride with the mount when it lifts */
-.sympo-board .mount:hover + .board-facts,
-.sympo-board .mount:focus-visible + .board-facts { transform: translateY(-3px); }
-
-/* the empty canvas under 收集素材 / 探索方向, left edges on the board's own
-   node columns (measured on both language prints) */
-.board-fact {
-  position: absolute;
-  top: 63%;
-  width: 14.2%;
-  min-height: 17%;
-  box-sizing: border-box;
+.sympo--home .sympo-keys li {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 1.4cqw;
-  padding: 1.05cqw 1.1cqw 1.1cqw;
-  border: 1px solid rgba(237, 234, 227, 0.1);
-  border-top-color: rgba(237, 234, 227, 0.17);
-  border-radius: 0.8cqw;
-  background:
-    radial-gradient(120% 90% at 0% 0%, rgba(var(--lamp), 0.07), transparent 60%),
-    linear-gradient(180deg, #212023, #19191b);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.05),
-    0 0 0 1px rgba(0, 0, 0, 0.45),
-    0 14px 34px -12px rgba(0, 0, 0, 0.85),
-    0 0 64px -20px rgba(var(--lamp), 0.28);
-  /* proportional to the board, so lines break where the copy says (≥ 11px
-     at the 1101px floor below, 13px on a laptop) */
-  font-size: 1.15cqw;
-  line-height: 1.45;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 20px;
   color: var(--paper-mid);
-  text-align: left;
+  text-align: center;
+  text-wrap: balance;
 }
-.board-fact:nth-child(1) { left: 21.7%; }
-.board-fact:nth-child(2) { left: 38%; }
-.board-fact:nth-child(3) { left: 54.7%; }
-.board-fact-icon { width: 1.45cqw; height: 1.45cqw; min-width: 15px; min-height: 15px; color: var(--paper); }
-.board-fact p { margin: 0; }
-.board-fact strong { margin-right: 0.3em; font-weight: 600; color: var(--paper); }
-/* the narrow-screen list speaks the same two tones as the cards */
-.sympo--home .sympo-keys li { color: var(--paper-mid); }
+.sympo--home .sympo-keys strong { display: block; margin: 0 0 3px; }
+.sympo-key-stop { display: none; }
+.sympo-key-icon { flex-shrink: 0; color: var(--paper); }
 .sympo-keys strong { margin-right: 0.3em; font-weight: 600; color: var(--paper); }
 /* a Chinese lead ends in 。, which carries its own space */
-html[lang^="zh"] .board-fact strong,
 html[lang^="zh"] .sympo-keys strong { margin-right: 0; }
-
-/* arrival: the board shows itself first, then dims as the facts light, one
-   by one, like keys under a finger */
-@keyframes board-dim-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes board-fact-in {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: none; }
-}
-.sympo-board[data-reveal] .board-dim,
-.sympo-board[data-reveal] .board-fact { opacity: 0; }
-.sympo-board.is-in .board-dim { animation: board-dim-in 1100ms ease 700ms both; }
-.sympo-board.is-in .board-fact { animation: board-fact-in 800ms var(--ease-expo) calc(1100ms + var(--i, 0) * 160ms) both; }
-
-@media (prefers-reduced-motion: reduce) {
-  .sympo-board[data-reveal] .board-dim,
-  .sympo-board[data-reveal] .board-fact { opacity: 1; animation: none; }
-  .board-dim { transition: none; }
-  .sympo-board .mount:hover .board-dim { --lamp-r: 1px; }
-}
-
-/* too narrow to read on the print: full-strength board, facts as the list */
-@media (max-width: 1100px) {
-  .board-dim, .board-facts { display: none; }
-}
-@media (min-width: 1101px) {
-  .sympo--home .sympo-keys { display: none; }
+@media (max-width: 640px) {
+  .sympo--home .sympo-keys { display: flex; max-width: none; }
+  .sympo--home .sympo-keys li { flex-direction: row; align-items: baseline; gap: 8px; padding: 10px 0; text-align: left; }
+  .sympo--home .sympo-keys strong { display: inline; margin: 0 0.3em 0 0; }
+  html[lang^="zh"] .sympo--home .sympo-keys strong { margin-right: 0; }
+  .sympo-key-stop { display: inline; }
+  .sympo-key-icon { align-self: center; }
 }

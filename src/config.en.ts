@@ -971,6 +971,8 @@ export const sympoConfig: SympoConfig = {
   boardImage: "images/cases/sympo-board-en.jpg",
   boardAlt: "The Sympo board: evidence, claims and directions laid out by stage",
   boardCaption: "The Sympo board is organised in four zones: Gather, Explore, Prototype and Snapshot.",
+  walkEmbed: "embeds/sympo/board.en.html",
+  walkAlt: "The real Sympo interface, playing a recorded run from the demo as you scroll: direction B has been chosen, a new beta-test finding counters it, Strategist and Critic re-check it against the sources, and the user opens the decision panel to reopen it or keep it.",
   crewLabel: "Four AI roles",
   crewTitle: "Each role has one job, and reads a brief on the current stage before it speaks.",
   crew: [
