@@ -4014,3 +4014,39 @@ html[lang^="en"] .coda-line {
 /* the kind keeps its own case inside the uppercase eyebrow (多 Agent 画布) */
 .sympo-eyebrow .exhibit-domain { text-transform: none; letter-spacing: 0.04em; }
 .sympo-eyebrow { gap: 0; }
+
+/* ——— Sympo key facts: icon, bold lead, quiet continuation (2026-12-03) ———
+   Three columns, icon over text, like a keycap's legend. One two-tone rule,
+   the same white + grey step the intro uses: the lead states it, the rest
+   backs it up. Phones keep the ruled rows. */
+.sympo--home .sympo-keys {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 720px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.sympo--home .sympo-keys li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 20px;
+  color: var(--paper-mid);
+  text-align: center;
+  text-wrap: balance;
+}
+.sympo--home .sympo-keys strong { display: block; margin: 0 0 3px; }
+.sympo-key-stop { display: none; }
+.sympo-key-icon { flex-shrink: 0; color: var(--paper); }
+.sympo-keys strong { margin-right: 0.3em; font-weight: 600; color: var(--paper); }
+/* a Chinese lead ends in 。, which carries its own space */
+html[lang^="zh"] .sympo-keys strong { margin-right: 0; }
+@media (max-width: 640px) {
+  .sympo--home .sympo-keys { display: flex; max-width: none; }
+  .sympo--home .sympo-keys li { flex-direction: row; align-items: baseline; gap: 8px; padding: 10px 0; text-align: left; }
+  .sympo--home .sympo-keys strong { display: inline; margin: 0 0.3em 0 0; }
+  html[lang^="zh"] .sympo--home .sympo-keys strong { margin-right: 0; }
+  .sympo-key-stop { display: inline; }
+  .sympo-key-icon { align-self: center; }
+}

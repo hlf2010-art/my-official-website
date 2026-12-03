@@ -930,7 +930,11 @@ export const sympoConfig: SympoConfig = {
   domain: "Multi-agent canvas",
   title: "Sympo",
   tagline: "A spatial multi-agent canvas for early product decisions. Visual version trails and granular rollback solve overwritten AI edits and buried chat context.",
-  keyFacts: ["Research, interaction, visual design and front end, done independently", "MVP shipped in 4 days", "10 one-person companies in the private beta"],
+  keyFacts: [
+    { icon: "solo", lead: "Solo.", text: "Research, interaction, visual design and front end" },
+    { icon: "days", lead: "4 days.", text: "From kickoff to a shipped MVP" },
+    { icon: "beta", lead: "In use.", text: "10 one-person companies in the private beta" },
+  ],
   milestonesLabel: "Progress",
   milestones: [
     { date: "2026.11.27", title: "Website live", notes: ["sympoai.pages.dev, still a test address"], gap: "1 day" },

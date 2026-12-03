@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { ArrowRightLeft, ArrowUpRight, Github, Globe, MessageSquareText, Network, Play } from 'lucide-react';
+import { ArrowRightLeft, ArrowUpRight, FlaskConical, Github, Globe, MessageSquareText, Network, Play, Timer, User } from 'lucide-react';
 import { NameGlyph } from '../lib/labelIcons';
 import { useConfigs } from '../i18n-hooks';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
@@ -17,6 +17,9 @@ import SympoWalk from '../components/sympo/SympoWalk';
  *   spec sheet and the origin story are already covered by the case itself.
  * Text blocks rise once as they arrive; only the board follows the scroll.
  */
+const FACT_ICON = { solo: User, days: Timer, beta: FlaskConical } as const;
+const STOP = /[。.]$/;
+
 export default function SympoFlagship({ variant = 'home' }: { variant?: 'home' | 'case' }) {
   const { sympoConfig: c } = useConfigs();
   const reduced = usePrefersReducedMotion();
@@ -86,9 +89,20 @@ export default function SympoFlagship({ variant = 'home' }: { variant?: 'home' |
           <h3 id="sympo-title" className="sympo-title font-serif-display">{c.title}</h3>
           <p className="sympo-tagline font-sans-body">{c.tagline}</p>
           <ul className="sympo-keys font-sans-body">
-            {c.keyFacts.map((k) => (
-              <li key={k}>{k}</li>
-            ))}
+            {c.keyFacts.map((k) => {
+              const Icon = FACT_ICON[k.icon];
+              return (
+                <li key={k.lead}>
+                  <Icon className="sympo-key-icon" size={15} strokeWidth={1.5} aria-hidden="true" />
+                  <span>
+                    {/* the stop belongs to the inline (phone) reading only;
+                        stacked on desktop, the lead stands as a heading */}
+                    <strong>{k.lead.replace(STOP, '')}<span className="sympo-key-stop">{k.lead.match(STOP)?.[0]}</span></strong>
+                    {keepWords(k.text)}
+                  </span>
+                </li>
+              );
+            })}
           </ul>
           {actions}
         </div>
