@@ -1,5 +1,6 @@
-import { useEffect, useRef } from 'react';
-import { ArrowRightLeft, ArrowUpRight, Github, Globe, MessageSquareText, Network, Play } from 'lucide-react';
+import { Fragment, useEffect, useRef } from 'react';
+import type { CSSProperties } from 'react';
+import { ArrowRightLeft, ArrowUpRight, FlaskConical, Github, Globe, MessageSquareText, Network, Play, Timer, User } from 'lucide-react';
 import { NameGlyph } from '../lib/labelIcons';
 import { useConfigs } from '../i18n-hooks';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
@@ -8,13 +9,21 @@ import { keepWords } from '../lib/keepWords';
 
 /**
  * Sympo in two lengths.
- * home: the board, the name, the two-sentence intro, three key facts and the
- *   actions, all on one centred axis. This is the first work a visitor sees.
+ * home: the board, the name, the two-sentence intro and the actions, all on
+ *   one centred axis. This is the first work a visitor sees. On wide screens
+ *   the three key facts light up on the dimmed board itself; on narrow ones
+ *   they fall back to a list under the intro.
  * case: the detail moved off the home page (the progress line, the decision
  *   panel and the orchestration), shown under the Sympo case overview. The
  *   spec sheet and the origin story are already covered by the case itself.
  * Each block rises once as it arrives; nothing scrubs.
  */
+const FACT_ICON = { solo: User, days: Timer, beta: FlaskConical } as const;
+/* the list drops the card's line breaks; a break between Han and Latin
+   becomes the space the copy would have had (到 MVP), otherwise nothing */
+const flatten = (t: string) =>
+  t.replace(/([A-Za-z0-9])\n|\n([A-Za-z0-9])/g, (_, a: string | undefined, b: string | undefined) => (a ? `${a} ` : ` ${b}`)).replace(/\n/g, '');
+
 export default function SympoFlagship({ variant = 'home' }: { variant?: 'home' | 'case' }) {
   const { sympoConfig: c } = useConfigs();
   const reduced = usePrefersReducedMotion();
@@ -83,7 +92,28 @@ export default function SympoFlagship({ variant = 'home' }: { variant?: 'home' |
             <span className="tape tape-tl" aria-hidden="true" />
             <span className="tape tape-br" aria-hidden="true" />
             <img src={publicAsset(c.boardImage)} alt={c.boardAlt} width={2400} height={1500} loading="lazy" decoding="async" />
+            <span className="board-dim" aria-hidden="true" />
           </button>
+          {/* Wide screens: the board is dimmed and the three facts light up on
+              it as nodes of its own canvas, set in the empty slots under the
+              first two columns. Outside the button, so its label stays short
+              and the facts stay readable text; clicks pass through. */}
+          <ul className="board-facts font-sans-body">
+            {c.keyFacts.map((k, i) => {
+              const Icon = FACT_ICON[k.icon];
+              return (
+                <li key={k.lead} className="board-fact" style={{ '--i': i } as CSSProperties}>
+                  <Icon className="board-fact-icon" strokeWidth={1.5} aria-hidden="true" />
+                  <p>
+                    <strong>{k.lead}</strong>
+                    {k.text.split('\n').map((line, j) => (
+                      <Fragment key={j}>{j > 0 && <br />}{keepWords(line)}</Fragment>
+                    ))}
+                  </p>
+                </li>
+              );
+            })}
+          </ul>
         </figure>
         <div className="sympo-card" data-reveal>
           <p className="font-mono-label section-eyebrow sympo-eyebrow">{c.eyebrow}<span className="exhibit-domain">{c.domain}</span></p>
@@ -91,7 +121,7 @@ export default function SympoFlagship({ variant = 'home' }: { variant?: 'home' |
           <p className="sympo-tagline font-sans-body">{c.tagline}</p>
           <ul className="sympo-keys font-sans-body">
             {c.keyFacts.map((k) => (
-              <li key={k}>{k}</li>
+              <li key={k.lead}><strong>{k.lead}</strong>{flatten(k.text)}</li>
             ))}
           </ul>
           {actions}

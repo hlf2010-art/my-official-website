@@ -259,7 +259,12 @@ export interface SympoConfig {
   lede: string[]
   facts: { label: string; value: string }[]
   /** The three facts under the intro on the home page */
-  keyFacts: string[]
+  /** Lit on the dimmed board on wide screens (icon top-left, bold lead +
+   * quiet continuation, like a keycap legend); a plain list under the title
+   * on narrow ones. `\n` marks the preferred line break on the board card
+   * (the card keeps its proportions as the board scales, so it holds); the
+   * list ignores it. */
+  keyFacts: { icon: 'solo' | 'days' | 'beta'; lead: string; text: string }[]
   /** Progress drawn as a dimension line. `gap` labels the span to the next
    * point; `now` marks the current state (live dot, open-ended line). */
   milestonesLabel: string
@@ -1318,7 +1323,11 @@ export const sympoConfig: SympoConfig = {
   domain: "多 Agent 画布",
   title: "Sympo",
   tagline: "面向前期产品决策的多 Agent 空间画布。通过版本留痕与细粒度回退，解决 AI 改稿即覆盖、决策被长对话淹没的痛点。",
-  keyFacts: ["独立完成调研、交互、视觉与前端开发", "4 天上线 MVP", "10 家一人公司参与内测"],
+  keyFacts: [
+    { icon: "solo", lead: "一个人。", text: "调研、交互、\n视觉到前端" },
+    { icon: "days", lead: "4 天。", text: "从开工到\nMVP 上线" },
+    { icon: "beta", lead: "有人在用。", text: "10 家\n一人公司参与内测" },
+  ],
   milestonesLabel: "进展",
   milestones: [
     { date: "2026.11.27", title: "官网上线", notes: ["sympoai.pages.dev，目前为测试地址"], gap: "1 天" },

@@ -1503,11 +1503,14 @@ a {
 }
 .lamp-wide { left: -8%; top: -30%; width: 80%; height: 120%; opacity: 1; }
 
+/* the mat between the vellum's edge and the print; shared with overlays
+   that sit on the print (the board facts) */
+:root { --mat: clamp(6px, 0.7vw, 10px); }
 .mount {
   position: relative;
   display: block;
   width: 100%;
-  padding: clamp(6px, 0.7vw, 10px);
+  padding: var(--mat);
   border: 1px solid var(--vellum-edge);
   border-radius: 3px;
   background:
@@ -3961,3 +3964,114 @@ html[lang^="en"] .coda-line {
 /* the kind keeps its own case inside the uppercase eyebrow (多 Agent 画布) */
 .sympo-eyebrow .exhibit-domain { text-transform: none; letter-spacing: 0.04em; }
 .sympo-eyebrow { gap: 0; }
+
+/* ——— Sympo board: dim the canvas, light the facts (prototype, 2026-12-03) ———
+   The key facts stop being a list beside the board and become nodes on it,
+   the way a keyboard can carry a product's features on its own keys. The
+   board drops to a backdrop; three cards, the same shape as the board's
+   nodes and aligned to its node columns, carry the claims. Hierarchy comes
+   from light, not size. The lamp (the pointer) brings the board back up
+   where it passes; the cards' text never dims with it. */
+@property --lamp-r {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 1px;
+}
+.board-dim {
+  position: absolute;
+  inset: var(--mat);
+  z-index: 1;
+  border-radius: 5px;
+  pointer-events: none;
+  background: rgba(10, 10, 11, 0.62);
+  -webkit-mask-image: radial-gradient(circle var(--lamp-r) at var(--mx, 50%) var(--my, 50%), transparent 30%, #000 100%);
+  mask-image: radial-gradient(circle var(--lamp-r) at var(--mx, 50%) var(--my, 50%), transparent 30%, #000 100%);
+  transition: --lamp-r 700ms var(--ease-expo);
+}
+.sympo-board .mount:hover .board-dim { --lamp-r: 320px; }
+
+.board-facts {
+  position: absolute;
+  inset: var(--mat);
+  z-index: 3;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+  container-type: inline-size;
+  transition: transform var(--dur-move) var(--ease-expo);
+}
+/* ride with the mount when it lifts */
+.sympo-board .mount:hover + .board-facts,
+.sympo-board .mount:focus-visible + .board-facts { transform: translateY(-3px); }
+
+/* the empty canvas under 收集素材 / 探索方向, left edges on the board's own
+   node columns (measured on both language prints) */
+.board-fact {
+  position: absolute;
+  top: 63%;
+  width: 14.2%;
+  min-height: 17%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.4cqw;
+  padding: 1.05cqw 1.1cqw 1.1cqw;
+  border: 1px solid rgba(237, 234, 227, 0.1);
+  border-top-color: rgba(237, 234, 227, 0.17);
+  border-radius: 0.8cqw;
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(var(--lamp), 0.07), transparent 60%),
+    linear-gradient(180deg, #212023, #19191b);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 0 0 1px rgba(0, 0, 0, 0.45),
+    0 14px 34px -12px rgba(0, 0, 0, 0.85),
+    0 0 64px -20px rgba(var(--lamp), 0.28);
+  /* proportional to the board, so lines break where the copy says (≥ 11px
+     at the 1101px floor below, 13px on a laptop) */
+  font-size: 1.15cqw;
+  line-height: 1.45;
+  color: var(--paper-mid);
+  text-align: left;
+}
+.board-fact:nth-child(1) { left: 21.7%; }
+.board-fact:nth-child(2) { left: 38%; }
+.board-fact:nth-child(3) { left: 54.7%; }
+.board-fact-icon { width: 1.45cqw; height: 1.45cqw; min-width: 15px; min-height: 15px; color: var(--paper); }
+.board-fact p { margin: 0; }
+.board-fact strong { margin-right: 0.3em; font-weight: 600; color: var(--paper); }
+/* the narrow-screen list speaks the same two tones as the cards */
+.sympo--home .sympo-keys li { color: var(--paper-mid); }
+.sympo-keys strong { margin-right: 0.3em; font-weight: 600; color: var(--paper); }
+/* a Chinese lead ends in 。, which carries its own space */
+html[lang^="zh"] .board-fact strong,
+html[lang^="zh"] .sympo-keys strong { margin-right: 0; }
+
+/* arrival: the board shows itself first, then dims as the facts light, one
+   by one, like keys under a finger */
+@keyframes board-dim-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes board-fact-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.sympo-board[data-reveal] .board-dim,
+.sympo-board[data-reveal] .board-fact { opacity: 0; }
+.sympo-board.is-in .board-dim { animation: board-dim-in 1100ms ease 700ms both; }
+.sympo-board.is-in .board-fact { animation: board-fact-in 800ms var(--ease-expo) calc(1100ms + var(--i, 0) * 160ms) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sympo-board[data-reveal] .board-dim,
+  .sympo-board[data-reveal] .board-fact { opacity: 1; animation: none; }
+  .board-dim { transition: none; }
+  .sympo-board .mount:hover .board-dim { --lamp-r: 1px; }
+}
+
+/* too narrow to read on the print: full-strength board, facts as the list */
+@media (max-width: 1100px) {
+  .board-dim, .board-facts { display: none; }
+}
+@media (min-width: 1101px) {
+  .sympo--home .sympo-keys { display: none; }
+}
