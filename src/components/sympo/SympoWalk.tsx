@@ -3,7 +3,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import { publicAsset } from '../../lib/publicAsset';
-import { createSympoPlayer, type SympoPlayer, type WalkLayout } from './sympoWalkthrough';
+import { lenisStore } from '../../lib/lenis';
+import type { SympoPlayer, WalkLayout } from './sympoWalkthrough';
 
 interface Frame {
   /** the board's own viewport, in CSS px */
@@ -53,6 +54,32 @@ export default function SympoWalk({ src, alt, label, onOpen }: { src: string; al
   const progressRef = useRef(reduced ? 1 : 0);
   const [frame, setFrame] = useState<Frame>({ vw: 1440, vh: 900, w: 1152, h: 720 });
   const [loaded, setLoaded] = useState(0);
+  /* The captured board is ~200KB of HTML, fonts and media. Keep those bytes
+     off the first paint: the foyer is a full screen above this walk, so the
+     embed loads once the visitor actually leaves that screen (or lands on
+     #sympo). Intersection alone is not enough — if 100svh is short, the
+     track can peek into the first viewport. */
+  const [active, setActive] = useState(
+    () => typeof window !== 'undefined' && window.location.hash === '#sympo',
+  );
+
+  useEffect(() => {
+    if (active) return;
+    const y = () => Math.max(window.scrollY, lenisStore.current?.scroll ?? 0);
+    const onScroll = () => {
+      if (y() < 48) return;
+      setActive(true);
+      window.removeEventListener('scroll', onScroll);
+      lenisStore.current?.off('scroll', onScroll);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    const t = window.setTimeout(() => lenisStore.current?.on('scroll', onScroll), 0);
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener('scroll', onScroll);
+      lenisStore.current?.off('scroll', onScroll);
+    };
+  }, [active]);
 
   /* size the screen to the column and the viewport height */
   useLayoutEffect(() => {
@@ -82,21 +109,25 @@ export default function SympoWalk({ src, alt, label, onOpen }: { src: string; al
 
   /* one player per loaded document and layout */
   useEffect(() => {
+    if (!active) return;
     const doc = frameRef.current?.contentDocument;
     if (!loaded || !doc || !doc.querySelector('[data-sx="world"]')) return;
     let cancelled = false;
-    const start = () => {
+    import('./sympoWalkthrough').then(({ createSympoPlayer }) => {
       if (cancelled) return;
-      playerRef.current = createSympoPlayer(doc, layout);
-      playerRef.current.seek(progressRef.current);
-    };
-    if (doc.fonts?.ready) doc.fonts.ready.then(start, start);
-    else start();
+      const start = () => {
+        if (cancelled) return;
+        playerRef.current = createSympoPlayer(doc, layout);
+        playerRef.current.seek(progressRef.current);
+      };
+      if (doc.fonts?.ready) doc.fonts.ready.then(start, start);
+      else start();
+    });
     return () => {
       cancelled = true;
       playerRef.current = null;
     };
-  }, [loaded, layout]);
+  }, [active, loaded, layout]);
 
   /* a new frame size relays out the board: re-read its geometry */
   useEffect(() => {
@@ -109,9 +140,9 @@ export default function SympoWalk({ src, alt, label, onOpen }: { src: string; al
   /* scroll → progress → frame, one to one */
   useLayoutEffect(() => {
     const track = trackRef.current;
-    if (!track || !pinned) {
-      progressRef.current = 1;
-      playerRef.current?.seek(1);
+    if (!track || !pinned || !active) {
+      progressRef.current = pinned ? progressRef.current : 1;
+      playerRef.current?.seek(progressRef.current);
       return;
     }
     const apply = (p: number) => {
@@ -139,7 +170,7 @@ export default function SympoWalk({ src, alt, label, onOpen }: { src: string; al
       ro.disconnect();
       st.kill();
     };
-  }, [pinned]);
+  }, [pinned, active]);
 
   const onLoad = useCallback(() => setLoaded((n) => n + 1), []);
   const scale = frame.w / frame.vw;
@@ -154,7 +185,7 @@ export default function SympoWalk({ src, alt, label, onOpen }: { src: string; al
             <div className="sympo-screen" style={{ width: frame.w, height: frame.h }}>
               <iframe
                 ref={frameRef}
-                src={publicAsset(src)}
+                src={active ? publicAsset(src) : undefined}
                 title={alt}
                 aria-hidden="true"
                 tabIndex={-1}
