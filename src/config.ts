@@ -236,7 +236,6 @@ export interface AttentionConfig {
 }
 
 export interface AgentMethodConfig {
-  eyebrow: string
   title: string
   intro: string
   /* Home page: a short distillation and a link to the standalone page */
@@ -244,13 +243,11 @@ export interface AgentMethodConfig {
   teaserCta: string
   /** The rules, stated generally, before any example */
   principles: { title: string; body: string }[]
-  scenarioLabel: string
   scenarioTitle: string
   scenarioIntro: string
   attention: AttentionConfig
   sympoLine: string
   sympoCta: string
-  toolkitLabel: string
   toolkitTitle: string
   toolkitIntro: string
   /** The workflow, stage by stage: one line on what happens there, and the
@@ -1262,7 +1259,6 @@ export const copilotShowcaseConfig: CopilotShowcaseConfig = {
 }
 
 export const agentMethodConfig: AgentMethodConfig = {
-  eyebrow: "设计哲学",
   title: "注意力编排",
   teaser: [
     "用户的注意力是有限的设计资源。",
@@ -1292,7 +1288,6 @@ export const agentMethodConfig: AgentMethodConfig = {
       "body": "不要为了追求简洁而隐藏关键上下文、破坏信息关联，或增加不必要的操作成本。"
     }
   ],
-  scenarioLabel: "场景",
   scenarioTitle: "在 AI 产品中",
   scenarioIntro: "传统软件响应用户的操作，AI Agent 则会主动思考、表达和行动。因此设计 AI 产品，还要决定 AI 何时介入、何时展开、何时保持沉默。",
   attention: {
@@ -1365,7 +1360,6 @@ export const agentMethodConfig: AgentMethodConfig = {
   },
   sympoLine: "这套规则写入了 Sympo 的阶段约定：AI 生成的内容默认是草稿，Critic 只在意见相左时发言，任何 AI 功能违反约定都按缺陷处理。",
   sympoCta: "阅读 Sympo 案例",
-  toolkitLabel: "AI 工作流",
   toolkitTitle: "我怎样用 AI 做产品",
   toolkitIntro: "按环节分配模型，重要判断经多个模型交叉核对。",
   toolkit: [

@@ -50,7 +50,6 @@ export default function AgentMethod({ asPage = false }: { asPage?: boolean }) {
     <section className={`agent-method${asPage ? ' agent-method--page' : ''}`} aria-labelledby="method-title">
       <div className="agent-method-grid">
         <header className="agent-method-head">
-          <p className="font-mono-label section-eyebrow">{cfg.eyebrow}</p>
           <Title id="method-title" className="font-serif-display section-title">
             {cfg.title}
           </Title>
@@ -58,9 +57,8 @@ export default function AgentMethod({ asPage = false }: { asPage?: boolean }) {
         </header>
 
         <ol ref={listRef} className="principles principles--five">
-          {cfg.principles.map((p, i) => (
+          {cfg.principles.map((p) => (
             <li key={p.title} className="principle">
-              <span className="font-mono-label principle-no">{String(i + 1).padStart(2, '0')}</span>
               <div>
                 <ItemTitle className="font-serif-display principle-title">{p.title}</ItemTitle>
                 <p className="font-sans-body principle-body">{p.body}</p>
@@ -71,7 +69,6 @@ export default function AgentMethod({ asPage = false }: { asPage?: boolean }) {
 
         <div className="ao-scenario">
           <header className="agent-method-head ao-scenario-head">
-            <p className="font-mono-label section-eyebrow">{cfg.scenarioLabel}</p>
             <ItemTitle className="font-serif-display section-title ao-scenario-title">{cfg.scenarioTitle}</ItemTitle>
             <p className="font-sans-body section-lede">{cfg.scenarioIntro}</p>
           </header>

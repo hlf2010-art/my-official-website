@@ -8,7 +8,6 @@ export default function MethodTeaser() {
   return (
     <section className="agent-method agent-method--teaser" aria-labelledby="method-teaser-title">
       <header className="agent-method-head">
-        <p className="font-mono-label section-eyebrow">{cfg.eyebrow}</p>
         <h2 id="method-teaser-title" className="font-serif-display section-title">
           {cfg.title}
         </h2>

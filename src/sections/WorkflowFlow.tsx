@@ -276,7 +276,6 @@ export default function WorkflowFlow({ cfg, titleLevel = 3 }: { cfg: AgentMethod
   return (
     <div className="toolkit">
       <div className="toolkit-head">
-        <p className="font-mono-label section-eyebrow">{cfg.toolkitLabel}</p>
         <ToolkitTitle className="font-serif-display toolkit-title">{cfg.toolkitTitle}</ToolkitTitle>
         <p className="font-sans-body section-lede">{cfg.toolkitIntro}</p>
       </div>

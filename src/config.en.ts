@@ -838,7 +838,6 @@ export const copilotShowcaseConfig: CopilotShowcaseConfig = {
 }
 
 export const agentMethodConfig: AgentMethodConfig = {
-  eyebrow: "Design philosophy",
   title: "Attention Orchestration",
   teaser: [
     "A user's attention is a limited design resource.",
@@ -868,7 +867,6 @@ export const agentMethodConfig: AgentMethodConfig = {
       "body": "Simplicity never comes at the cost of hiding key context, breaking the links between information, or adding needless steps."
     }
   ],
-  scenarioLabel: "Scenario",
   scenarioTitle: "In AI products",
   scenarioIntro: "Traditional software responds to what people do. An AI agent thinks, speaks and acts on its own, so designing one also means deciding when the AI steps in, when it goes into detail, and when it stays silent.",
   attention: {
@@ -941,7 +939,6 @@ export const agentMethodConfig: AgentMethodConfig = {
   },
   sympoLine: "These rules are written into Sympo's stage contract: AI output is a draft by default, Critic speaks only when it disagrees, and any AI feature that breaks the contract is treated as a bug.",
   sympoCta: "Read the Sympo case",
-  toolkitLabel: "AI workflow",
   toolkitTitle: "How I build products with AI",
   toolkitIntro: "Each stage goes to the model best suited to it; important judgments are cross-checked across models.",
   toolkit: [
