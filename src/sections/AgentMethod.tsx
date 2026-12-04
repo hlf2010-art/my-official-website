@@ -1,21 +1,23 @@
 import { useEffect, useRef } from 'react';
-import { useConfigs } from '../i18n-hooks';
+import { ArrowUpRight } from 'lucide-react';
+import { useConfigs, useLang } from '../i18n-hooks';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
+import AttentionDemo from './AttentionDemo';
 import WorkflowFlow from './WorkflowFlow';
 
-/* Design philosophy, on the page axis: a centred head, the four principles
- * as four short columns, then the AI workflow told through one task card.
- * The principles read as general; the lede says once that all four come
- * from shipped products, so no column carries its own provenance line. */
+/* Design philosophy: attention orchestration. A centred head states the
+ * idea once; a Sympo moment lets the reader compare two AI behaviours; the
+ * five dimensions follow as a quiet list, then the line that ties them to
+ * Sympo's stage contract. The AI workflow closes the page. */
 export default function AgentMethod({ asPage = false }: { asPage?: boolean }) {
   /* On its own page the chapter title is the page's h1 and every heading
    * below it moves up one level. */
   const Title = asPage ? 'h1' : 'h2';
-  const ItemTitle = asPage ? 'h2' : 'h3';
+  const SubTitle = asPage ? 'h2' : 'h3';
   const { agentMethodConfig: cfg } = useConfigs();
+  const { lang } = useLang();
   const reduced = usePrefersReducedMotion();
   const listRef = useRef<HTMLOListElement>(null);
-  const principles = cfg.principles;
 
   /* Rows rise as they arrive — once, no scrubbing. */
   useEffect(() => {
@@ -38,7 +40,12 @@ export default function AgentMethod({ asPage = false }: { asPage?: boolean }) {
     );
     rows.forEach((r) => io.observe(r));
     return () => io.disconnect();
-  }, [reduced, principles.length]);
+  }, [reduced, cfg.dims.length]);
+
+  const openSympo = (e: React.MouseEvent) => {
+    e.preventDefault();
+    window.dispatchEvent(new CustomEvent('linfeng-open-project', { detail: 'sympo' }));
+  };
 
   return (
     <section className={`agent-method${asPage ? ' agent-method--page' : ''}`} aria-labelledby="method-title">
@@ -51,17 +58,26 @@ export default function AgentMethod({ asPage = false }: { asPage?: boolean }) {
           <p className="font-sans-body section-lede">{cfg.intro}</p>
         </header>
 
-        <ol ref={listRef} className="principles">
-          {principles.map((p, i) => (
-            <li key={p.title} className="principle">
-              <span className="font-mono-label principle-no">{String(i + 1).padStart(2, '0')}</span>
-              <div>
-                <ItemTitle className="font-serif-display principle-title">{p.title}</ItemTitle>
-                <p className="font-sans-body principle-body">{p.body}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+        <AttentionDemo cfg={cfg.attention} />
+
+        <div className="ao-dims">
+          <SubTitle className="font-mono-label ao-dims-label">{cfg.dimsLabel}</SubTitle>
+          <ol ref={listRef} className="ao-dims-list">
+            {cfg.dims.map((d) => (
+              <li key={d.name} className="ao-dim">
+                <span className="font-sans-body ao-dim-name">{d.name}</span>
+                <span className="font-sans-body ao-dim-body">{d.body}</span>
+              </li>
+            ))}
+          </ol>
+          <p className="font-sans-body ao-sympo">
+            {cfg.sympoLine}
+            <a className="text-link ao-sympo-link" href={`/${lang}/work/sympo`} onClick={openSympo}>
+              {cfg.sympoCta}
+              <ArrowUpRight size={13} strokeWidth={1.6} aria-hidden="true" />
+            </a>
+          </p>
+        </div>
       </div>
 
       <WorkflowFlow cfg={cfg} titleLevel={asPage ? 2 : 3} />

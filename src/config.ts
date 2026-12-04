@@ -203,6 +203,49 @@ export interface CopilotShowcaseConfig {
 /* 「方法」区块 —— how I design agents. Every principle is a real design
    decision from a shipped case; the section reads them from galleryConfig
    by project id + decision title, so the wording lives in one place. */
+export type AttentionRole = 'scout' | 'strategist' | 'critic' | 'wright' | 'copilot'
+export interface AttentionMessage {
+  role: AttentionRole
+  text: string
+  /** an executable check that comes with an objection */
+  check?: string
+  /** collapsed reasoning behind a one-line conclusion */
+  details?: { role: AttentionRole; text: string }[]
+}
+export interface AttentionState {
+  messages: AttentionMessage[]
+  /** timing, density, depth */
+  notes: [string, string, string]
+  /** raw mode only: the AI's rewrite of the chosen direction */
+  rewritten?: string
+}
+export interface AttentionConfig {
+  evidenceLabel: string
+  evidence: { id: 'forum' | 'interview'; label: string; title: string; source: string }[]
+  modeLabel: string
+  modes: { id: 'raw' | 'orch'; label: string }[]
+  project: string
+  stage: string
+  directionTag: string
+  direction: string
+  aiEdited: string
+  toast: string
+  draftTag: string
+  factTag: string
+  keep: string
+  reject: string
+  kept: string
+  rejected: string
+  addTest: string
+  ignore: string
+  testAdded: string
+  ignored: string
+  detailsLabel: string
+  unread: string
+  notesLabels: [string, string, string]
+  states: Record<'forum-raw' | 'forum-orch' | 'interview-raw' | 'interview-orch', AttentionState>
+}
+
 export interface AgentMethodConfig {
   eyebrow: string
   title: string
@@ -210,7 +253,14 @@ export interface AgentMethodConfig {
   /* Home page: a short distillation and a link to the standalone page */
   teaser: string[]
   teaserCta: string
-  principles: { title: string; body: string; projectId: string }[]
+  /** Attention orchestration: one Sympo moment, two evidence types and two AI
+   * behaviours, so a visitor can compare when the AI speaks and how much. */
+  attention: AttentionConfig
+  /** The five dimensions the demo is reviewed against */
+  dimsLabel: string
+  dims: { name: string; body: string }[]
+  sympoLine: string
+  sympoCta: string
   toolkitLabel: string
   toolkitTitle: string
   toolkitIntro: string
@@ -1224,35 +1274,196 @@ export const copilotShowcaseConfig: CopilotShowcaseConfig = {
 
 export const agentMethodConfig: AgentMethodConfig = {
   eyebrow: "设计哲学",
-  title: "设计 AI 产品的四条原则",
+  title: "注意力编排",
   teaser: [
-    "我的工作重心，是界定哪些环节交给 AI、哪些必须由人负责，并把这条边界落实到界面上。",
-    "AI 的产出默认是草稿，人随时可以否决；失败的方向与否决的理由，都会回流到产品之中。",
+    "AI Agent 会主动发言和行动。",
+    "设计 AI 产品，还要决定它何时介入、何时展开、何时保持沉默。"
   ],
-  teaserCta: "查看设计原则与 AI 工作流",
-  intro: "我的工作重心，是界定哪些环节交给 AI、哪些必须由人负责，并把这条边界落实到界面上。四条均来自已上线的项目。",
-  principles: [
+  teaserCta: "在一个 Sympo 场景中体验",
+  intro: "传统软件响应用户的操作，AI Agent 则会主动思考、表达和行动。因此设计 AI 产品，除了决定呈现哪些信息与功能，还要决定 AI 何时介入、何时展开、何时保持简洁，以及何时保持沉默。",
+  attention: {
+    "evidenceLabel": "新证据",
+    "evidence": [
+      {
+        "id": "forum",
+        "label": "论坛帖子",
+        "title": "论坛帖子：某剪辑软件已上线自动粗剪",
+        "source": "单一来源，未核实"
+      },
+      {
+        "id": "interview",
+        "label": "用户访谈",
+        "title": "访谈：5 位创作者中 4 位表示，粗剪后仍要逐段重看",
+        "source": "访谈记录 5 份"
+      }
+    ],
+    "modeLabel": "AI 行为",
+    "modes": [
+      {
+        "id": "raw",
+        "label": "未编排"
+      },
+      {
+        "id": "orch",
+        "label": "编排后"
+      }
+    ],
+    "project": "AI 剪辑 agent",
+    "stage": "原型",
+    "directionTag": "已选定",
+    "direction": "方向 B：粗剪 + 标出关键瞬间",
+    "aiEdited": "AI 已修改",
+    "toast": "方向 B 已由 AI 更新",
+    "draftTag": "提议",
+    "factTag": "已观察到",
+    "keep": "保留",
+    "reject": "否决",
+    "kept": "已保留",
+    "rejected": "已否决，原因保留在板上",
+    "addTest": "加入测试",
+    "ignore": "忽略",
+    "testAdded": "已加入测试清单",
+    "ignored": "已忽略，同类反对不再提示",
+    "detailsLabel": "查看依据",
+    "unread": "还有 {n} 条新消息",
+    "notesLabels": [
+      "介入时机",
+      "信息密度",
+      "表达深度"
+    ],
+    "states": {
+      "forum-raw": {
+        "rewritten": "方向 B：粗剪 + 关键瞬间 + 多平台导出",
+        "messages": [
+          {
+            "role": "scout",
+            "text": "发现新证据：论坛用户称某剪辑软件已上线自动粗剪功能，并附有截图。这说明市场上已有同类产品，竞争正在加剧，需要重新评估当前方向的差异化空间。"
+          },
+          {
+            "role": "strategist",
+            "text": "基于这条证据，方向 B 的核心价值可能被削弱。建议从三方面调整：强化关键瞬间的识别精度，增加多平台导出，并考虑与现有剪辑软件集成。"
+          },
+          {
+            "role": "critic",
+            "text": "同意 Strategist 的判断。补充一点：竞品上线意味着用户预期已经改变，应尽快行动。"
+          },
+          {
+            "role": "wright",
+            "text": "已按调整后的方向更新原型，新增「多平台导出」入口。"
+          },
+          {
+            "role": "copilot",
+            "text": "综上，团队一致认为需要调整方向 B。方向卡片与原型均已更新，请查看。"
+          }
+        ],
+        "notes": [
+          "证据一到，四个角色同时发言。",
+          "5 条消息，需要人判断的事项被淹没。",
+          "未经核实的帖子被当作事实，已选方向被 AI 直接改写。"
+        ]
+      },
+      "forum-orch": {
+        "messages": [
+          {
+            "role": "copilot",
+            "text": "新增 1 条证据，来源为单一论坛帖子，尚未核实。与已选方向无冲突。",
+            "details": [
+              {
+                "role": "scout",
+                "text": "来源可信度低：单一帖子，无法核实。"
+              },
+              {
+                "role": "strategist",
+                "text": "方向 B 仍成立：该功能只覆盖粗剪，不涉及关键瞬间。"
+              },
+              {
+                "role": "critic",
+                "text": "独立判断后与 Strategist 一致，未发言。"
+              }
+            ]
+          }
+        ],
+        "notes": [
+          "Critic 独立判断后与 Strategist 一致，保持沉默。",
+          "一行结论，依据收在「查看依据」中。",
+          "证据以草稿进入画板，标注为「提议」，已选方向不受影响。"
+        ]
+      },
+      "interview-raw": {
+        "rewritten": "方向 B：粗剪 + 置信度提示 + 逐段对照",
+        "messages": [
+          {
+            "role": "scout",
+            "text": "新增访谈记录：5 位创作者中 4 位表示，粗剪完成后仍要逐段重看素材，确认没有遗漏。这是非常重要的用户洞察，值得深入分析。"
+          },
+          {
+            "role": "strategist",
+            "text": "这说明用户对 AI 粗剪的信任不足。建议在方向 B 中加入置信度提示、逐段对照视图和一键回看，以提升信任。"
+          },
+          {
+            "role": "critic",
+            "text": "问题可能更根本：如果用户始终要重看，标出关键瞬间未必能节省时间。不过 Strategist 的方案也有道理，可以先按该方案推进。"
+          },
+          {
+            "role": "wright",
+            "text": "已在原型中加入置信度提示与逐段对照视图。"
+          },
+          {
+            "role": "copilot",
+            "text": "综上，已根据访谈更新方向 B 并调整原型。如有问题请告诉我。"
+          }
+        ],
+        "notes": [
+          "证据一到，四个角色同时发言。",
+          "真正的反对夹在第 3 条消息里，且被自行撤回。",
+          "访谈结论被直接写入方向和原型，未经人确认。"
+        ]
+      },
+      "interview-orch": {
+        "messages": [
+          {
+            "role": "copilot",
+            "text": "新增 1 条访谈证据，已作为草稿加入画板。"
+          },
+          {
+            "role": "critic",
+            "text": "反对：4 位创作者在粗剪后仍会逐段重看，「标出关键瞬间」可能省不下时间。",
+            "check": "核查：用 3 段真实素材测试，比较有无标注时的重看时长。"
+          }
+        ],
+        "notes": [
+          "只有与 Strategist 结论相左时，Critic 才提出反对。",
+          "只有一条反对，指向一张具体卡片。",
+          "附可执行的核查方法，忽略不需要额外操作。"
+        ]
+      }
+    }
+  },
+  dimsLabel: "五个维度",
+  dims: [
     {
-      title: "AI 的产出，默认是草稿",
-      body: "AI 生成的内容先进入草稿区，经人确认后生效。",
-      projectId: "sympo",
+      "name": "克制",
+      "body": "每个元素都要证明存在的必要；不能服务当前目标的，删除、合并或弱化。"
     },
     {
-      title: "人必须随时可以否决",
-      body: "每条建议附带依据，否决没有额外成本。",
-      projectId: "manufacturing-copilot",
+      "name": "注意力层级",
+      "body": "每个交互状态只建立一个主焦点，其余元素为它服务。"
     },
     {
-      title: "失败的方向要如实保留",
-      body: "验证失败的方向连同原因保留，避免 AI 重复推荐。",
-      projectId: "sympo",
+      "name": "渐进式披露",
+      "body": "按用户的目标与进度逐步呈现信息与功能，不一次性暴露全部能力。"
     },
     {
-      title: "否决的理由要回流",
-      body: "雇主否决时选择理由，系统据此调整匹配权重。",
-      projectId: "recruiting-platform",
+      "name": "注意力转移",
+      "body": "进入下一阶段时，以构图、层级、状态变化与动效引导注意力。"
     },
+    {
+      "name": "上下文连续性",
+      "body": "不为追求简洁而隐藏关键上下文，也不增加不必要的操作。"
+    }
   ],
+  sympoLine: "在 Sympo 中，这套判断写成了一份阶段约定：AI 生成的内容默认是草稿，经人确认后生效；Critic 只在与 Strategist 意见相左时发言，且必须指向具体卡片；阶段由画板内容自动推算，每个阶段由谁主导、谁不应介入都有规定。任何 AI 功能违反约定，都按缺陷处理。",
+  sympoCta: "阅读 Sympo 案例",
   toolkitLabel: "AI 工作流",
   toolkitTitle: "我怎样用 AI 做产品",
   toolkitIntro: "按环节分配模型，重要判断经多个模型交叉核对。",

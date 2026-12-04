@@ -89,14 +89,14 @@
       "locale": "zh",
       "kind": "philosophy",
       "title": "设计哲学｜华临风",
-      "description": "华临风设计 AI 产品的四条原则：AI 的产出默认是草稿，人随时可以否决，失败的方向如实保留，否决的理由回流系统；以及按环节分工、多模型交叉核对的 AI 工作流。"
+      "description": "华临风的 AI 产品设计哲学：注意力编排。在一个 Sympo 场景中对比 AI 何时介入、何时展开、何时保持沉默；以及按环节分工、多模型交叉核对的 AI 工作流。"
     },
     {
       "path": "/en/philosophy",
       "locale": "en",
       "kind": "philosophy",
       "title": "Design Philosophy｜Linfeng Hua",
-      "description": "Linfeng Hua's four principles for designing AI products: AI output is a draft by default, people can say no at any time, failed directions stay on the record, and the reasons for rejection feed back into the system. Plus an AI workflow that assigns models by stage and cross-checks important judgments."
+      "description": "Linfeng Hua's AI product design philosophy, attention orchestration: a Sympo scenario that compares when the AI steps in, goes into detail or stays silent. Plus an AI workflow that assigns models by stage and cross-checks important judgments."
     },
     {
       "path": "/zh/work/sympo",

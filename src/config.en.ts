@@ -839,35 +839,196 @@ export const copilotShowcaseConfig: CopilotShowcaseConfig = {
 
 export const agentMethodConfig: AgentMethodConfig = {
   eyebrow: "Design philosophy",
-  title: "Four principles for designing AI products",
+  title: "Attention Orchestration",
   teaser: [
-    "Most of my work is deciding which steps go to the AI and which must stay with people, then building that boundary into the interface.",
-    "AI output starts as a draft, people can say no at any time, and both failed directions and the reasons for rejection feed back into the product.",
+    "An AI agent speaks and acts on its own.",
+    "Designing one means deciding when it steps in, when it goes into detail, and when it stays silent."
   ],
-  teaserCta: "See the principles and AI workflow",
-  intro: "Most of my work is deciding which steps go to the AI and which must stay with people, then building that boundary into the interface. All four come from shipped products.",
-  principles: [
+  teaserCta: "Try it in a Sympo scenario",
+  intro: "Traditional software responds to what people do. An AI agent thinks, speaks and acts on its own, so designing one also means deciding when the AI steps in, when it goes into detail, when it stays brief, and when it says nothing.",
+  attention: {
+    "evidenceLabel": "New evidence",
+    "evidence": [
+      {
+        "id": "forum",
+        "label": "Forum post",
+        "title": "Forum post: a video editor has shipped auto rough cut",
+        "source": "Single source, unverified"
+      },
+      {
+        "id": "interview",
+        "label": "User interviews",
+        "title": "Interviews: 4 of 5 creators still rewatch every segment after a rough cut",
+        "source": "5 interview notes"
+      }
+    ],
+    "modeLabel": "AI behaviour",
+    "modes": [
+      {
+        "id": "raw",
+        "label": "Unorchestrated"
+      },
+      {
+        "id": "orch",
+        "label": "Orchestrated"
+      }
+    ],
+    "project": "AI editing agent",
+    "stage": "Prototype",
+    "directionTag": "Chosen",
+    "direction": "Direction B: rough cut + key moments marked",
+    "aiEdited": "Edited by AI",
+    "toast": "Direction B updated by AI",
+    "draftTag": "Proposed",
+    "factTag": "Observed",
+    "keep": "Keep",
+    "reject": "Reject",
+    "kept": "Kept",
+    "rejected": "Rejected, reason kept on the board",
+    "addTest": "Add test",
+    "ignore": "Ignore",
+    "testAdded": "Added to the test list",
+    "ignored": "Ignored, similar objections muted",
+    "detailsLabel": "Show reasoning",
+    "unread": "{n} more new messages",
+    "notesLabels": [
+      "Timing",
+      "Density",
+      "Depth"
+    ],
+    "states": {
+      "forum-raw": {
+        "rewritten": "Direction B: rough cut + key moments + multi-platform export",
+        "messages": [
+          {
+            "role": "scout",
+            "text": "New evidence: a forum user says a video editor has shipped auto rough cut, with screenshots. A similar product is already on the market, competition is rising, and our differentiation needs a fresh look."
+          },
+          {
+            "role": "strategist",
+            "text": "On this evidence, Direction B's core value may be weakened. I suggest three changes: sharpen key-moment detection, add multi-platform export, and consider integrating with existing editors."
+          },
+          {
+            "role": "critic",
+            "text": "I agree with Strategist. One addition: a competitor launch means user expectations have shifted, so we should act soon."
+          },
+          {
+            "role": "wright",
+            "text": "Prototype updated to the adjusted direction, with a new multi-platform export entry."
+          },
+          {
+            "role": "copilot",
+            "text": "In summary, the team agrees Direction B needs to change. The direction card and prototype are updated. Please take a look."
+          }
+        ],
+        "notes": [
+          "Evidence lands and four roles speak at once.",
+          "Five messages bury the one call that needs a person.",
+          "An unverified post is treated as fact and the chosen direction is rewritten by the AI."
+        ]
+      },
+      "forum-orch": {
+        "messages": [
+          {
+            "role": "copilot",
+            "text": "1 new piece of evidence, from a single unverified forum post. No conflict with the chosen direction.",
+            "details": [
+              {
+                "role": "scout",
+                "text": "Low credibility: one post, cannot be verified."
+              },
+              {
+                "role": "strategist",
+                "text": "Direction B holds: the feature covers rough cut only, not key moments."
+              },
+              {
+                "role": "critic",
+                "text": "Reached the same conclusion independently, so stayed silent."
+              }
+            ]
+          }
+        ],
+        "notes": [
+          "Critic judges independently, agrees with Strategist, and stays silent.",
+          "One line of conclusion; the reasoning waits behind Show reasoning.",
+          "The evidence enters as a draft marked Proposed; the chosen direction is untouched."
+        ]
+      },
+      "interview-raw": {
+        "rewritten": "Direction B: rough cut + confidence hints + side-by-side review",
+        "messages": [
+          {
+            "role": "scout",
+            "text": "New interview notes: 4 of 5 creators say they still rewatch every segment after a rough cut to make sure nothing is missing. This is a very important insight worth deeper analysis."
+          },
+          {
+            "role": "strategist",
+            "text": "This shows users don't trust the AI rough cut. I suggest adding confidence hints, a side-by-side review view and one-tap replay to Direction B."
+          },
+          {
+            "role": "critic",
+            "text": "The problem may run deeper: if users always rewatch, marking key moments may not save time. That said, Strategist's plan makes sense too, so we could go ahead with it first."
+          },
+          {
+            "role": "wright",
+            "text": "Confidence hints and side-by-side review added to the prototype."
+          },
+          {
+            "role": "copilot",
+            "text": "In summary, Direction B and the prototype are updated based on the interviews. Let me know if anything looks off."
+          }
+        ],
+        "notes": [
+          "Evidence lands and four roles speak at once.",
+          "The real objection sits in message 3, and is then withdrawn.",
+          "Interview findings go straight into the direction and prototype without a person's sign-off."
+        ]
+      },
+      "interview-orch": {
+        "messages": [
+          {
+            "role": "copilot",
+            "text": "1 new piece of interview evidence, added to the board as a draft."
+          },
+          {
+            "role": "critic",
+            "text": "Objection: 4 creators still rewatch every segment after a rough cut, so marking key moments may not save time.",
+            "check": "Check: test with 3 real clips and compare rewatch time with and without markers."
+          }
+        ],
+        "notes": [
+          "Critic objects only when its conclusion differs from Strategist's.",
+          "A single objection, pointing at one specific card.",
+          "It comes with an executable check, and ignoring it takes no extra step."
+        ]
+      }
+    }
+  },
+  dimsLabel: "Five dimensions",
+  dims: [
     {
-      title: "What the AI produces is a draft by default",
-      body: "AI output lands in a draft area and takes effect only after a person confirms it.",
-      projectId: "sympo",
+      "name": "Restraint",
+      "body": "Every element has to earn its place; what doesn't serve the current goal is removed, merged or demoted."
     },
     {
-      title: "People must always be able to say no",
-      body: "Every recommendation shows its evidence, and rejecting one costs nothing extra.",
-      projectId: "manufacturing-copilot",
+      "name": "Attention hierarchy",
+      "body": "Each interaction state has one primary focus, and everything else serves it."
     },
     {
-      title: "Failed directions stay on the record",
-      body: "A failed direction is kept with its reason, so the AI does not propose it again.",
-      projectId: "sympo",
+      "name": "Progressive disclosure",
+      "body": "Information and features appear as the user's goal and progress call for them, never all at once."
     },
     {
-      title: "Reasons for rejection feed back",
-      body: "Employers pick a reason when they reject a candidate, and the matching weights adjust to it.",
-      projectId: "recruiting-platform",
+      "name": "Attention transition",
+      "body": "Moving to the next stage, composition, hierarchy, state change and motion guide where attention goes."
     },
+    {
+      "name": "Context continuity",
+      "body": "Simplicity never hides key context or adds steps that aren't needed."
+    }
   ],
+  sympoLine: "In Sympo, these calls are written into a stage contract: AI output is a draft until a person keeps it; Critic speaks only when it disagrees with Strategist, and must point at a specific card; the stage is inferred from the board, with rules for who leads each stage and who stays out. Any AI feature that breaks the contract is treated as a bug.",
+  sympoCta: "Read the Sympo case",
   toolkitLabel: "AI workflow",
   toolkitTitle: "How I build products with AI",
   toolkitIntro: "Each stage goes to the model best suited to it; important judgments are cross-checked across models.",
