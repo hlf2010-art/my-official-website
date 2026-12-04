@@ -1,195 +1,205 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  Check, CheckCheck, Download, FileText, FileDown, Lock, Mic, RefreshCw, Sparkles, Table2,
+  ArrowUp, Check, CheckCheck, Download, FileDown, Lock, RefreshCw,
 } from 'lucide-react';
-import { MiniSlide, BrixWindowBar, BRIX_BAR_CSS } from './BriefingBoard';
 import StageFrame from '../StageFrame';
-import { B, FONT, DECISION, GEN_STEPS, HITL, PERSONAS, INTERACTIVE_OUTLINES, BRIX_BODY_H } from './briefingData';
-import type { Persona, BriefQuestion } from './briefingData';
+import DeckSlide from './DeckSlide';
+import DeckBuddyLogo, { DeckBuddyMark } from './DeckBuddyLogo';
+import { DECISION, GEN_STEPS, PERSONAS, INTERACTIVE_OUTLINES, BRIX_BODY_H } from './briefingData';
+import type { Persona, BriefQuestion, OutlineRow } from './briefingData';
 import { downloadPptx } from './makePptx';
 
 /**
- * Interactive DeckBuddy — Claude-artifacts style split pane:
- *   LEFT  · live workbench — the deliverable grows here: Brief card fills in
- *           as the user answers, outline rows stream in page by page, the
- *           flagship page's layout is chosen and stamped, export renders a
- *           real PPTX that lands in the visitor's downloads.
- *   RIGHT · agent pane — document status + the interview that drives the
- *           workbench: the AI asks one question at a time, acknowledges each
- *           answer, and narrates its drafting steps while the outline streams.
- * Three personas ride the same pipeline at three depths of ask.
+ * DeckBuddy, a working deck editor:
+ *   LEFT   · page list: pages appear as the draft is written, each with status
+ *   CENTER · the page itself: the brief before drafting, then the slide, its
+ *            layout candidates and the human confirmation, then export
+ *   RIGHT  · assistant: asks for the missing brief one question at a time
+ * The same component renders the case-page poster (`poster`): the finished
+ * state, inert, so the facade swap lands on identical geometry.
  */
 
-const EASE_EXPO = 'cubic-bezier(0.22, 1, 0.36, 1)';
-
-const SH_CARD = '0 1px 2px rgba(0,0,0,0.22), 0 5px 14px rgba(0,0,0,0.18)';
-
-const TOTAL_PAGES = 18;
-
-const fmtTime = (t: number) => {
-  const d = new Date(t);
-  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+const L = {
+  bar: '#FFFFFF',
+  rail: '#F7F7F4',
+  canvas: '#ECECE7',
+  panel: '#FFFFFF',
+  line: '#E3E3DE',
+  lineStrong: '#CFCFC9',
+  t1: '#1D211F',
+  t2: '#59605C',
+  t3: '#71776F',
+  brand: '#147B58',
+  brandTint: '#EAF3EE',
+  brandLine: '#9FCDB7',
+  brandText: '#0F6247',
+  amber: '#9A5B07',
+  amberTint: '#FBF1E1',
+  track: '#EDEDE9',
+  user: '#F2F2EE',
 };
+const UI = `'Geist', 'Noto Sans SC', 'PingFang SC', sans-serif`;
+const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+const TOTAL_PAGES = 18;
+const BAR_H = 45;
 
-/* ---------- chat bubble ---------- */
+/* ---------- small parts ---------- */
 
-function Bubble({
-  role, time, children,
+function Btn({
+  children, onClick, disabled, kind = 'primary', small,
 }: {
-  role: 'user' | 'ai';
-  time?: string;
   children: React.ReactNode;
+  onClick?: () => void;
+  disabled?: boolean;
+  kind?: 'primary' | 'secondary';
+  small?: boolean;
 }) {
-  const isUser = role === 'user';
+  const primary = kind === 'primary';
   return (
-    <div style={{ display: 'flex', justifyContent: isUser ? 'flex-end' : 'flex-start', animation: `brix-in 0.45s ${EASE_EXPO} both` }}>
-      <div
-        style={{
-          maxWidth: '92%',
-          background: isUser ? B.accentDim : B.bgCard,
-          border: `1px solid ${isUser ? B.accent + '44' : B.borderSoft}`,
-          borderLeft: isUser ? undefined : `2px solid ${B.accent}66`,
-          borderRadius: isUser ? '8px 8px 3px 8px' : '8px 8px 8px 3px',
-          padding: '7px 12px 7px',
-          fontSize: 12.5, color: B.textHi, fontFamily: FONT, lineHeight: 1.5,
-          boxShadow: SH_CARD,
-        }}
-      >
-        <div style={{
-          fontFamily: `'Geist', 'Noto Sans SC', 'PingFang SC', sans-serif`,
-          fontSize: 11, fontWeight: 600, letterSpacing: '0.04em', marginBottom: 3,
-          color: isUser ? B.textLow : B.accent,
-          display: 'flex', alignItems: 'baseline', gap: 6,
-        }}>
-          <span>{isUser ? '我的输入' : '顾问批注'}</span>
-          {time && <span style={{ fontFamily: FONT, fontSize: 8.5, fontWeight: 400, color: B.textLow, letterSpacing: '0.06em' }}>{time}</span>}
-        </div>
-        {children}
-      </div>
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className="dbx-btn"
+      style={{
+        display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap',
+        fontFamily: UI, fontSize: small ? 11.5 : 12.5, fontWeight: 600,
+        height: small ? 28 : 32, padding: small ? '0 11px' : '0 14px',
+        borderRadius: 6,
+        color: disabled ? L.t3 : primary ? '#FFFFFF' : L.t1,
+        background: disabled ? L.track : primary ? L.brand : '#FFFFFF',
+        border: `1px solid ${disabled ? L.track : primary ? L.brand : L.lineStrong}`,
+        cursor: disabled ? 'default' : 'pointer',
+        transition: `background-color 0.2s ${EASE}, color 0.2s ${EASE}, border-color 0.2s ${EASE}`,
+      }}
+    >
+      {children}
+    </button>
+  );
+}
+
+function Status({ tone, children }: { tone: 'muted' | 'amber' | 'green'; children: React.ReactNode }) {
+  const c = tone === 'amber' ? L.amber : tone === 'green' ? L.brandText : L.t3;
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11, color: c, whiteSpace: 'nowrap' }}>
+      {tone === 'green' ? <Check size={11} strokeWidth={2.4} /> : (
+        <span style={{ width: 6, height: 6, borderRadius: 3, background: tone === 'amber' ? '#D99A2B' : L.lineStrong }} />
+      )}
+      {children}
+    </span>
+  );
+}
+
+function Spinner({ size = 11 }: { size?: number }) {
+  return (
+    <span
+      style={{
+        width: size, height: size, borderRadius: size, flexShrink: 0, boxSizing: 'border-box',
+        border: `1.5px solid ${L.brand}`, borderTopColor: 'transparent',
+        animation: 'dbx-spin 0.8s linear infinite', display: 'inline-block',
+      }}
+    />
+  );
+}
+
+/* generic page thumbnail — title bar, two text lines, a chart block */
+function GenericThumb({ seed }: { seed: number }) {
+  const bars = [[40, 64, 52], [70, 46, 58], [36, 58, 72], [62, 40, 50]][seed % 4];
+  return (
+    <svg viewBox="0 0 160 90" width="100%" style={{ display: 'block' }} aria-hidden="true">
+      <rect width="160" height="90" fill="#FFFFFF" />
+      <rect x="10" y="9" width="104" height="6" fill="#2A2F2C" />
+      <rect x="10" y="19" width="70" height="6" fill="#2A2F2C" />
+      <rect x="10" y="30" width="140" height="0.8" fill="#2A2F2C" />
+      <rect x="10" y="40" width="54" height="3" fill="#C9CDCA" />
+      <rect x="10" y="48" width="48" height="3" fill="#C9CDCA" />
+      <rect x="10" y="56" width="52" height="3" fill="#C9CDCA" />
+      {bars.map((h, i) => (
+        <rect key={i} x={86 + i * 20} y={78 - h * 0.5} width="12" height={h * 0.5} fill={i === 2 ? '#147B58' : '#9CCBB6'} />
+      ))}
+      <rect x="10" y="83" width="60" height="1.6" fill="#E3E6E4" />
+    </svg>
+  );
+}
+
+function Msg({ children, still }: { children: React.ReactNode; still?: boolean }) {
+  return (
+    <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', animation: still ? undefined : `dbx-in 0.35s ${EASE} both` }}>
+      <span style={{ paddingTop: 1 }}><DeckBuddyMark size={16} /></span>
+      <div style={{ fontSize: 12.5, color: L.t1, lineHeight: 1.6, minWidth: 0 }}>{children}</div>
     </div>
   );
 }
 
-/* ---------- AI typing indicator ---------- */
-
-function Typing() {
+function You({ children, still }: { children: React.ReactNode; still?: boolean }) {
   return (
-    <div style={{ display: 'flex', animation: `brix-in 0.3s ${EASE_EXPO} both` }}>
-      <div
-        style={{
-          display: 'inline-flex', alignItems: 'center', gap: 5,
-          background: B.bgCard, border: `1px solid ${B.borderSoft}`,
-          borderLeft: `2px solid ${B.accent}66`, borderRadius: '8px 8px 8px 3px',
-          padding: '10px 14px', boxShadow: SH_CARD,
-        }}
-      >
-        {[0, 1, 2].map((d) => (
-          <span
-            key={d}
-            style={{
-              width: 5, height: 5, borderRadius: 3, background: B.accent,
-              animation: `brix-typing 1.05s ${0.16 * d}s ease-in-out infinite`,
-            }}
-          />
-        ))}
-      </div>
+    <div style={{ display: 'flex', justifyContent: 'flex-end', animation: still ? undefined : `dbx-in 0.35s ${EASE} both` }}>
+      <div style={{ maxWidth: '88%', background: L.user, borderRadius: 8, padding: '7px 11px', fontSize: 12.5, color: L.t1, lineHeight: 1.55 }}>{children}</div>
     </div>
   );
 }
 
-/* ---------- task status helpers ---------- */
+/* ---------- export deck content ---------- */
 
-function taskText(
-  stage: number, missing: number, allAnswered: boolean, stamped: boolean,
-  exporting: string, exported: boolean, persona: Persona,
-) {
-  if (stage === 0) return allAnswered ? 'Brief 已集齐 · 可以动笔' : `澄清 Brief · 还差 ${missing} 个确认`;
-  if (stage === 1) return 'AI 正在起草初稿…';
-  if (stage === 2) return stamped ? '关键页版式已确认' : '初稿已生成 · 等待人工确认';
-  if (exporting === 'running') return persona.fileName ? '正在渲染导出文件…' : '正在同步至共享盘…';
-  if (exporting === 'done' && !exported) return '文件已就绪 · 待保存';
-  return exported ? persona.exportDone : '可以导出交付';
-}
-
-/* ---------- per-persona deck content for the real export ---------- */
-
-function deckFor(persona: Persona, outline: { no: string; title: string; note: string; src: string; flagship?: boolean }[], chosen: 'A' | 'B' | null) {
-  const docTitle = {
-    associate: 'PL 框架页面 · 精修稿',
-    consultant: '客户进展汇报 · 初稿',
-    partner: '签单叙事 · 终版',
-  }[persona.id];
+function deckFor(persona: Persona, outline: OutlineRow[], chosen: 'A' | 'B' | null) {
   const slides = [
-    {
-      title: docTitle,
-      subtitle: `「${persona.request}」`,
-      bullets: [],
-      footer: 'DeckBuddy 生成 · 模板 v3 · 全部页面可继续编辑',
-    },
+    { title: persona.docName, subtitle: persona.request, bullets: [], footer: '讨论稿' },
     ...outline.map((r) => ({
       title: r.title,
-      bullets: [r.note, `素材来源：${r.src}`, r.flagship ? '高价值页面 · 已经人工确认' : 'AI 生成 · 待复核'],
+      bullets: [r.note, `来源：${r.src}`, r.flagship ? '已人工确认' : 'AI 草稿，待复核'],
     })),
     {
-      title: '决策页 · 版式确认留痕',
+      title: '第 03 页版式确认记录',
       bullets: [
-        `已选版式：${chosen === 'B' ? `B · ${DECISION.optionB}` : `A · ${DECISION.optionA}`}`,
+        `采用版式：${chosen === 'B' ? `B，${DECISION.optionB}` : `A，${DECISION.optionA}`}`,
         DECISION.checked,
         `本页素材：${DECISION.sources.join('、')}`,
       ],
     },
   ];
-  return { docTitle, slides };
+  return { docTitle: persona.docName, slides };
 }
 
 /* ---------- main ---------- */
 
-export default function BriefingInteractive() {
-  const [persona, setPersona] = useState<Persona>(PERSONAS[1]); // Consultant — the fullest path
-  const [answers, setAnswers] = useState<Record<string, string>>({});
-  const [visibleQ, setVisibleQ] = useState(0);      // question cards asked so far
-  const [bridgeShown, setBridgeShown] = useState(0); // acknowledgement bubbles so far
-  const [introShown, setIntroShown] = useState(false);
+export default function BriefingInteractive({ poster = false }: { poster?: boolean }) {
+  const initial = PERSONAS[1];
+  const allFirst = Object.fromEntries(initial.questions.map((q) => [q.id, q.options[0]]));
+  const [persona, setPersona] = useState<Persona>(initial);
+  const [answers, setAnswers] = useState<Record<string, string>>(poster ? allFirst : {});
+  const [visibleQ, setVisibleQ] = useState(poster ? initial.questions.length : 0);
+  const [bridgeShown, setBridgeShown] = useState(poster ? initial.questions.length : 0);
+  const [introShown, setIntroShown] = useState(poster);
   const [typing, setTyping] = useState(false);
-  const [stage, setStage] = useState(0); // 0 brief · 1 outline · 2 decision · 3 export
-  const [genStep, setGenStep] = useState(0);   // narrated drafting steps
-  const [rowsShown, setRowsShown] = useState(0); // outline rows streamed into the bench
-  const [genPages, setGenPages] = useState(0);   // page counter while drafting
-  const [chosen, setChosen] = useState<'A' | 'B' | null>(null);
-  const [stamped, setStamped] = useState(false);
+  const [stage, setStage] = useState(poster ? 3 : 0); // 0 brief · 1 drafting · 2 confirm · 3 export
+  const [genStep, setGenStep] = useState(poster ? GEN_STEPS.length : 0);
+  const [rowsShown, setRowsShown] = useState(poster ? 4 : 0);
+  const [genPages, setGenPages] = useState(poster ? TOTAL_PAGES : 0);
+  const [chosen, setChosen] = useState<'A' | 'B' | null>(poster ? 'A' : null);
+  const [stamped, setStamped] = useState(poster);
   const [exporting, setExporting] = useState<'idle' | 'running' | 'done'>('idle');
   const [exportPages, setExportPages] = useState(0);
   const [exported, setExported] = useState(false);
   const [fileKb, setFileKb] = useState<number | null>(null);
-  const chatScrollRef = useRef<HTMLDivElement>(null);
-  const wbScrollRef = useRef<HTMLDivElement>(null);
+  const chatRef = useRef<HTMLDivElement>(null);
   const timers = useRef<number[]>([]);
-  /* message-clock anchor — lazy initializer keeps render pure */
-  const [t0, setT0] = useState(() => Date.now());
 
   useEffect(() => () => { timers.current.forEach((t) => window.clearTimeout(t)); }, []);
-
-  /* keep both panes pinned to their newest artifact / message */
   useEffect(() => {
-    chatScrollRef.current?.scrollTo({ top: 99999, behavior: 'smooth' });
-  }, [answers, visibleQ, bridgeShown, introShown, typing, stage, genStep, stamped, exporting, exported]);
-  useEffect(() => {
-    wbScrollRef.current?.scrollTo({ top: 99999, behavior: 'smooth' });
-  }, [stage, rowsShown, stamped, exporting]);
+    chatRef.current?.scrollTo({ top: 99999, behavior: poster ? 'auto' : 'smooth' });
+  }, [poster, answers, visibleQ, bridgeShown, introShown, typing, stage, genStep, stamped, exporting, exported]);
 
   const later = (fn: () => void, ms: number) => { timers.current.push(window.setTimeout(fn, ms)); };
 
-  /* opening beat: typing → intro line → typing → first question.
-     every step lands via a timer, so effects never set state synchronously */
   const kickOff = () => {
+    if (poster) return;
     later(() => setTyping(true), 60);
-    later(() => { setIntroShown(true); }, 750);
-    later(() => { setIntroShown(true); setTyping(true); }, 760);
-    later(() => { setVisibleQ(1); setTyping(false); }, 1450);
+    later(() => { setIntroShown(true); setTyping(true); }, 700);
+    later(() => { setVisibleQ(1); setTyping(false); }, 1300);
   };
 
   const switchPersona = (p: Persona) => {
-    timers.current.forEach((t) => window.clearTimeout(t)); // cancel in-flight stage transitions
+    timers.current.forEach((t) => window.clearTimeout(t));
     timers.current = [];
     setPersona(p);
     setAnswers({});
@@ -207,52 +217,43 @@ export default function BriefingInteractive() {
     setExportPages(0);
     setExported(false);
     setFileKb(null);
-    later(() => setT0(Date.now()), 0); // re-anchor the message clock off-render
     kickOff();
   };
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(kickOff, []);
 
   const answeredCount = persona.questions.filter((q) => answers[q.id]).length;
   const allAnswered = answeredCount === persona.questions.length;
-  const missing = persona.questions.length - answeredCount;
 
   const pick = (q: BriefQuestion, option: string) => {
-    if (stage !== 0) return;
+    if (stage !== 0 || poster) return;
     const isRePick = Boolean(answers[q.id]);
     setAnswers((a) => ({ ...a, [q.id]: option }));
-    if (isRePick) return; // editing an earlier answer doesn't restart the interview
+    if (isRePick) return;
     const k = persona.questions.findIndex((x) => x.id === q.id);
-    later(() => setTyping(true), 320);
-    later(() => { setBridgeShown(k + 1); }, 950);
-    if (k + 1 < persona.questions.length) {
-      later(() => { setVisibleQ(k + 2); setTyping(false); }, 1650);
-    } else {
-      later(() => { setTyping(false); }, 1250);
-    }
+    later(() => setTyping(true), 300);
+    later(() => setBridgeShown(k + 1), 900);
+    if (k + 1 < persona.questions.length) later(() => { setVisibleQ(k + 2); setTyping(false); }, 1500);
+    else later(() => setTyping(false), 1150);
   };
 
   const outline = INTERACTIVE_OUTLINES[persona.id];
-  const flagNo = outline.find((r) => r.flagship)?.no ?? '03';
+  const flag = outline.find((r) => r.flagship) ?? outline[2];
 
   const startGeneration = () => {
     if (!allAnswered || stage > 0) return;
     setStage(1);
-    setGenStep(0);
-    setRowsShown(0);
-    setGenPages(0);
-    /* page counter sweeps 0 → 18 while the steps narrate */
-    for (let i = 1; i <= TOTAL_PAGES; i++) later(() => setGenPages(i), 120 + i * 88);
-    /* narrated steps + streaming outline rows keep roughly in sync */
-    GEN_STEPS.forEach((_, i) => later(() => setGenStep(i + 1), 620 + i * 640));
-    outline.forEach((_, i) => later(() => setRowsShown(i + 1), 520 + i * 470));
-    later(() => setStage(2), 520 + outline.length * 470 + 420);
+    for (let i = 1; i <= TOTAL_PAGES; i++) later(() => setGenPages(i), 120 + i * 90);
+    GEN_STEPS.forEach((_, i) => later(() => setGenStep(i + 1), 600 + i * 620));
+    outline.forEach((_, i) => later(() => setRowsShown(i + 1), 500 + i * 460));
+    later(() => setStage(2), 500 + outline.length * 460 + 380);
   };
 
   const confirmLayout = () => {
     if (!chosen) return;
     setStamped(true);
-    later(() => setStage(3), 700);
+    later(() => setStage(3), 500);
   };
 
   const runExport = () => {
@@ -260,12 +261,11 @@ export default function BriefingInteractive() {
     setExporting('running');
     setExportPages(0);
     if (!persona.fileName) {
-      /* associate — the deliverable syncs to the shared drive, no file */
-      later(() => { setExporting('done'); setExported(true); }, 1500);
+      later(() => { setExporting('done'); setExported(true); }, 1400);
       return;
     }
-    for (let i = 1; i <= TOTAL_PAGES; i++) later(() => setExportPages(i), 90 + i * 74);
-    later(() => setExporting('done'), 90 + TOTAL_PAGES * 74 + 260);
+    for (let i = 1; i <= TOTAL_PAGES; i++) later(() => setExportPages(i), 80 + i * 70);
+    later(() => setExporting('done'), 80 + TOTAL_PAGES * 70 + 240);
   };
 
   const saveFile = () => {
@@ -275,827 +275,452 @@ export default function BriefingInteractive() {
     setExported(true);
   };
 
-  /* progress bar + page counter in the document header */
-  const progressPct =
-    stage === 0 ? (answeredCount / persona.questions.length) * 14
-    : stage === 1 ? 14 + (genPages / TOTAL_PAGES) * 56
-    : stage === 2 ? (stamped ? 82 : 70)
-    : exporting === 'done' || exported ? 100
-    : exporting === 'running' ? 82 + (exportPages / TOTAL_PAGES) * 16
-    : 86;
-  const pagesText =
-    stage === 0 ? `0 / ${TOTAL_PAGES} 页`
-    : stage === 1 ? `${genPages} / ${TOTAL_PAGES} 页 · 起草中`
-    : stage === 2 ? `${TOTAL_PAGES} / ${TOTAL_PAGES} 页 · 待确认`
-    : `${TOTAL_PAGES} / ${TOTAL_PAGES} 页 · 全稿`;
+  const assistantStatus =
+    stage === 0 ? (allAnswered ? 'Brief 已完整' : `还需确认 ${persona.questions.length - answeredCount} 项`)
+    : stage === 1 ? '正在起草'
+    : stage === 2 ? `等待确认第 ${flag.no} 页`
+    : exported ? '已完成' : '可以导出';
 
-  /* message clock — each bubble stamped one minute apart, anchored at mount */
-  let msgSeq = 0;
-  const nextTime = () => fmtTime(t0 + (msgSeq++) * 60000);
+  const preview: 'A' | 'B' = chosen ?? 'A';
 
-  return (
-    <StageFrame fullWidth>
+  /* ===================== top bar ===================== */
+  const topBar = (
     <div
+      className="dbx-bar"
       style={{
-        fontFamily: FONT,
-        background: `radial-gradient(120% 90% at 10% 0%, ${B.glowGreen}, transparent 55%), linear-gradient(160deg, ${B.bgDeep}, #090F0C)`,
-        border: `1px solid ${B.borderSoft}`,
-        borderRadius: 18,
-        overflow: 'hidden',
-        contain: 'layout style',
-        boxShadow: '0 4px 12px rgba(0,0,0,0.32), 0 28px 72px rgba(0,0,0,0.42)',
+        display: 'flex', alignItems: 'center', gap: 12, height: BAR_H, boxSizing: 'border-box',
+        padding: '0 16px', background: L.bar, borderBottom: `1px solid ${L.line}`,
       }}
     >
-      {/* window bar + persona switch — shared chrome with the poster */}
-      <BrixWindowBar persona={persona} onSwitch={switchPersona} />
-
-      <div className="brix-split" style={{ display: 'flex', height: BRIX_BODY_H }}>
-        {/* ===== left: live workbench — the deck grows here ===== */}
-        <div
-          ref={wbScrollRef}
-          className="brix-wb"
-          data-lenis-prevent
-          style={{
-            flex: '1 1 55%', minWidth: 0, padding: 18,
-            display: 'flex', flexDirection: 'column', gap: 12,
-            overflowY: 'auto',
-          }}
-        >
-          {/* ---- brief card — fills in as the conversation answers ---- */}
-          <div
-            style={{
-              background: B.bgCard,
-              border: `1px solid ${allAnswered ? B.accent + '55' : B.borderSoft}`,
-              borderRadius: 12, padding: '14px 16px',
-              display: 'flex', flexDirection: 'column', gap: 10,
-              boxShadow: SH_CARD,
-              transition: `border-color 0.35s ${EASE_EXPO}`,
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-              <FileText size={13} color={B.accent} />
-              <span style={{ fontSize: 12.5, color: B.textHi, fontWeight: 600 }}>Brief · {persona.label}</span>
-              <span style={{ fontSize: 10, color: B.textLow }}>对话里的每个确认，实时落到这张卡</span>
-              <span
+      <DeckBuddyLogo variant="light" size={12.5} />
+      <span className="dbx-doc" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, minWidth: 0, paddingLeft: 12, borderLeft: `1px solid ${L.line}`, height: 20 }}>
+        <span style={{ fontSize: 12.5, fontWeight: 600, color: L.t1, whiteSpace: 'nowrap' }}>{persona.docName}</span>
+        <span className="dbx-saved" style={{ fontSize: 11, color: L.t3, whiteSpace: 'nowrap' }}>
+          {stage === 0 ? '新建' : 'v3，已自动保存'}
+        </span>
+      </span>
+      <div
+        className="brix-persona-zone"
+        aria-hidden={poster || undefined}
+        style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8, pointerEvents: poster ? 'none' : undefined }}
+      >
+        <span className="brix-persona-cap" style={{ fontSize: 11, color: L.t3, whiteSpace: 'nowrap' }}>角色</span>
+        <div style={{ display: 'flex', gap: 2, background: L.track, borderRadius: 7, padding: 2 }}>
+          {PERSONAS.map((p) => {
+            const on = persona.id === p.id;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                onClick={poster ? undefined : () => switchPersona(p)}
+                tabIndex={poster ? -1 : undefined}
                 style={{
-                  marginLeft: 'auto', fontSize: 9.5, padding: '2px 9px', borderRadius: 6, whiteSpace: 'nowrap',
-                  color: stage > 0 ? '#FFFFFF' : allAnswered ? B.accent : B.textLow,
-                  background: stage > 0 ? B.green : allAnswered ? B.accentDim : 'rgba(255,255,255,0.06)',
-                  border: `1px solid ${stage > 0 ? B.green : allAnswered ? B.accent + '55' : B.borderSoft}`,
-                  transition: `all 0.35s ${EASE_EXPO}`,
+                  fontFamily: UI, fontSize: 11.5, fontWeight: on ? 600 : 500,
+                  color: on ? L.t1 : L.t2, background: on ? '#FFFFFF' : 'transparent',
+                  border: 'none', borderRadius: 5, height: 24, padding: '0 11px',
+                  boxShadow: on ? '0 0 0 1px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.08)' : 'none',
+                  cursor: poster ? 'default' : 'pointer', whiteSpace: 'nowrap',
+                  transition: `background-color 0.2s ${EASE}, color 0.2s ${EASE}`,
                 }}
               >
-                {stage > 0 ? '已动笔' : allAnswered ? '已集齐' : `澄清中 ${answeredCount}/${persona.questions.length}`}
+                {p.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+
+  /* ===================== page rail ===================== */
+  const pageStatus = (r: OutlineRow) => {
+    if (r.flagship) return stamped ? <Status tone="green">已确认</Status> : <Status tone="amber">待确认</Status>;
+    return <Status tone="muted">AI 草稿</Status>;
+  };
+  const rail = (
+    <div className="dbx-rail" style={{ width: 200, flexShrink: 0, background: L.rail, borderRight: `1px solid ${L.line}`, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, padding: '14px 14px 10px' }}>
+        <span style={{ fontSize: 12, fontWeight: 600, color: L.t1 }}>{stage === 0 ? '页面' : persona.outlineTitle}</span>
+        <span style={{ fontSize: 11, color: L.t3, fontVariantNumeric: 'tabular-nums' }}>{stage === 0 ? '' : stage === 1 ? `${genPages} / ${TOTAL_PAGES}` : `${TOTAL_PAGES} 页`}</span>
+      </div>
+      <div style={{ flex: 1, minHeight: 0, overflow: 'hidden', padding: '0 8px', display: 'flex', flexDirection: 'column', gap: 2 }}>
+        {stage === 0 && (
+          <div style={{ padding: '6px 6px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {[0, 1, 2].map((i) => (
+              <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'center', opacity: 0.7 }}>
+                <span style={{ width: 64, height: 36, borderRadius: 3, border: `1px dashed ${L.lineStrong}`, flexShrink: 0 }} />
+                <span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 5 }}>
+                  <span style={{ height: 6, width: '80%', borderRadius: 3, background: L.track }} />
+                  <span style={{ height: 6, width: '50%', borderRadius: 3, background: L.track }} />
+                </span>
+              </div>
+            ))}
+            <span style={{ fontSize: 11, color: L.t3, lineHeight: 1.6, marginTop: 4 }}>Brief 确认后，页面会在这里逐页生成</span>
+          </div>
+        )}
+        {stage >= 1 && outline.slice(0, rowsShown).map((r, i) => {
+          const active = r.flagship && stage >= 2;
+          return (
+            <div
+              key={r.no}
+              style={{
+                display: 'flex', gap: 8, alignItems: 'flex-start', padding: 6, borderRadius: 6,
+                background: active ? '#FFFFFF' : 'transparent',
+                boxShadow: active ? `0 0 0 1px ${L.line}, 0 1px 2px rgba(0,0,0,0.04)` : 'none',
+                animation: poster ? undefined : `dbx-in 0.4s ${EASE} both`,
+              }}
+            >
+              <span style={{ fontSize: 10.5, color: L.t3, width: 14, paddingTop: 2, fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>{Number(r.no)}</span>
+              <span style={{ width: 64, flexShrink: 0, borderRadius: 2, overflow: 'hidden', boxShadow: active ? `0 0 0 1.5px ${L.brand}` : `0 0 0 1px ${L.line}` }}>
+                {r.flagship ? <DeckSlide variant={preview} /> : <GenericThumb seed={i} />}
+              </span>
+              <span style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
+                <span style={{ fontSize: 11.5, color: L.t1, fontWeight: active ? 600 : 500, lineHeight: 1.35 }}>{r.title}</span>
+                {pageStatus(r)}
               </span>
             </div>
-            <div style={{ fontSize: 12, color: B.textMid, lineHeight: 1.7, borderLeft: `2px solid ${B.accent}66`, paddingLeft: 10 }}>
-              「{persona.request}」
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              {persona.questions.map((q) => {
-                const picked = answers[q.id];
-                return (
-                  <div key={q.id} style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                    <span
-                      style={{
-                        width: 15, height: 15, borderRadius: 8, flexShrink: 0,
-                        background: picked ? B.accentDim : 'transparent',
-                        border: `1px solid ${picked ? B.accent + '66' : B.border}`,
-                        display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                        transition: `all 0.3s ${EASE_EXPO}`,
-                      }}
-                    >
-                      {picked && <Check size={9} color={B.accent} />}
-                    </span>
-                    <span style={{ fontSize: 11, color: picked ? B.textMid : B.textLow, transition: `color 0.3s ${EASE_EXPO}` }}>{q.q}</span>
-                    {picked && (
-                      <span
-                        style={{
-                          marginLeft: 'auto', fontSize: 10, fontFamily: FONT, color: B.accent,
-                          background: 'rgba(0,0,0,0.25)', border: `1px solid ${B.accent}33`,
-                          borderRadius: 6, padding: '3px 9px', whiteSpace: 'nowrap',
-                          animation: `brix-in 0.4s ${EASE_EXPO} both`,
-                        }}
-                      >
-                        {picked}
-                      </span>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-            <button
-              onClick={startGeneration}
-              disabled={!allAnswered || stage > 0}
-              className="brix-press"
-              style={{
-                alignSelf: 'flex-start',
-                display: 'inline-flex', alignItems: 'center', gap: 6,
-                fontSize: 11.5, fontFamily: FONT, fontWeight: 600,
-                color: stage > 0 ? B.accent : allAnswered ? '#FFFFFF' : B.textLow,
-                background: stage > 0 ? 'transparent' : allAnswered ? B.green : 'rgba(255,255,255,0.07)',
-                border: `1px solid ${stage > 0 ? B.accent + '66' : 'transparent'}`,
-                borderRadius: 10, padding: '7px 16px',
-                cursor: allAnswered && stage === 0 ? 'pointer' : 'default',
-                transition: `all 0.3s ${EASE_EXPO}`,
-                whiteSpace: 'nowrap',
-              }}
-            >
-              {stage > 0 ? (<><Check size={12} /> {persona.confirmCta}</>) : allAnswered ? persona.confirmCta : `还差 ${missing} 个确认 · ${persona.confirmCta}`}
-            </button>
+          );
+        })}
+        {stage === 1 && rowsShown < outline.length && (
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center', padding: 6, fontSize: 11, color: L.t2 }}>
+            <Spinner /> 正在生成…
           </div>
+        )}
+        {stage >= 2 && (
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '8px 6px', fontSize: 11, color: L.t3, borderTop: `1px solid ${L.line}`, marginTop: 4 }}>
+            <span style={{ width: 14 }} />
+            第 5—18 页：支撑材料
+          </div>
+        )}
+      </div>
+    </div>
+  );
 
-          {/* ---- skeleton placeholder — the bench is never a void ---- */}
-          {stage === 0 && (
-            <div
-              style={{
-                border: `1.5px dashed ${B.border}`,
-                borderRadius: 12, padding: '18px 16px',
-                display: 'flex', flexDirection: 'column', gap: 10,
-                background: 'rgba(0,0,0,0.12)',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ fontSize: 11, color: B.textLow }}>初稿区 · 待生成</span>
-                <span style={{ marginLeft: 'auto', fontSize: 9.5, color: B.textLow, letterSpacing: '0.08em' }}>
-                  {allAnswered ? 'Brief 已集齐——可以动笔了' : '确认 Brief 后，AI 在此逐页生成'}
-                </span>
-              </div>
-              {[86, 64, 74].map((w, i) => (
-                <div
-                  key={i}
-                  style={{
-                    height: 12, width: `${w}%`, borderRadius: 6,
-                    background: `linear-gradient(90deg, rgba(255,255,255,0.05), rgba(255,255,255,0.1), rgba(255,255,255,0.05))`,
-                    backgroundSize: '200% 100%',
-                    animation: `brix-shimmer 2.2s ${0.25 * i}s linear infinite`,
-                  }}
-                />
-              ))}
-            </div>
-          )}
-
-          {/* ---- outline card — rows stream in once the AI starts drafting ---- */}
-          {stage >= 1 && (
-            <div
-              style={{
-                background: B.bgCard, border: `1px solid ${B.borderSoft}`, borderRadius: 12,
-                padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 8,
-                boxShadow: SH_CARD,
-                animation: `brix-in 0.5s ${EASE_EXPO} both`,
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                <span style={{ fontSize: 12, color: B.textHi, fontWeight: 600 }}>{persona.outlineTitle}</span>
-                <span style={{ fontSize: 10.5, color: B.textMid }}>{persona.outlineNote}</span>
-                {stage === 1 && (
-                  <span style={{ marginLeft: 'auto', fontSize: 9.5, color: B.accent, fontFamily: `'SFMono-Regular', 'Menlo', 'Consolas', monospace`, whiteSpace: 'nowrap' }}>
-                    {genPages} / {TOTAL_PAGES} 页
-                  </span>
-                )}
-              </div>
-              {outline.slice(0, rowsShown).map((r) => (
-                <div
-                  key={r.no}
-                  style={{
-                    display: 'flex', alignItems: 'center', gap: 12,
-                    padding: '10px 12px', borderRadius: 10,
-                    background: r.flagship ? B.bgCardHover : 'rgba(0,0,0,0.2)',
-                    border: `1px solid ${r.flagship ? B.accent + '44' : B.borderSoft}`,
-                    boxShadow: r.flagship ? `inset 2px 0 0 ${B.accent}99` : 'none',
-                    animation: `brix-row-in 0.5s ${EASE_EXPO} both`,
-                  }}
-                >
-                  <span style={{ fontSize: 15, color: B.accent, fontFamily: `'Geist', 'Noto Sans SC', 'PingFang SC', sans-serif`, fontWeight: 500, minWidth: 24 }}>
-                    {r.no}
-                  </span>
-                  <span style={{ fontSize: 12.5, color: B.textHi, fontWeight: 500 }}>{r.title}</span>
-                  <span
-                    className="brix-type-chip"
-                    style={{
-                      fontSize: 9.5, padding: '2px 8px', borderRadius: 6, whiteSpace: 'nowrap',
-                      color: B.info, background: 'rgba(127,168,224,0.12)', border: '1px solid rgba(127,168,224,0.3)',
-                    }}
-                  >
-                    {r.type}
-                  </span>
-                  {r.flagship && (
-                    <span
-                      style={{
-                        fontSize: 9.5, padding: '2px 8px', borderRadius: 6, whiteSpace: 'nowrap',
-                        color: B.accent, background: B.accentDim, border: `1px solid ${B.accent}66`,
-                        animation: 'brix-pulse 1.2s ease-in-out infinite',
-                      }}
-                    >
-                      {DECISION.badge}
-                    </span>
-                  )}
-                  <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
-                    <span className="brix-note" style={{ fontSize: 10, color: B.textLow, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                      {r.note}
-                    </span>
-                    <span
-                      style={{
-                        display: 'inline-flex', alignItems: 'center', gap: 4, flexShrink: 0,
-                        fontSize: 9, color: B.accent, background: B.accentDim, border: `1px solid ${B.accent}33`,
-                        borderRadius: 6, padding: '2px 7px', whiteSpace: 'nowrap',
-                      }}
-                    >
-                      <FileText size={9} /> {r.src}
-                    </span>
-                  </span>
-                </div>
-              ))}
-              {/* shimmer for rows still being drafted */}
-              {stage === 1 && rowsShown < outline.length && (
-                <div
-                  style={{
-                    height: 38, borderRadius: 10,
-                    background: `linear-gradient(90deg, rgba(255,255,255,0.04), rgba(92,198,147,0.09), rgba(255,255,255,0.04))`,
-                    backgroundSize: '200% 100%',
-                    animation: 'brix-shimmer 1.4s linear infinite',
-                    border: `1px solid ${B.borderSoft}`,
-                  }}
-                />
+  /* ===================== center ===================== */
+  const briefSheet = (
+    <div style={{ width: 500, background: '#FFFFFF', borderRadius: 8, boxShadow: `0 0 0 1px ${L.line}, 0 2px 8px rgba(0,0,0,0.05)`, padding: '20px 22px', display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+        <span style={{ fontSize: 15, fontWeight: 700, color: L.t1 }}>Brief</span>
+        <span style={{ marginLeft: 'auto', fontSize: 11, color: L.t3, fontVariantNumeric: 'tabular-nums' }}>{answeredCount} / {persona.questions.length} 已确认</span>
+      </div>
+      <div>
+        <div style={{ fontSize: 11, color: L.t3, marginBottom: 4 }}>需求</div>
+        <div style={{ fontSize: 13, color: L.t1, lineHeight: 1.6 }}>{persona.request}</div>
+      </div>
+      <div style={{ borderTop: `1px solid ${L.line}` }}>
+        {persona.questions.map((q) => {
+          const a = answers[q.id];
+          return (
+            <div key={q.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '9px 0', borderBottom: `1px solid ${L.line}` }}>
+              <span style={{ width: 72, fontSize: 12, color: L.t2, flexShrink: 0 }}>{q.label}</span>
+              {a ? (
+                <span style={{ fontSize: 12.5, color: L.t1, fontWeight: 500, animation: `dbx-in 0.35s ${EASE} both` }}>{a}</span>
+              ) : (
+                <span style={{ fontSize: 12, color: L.t3 }}>待确认</span>
               )}
+              {a && <Check size={13} color={L.brand} strokeWidth={2.4} style={{ marginLeft: 'auto' }} />}
             </div>
-          )}
+          );
+        })}
+      </div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <Btn onClick={startGeneration} disabled={!allAnswered}>{persona.confirmCta}</Btn>
+        {!allAnswered && <span style={{ fontSize: 11, color: L.t3 }}>在右侧回答问题，Brief 会自动补全</span>}
+      </div>
+    </div>
+  );
 
-          {/* ---- flagship page — the human's call ---- */}
-          {stage >= 2 && (
-            <div
-              style={{
-                background: B.bgCard,
-                border: `1px solid ${stamped ? B.green + '66' : B.accent + '55'}`,
-                borderRadius: 12, padding: '14px 16px',
-                boxShadow: SH_CARD,
-                animation: `brix-in 0.5s ${EASE_EXPO} both`,
-                transition: `border-color 0.4s ${EASE_EXPO}`,
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10, flexWrap: 'wrap' }}>
-                <span style={{ fontSize: 12, color: B.textHi, fontWeight: 600 }}>第 {flagNo} 页 · 决策页</span>
-                <span style={{ fontSize: 10.5, color: B.textMid }}>{persona.decisionLine}</span>
-                <span
-                  style={{
-                    marginLeft: 'auto', fontSize: 9, padding: '2px 8px', borderRadius: 6, whiteSpace: 'nowrap',
-                    color: B.info, background: 'rgba(127,168,224,0.1)', border: '1px solid rgba(127,168,224,0.28)',
-                  }}
-                >
-                  {HITL.aiNote}
-                </span>
-              </div>
+  const drafting = (
+    <div style={{ width: 500, display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div style={{ position: 'relative', aspectRatio: '16 / 9', background: '#FFFFFF', borderRadius: 3, boxShadow: `0 0 0 1px ${L.line}, 0 2px 10px rgba(0,0,0,0.06)`, overflow: 'hidden', padding: '7% 6%' }}>
+        {[72, 48, 0, 36, 30, 34].map((w, i) => (
+          w === 0 ? <div key={i} style={{ height: 1, background: L.line, margin: '12px 0 16px' }} /> : (
+            <div key={i} className="dbx-shimmer" style={{ height: i < 2 ? 12 : 8, width: `${w}%`, borderRadius: 3, marginBottom: i < 2 ? 8 : 10 }} />
+          )
+        ))}
+        <div className="dbx-shimmer" style={{ position: 'absolute', right: '6%', bottom: '14%', width: '44%', height: '40%', borderRadius: 3 }} />
+      </div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <span style={{ fontSize: 12, color: L.t1, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>正在生成第 {Math.max(1, genPages)} / {TOTAL_PAGES} 页</span>
+        <span style={{ flex: 1, height: 3, borderRadius: 2, background: L.track, overflow: 'hidden' }}>
+          <span style={{ display: 'block', height: 3, width: `${(genPages / TOTAL_PAGES) * 100}%`, background: L.brand, transition: 'width 0.15s linear' }} />
+        </span>
+      </div>
+    </div>
+  );
 
-              <div className="brix-options" style={{ display: 'flex', gap: 10, alignItems: 'stretch' }}>
-                {(['A', 'B'] as const).map((key) => {
-                  const active = chosen === key;
+  const candidates = (
+    <div className="dbx-cands" style={{ width: 568, display: 'flex', alignItems: 'stretch', gap: 10 }}>
+      {(['A', 'B'] as const).map((k) => {
+        const on = chosen === k;
+        const dim = stamped && !on;
+        return (
+          <button
+            key={k}
+            type="button"
+            onClick={() => { if (!stamped && !poster) setChosen(k); }}
+            tabIndex={poster ? -1 : undefined}
+            style={{
+              flex: 1, display: 'flex', gap: 10, alignItems: 'center', textAlign: 'left',
+              padding: 8, borderRadius: 8, fontFamily: UI,
+              background: on ? L.brandTint : '#FFFFFF',
+              border: `1px solid ${on ? L.brandLine : L.line}`,
+              opacity: dim ? 0.55 : 1,
+              cursor: stamped || poster ? 'default' : 'pointer',
+              transition: `background-color 0.2s ${EASE}, border-color 0.2s ${EASE}, opacity 0.2s ${EASE}`,
+            }}
+          >
+            <span style={{ width: 92, flexShrink: 0, borderRadius: 2, overflow: 'hidden', boxShadow: `0 0 0 1px ${L.line}` }}>
+              <DeckSlide variant={k} />
+            </span>
+            <span style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
+              <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <span style={{ width: 12, height: 12, borderRadius: 6, boxSizing: 'border-box', flexShrink: 0, border: on ? `4px solid ${L.brand}` : `1.5px solid ${L.lineStrong}`, background: '#FFFFFF' }} />
+                <span style={{ fontSize: 12, fontWeight: 600, color: L.t1 }}>版式 {k}：{k === 'A' ? DECISION.optionA : DECISION.optionB}</span>
+              </span>
+              <span style={{ fontSize: 11, color: L.t2, lineHeight: 1.45, paddingLeft: 18 }}>{k === 'A' ? DECISION.reasonA : DECISION.reasonB}</span>
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  const pageView = (
+    <div style={{ width: 568, display: 'flex', flexDirection: 'column', gap: 14, animation: poster ? undefined : `dbx-in 0.4s ${EASE} both` }}>
+      <div style={{ borderRadius: 2, overflow: 'hidden', boxShadow: `0 0 0 1px ${L.line}, 0 2px 10px rgba(0,0,0,0.07)` }}>
+        <DeckSlide variant={preview} />
+      </div>
+      {candidates}
+    </div>
+  );
+
+  const toolbar = (
+    <div className="dbx-tool" style={{ height: 44, flexShrink: 0, display: 'flex', alignItems: 'center', gap: 10, padding: '0 16px', borderBottom: `1px solid ${L.line}`, background: '#FAFAF8' }}>
+      {stage >= 2 ? (
+        <>
+          <span style={{ fontSize: 12, color: L.t3, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', flexShrink: 0 }}>第 {flag.no} 页</span>
+          <span style={{ fontSize: 12.5, fontWeight: 600, color: L.t1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{flag.title}</span>
+          <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 12, flexShrink: 0 }}>
+            {stamped ? <Status tone="green">已确认，{DECISION.checked}</Status> : (
+              <>
+                <span className="dbx-src" style={{ fontSize: 11, color: L.t2, whiteSpace: 'nowrap' }}>{persona.decisionLine}</span>
+                <Btn small onClick={confirmLayout} disabled={!chosen || poster}>{chosen ? `应用版式 ${chosen}` : '选择版式'}</Btn>
+              </>
+            )}
+          </span>
+        </>
+      ) : (
+        <span style={{ fontSize: 12.5, fontWeight: 600, color: L.t1 }}>{stage === 0 ? 'Brief' : '起草中'}</span>
+      )}
+    </div>
+  );
+
+  const exportBar = (
+    <div className="dbx-export" style={{ height: 52, flexShrink: 0, display: 'flex', alignItems: 'center', gap: 12, padding: '0 16px', borderTop: `1px solid ${L.line}`, background: '#FFFFFF' }}>
+      {stage < 3 ? (
+        <>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11.5, color: L.t3 }}>
+            <Lock size={12} /> {stage < 2 ? '生成完成并确认关键页后可导出' : `确认第 ${flag.no} 页后可导出`}
+          </span>
+          <span style={{ marginLeft: 'auto' }}><Btn disabled>{persona.exportCta}</Btn></span>
+        </>
+      ) : exporting === 'idle' ? (
+        <>
+          <span style={{ fontSize: 12, color: L.t1 }}>{persona.exportLine}</span>
+          <span style={{ marginLeft: 'auto' }}><Btn onClick={poster ? undefined : runExport}>{persona.exportCta} <Download size={13} /></Btn></span>
+        </>
+      ) : exporting === 'running' ? (
+        <>
+          <span style={{ fontSize: 12, color: L.t1, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+            {persona.fileName ? `正在导出第 ${exportPages} / ${TOTAL_PAGES} 页` : '正在同步至项目共享盘'}
+          </span>
+          <span style={{ flex: 1, height: 3, borderRadius: 2, background: L.track, overflow: 'hidden' }}>
+            <span style={{ display: 'block', height: 3, width: persona.fileName ? `${(exportPages / TOTAL_PAGES) * 100}%` : '60%', background: L.brand, transition: 'width 0.12s linear' }} />
+          </span>
+        </>
+      ) : persona.fileName ? (
+        <>
+          <span style={{ width: 28, height: 28, borderRadius: 6, background: L.brandTint, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <FileDown size={14} color={L.brand} />
+          </span>
+          <span style={{ display: 'flex', flexDirection: 'column', gap: 1, minWidth: 0 }}>
+            <span style={{ fontSize: 12, fontWeight: 600, color: L.t1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{persona.fileName}</span>
+            <span style={{ fontSize: 10.5, color: L.t3 }}>{exported ? `已保存，${fileKb ?? '—'} KB` : `PPTX，${TOTAL_PAGES} 页`}</span>
+          </span>
+          <span style={{ marginLeft: 'auto' }}>
+            <Btn kind={exported ? 'secondary' : 'primary'} onClick={saveFile}>
+              {exported ? (<><RefreshCw size={12} /> 再次下载</>) : (<><Download size={13} /> 保存到本地</>)}
+            </Btn>
+          </span>
+        </>
+      ) : (
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, color: L.brandText }}>
+          <CheckCheck size={14} /> {persona.exportDone}
+        </span>
+      )}
+    </div>
+  );
+
+  const center = (
+    <div className="dbx-center" style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', background: L.canvas }}>
+      {toolbar}
+      <div className="dbx-stage" style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: '22px 16px 16px', overflow: 'hidden' }}>
+        {stage === 0 ? briefSheet : stage === 1 ? drafting : pageView}
+      </div>
+      {exportBar}
+    </div>
+  );
+
+  /* ===================== assistant ===================== */
+  const assistant = (
+    <div className="dbx-assist" style={{ width: 300, flexShrink: 0, background: L.panel, borderLeft: `1px solid ${L.line}`, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+      <div style={{ height: 44, flexShrink: 0, display: 'flex', alignItems: 'center', gap: 8, padding: '0 14px', borderBottom: `1px solid ${L.line}` }}>
+        <span style={{ fontSize: 12.5, fontWeight: 600, color: L.t1 }}>助手</span>
+        <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11, color: stage === 2 ? L.amber : L.t3 }}>
+          {(stage === 1 || exporting === 'running') && <Spinner size={10} />}
+          {assistantStatus}
+        </span>
+      </div>
+      <div
+        ref={chatRef}
+        className="dbx-chat"
+        data-lenis-prevent
+        style={{ flex: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 12, padding: '14px 14px 10px' }}
+      >
+        <You still={poster}>{persona.request}</You>
+        {introShown && <Msg still={poster}>{persona.askIntro}</Msg>}
+        {persona.questions.slice(0, visibleQ).map((q, qi) => {
+          const picked = answers[q.id];
+          return (
+            <div key={q.id} style={{ display: 'contents' }}>
+              <div style={{ border: `1px solid ${L.line}`, borderRadius: 8, padding: 10, marginLeft: 24, display: 'flex', flexDirection: 'column', gap: 6, animation: poster ? undefined : `dbx-in 0.35s ${EASE} both` }}>
+                <span style={{ fontSize: 12.5, fontWeight: 600, color: L.t1 }}>{q.q}</span>
+                {q.options.map((o) => {
+                  const sel = picked === o;
                   return (
                     <button
-                      key={key}
-                      onClick={() => { if (!stamped) setChosen(key); }}
-                      className="brix-press brix-opt"
+                      key={o}
+                      type="button"
+                      onClick={() => pick(q, o)}
+                      tabIndex={poster ? -1 : undefined}
                       style={{
-                        flex: 1, position: 'relative', textAlign: 'left',
-                        border: `1.5px solid ${active ? B.accent : B.borderSoft}`,
-                        background: active ? B.accentDim : 'rgba(0,0,0,0.2)',
-                        borderRadius: 10, padding: 6, cursor: stamped ? 'default' : 'pointer',
-                        transition: `border-color 0.3s ${EASE_EXPO}, background-color 0.3s ${EASE_EXPO}`,
+                        display: 'flex', alignItems: 'center', gap: 8, textAlign: 'left', width: '100%',
+                        fontFamily: UI, fontSize: 12, color: L.t1, fontWeight: sel ? 600 : 400,
+                        padding: '7px 9px', borderRadius: 6,
+                        background: sel ? L.brandTint : '#FFFFFF',
+                        border: `1px solid ${sel ? L.brandLine : L.line}`,
+                        opacity: picked && !sel ? 0.6 : 1,
+                        cursor: stage === 0 && !poster ? 'pointer' : 'default',
+                        transition: `background-color 0.2s ${EASE}, border-color 0.2s ${EASE}`,
                       }}
                     >
-                      <div className="brix-opt-zoom" style={{ transition: `transform 0.45s ${EASE_EXPO}` }}>
-                        <MiniSlide variant={key} dimmed={chosen !== null && !active} />
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 6 }}>
-                        <span
-                          style={{
-                            width: 11, height: 11, borderRadius: 6, flexShrink: 0,
-                            border: `1.5px solid ${active ? B.accent : B.textLow}`,
-                            background: active ? B.accent : 'transparent',
-                            transition: `border-color 0.25s ${EASE_EXPO}, background-color 0.25s ${EASE_EXPO}`,
-                          }}
-                        />
-                        <span style={{ fontSize: 10, color: active ? B.textHi : B.textMid }}>
-                          {key} · {key === 'A' ? DECISION.optionA : DECISION.optionB}
-                        </span>
-                        <span style={{ marginLeft: 'auto', fontSize: 8.5, color: B.textLow, whiteSpace: 'nowrap' }}>4:3 · v3</span>
-                      </div>
-                      <div className="brix-reason" style={{ fontSize: 9, color: B.textLow, lineHeight: 1.55, marginTop: 4, paddingLeft: 17 }}>
-                        {key === 'A' ? DECISION.reasonA : DECISION.reasonB}
-                      </div>
-                      {active && stamped && (
-                        <span
-                          style={{
-                            position: 'absolute', top: -8, right: 10,
-                            fontSize: 9, fontWeight: 600, color: '#FFFFFF', background: B.green,
-                            borderRadius: 6, padding: '2px 8px',
-                            boxShadow: '0 1px 2px rgba(0,0,0,0.32), 0 5px 14px rgba(0,0,0,0.3)',
-                          }}
-                        >
-                          当前版式
-                        </span>
-                      )}
+                      <span style={{ width: 12, height: 12, borderRadius: 6, boxSizing: 'border-box', flexShrink: 0, border: sel ? `4px solid ${L.brand}` : `1.5px solid ${L.lineStrong}` }} />
+                      {o}
                     </button>
                   );
                 })}
               </div>
-
-              <div className="brix-confirm-row" style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 10, flexWrap: 'wrap' }}>
-                {stamped ? (
-                  <span
-                    style={{
-                      display: 'inline-flex', alignItems: 'center', gap: 5,
-                      fontSize: 10.5, fontWeight: 600, color: B.accent,
-                      border: `1.5px solid ${B.accent}`, borderRadius: 8, padding: '6px 12px',
-                      transform: 'rotate(-4deg)', whiteSpace: 'nowrap',
-                      animation: `brix-stamp-in 0.4s ${EASE_EXPO} both`,
-                    }}
-                  >
-                    <Check size={12} /> {DECISION.stamped}
-                  </span>
-                ) : (
-                  <button
-                    onClick={confirmLayout}
-                    disabled={!chosen}
-                    className="brix-press"
-                    style={{
-                      fontSize: 11, fontWeight: 600, whiteSpace: 'nowrap', fontFamily: FONT,
-                      color: chosen ? '#FFFFFF' : B.textLow,
-                      background: chosen ? B.green : 'rgba(255,255,255,0.07)',
-                      border: 'none', borderRadius: 10, padding: '8px 18px',
-                      cursor: chosen ? 'pointer' : 'default',
-                      transition: `color 0.25s ${EASE_EXPO}, background-color 0.25s ${EASE_EXPO}`,
-                    }}
-                  >
-                    {chosen ? '确认并应用' : '选择版式后继续'}
-                  </button>
-                )}
-
-                {/* source trail + citation check */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginLeft: 'auto' }}>
-                  <span style={{ fontSize: 9, color: B.textLow, letterSpacing: '0.1em' }}>本页素材来源</span>
-                  {DECISION.sources.map((s, i) => {
-                    const SrcIcon = [FileText, Table2, Mic][i];
-                    return (
-                      <span
-                        key={s}
-                        style={{
-                          display: 'inline-flex', alignItems: 'center', gap: 4,
-                          fontSize: 9, color: B.accent, background: B.accentDim, border: `1px solid ${B.accent}33`,
-                          borderRadius: 6, padding: '2px 7px', whiteSpace: 'nowrap',
-                        }}
-                      >
-                        <SrcIcon size={9} /> {s}
-                      </span>
-                    );
-                  })}
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 9, color: B.textMid, whiteSpace: 'nowrap' }}>
-                    <Check size={10} color={B.accent} /> {DECISION.checked}
-                  </span>
-                </div>
-              </div>
+              {bridgeShown > qi && persona.bridges[qi] && <Msg still={poster}>{persona.bridges[qi]}</Msg>}
             </div>
-          )}
-
-          {/* ---- export card — unlocked only by a human stamp ---- */}
-          {stage >= 2 && (
-            <div
-              style={{
-                display: 'flex', flexDirection: 'column', gap: 10,
-                background: stage >= 3 ? B.accentDim : 'rgba(0,0,0,0.2)',
-                border: `1px solid ${stage >= 3 ? B.accent + '55' : B.borderSoft}`,
-                borderRadius: 12, padding: '12px 16px',
-                boxShadow: SH_CARD,
-                animation: `brix-in 0.5s ${EASE_EXPO} both`,
-                transition: `background-color 0.35s ${EASE_EXPO}, border-color 0.35s ${EASE_EXPO}`,
-              }}
-            >
-              {stage < 3 ? (
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 11, color: B.textLow }}>
-                  <Lock size={11} /> {HITL.exportLocked}
-                </span>
-              ) : (
-                <>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-                    <span style={{ fontSize: 12, color: B.textHi }}>
-                      {exported ? persona.exportDone
-                        : exporting === 'running' ? (persona.fileName ? `正在渲染 · 第 ${exportPages} / ${TOTAL_PAGES} 页` : '正在同步至项目共享盘…')
-                        : exporting === 'done' ? '渲染完成——文件已就绪'
-                        : persona.exportLine}
-                    </span>
-                    {exporting === 'idle' && (
-                      <button
-                        onClick={runExport}
-                        className="brix-press"
-                        style={{
-                          marginLeft: 'auto',
-                          display: 'inline-flex', alignItems: 'center', gap: 6,
-                          fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap', fontFamily: FONT,
-                          color: '#FFFFFF', background: B.green,
-                          border: 'none', borderRadius: 10, padding: '8px 18px', cursor: 'pointer',
-                        }}
-                      >
-                        {persona.exportCta} <Download size={13} />
-                      </button>
-                    )}
-                  </div>
-
-                  {/* render progress */}
-                  {exporting === 'running' && persona.fileName && (
-                    <div style={{ height: 4, borderRadius: 2, background: 'rgba(255,255,255,0.08)', overflow: 'hidden' }}>
-                      <div
-                        style={{
-                          width: `${(exportPages / TOTAL_PAGES) * 100}%`, height: 4, borderRadius: 2,
-                          background: `linear-gradient(90deg, ${B.green}, ${B.accent})`,
-                          transition: 'width 0.12s linear',
-                        }}
-                      />
-                    </div>
-                  )}
-                  {exporting === 'running' && !persona.fileName && (
-                    <div
-                      style={{
-                        height: 4, borderRadius: 2,
-                        background: `linear-gradient(90deg, ${B.green}, ${B.accent}, ${B.green})`,
-                        backgroundSize: '200% 100%',
-                        animation: 'brix-shimmer 1.1s linear infinite',
-                      }}
-                    />
-                  )}
-
-                  {/* the finished file — a real download, not a toast */}
-                  {exporting === 'done' && persona.fileName && (
-                    <div
-                      style={{
-                        display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap',
-                        background: 'rgba(0,0,0,0.25)', border: `1px solid ${B.borderSoft}`,
-                        borderRadius: 10, padding: '8px 12px',
-                        animation: `brix-in 0.4s ${EASE_EXPO} both`,
-                      }}
-                    >
-                      <span
-                        style={{
-                          width: 30, height: 30, borderRadius: 8, flexShrink: 0,
-                          background: B.accentDim, border: `1px solid ${B.accent}44`,
-                          display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                        }}
-                      >
-                        <FileDown size={14} color={B.accent} />
-                      </span>
-                      <span style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
-                        <span style={{ fontSize: 11.5, color: B.textHi, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                          {persona.fileName}
-                        </span>
-                        <span style={{ fontSize: 9, color: B.textLow }}>
-                          {exported
-                            ? `已保存到本地 · ${fileKb ?? '—'} KB · 18 页均可继续编辑`
-                            : 'PPTX · 模板 v3 · 全部页面可继续编辑'}
-                        </span>
-                      </span>
-                      <button
-                        onClick={saveFile}
-                        className="brix-press"
-                        style={{
-                          marginLeft: 'auto',
-                          display: 'inline-flex', alignItems: 'center', gap: 6,
-                          fontSize: 11, fontWeight: 600, whiteSpace: 'nowrap', fontFamily: FONT,
-                          color: exported ? B.accent : '#FFFFFF',
-                          background: exported ? 'transparent' : B.green,
-                          border: `1px solid ${exported ? B.accent + '66' : 'transparent'}`,
-                          borderRadius: 9, padding: '7px 14px', cursor: 'pointer',
-                          transition: `all 0.25s ${EASE_EXPO}`,
-                        }}
-                      >
-                        {exported ? (<><RefreshCw size={12} /> 再次下载</>) : (<><Download size={12} /> 保存到本地</>)}
-                      </button>
-                    </div>
-                  )}
-
-                  {exported && !persona.fileName && (
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11, color: B.accent }}>
-                      <CheckCheck size={13} /> {persona.exportDone}
-                    </span>
-                  )}
-                </>
-              )}
-            </div>
-          )}
-        </div>
-
-        {/* ===== right: agent pane — status + the interview that drives it ===== */}
-        <div
-          className="brix-agent"
-          style={{
-            flex: '0 0 380px', minWidth: 0,
-            borderLeft: `1px solid ${B.borderSoft}`,
-            background: 'rgba(0,0,0,0.18)',
-            display: 'flex', flexDirection: 'column',
-          }}
-        >
-          {/* document header — a deck's identity, not a stepper */}
-          <div style={{ padding: '13px 16px 12px', borderBottom: `1px solid ${B.borderSoft}`, background: 'rgba(0,0,0,0.14)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <span
-                style={{
-                  width: 26, height: 26, borderRadius: 7, flexShrink: 0,
-                  background: B.accentDim, border: `1px solid ${B.accent}44`,
-                  display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                }}
-              >
-                <FileText size={12} color={B.accent} />
-              </span>
-              <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: 12.5, color: B.textHi, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                  {({ associate: 'PL 框架页面 · 精修稿', consultant: '客户进展汇报 · 初稿', partner: '签单叙事 · 双版本对照' } as Record<Persona['id'], string>)[persona.id]}
-                </div>
-                <div style={{ fontSize: 10, color: B.textLow, marginTop: 2 }}>
-                  {taskText(stage, missing, allAnswered, stamped, exporting, exported, persona)}
-                </div>
-              </div>
-              <span
-                style={{
-                  marginLeft: 'auto', flexShrink: 0,
-                  fontSize: 9, color: B.info, whiteSpace: 'nowrap',
-                  background: 'rgba(127,168,224,0.1)', border: '1px solid rgba(127,168,224,0.28)',
-                  borderRadius: 6, padding: '2px 8px',
-                }}
-              >
-                模板 v3
-              </span>
-              {(() => {
-                const st =
-                  stage === 0 ? { t: '澄清中', c: B.textLow, bg: 'rgba(255,255,255,0.06)', pulse: false }
-                  : stage === 1 ? { t: '起草中…', c: B.accent, bg: B.accentDim, pulse: true }
-                  : stage === 2 ? { t: '待人工确认', c: B.info, bg: 'rgba(127,168,224,0.12)', pulse: true }
-                  : exporting === 'running' ? { t: '导出中…', c: B.accent, bg: B.accentDim, pulse: true }
-                  : exported ? { t: persona.fileName ? '已导出' : '已同步', c: '#FFFFFF', bg: B.green, pulse: false }
-                  : { t: '可导出', c: B.accent, bg: B.accentDim, pulse: false };
+          );
+        })}
+        {typing && (
+          <div style={{ display: 'flex', gap: 4, paddingLeft: 26 }}>
+            {[0, 1, 2].map((d) => (
+              <span key={d} style={{ width: 5, height: 5, borderRadius: 3, background: L.t3, animation: `dbx-dot 1s ${0.15 * d}s ease-in-out infinite` }} />
+            ))}
+          </div>
+        )}
+        {allAnswered && bridgeShown >= persona.questions.length && !typing && stage === 0 && (
+          <Msg still={poster}>
+            Brief 已完整，可以开始。
+            <div style={{ marginTop: 8 }}><Btn small onClick={startGeneration}>{persona.confirmCta}</Btn></div>
+          </Msg>
+        )}
+        {stage >= 1 && (
+          <Msg still={poster}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+              {GEN_STEPS.map((s, i) => {
+                if (stage === 1 && genStep < i) return null;
+                const done = genStep > i;
                 return (
-                  <span
-                    style={{
-                      flexShrink: 0, fontSize: 9.5, fontWeight: 600, whiteSpace: 'nowrap',
-                      color: st.c, background: st.bg, borderRadius: 6, padding: '3px 9px',
-                      animation: st.pulse ? 'brix-pulse 1.2s ease-in-out infinite' : 'none',
-                      transition: `all 0.4s ${EASE_EXPO}`,
-                    }}
-                  >
-                    {st.t}
+                  <span key={s} style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 12, color: done ? L.t2 : L.t1 }}>
+                    {done ? <Check size={12} color={L.brand} strokeWidth={2.4} /> : <Spinner />}
+                    {s}
                   </span>
                 );
-              })()}
+              })}
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 11 }}>
-              <div style={{ flex: 1, height: 3, borderRadius: 2, background: 'rgba(255,255,255,0.07)', overflow: 'hidden' }}>
-                <div
-                  style={{
-                    width: `${progressPct}%`,
-                    height: 3, borderRadius: 2,
-                    background: `linear-gradient(90deg, ${B.green}, ${B.accent})`,
-                    transition: `width 0.5s ${EASE_EXPO}`,
-                  }}
-                />
-              </div>
-              <span style={{ fontSize: 9, color: B.textLow, fontFamily: `'SFMono-Regular', 'Menlo', 'Consolas', monospace`, whiteSpace: 'nowrap' }}>
-                {pagesText}
-              </span>
-            </div>
-          </div>
-
-          {/* conversation — one question at a time, every answer acknowledged */}
-          <div
-            ref={chatScrollRef}
-            className="brix-agent-scroll"
-            data-lenis-prevent
-            style={{
-              flex: 1, minHeight: 0, overflowY: 'auto',
-              display: 'flex', flexDirection: 'column', gap: 8,
-              padding: '12px 14px 8px',
-            }}
-          >
-            <Bubble role="user" time={nextTime()}>{persona.request}</Bubble>
-            {introShown && <Bubble role="ai" time={nextTime()}>{persona.askIntro}</Bubble>}
-
-            {persona.questions.slice(0, visibleQ).map((q, qi) => {
-              const picked = answers[q.id];
-              const isCurrent = qi === visibleQ - 1 && !picked;
-              return (
-                <div key={q.id} style={{ display: 'contents' }}>
-                  <div
-                    style={{
-                      background: B.bgCard, border: `1px solid ${picked ? B.accent + '44' : B.borderSoft}`,
-                      borderRadius: 12, padding: '10px 13px', boxShadow: SH_CARD,
-                      display: 'flex', flexDirection: 'column', gap: 7,
-                      animation: `brix-in 0.5s ${EASE_EXPO} both`,
-                      transition: `border-color 0.3s ${EASE_EXPO}`,
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <span style={{ fontSize: 10, color: B.accent, fontFamily: `'Geist', 'Noto Sans SC', 'PingFang SC', sans-serif`, fontWeight: 600, minWidth: 20 }}>
-                        Q{qi + 1}
-                      </span>
-                      <span style={{ fontSize: 12.5, color: B.textHi }}>{q.q}</span>
-                      {picked && (
-                        <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 9.5, color: B.accent, whiteSpace: 'nowrap' }}>
-                          <Check size={10} /> 已确认
-                        </span>
-                      )}
-                    </div>
-                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                      {q.options.map((o) => {
-                        const sel = picked === o;
-                        return (
-                          <button
-                            key={o}
-                            onClick={() => pick(q, o)}
-                            className="brix-press"
-                            style={{
-                              fontSize: 11, fontFamily: FONT, fontWeight: sel ? 600 : 400,
-                              color: sel ? '#0B1210' : B.textMid,
-                              background: sel ? B.accent : 'rgba(0,0,0,0.22)',
-                              border: `1px solid ${sel ? B.accent : B.border}`,
-                              borderRadius: 6, padding: '5px 13px',
-                              cursor: stage === 0 ? 'pointer' : 'default',
-                              letterSpacing: '0.03em',
-                              opacity: isCurrent || picked ? 1 : 0.55,
-                              transition: `color 0.22s ${EASE_EXPO}, background-color 0.22s ${EASE_EXPO}, border-color 0.22s ${EASE_EXPO}, opacity 0.3s ${EASE_EXPO}`,
-                            }}
-                          >
-                            {o}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* the user's answer echoes in the stream, then the AI acknowledges */}
-                  {picked && <Bubble role="user" time={nextTime()}>{picked}</Bubble>}
-                  {bridgeShown > qi && persona.bridges[qi] && (
-                    <Bubble role="ai" time={nextTime()}>{persona.bridges[qi]}</Bubble>
-                  )}
-                </div>
-              );
-            })}
-
-            {typing && <Typing />}
-
-            {/* brief assembled — the go cue */}
-            {allAnswered && bridgeShown >= persona.questions.length && !typing && stage === 0 && (
-              <Bubble role="ai" time={nextTime()}>
-                Brief 已集齐——{persona.questions.length} 个关键确认全部到位，每一处都已落到 Brief 卡。
-                <div style={{ marginTop: 8 }}>
-                  <button
-                    onClick={startGeneration}
-                    className="brix-press"
-                    style={{
-                      fontSize: 11.5, fontFamily: FONT, fontWeight: 600,
-                      color: '#FFFFFF', background: B.green, border: 'none',
-                      borderRadius: 9, padding: '7px 16px', cursor: 'pointer',
-                      display: 'inline-flex', alignItems: 'center', gap: 6,
-                    }}
-                  >
-                    <Sparkles size={12} /> {persona.confirmCta}
-                  </button>
-                </div>
-              </Bubble>
-            )}
-
-            {/* drafting — narrated as a checklist, synced with the streaming bench */}
-            {stage >= 1 && (
-              <Bubble role="ai" time={nextTime()}>
-                开始起草——每一步都会落在左侧工作台：
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 5, marginTop: 7 }}>
-                  {GEN_STEPS.map((s, i) => {
-                    const done = genStep > i;
-                    const active = stage === 1 && genStep === i;
-                    if (stage === 1 && genStep < i) return null;
-                    return (
-                      <span
-                        key={s}
-                        style={{
-                          display: 'inline-flex', alignItems: 'center', gap: 7,
-                          fontSize: 11, color: done ? B.textMid : B.textHi,
-                          animation: `brix-in 0.4s ${EASE_EXPO} both`,
-                        }}
-                      >
-                        {done ? (
-                          <Check size={11} color={B.accent} style={{ flexShrink: 0 }} />
-                        ) : (
-                          <span
-                            style={{
-                              width: 11, height: 11, borderRadius: 6, flexShrink: 0,
-                              border: `1.5px solid ${B.accent}`, borderTopColor: 'transparent',
-                              animation: 'brix-spin 0.8s linear infinite',
-                              boxSizing: 'border-box',
-                            }}
-                          />
-                        )}
-                        <span style={{ opacity: active || done ? 1 : 0.6 }}>{s}</span>
-                      </span>
-                    );
-                  })}
-                </div>
-              </Bubble>
-            )}
-
-            {/* draft ready → decision needed */}
-            {stage >= 2 && !stamped && (
-              <Bubble role="ai" time={nextTime()}>
-                初稿已生成——共 {TOTAL_PAGES} 页，关键页都已落在工作台上。第 {flagNo} 页是高价值页，版式由你定：两版方案都附了推荐理由。
-              </Bubble>
-            )}
-            {stamped && (
-              <Bubble role="ai" time={nextTime()}>
-                版式已应用，并盖章「{DECISION.stamped}」。{persona.exportLine}——导出已解锁。
-              </Bubble>
-            )}
-            {exported && (
-              <Bubble role="ai" time={nextTime()}>
-                {persona.fileName
-                  ? `${persona.fileName} 已保存到你的下载目录——用 PowerPoint 或 WPS 打开，每一页都能继续改。换一个角色（右上），可以体验同一管线的另一种交付深度。`
-                  : `${persona.exportDone}。换一个角色（右上），可以体验同一管线的另一种交付深度。`}
-              </Bubble>
-            )}
-          </div>
-
-          {/* deck footer — no free input in a guided flow */}
-          <div style={{
-            padding: '9px 16px 10px', borderTop: `1px solid ${B.borderSoft}`,
-            display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10,
-          }}>
-            <div style={{ fontSize: 9, color: B.textLow, lineHeight: 1.7, letterSpacing: '0.06em' }}>
-              AI 起草 · 人定稿——回答澄清问题，逐一确认关键页面<br />
-              高价值页面未经确认不会导出
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
-              <span style={{
-                fontSize: 8, fontWeight: 700, letterSpacing: '0.16em',
-                color: '#C9A45C', border: '1px solid rgba(201,164,92,0.45)',
-                borderRadius: 4, padding: '2px 6px',
-              }}>DRAFT</span>
-              <span style={{ fontSize: 8.5, color: B.textLow, letterSpacing: '0.1em' }}>内部讨论稿</span>
-            </div>
-          </div>
+          </Msg>
+        )}
+        {stage >= 2 && <Msg still={poster}>初稿共 {TOTAL_PAGES} 页。第 {flag.no} 页是决策页，我准备了两种版式，请选择后应用。</Msg>}
+        {stamped && <Msg still={poster}>已按版式 {chosen} 更新第 {flag.no} 页，{DECISION.checked}。</Msg>}
+        {exported && (
+          <Msg still={poster}>{persona.fileName ? '文件已保存到下载目录，可用 PowerPoint 或 WPS 继续编辑。' : persona.exportDone}</Msg>
+        )}
+      </div>
+      <div style={{ padding: '10px 12px 12px', borderTop: `1px solid ${L.line}` }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, border: `1px solid ${L.line}`, borderRadius: 8, padding: '7px 7px 7px 11px', background: '#FFFFFF' }}>
+          <span style={{ flex: 1, fontSize: 12, color: L.t3 }}>补充说明或修改要求</span>
+          <span aria-hidden="true" style={{ width: 24, height: 24, borderRadius: 6, background: L.track, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+            <ArrowUp size={13} color={L.t3} />
+          </span>
         </div>
       </div>
-
-      <style>{`
-        @keyframes brix-in {
-          from { opacity: 0; transform: translateY(12px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes brix-row-in {
-          from { opacity: 0; transform: translateY(18px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes brix-stamp-in {
-          from { opacity: 0; transform: rotate(-4deg) scale(1.4); }
-          to { opacity: 1; transform: rotate(-4deg) scale(1); }
-        }
-        @keyframes brix-pulse {
-          0%, 100% { opacity: 1; }
-          50% { opacity: 0.4; }
-        }
-        @keyframes brix-typing {
-          0%, 100% { opacity: 0.25; transform: translateY(0); }
-          40% { opacity: 1; transform: translateY(-3px); }
-        }
-        @keyframes brix-spin {
-          to { transform: rotate(360deg); }
-        }
-        @keyframes brix-shimmer {
-          from { background-position: 200% 0; }
-          to { background-position: -200% 0; }
-        }
-        .brix-press {
-          transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-        .brix-press:active {
-          transform: scale(0.96);
-          transition-duration: 0.07s;
-        }
-        /* hover zoom on layout candidates — inspect before you commit */
-        .brix-opt:not(:disabled):hover .brix-opt-zoom { transform: scale(1.025); }
-        /* no overscroll-behavior:contain — inner panes scroll while they can,
-           then hand the gesture back to the page instead of trapping it */
-        .brix-wb, .brix-agent-scroll { -webkit-overflow-scrolling: touch; }
-        ${BRIX_BAR_CSS}
-        @media (max-width: 767px) {
-          .brix-split { flex-direction: column; height: auto !important; }
-          .brix-agent {
-            order: 1; flex: none !important;
-            border-left: none !important;
-            border-bottom: 1px solid rgba(255,255,255,0.07) !important;
-          }
-          .brix-agent-scroll { max-height: 46vh; }
-          .brix-wb { order: 2; max-height: 58vh !important; }
-          .brix-note { display: none; }
-        }
-        @media (max-width: 520px) {
-          .brix-options { flex-direction: column; }
-          .brix-type-chip { display: none; }
-          .brix-reason { padding-left: 0 !important; }
-        }
-      `}</style>
     </div>
+  );
+
+  return (
+    <StageFrame fullWidth>
+      <div
+        style={{
+          fontFamily: UI,
+          background: L.canvas,
+          borderRadius: 20,
+          overflow: 'hidden',
+          contain: 'layout style',
+          border: `1px solid ${L.lineStrong}`,
+          boxShadow: '0 4px 12px rgba(0,0,0,0.3), 0 28px 72px rgba(0,0,0,0.4)',
+          lineHeight: 1.4,
+        }}
+      >
+        {topBar}
+        <div className="dbx-split" style={{ display: 'flex', height: BRIX_BODY_H }}>
+          {rail}
+          {center}
+          {assistant}
+        </div>
+        <style>{`
+          @keyframes dbx-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+          @keyframes dbx-spin { to { transform: rotate(360deg); } }
+          @keyframes dbx-dot { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+          @keyframes dbx-sheen { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+          .dbx-shimmer {
+            background: linear-gradient(90deg, ${L.track}, #F6F6F3, ${L.track});
+            background-size: 200% 100%;
+            animation: dbx-sheen 1.6s linear infinite;
+          }
+          .dbx-btn:not(:disabled):hover { filter: brightness(0.94); }
+          .dbx-chat { -webkit-overflow-scrolling: touch; }
+          .brix-persona-zone { margin-right: 148px; }
+          @media (max-width: 767px) {
+            .dbx-saved, .brix-persona-cap, .dbx-src, .dbx-rail { display: none !important; }
+            .dbx-bar { flex-wrap: wrap; height: auto !important; padding: 10px 14px !important; row-gap: 10px; }
+            .brix-persona-zone { flex: 1 1 100%; margin: 0 !important; }
+            .dbx-split { flex-direction: column; height: auto !important; }
+            .dbx-assist { order: 1; width: auto !important; border-left: none !important; border-bottom: 1px solid ${L.line}; }
+            .dbx-chat { max-height: 300px; }
+            .dbx-center { order: 2; }
+            .dbx-stage { padding: 14px 12px !important; }
+            .dbx-stage > div { width: 100% !important; }
+            .dbx-cands { flex-direction: column; width: 100% !important; }
+          }
+          @media (prefers-reduced-motion: reduce) {
+            .dbx-shimmer { animation: none; }
+          }
+        `}</style>
+      </div>
     </StageFrame>
   );
 }
