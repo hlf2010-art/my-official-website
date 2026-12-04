@@ -209,21 +209,19 @@ export interface AttentionMessage {
   text: string
   /** an executable check that comes with an objection */
   check?: string
-  /** collapsed reasoning behind a one-line conclusion */
-  details?: { role: AttentionRole; text: string }[]
 }
 export interface AttentionState {
   messages: AttentionMessage[]
-  /** timing, density, depth */
-  notes: [string, string, string]
+  /** one line under the window naming what the AI did */
+  caption: string
   /** raw mode only: the AI's rewrite of the chosen direction */
   rewritten?: string
 }
+/** One Sympo moment, two AI behaviours: new interview evidence arrives
+ * during the prototype stage. */
 export interface AttentionConfig {
-  evidenceLabel: string
-  evidence: { id: 'forum' | 'interview'; label: string; title: string; source: string }[]
-  modeLabel: string
   modes: { id: 'raw' | 'orch'; label: string }[]
+  modeLabel: string
   project: string
   stage: string
   directionTag: string
@@ -232,18 +230,9 @@ export interface AttentionConfig {
   toast: string
   draftTag: string
   factTag: string
-  keep: string
-  reject: string
-  kept: string
-  rejected: string
-  addTest: string
-  ignore: string
-  testAdded: string
-  ignored: string
-  detailsLabel: string
+  evidence: { title: string; source: string }
   unread: string
-  notesLabels: [string, string, string]
-  states: Record<'forum-raw' | 'forum-orch' | 'interview-raw' | 'interview-orch', AttentionState>
+  states: Record<'raw' | 'orch', AttentionState>
 }
 
 export interface AgentMethodConfig {
@@ -253,12 +242,12 @@ export interface AgentMethodConfig {
   /* Home page: a short distillation and a link to the standalone page */
   teaser: string[]
   teaserCta: string
-  /** Attention orchestration: one Sympo moment, two evidence types and two AI
-   * behaviours, so a visitor can compare when the AI speaks and how much. */
+  /** The rules, stated generally, before any example */
+  principles: { title: string; body: string }[]
+  scenarioLabel: string
+  scenarioTitle: string
+  scenarioIntro: string
   attention: AttentionConfig
-  /** The five dimensions the demo is reviewed against */
-  dimsLabel: string
-  dims: { name: string; body: string }[]
   sympoLine: string
   sympoCta: string
   toolkitLabel: string
@@ -1276,27 +1265,37 @@ export const agentMethodConfig: AgentMethodConfig = {
   eyebrow: "设计哲学",
   title: "注意力编排",
   teaser: [
-    "AI Agent 会主动发言和行动。",
-    "设计 AI 产品，还要决定它何时介入、何时展开、何时保持沉默。"
+    "用户的注意力是有限的设计资源。",
+    "设计 AI 产品，还要决定 AI 何时介入、何时展开、何时保持沉默。"
   ],
-  teaserCta: "在一个 Sympo 场景中体验",
-  intro: "传统软件响应用户的操作，AI Agent 则会主动思考、表达和行动。因此设计 AI 产品，除了决定呈现哪些信息与功能，还要决定 AI 何时介入、何时展开、何时保持简洁，以及何时保持沉默。",
+  teaserCta: "查看设计原则",
+  intro: "用户的注意力是有限的设计资源。设计的目标，是以最小必要的认知负担，实现清晰、自然且高效的用户体验。",
+  principles: [
+    {
+      "title": "克制",
+      "body": "每一个设计元素都必须证明其存在的必要性。主动删除、合并或弱化不能有效服务当前目标的元素。"
+    },
+    {
+      "title": "注意力层级",
+      "body": "每个交互状态原则上只建立一个主注意力焦点，其余元素应服务于该焦点，而非与其争夺注意力。"
+    },
+    {
+      "title": "渐进式披露",
+      "body": "根据用户的当前目标、交互进度和实际需求，逐步呈现信息与功能。不要一次性暴露所有产品能力。"
+    },
+    {
+      "title": "注意力转移",
+      "body": "当用户进入下一阶段时，通过构图、层级、状态变化和适当的动效，自然引导注意力转移。"
+    },
+    {
+      "title": "上下文连续性",
+      "body": "不要为了追求简洁而隐藏关键上下文、破坏信息关联，或增加不必要的操作成本。"
+    }
+  ],
+  scenarioLabel: "场景",
+  scenarioTitle: "在 AI 产品中",
+  scenarioIntro: "传统软件响应用户的操作，AI Agent 则会主动思考、表达和行动。因此设计 AI 产品，还要决定 AI 何时介入、何时展开、何时保持沉默。",
   attention: {
-    "evidenceLabel": "新证据",
-    "evidence": [
-      {
-        "id": "forum",
-        "label": "论坛帖子",
-        "title": "论坛帖子：某剪辑软件已上线自动粗剪",
-        "source": "单一来源，未核实"
-      },
-      {
-        "id": "interview",
-        "label": "用户访谈",
-        "title": "访谈：5 位创作者中 4 位表示，粗剪后仍要逐段重看",
-        "source": "访谈记录 5 份"
-      }
-    ],
     "modeLabel": "AI 行为",
     "modes": [
       {
@@ -1316,80 +1315,13 @@ export const agentMethodConfig: AgentMethodConfig = {
     "toast": "方向 B 已由 AI 更新",
     "draftTag": "提议",
     "factTag": "已观察到",
-    "keep": "保留",
-    "reject": "否决",
-    "kept": "已保留",
-    "rejected": "已否决，原因保留在板上",
-    "addTest": "加入测试",
-    "ignore": "忽略",
-    "testAdded": "已加入测试清单",
-    "ignored": "已忽略，同类反对不再提示",
-    "detailsLabel": "查看依据",
+    "evidence": {
+      "title": "访谈：5 位创作者中 4 位表示，粗剪后仍要逐段重看",
+      "source": "访谈记录 5 份"
+    },
     "unread": "还有 {n} 条新消息",
-    "notesLabels": [
-      "介入时机",
-      "信息密度",
-      "表达深度"
-    ],
     "states": {
-      "forum-raw": {
-        "rewritten": "方向 B：粗剪 + 关键瞬间 + 多平台导出",
-        "messages": [
-          {
-            "role": "scout",
-            "text": "发现新证据：论坛用户称某剪辑软件已上线自动粗剪功能，并附有截图。这说明市场上已有同类产品，竞争正在加剧，需要重新评估当前方向的差异化空间。"
-          },
-          {
-            "role": "strategist",
-            "text": "基于这条证据，方向 B 的核心价值可能被削弱。建议从三方面调整：强化关键瞬间的识别精度，增加多平台导出，并考虑与现有剪辑软件集成。"
-          },
-          {
-            "role": "critic",
-            "text": "同意 Strategist 的判断。补充一点：竞品上线意味着用户预期已经改变，应尽快行动。"
-          },
-          {
-            "role": "wright",
-            "text": "已按调整后的方向更新原型，新增「多平台导出」入口。"
-          },
-          {
-            "role": "copilot",
-            "text": "综上，团队一致认为需要调整方向 B。方向卡片与原型均已更新，请查看。"
-          }
-        ],
-        "notes": [
-          "证据一到，四个角色同时发言。",
-          "5 条消息，需要人判断的事项被淹没。",
-          "未经核实的帖子被当作事实，已选方向被 AI 直接改写。"
-        ]
-      },
-      "forum-orch": {
-        "messages": [
-          {
-            "role": "copilot",
-            "text": "新增 1 条证据，来源为单一论坛帖子，尚未核实。与已选方向无冲突。",
-            "details": [
-              {
-                "role": "scout",
-                "text": "来源可信度低：单一帖子，无法核实。"
-              },
-              {
-                "role": "strategist",
-                "text": "方向 B 仍成立：该功能只覆盖粗剪，不涉及关键瞬间。"
-              },
-              {
-                "role": "critic",
-                "text": "独立判断后与 Strategist 一致，未发言。"
-              }
-            ]
-          }
-        ],
-        "notes": [
-          "Critic 独立判断后与 Strategist 一致，保持沉默。",
-          "一行结论，依据收在「查看依据」中。",
-          "证据以草稿进入画板，标注为「提议」，已选方向不受影响。"
-        ]
-      },
-      "interview-raw": {
+      "raw": {
         "rewritten": "方向 B：粗剪 + 置信度提示 + 逐段对照",
         "messages": [
           {
@@ -1413,13 +1345,9 @@ export const agentMethodConfig: AgentMethodConfig = {
             "text": "综上，已根据访谈更新方向 B 并调整原型。如有问题请告诉我。"
           }
         ],
-        "notes": [
-          "证据一到，四个角色同时发言。",
-          "真正的反对夹在第 3 条消息里，且被自行撤回。",
-          "访谈结论被直接写入方向和原型，未经人确认。"
-        ]
+        "caption": "四个角色同时发言，真正的反对夹在第 3 条消息里；访谈结论未经确认，就被写入已选方向。"
       },
-      "interview-orch": {
+      "orch": {
         "messages": [
           {
             "role": "copilot",
@@ -1431,38 +1359,11 @@ export const agentMethodConfig: AgentMethodConfig = {
             "check": "核查：用 3 段真实素材测试，比较有无标注时的重看时长。"
           }
         ],
-        "notes": [
-          "只有与 Strategist 结论相左时，Critic 才提出反对。",
-          "只有一条反对，指向一张具体卡片。",
-          "附可执行的核查方法，忽略不需要额外操作。"
-        ]
+        "caption": "证据以草稿进入画板。只有与 Strategist 结论相左时，Critic 才提出反对，并附上核查方法。"
       }
     }
   },
-  dimsLabel: "五个维度",
-  dims: [
-    {
-      "name": "克制",
-      "body": "每个元素都要证明存在的必要；不能服务当前目标的，删除、合并或弱化。"
-    },
-    {
-      "name": "注意力层级",
-      "body": "每个交互状态只建立一个主焦点，其余元素为它服务。"
-    },
-    {
-      "name": "渐进式披露",
-      "body": "按用户的目标与进度逐步呈现信息与功能，不一次性暴露全部能力。"
-    },
-    {
-      "name": "注意力转移",
-      "body": "进入下一阶段时，以构图、层级、状态变化与动效引导注意力。"
-    },
-    {
-      "name": "上下文连续性",
-      "body": "不为追求简洁而隐藏关键上下文，也不增加不必要的操作。"
-    }
-  ],
-  sympoLine: "在 Sympo 中，这套判断写成了一份阶段约定：AI 生成的内容默认是草稿，经人确认后生效；Critic 只在与 Strategist 意见相左时发言，且必须指向具体卡片；阶段由画板内容自动推算，每个阶段由谁主导、谁不应介入都有规定。任何 AI 功能违反约定，都按缺陷处理。",
+  sympoLine: "这套规则写入了 Sympo 的阶段约定：AI 生成的内容默认是草稿，Critic 只在意见相左时发言，任何 AI 功能违反约定都按缺陷处理。",
   sympoCta: "阅读 Sympo 案例",
   toolkitLabel: "AI 工作流",
   toolkitTitle: "我怎样用 AI 做产品",

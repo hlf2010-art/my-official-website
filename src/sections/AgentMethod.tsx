@@ -5,21 +5,20 @@ import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import AttentionDemo from './AttentionDemo';
 import WorkflowFlow from './WorkflowFlow';
 
-/* Design philosophy: attention orchestration. A centred head states the
- * idea once; a Sympo moment lets the reader compare two AI behaviours; the
- * five dimensions follow as a quiet list, then the line that ties them to
- * Sympo's stage contract. The AI workflow closes the page. */
+/* Design philosophy: attention orchestration. The general rules come first,
+ * five short columns under a centred head. Below them, one Sympo moment
+ * shows the rules applied to an AI agent, then the AI workflow. */
 export default function AgentMethod({ asPage = false }: { asPage?: boolean }) {
   /* On its own page the chapter title is the page's h1 and every heading
    * below it moves up one level. */
   const Title = asPage ? 'h1' : 'h2';
-  const SubTitle = asPage ? 'h2' : 'h3';
+  const ItemTitle = asPage ? 'h2' : 'h3';
   const { agentMethodConfig: cfg } = useConfigs();
   const { lang } = useLang();
   const reduced = usePrefersReducedMotion();
   const listRef = useRef<HTMLOListElement>(null);
 
-  /* Rows rise as they arrive — once, no scrubbing. */
+  /* Columns rise as they arrive — once, no scrubbing. */
   useEffect(() => {
     const root = listRef.current;
     if (!root) return;
@@ -40,7 +39,7 @@ export default function AgentMethod({ asPage = false }: { asPage?: boolean }) {
     );
     rows.forEach((r) => io.observe(r));
     return () => io.disconnect();
-  }, [reduced, cfg.dims.length]);
+  }, [reduced, cfg.principles.length]);
 
   const openSympo = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -58,18 +57,25 @@ export default function AgentMethod({ asPage = false }: { asPage?: boolean }) {
           <p className="font-sans-body section-lede">{cfg.intro}</p>
         </header>
 
-        <AttentionDemo cfg={cfg.attention} />
+        <ol ref={listRef} className="principles principles--five">
+          {cfg.principles.map((p, i) => (
+            <li key={p.title} className="principle">
+              <span className="font-mono-label principle-no">{String(i + 1).padStart(2, '0')}</span>
+              <div>
+                <ItemTitle className="font-serif-display principle-title">{p.title}</ItemTitle>
+                <p className="font-sans-body principle-body">{p.body}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
 
-        <div className="ao-dims">
-          <SubTitle className="font-mono-label ao-dims-label">{cfg.dimsLabel}</SubTitle>
-          <ol ref={listRef} className="ao-dims-list">
-            {cfg.dims.map((d) => (
-              <li key={d.name} className="ao-dim">
-                <span className="font-sans-body ao-dim-name">{d.name}</span>
-                <span className="font-sans-body ao-dim-body">{d.body}</span>
-              </li>
-            ))}
-          </ol>
+        <div className="ao-scenario">
+          <header className="agent-method-head ao-scenario-head">
+            <p className="font-mono-label section-eyebrow">{cfg.scenarioLabel}</p>
+            <ItemTitle className="font-serif-display section-title ao-scenario-title">{cfg.scenarioTitle}</ItemTitle>
+            <p className="font-sans-body section-lede">{cfg.scenarioIntro}</p>
+          </header>
+          <AttentionDemo cfg={cfg.attention} />
           <p className="font-sans-body ao-sympo">
             {cfg.sympoLine}
             <a className="text-link ao-sympo-link" href={`/${lang}/work/sympo`} onClick={openSympo}>

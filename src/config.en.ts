@@ -841,27 +841,37 @@ export const agentMethodConfig: AgentMethodConfig = {
   eyebrow: "Design philosophy",
   title: "Attention Orchestration",
   teaser: [
-    "An AI agent speaks and acts on its own.",
-    "Designing one means deciding when it steps in, when it goes into detail, and when it stays silent."
+    "A user's attention is a limited design resource.",
+    "Designing AI products also means deciding when the AI steps in, when it goes into detail, and when it stays silent."
   ],
-  teaserCta: "Try it in a Sympo scenario",
-  intro: "Traditional software responds to what people do. An AI agent thinks, speaks and acts on its own, so designing one also means deciding when the AI steps in, when it goes into detail, when it stays brief, and when it says nothing.",
+  teaserCta: "See the principles",
+  intro: "A user's attention is a limited design resource. The goal is the clearest, most natural and efficient experience at the minimum necessary cognitive load.",
+  principles: [
+    {
+      "title": "Restraint",
+      "body": "Every design element has to justify its existence. Elements that don't serve the current goal are removed, merged or toned down."
+    },
+    {
+      "title": "Attention hierarchy",
+      "body": "Each interaction state has one primary focus. Everything else supports it rather than competing with it."
+    },
+    {
+      "title": "Progressive disclosure",
+      "body": "Information and features appear step by step, following the user's goal, progress and actual needs. Never expose every capability at once."
+    },
+    {
+      "title": "Attention transition",
+      "body": "When the user moves to the next stage, composition, hierarchy, state change and restrained motion guide attention there."
+    },
+    {
+      "title": "Context continuity",
+      "body": "Simplicity never comes at the cost of hiding key context, breaking the links between information, or adding needless steps."
+    }
+  ],
+  scenarioLabel: "Scenario",
+  scenarioTitle: "In AI products",
+  scenarioIntro: "Traditional software responds to what people do. An AI agent thinks, speaks and acts on its own, so designing one also means deciding when the AI steps in, when it goes into detail, and when it stays silent.",
   attention: {
-    "evidenceLabel": "New evidence",
-    "evidence": [
-      {
-        "id": "forum",
-        "label": "Forum post",
-        "title": "Forum post: a video editor has shipped auto rough cut",
-        "source": "Single source, unverified"
-      },
-      {
-        "id": "interview",
-        "label": "User interviews",
-        "title": "Interviews: 4 of 5 creators still rewatch every segment after a rough cut",
-        "source": "5 interview notes"
-      }
-    ],
     "modeLabel": "AI behaviour",
     "modes": [
       {
@@ -881,80 +891,13 @@ export const agentMethodConfig: AgentMethodConfig = {
     "toast": "Direction B updated by AI",
     "draftTag": "Proposed",
     "factTag": "Observed",
-    "keep": "Keep",
-    "reject": "Reject",
-    "kept": "Kept",
-    "rejected": "Rejected, reason kept on the board",
-    "addTest": "Add test",
-    "ignore": "Ignore",
-    "testAdded": "Added to the test list",
-    "ignored": "Ignored, similar objections muted",
-    "detailsLabel": "Show reasoning",
+    "evidence": {
+      "title": "Interviews: 4 of 5 creators still rewatch every segment after a rough cut",
+      "source": "5 interview notes"
+    },
     "unread": "{n} more new messages",
-    "notesLabels": [
-      "Timing",
-      "Density",
-      "Depth"
-    ],
     "states": {
-      "forum-raw": {
-        "rewritten": "Direction B: rough cut + key moments + multi-platform export",
-        "messages": [
-          {
-            "role": "scout",
-            "text": "New evidence: a forum user says a video editor has shipped auto rough cut, with screenshots. A similar product is already on the market, competition is rising, and our differentiation needs a fresh look."
-          },
-          {
-            "role": "strategist",
-            "text": "On this evidence, Direction B's core value may be weakened. I suggest three changes: sharpen key-moment detection, add multi-platform export, and consider integrating with existing editors."
-          },
-          {
-            "role": "critic",
-            "text": "I agree with Strategist. One addition: a competitor launch means user expectations have shifted, so we should act soon."
-          },
-          {
-            "role": "wright",
-            "text": "Prototype updated to the adjusted direction, with a new multi-platform export entry."
-          },
-          {
-            "role": "copilot",
-            "text": "In summary, the team agrees Direction B needs to change. The direction card and prototype are updated. Please take a look."
-          }
-        ],
-        "notes": [
-          "Evidence lands and four roles speak at once.",
-          "Five messages bury the one call that needs a person.",
-          "An unverified post is treated as fact and the chosen direction is rewritten by the AI."
-        ]
-      },
-      "forum-orch": {
-        "messages": [
-          {
-            "role": "copilot",
-            "text": "1 new piece of evidence, from a single unverified forum post. No conflict with the chosen direction.",
-            "details": [
-              {
-                "role": "scout",
-                "text": "Low credibility: one post, cannot be verified."
-              },
-              {
-                "role": "strategist",
-                "text": "Direction B holds: the feature covers rough cut only, not key moments."
-              },
-              {
-                "role": "critic",
-                "text": "Reached the same conclusion independently, so stayed silent."
-              }
-            ]
-          }
-        ],
-        "notes": [
-          "Critic judges independently, agrees with Strategist, and stays silent.",
-          "One line of conclusion; the reasoning waits behind Show reasoning.",
-          "The evidence enters as a draft marked Proposed; the chosen direction is untouched."
-        ]
-      },
-      "interview-raw": {
+      "raw": {
         "rewritten": "Direction B: rough cut + confidence hints + side-by-side review",
         "messages": [
           {
@@ -978,13 +921,9 @@ export const agentMethodConfig: AgentMethodConfig = {
             "text": "In summary, Direction B and the prototype are updated based on the interviews. Let me know if anything looks off."
           }
         ],
-        "notes": [
-          "Evidence lands and four roles speak at once.",
-          "The real objection sits in message 3, and is then withdrawn.",
-          "Interview findings go straight into the direction and prototype without a person's sign-off."
-        ]
+        "caption": "Four roles speak at once and the real objection is buried in message 3; the interview finding goes into the chosen direction without anyone signing off."
       },
-      "interview-orch": {
+      "orch": {
         "messages": [
           {
             "role": "copilot",
@@ -996,38 +935,11 @@ export const agentMethodConfig: AgentMethodConfig = {
             "check": "Check: test with 3 real clips and compare rewatch time with and without markers."
           }
         ],
-        "notes": [
-          "Critic objects only when its conclusion differs from Strategist's.",
-          "A single objection, pointing at one specific card.",
-          "It comes with an executable check, and ignoring it takes no extra step."
-        ]
+        "caption": "The evidence enters the board as a draft. Critic objects only when it disagrees with Strategist, pointing at a specific card with a check to run."
       }
     }
   },
-  dimsLabel: "Five dimensions",
-  dims: [
-    {
-      "name": "Restraint",
-      "body": "Every element has to earn its place; what doesn't serve the current goal is removed, merged or demoted."
-    },
-    {
-      "name": "Attention hierarchy",
-      "body": "Each interaction state has one primary focus, and everything else serves it."
-    },
-    {
-      "name": "Progressive disclosure",
-      "body": "Information and features appear as the user's goal and progress call for them, never all at once."
-    },
-    {
-      "name": "Attention transition",
-      "body": "Moving to the next stage, composition, hierarchy, state change and motion guide where attention goes."
-    },
-    {
-      "name": "Context continuity",
-      "body": "Simplicity never hides key context or adds steps that aren't needed."
-    }
-  ],
-  sympoLine: "In Sympo, these calls are written into a stage contract: AI output is a draft until a person keeps it; Critic speaks only when it disagrees with Strategist, and must point at a specific card; the stage is inferred from the board, with rules for who leads each stage and who stays out. Any AI feature that breaks the contract is treated as a bug.",
+  sympoLine: "These rules are written into Sympo's stage contract: AI output is a draft by default, Critic speaks only when it disagrees, and any AI feature that breaks the contract is treated as a bug.",
   sympoCta: "Read the Sympo case",
   toolkitLabel: "AI workflow",
   toolkitTitle: "How I build products with AI",
