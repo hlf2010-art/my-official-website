@@ -3,7 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import { publicAsset } from '../../lib/publicAsset';
-import { createSympoPlayer, type SympoPlayer, type WalkLayout } from './sympoWalkthrough';
+import type { SympoPlayer, WalkLayout } from './sympoWalkthrough';
 
 interface Frame {
   /** the board's own viewport, in CSS px */
@@ -30,6 +30,14 @@ function fitFrame(layout: WalkLayout, availW: number, availH: number, pinned: bo
   return { vw, vh: Math.round(vw / 1.6), w, h };
 }
 
+function frameFromWindow(layout: WalkLayout, pinned: boolean): Frame {
+  if (typeof window === 'undefined') return { vw: 1440, vh: 900, w: 1152, h: 720 };
+  const pad = 24;
+  const availW = Math.max(0, window.innerWidth - 2 * pad);
+  const availH = window.innerHeight - (layout === 'phone' ? 150 : 96) - 2 * pad;
+  return fitFrame(layout, availW, availH, pinned);
+}
+
 /**
  * Sympo's real interface, played by scroll. A tall track holds a sticky
  * stage; the stage shows the board captured from the public demo, and every
@@ -38,6 +46,9 @@ function fitFrame(layout: WalkLayout, availW: number, availH: number, pinned: bo
  *
  * With reduced motion the track collapses and the board shows its last
  * frame, still.
+ *
+ * Mounted only after the visitor leaves the foyer (see SympoFlagship), so
+ * this file and the ~200KB embed stay off the first paint.
  */
 export default function SympoWalk({ src, alt, label, onOpen }: { src: string; alt: string; label: string; onOpen: () => void }) {
   const reduced = usePrefersReducedMotion();
@@ -51,7 +62,7 @@ export default function SympoWalk({ src, alt, label, onOpen }: { src: string; al
   const frameRef = useRef<HTMLIFrameElement>(null);
   const playerRef = useRef<SympoPlayer | null>(null);
   const progressRef = useRef(reduced ? 1 : 0);
-  const [frame, setFrame] = useState<Frame>({ vw: 1440, vh: 900, w: 1152, h: 720 });
+  const [frame, setFrame] = useState<Frame>(() => frameFromWindow(layout, pinned));
   const [loaded, setLoaded] = useState(0);
 
   /* size the screen to the column and the viewport height */
@@ -85,13 +96,16 @@ export default function SympoWalk({ src, alt, label, onOpen }: { src: string; al
     const doc = frameRef.current?.contentDocument;
     if (!loaded || !doc || !doc.querySelector('[data-sx="world"]')) return;
     let cancelled = false;
-    const start = () => {
+    import('./sympoWalkthrough').then(({ createSympoPlayer }) => {
       if (cancelled) return;
-      playerRef.current = createSympoPlayer(doc, layout);
-      playerRef.current.seek(progressRef.current);
-    };
-    if (doc.fonts?.ready) doc.fonts.ready.then(start, start);
-    else start();
+      const start = () => {
+        if (cancelled) return;
+        playerRef.current = createSympoPlayer(doc, layout);
+        playerRef.current.seek(progressRef.current);
+      };
+      if (doc.fonts?.ready) doc.fonts.ready.then(start, start);
+      else start();
+    });
     return () => {
       cancelled = true;
       playerRef.current = null;

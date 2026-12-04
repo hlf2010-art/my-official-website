@@ -1,11 +1,27 @@
-import { useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import { ArrowRightLeft, ArrowUpRight, FlaskConical, Github, Globe, MessageSquareText, Network, Play, Timer, User } from 'lucide-react';
 import { NameGlyph } from '../lib/labelIcons';
 import { useConfigs } from '../i18n-hooks';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { publicAsset } from '../lib/publicAsset';
 import { keepWords } from '../lib/keepWords';
-import SympoWalk from '../components/sympo/SympoWalk';
+
+const SympoWalk = lazy(() => import('../components/sympo/SympoWalk'));
+
+function WalkPlaceholder() {
+  const reduced = usePrefersReducedMotion();
+  return <div className={`sympo-walk${reduced ? ' is-still' : ''}`} aria-hidden="true" />;
+}
+
+/** Mounted only after the foyer (see App). The player chunk and the ~200KB
+ *  embed then load together, instead of with the first paint. */
+function HomeWalk(props: { src: string; alt: string; label: string; onOpen: () => void }) {
+  return (
+    <Suspense fallback={<WalkPlaceholder />}>
+      <SympoWalk {...props} />
+    </Suspense>
+  );
+}
 
 /**
  * Sympo in two lengths.
@@ -83,7 +99,7 @@ export default function SympoFlagship({ variant = 'home' }: { variant?: 'home' |
   if (variant === 'home') {
     return (
       <section ref={rootRef} className="sympo sympo--home" aria-labelledby="sympo-title">
-        <SympoWalk src={c.walkEmbed} alt={c.walkAlt} label={`${c.title} · ${c.caseLabel}`} onOpen={openCase} />
+        <HomeWalk src={c.walkEmbed} alt={c.walkAlt} label={`${c.title} · ${c.caseLabel}`} onOpen={openCase} />
         <div className="sympo-card" data-reveal>
           <p className="font-mono-label section-eyebrow sympo-eyebrow">{c.eyebrow}<span className="exhibit-domain">{c.domain}</span></p>
           <h3 id="sympo-title" className="sympo-title font-serif-display">{c.title}</h3>

@@ -80,11 +80,12 @@ export default function Loader({ onReveal }: Props) {
       if (document.readyState === 'complete') res();
       else window.addEventListener('load', () => res(), { once: true });
     });
-    Promise.all([document.fonts.ready, windowLoaded])
-      .catch(() => {})
-      .then(() => {
-        ready = true;
-      });
+    /* Do not wait for document.fonts.ready: the Han faces are ~1.6MB and
+       load after first paint. The curtain only needs the window load, and
+       Geist is already preloaded for the wordmark. */
+    windowLoaded.then(() => {
+      ready = true;
+    });
     const force = setTimeout(() => {
       ready = true;
     }, FORCE_READY_MS);
