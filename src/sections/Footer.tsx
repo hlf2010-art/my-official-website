@@ -77,9 +77,9 @@ export default function Footer() {
         }}
       >
         {footerConfig.visionText && (
-          /* The coda: the invitation set large, then the two ways to act on it.
-             Email leads; the résumé and the AI twin follow. */
-          <div className="coda" data-coda>
+          /* The coda: the invitation set large on one sheet of paper, then the
+             ways to act on it. Email leads; the résumé and the AI twin follow. */
+          <div className="coda coda--card" data-coda>
             <p className="coda-line font-serif-display">{keepWords(footerConfig.visionText)}</p>
             <div className="coda-actions">
               {email && (

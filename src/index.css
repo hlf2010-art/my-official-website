@@ -4008,3 +4008,71 @@ html[lang^="zh"] .sympo-keys strong { margin-right: 0; }
 .method-teaser-more { margin-top: 28px; }
 /* On its own page the head sits under the top bar, not after a chapter. */
 .agent-method--page { padding-top: clamp(56px, 9vh, 96px); border-top: 0; }
+
+/* ═══════════ Sympo figures and the contact sheet (2026-12-04) ═══════════ */
+/* Figures: a ruled row of readings wider than the intro above it. Each
+   reading is a pill label, the number set large with a small unit, and one
+   quiet line. The number is the only loud thing in the row. */
+.sympo--home .sympo-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: min(1080px, 88vw);
+  margin: clamp(36px, 5vh, 52px) 0 0 50%;
+  padding: 28px 0 0;
+  transform: translateX(-50%);
+  border-top: 1px solid var(--hairline-strong);
+  list-style: none;
+  text-align: left;
+}
+.sympo-stat { display: flex; flex-direction: column; align-items: flex-start; padding: 0 clamp(16px, 2vw, 28px); }
+.sympo-stat + .sympo-stat { border-left: 1px solid var(--hairline); }
+.sympo-stat-label {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 11px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--paper-mid);
+  white-space: nowrap;
+}
+.sympo-stat-value { display: flex; align-items: baseline; gap: 6px; margin: 18px 0 8px; color: var(--paper); }
+.sympo-stat-num {
+  font-size: clamp(48px, 5.2vw, 76px);
+  font-weight: 500;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.sympo-stat-unit { font-size: 15px; color: var(--paper-mid); }
+.sympo-stat-text { margin: 0; max-width: 15em; font-size: 13.5px; line-height: 1.55; color: var(--paper-mid); text-wrap: pretty; }
+@media (max-width: 767px) {
+  .sympo--home .sympo-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 28px; width: 100%; margin-left: 0; transform: none; }
+  .sympo-stat { padding: 0 14px 0 0; }
+  .sympo-stat:nth-child(2n) { padding-left: 14px; }
+  .sympo-stat:nth-child(2n + 1) { border-left: 0; }
+}
+
+/* The contact sheet: the coda set on one solid sheet of paper, dark print
+   on it. The vermilion e-mail button stays the one signal; the other
+   actions turn to ink. */
+.coda.coda--card {
+  max-width: 1180px;
+  padding: clamp(48px, 7vw, 104px) clamp(24px, 6vw, 96px);
+  border-radius: 22px;
+  background: var(--paper);
+  color: var(--ink);
+}
+.coda--card .coda-line { color: var(--ink); }
+.coda--card .ghost-button { border-color: rgba(20, 20, 19, 0.26); background: transparent; color: var(--ink); }
+.coda--card .ghost-button:hover { border-color: rgba(20, 20, 19, 0.5); background: rgba(20, 20, 19, 0.05); }
+.coda--card .coda-chat { color: #4A4843; }
+.coda--card .coda-chat:hover { color: var(--ink); }
+@media (max-width: 767px) {
+  .coda.coda--card { border-radius: 16px; }
+}
+/* On the paper sheet the primary button inverts: ink fill, paper print. */
+.coda--card .cta-signal { background: var(--ink); border-color: var(--ink); color: var(--paper); box-shadow: 0 10px 24px -14px rgba(20, 20, 19, 0.6); }
+.coda--card .cta-signal:hover { background: #2A2926; border-color: #2A2926; color: var(--paper); }
+.coda--card :focus-visible { outline-color: var(--ink); }
