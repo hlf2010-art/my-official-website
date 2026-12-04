@@ -25,6 +25,11 @@ import FigPlate from './FigPlate';
 const S = 'rgba(255,255,255,0.8)'; /* primary line */
 const S2 = 'rgba(255,255,255,0.4)'; /* secondary line */
 const S3 = 'rgba(255,255,255,0.2)'; /* ghost line */
+/* Label fills. Text used to borrow S2 / S3 (0.4 / 0.2: 3.7 and 1.9 to 1
+   on the plate); these keep the same two steps below S but hold 4.5:1 on
+   the plate and on the lifted fills. */
+const TX = 'rgba(255,255,255,0.66)'; /* secondary label */
+const TX2 = 'rgba(255,255,255,0.52)'; /* ghost label */
 const T = '#C8C7BB'; /* the signal */
 const TF = 'rgba(200,199,187,0.16)'; /* signal fill */
 const F = 'rgba(255,255,255,0.05)'; /* object surface */
@@ -229,7 +234,7 @@ function FigDecompose({ active, rm }: FigProps) {
             fontSize={L.stepSize}
             fontFamily={lang === 'en' ? MONO : undefined}
             letterSpacing={1}
-            fill={S2}
+            fill={TX}
           >
             {L.tasks[i]}
           </text>
@@ -256,7 +261,7 @@ function FigBarrier({ active, rm }: FigProps) {
       {/* the suggestion, still looking for trust */}
       <circle className="fd" pathLength={1} cx="56" cy="80" r="18" stroke={S2} strokeDasharray="3 4" />
       <circle className="fp" style={fd(0.3)} cx="56" cy="80" r="2.5" fill={S2} stroke="none" />
-      <text className="fp" style={fd(0.35)} x="56" y="48" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S2} textAnchor="middle">
+      <text className="fp" style={fd(0.35)} x="56" y="48" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={TX} textAnchor="middle">
         {L.suggestion}
       </text>
       <path className="fd" style={fd(0.4)} pathLength={1} d="M78 80 H146" stroke={S} strokeWidth={1.4} />
@@ -264,7 +269,7 @@ function FigBarrier({ active, rm }: FigProps) {
       {/* the wall — hatched, planted on the ground */}
       <path className="fd" style={fd(0.7)} pathLength={1} d="M162 46 V114 M172 46 V114" stroke={S} strokeWidth={1.3} />
       <path className="fp" style={fd(0.85)} d="M162 62 h10 M162 80 h10 M162 98 h10" stroke={S3} />
-      <text className="fp" style={fd(0.95)} x="167" y="132" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S2} textAnchor="middle">
+      <text className="fp" style={fd(0.95)} x="167" y="132" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={TX} textAnchor="middle">
         {L.wall}
       </text>
       {/* where it stops */}
@@ -324,7 +329,7 @@ function FigScreen({ active, rm }: FigProps) {
             fontSize={L.gateSize}
             fontFamily={lang === 'en' ? MONO : undefined}
             letterSpacing={lang === 'en' ? 0.4 : 0.8}
-            fill={S2}
+            fill={TX}
             textAnchor="middle"
           >
             {L.gates[i]}
@@ -401,7 +406,7 @@ function FigDivision({ active, rm }: FigProps) {
       <path className="fd" style={fd(0.25)} pathLength={1} d={`M44 80 C56 80 56 ${yA + 4} 68 ${yA}`} stroke={S2} />
       <path className="fd" style={fd(0.3)} pathLength={1} d={`M44 80 C56 80 56 ${yH - 4} 68 ${yH}`} stroke={S2} />
       {/* lane tags */}
-      <text className="fp" style={fd(0.3)} x="14" y={yA - 10} fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1.2} fill={S2}>
+      <text className="fp" style={fd(0.3)} x="14" y={yA - 10} fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1.2} fill={TX}>
         {L.aiTag}
       </text>
       <text className="fp" style={fd(0.35)} x="14" y={yH + 18} fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1.2} fill={T} opacity={0.9}>
@@ -420,7 +425,7 @@ function FigDivision({ active, rm }: FigProps) {
             fontSize={L.stepSize}
             fontFamily={lang === 'en' ? MONO : undefined}
             letterSpacing={1}
-            fill={S2}
+            fill={TX}
             textAnchor="middle"
           >
             {L.aiSteps[i]}
@@ -442,7 +447,7 @@ function FigDivision({ active, rm }: FigProps) {
             fontSize={L.stepSize}
             fontFamily={lang === 'en' ? MONO : undefined}
             letterSpacing={1}
-            fill={S2}
+            fill={TX}
             textAnchor="middle"
           >
             {L.humanSteps[i]}
@@ -454,7 +459,7 @@ function FigDivision({ active, rm }: FigProps) {
       <path className="fd" style={fd(0.95)} pathLength={1} d={`M170 ${yH} C186 ${yH} 190 94 198 86`} stroke={S2} />
       <circle className="fp" style={fd(1.05)} cx="206" cy="80" r="5" stroke={T} fill={TF} />
       <SignalDot cx={206} cy={80} r={1.8} delay={1.15} halo={false} />
-      <text className="fp" style={fd(1.2)} x="206" y="95" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S2} textAnchor="middle">
+      <text className="fp" style={fd(1.2)} x="206" y="95" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={TX} textAnchor="middle">
         {L.record}
       </text>
       {/* feedback: every decision returns as reusable knowledge */}
@@ -467,7 +472,7 @@ function FigDivision({ active, rm }: FigProps) {
         strokeDasharray="3 4"
       />
       <path className="fp" style={fd(1.35)} d="M27 90 l3 -6 3 6" stroke={S3} />
-      <text className="fp" style={fd(1.4)} x="118" y="152" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S3} textAnchor="middle">
+      <text className="fp" style={fd(1.4)} x="118" y="152" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={TX2} textAnchor="middle">
         {L.loop}
       </text>
       <Traveler d="M206 87 C206 142 40 142 30 94" dur="7s" active={active} rm={rm} r={2.2} />
@@ -492,7 +497,7 @@ function FigBlueprint({ active, rm }: FigProps) {
       <text className="fp" style={fd(0.1)} x="20" y="28" fontSize={lang === 'en' ? 6.5 : 8} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1.2} fill={S}>
         {L.validated}
       </text>
-      <text className="fp" style={fd(0.2)} x="120" y="28" fontSize={lang === 'en' ? 6.5 : 8} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1.2} fill={S2}>
+      <text className="fp" style={fd(0.2)} x="120" y="28" fontSize={lang === 'en' ? 6.5 : 8} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1.2} fill={TX}>
         {L.projected}
       </text>
       {/* PoC — three things it actually proved */}
@@ -503,7 +508,7 @@ function FigBlueprint({ active, rm }: FigProps) {
         <g key={y}>
           <circle className="fd" style={fd(0.3 + i * 0.12)} pathLength={1} cx="27" cy={y} r="4.5" stroke={T} fill={TF} />
           <path className="fd" style={fd(0.38 + i * 0.12)} pathLength={1} d={`M${27 - 1.8} ${y} l1.4 1.5 l2.7 -3`} stroke={T} strokeWidth={1.2} />
-          <text className="fp" style={fd(0.44 + i * 0.12)} x="38" y={y + 3} fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S2}>
+          <text className="fp" style={fd(0.44 + i * 0.12)} x="38" y={y + 3} fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={TX}>
             {L.checks[i]}
           </text>
         </g>
@@ -526,7 +531,7 @@ function FigBlueprint({ active, rm }: FigProps) {
             fill={pilots.has(i) ? TF : F}
             strokeDasharray={pilots.has(i) ? undefined : '3 3'}
           />
-          <text className="fp" style={fd(0.95 + i * 0.08)} x={x + 8.5} y="99" fontSize={5} fontFamily={MONO} letterSpacing={0.5} fill={S3} textAnchor="middle">
+          <text className="fp" style={fd(0.95 + i * 0.08)} x={x + 8.5} y="99" fontSize={5} fontFamily={MONO} letterSpacing={0.5} fill={TX2} textAnchor="middle">
             {String(i + 1).padStart(2, '0')}
           </text>
           {pilots.has(i) && (
@@ -548,7 +553,7 @@ function FigBlueprint({ active, rm }: FigProps) {
         </g>
       ))}
       <path className="fp" style={fd(1.3)} d="M118 102 H232" stroke={S3} />
-      <text className="fp" style={fd(1.35)} x="175" y="116" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S3} textAnchor="middle">
+      <text className="fp" style={fd(1.35)} x="175" y="116" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={TX2} textAnchor="middle">
         {L.blueprint}
       </text>
       <Traveler d="M76 84 H104" dur="4s" active={active} rm={rm} r={2.2} />
@@ -583,10 +588,10 @@ function FigShuffle({ active, rm }: FigProps) {
         <rect className="fd" style={fd(0.5)} pathLength={1} x="82" y="55" width="76" height="50" rx="2" stroke={S} fill={F2} />
         <path d="M92 71 h40 M92 81 h56 M92 91 h30" stroke={S3} />
       </Sway>
-      <text className="fp" style={fd(0.6)} x="186" y="36" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S2} textAnchor="middle">
+      <text className="fp" style={fd(0.6)} x="186" y="36" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={TX} textAnchor="middle">
         {L.loop}
       </text>
-      <text className="fp" style={fd(0.8)} x="120" y="132" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S3} textAnchor="middle">
+      <text className="fp" style={fd(0.8)} x="120" y="132" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={TX2} textAnchor="middle">
         {L.cause}
       </text>
     </Svg>
@@ -616,7 +621,7 @@ function FigCarousel({ active, rm }: FigProps) {
         ))}
       </Spin>
       <SignalDot cx={120} cy={82} r={2.2} delay={0.8} />
-      <text className="fp" style={fd(1.0)} x="120" y="101" fontSize={lang === 'en' ? 6.5 : 7.5} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S2} textAnchor="middle">
+      <text className="fp" style={fd(1.0)} x="120" y="101" fontSize={lang === 'en' ? 6.5 : 7.5} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={TX} textAnchor="middle">
         {lang === 'en' ? 'repetitive work' : '重复执行'}
       </text>
     </Svg>
@@ -656,7 +661,7 @@ function FigTiers({ active, rm }: FigProps) {
             fontSize={6.2}
             fontFamily={MONO}
             letterSpacing={0.8}
-            fill={S2}
+            fill={TX}
           >
             {t.role}
           </text>
@@ -692,7 +697,7 @@ function FigPipeline({ active, rm }: FigProps) {
       <circle className="fd" style={fd(1.25)} pathLength={1} cx="198" cy="60" r="8" stroke={T} fill={TF} />
       <path className="fd" style={fd(1.4)} pathLength={1} d="M194 60 l3 3 5 -6" stroke={T} strokeWidth={1.4} />
       {[55, 118, 181].map((x, i) => (
-        <text key={x} className="fp" style={fd(0.5 + i * 0.4)} x={x} y="120" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S2} textAnchor="middle">
+        <text key={x} className="fp" style={fd(0.5 + i * 0.4)} x={x} y="120" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={TX} textAnchor="middle">
           {L.stages[i]}
         </text>
       ))}
@@ -729,16 +734,16 @@ function FigSink({ active, rm }: FigProps) {
       <circle className="fp" style={fd(1.4)} cx="108" cy="136" r="2" fill={S3} stroke="none" />
       <circle className="fp" style={fd(1.55)} cx="134" cy="140" r="2" fill={S3} stroke="none" />
       <circle className="fp" style={fd(1.7)} cx="121" cy="145" r="1.5" fill={S3} stroke="none" />
-      <text className="fp" style={fd(0.3)} x="52" y="92" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S2} textAnchor="middle">
+      <text className="fp" style={fd(0.3)} x="52" y="92" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={TX} textAnchor="middle">
         {L.seeker}
       </text>
-      <text className="fp" style={fd(0.55)} x="188" y="92" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S2} textAnchor="middle">
+      <text className="fp" style={fd(0.55)} x="188" y="92" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={TX} textAnchor="middle">
         {L.employer}
       </text>
-      <text className="fp" style={fd(0.7)} x="120" y="20" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S2} textAnchor="middle">
+      <text className="fp" style={fd(0.7)} x="120" y="20" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={TX} textAnchor="middle">
         {L.resume}
       </text>
-      <text className="fp" style={fd(1.85)} x="120" y="156" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S3} textAnchor="middle">
+      <text className="fp" style={fd(1.85)} x="120" y="156" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={TX2} textAnchor="middle">
         {L.silence}
       </text>
       <Traveler d="M67 58 C96 24 144 24 173 58" dur="4.5s" active={active} rm={rm} />
@@ -771,13 +776,13 @@ function FigBalance({ active, rm }: FigProps) {
       {[168, 178, 188].map((x, i) => (
         <circle key={x} className="fp" style={fd(1.0 + i * 0.1)} cx={x} cy="132" r="2.5" fill={S} stroke="none" />
       ))}
-      <text className="fp" style={fd(0.5)} x="45" y="72" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S2} textAnchor="middle">
+      <text className="fp" style={fd(0.5)} x="45" y="72" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={TX} textAnchor="middle">
         {L.employers}
       </text>
-      <text className="fp" style={fd(0.7)} x="195" y="72" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S2} textAnchor="middle">
+      <text className="fp" style={fd(0.7)} x="195" y="72" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={TX} textAnchor="middle">
         {L.seekers}
       </text>
-      <text className="fp" style={fd(1.6)} x="62" y="148" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S3} textAnchor="middle">
+      <text className="fp" style={fd(1.6)} x="62" y="148" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={TX2} textAnchor="middle">
         {L.starved}
       </text>
     </Svg>
@@ -809,10 +814,10 @@ function FigTwoSides({ active, rm }: FigProps) {
       </Spin>
       <circle className="fblink" cx="168" cy="106" r="2.5" fill={S2} stroke="none" />
       <circle className="fblink" style={fd(0.9)} cx="180" cy="106" r="2.5" fill={S2} stroke="none" />
-      <text className="fp" style={fd(0.75)} x="66" y="136" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S2} textAnchor="middle">
+      <text className="fp" style={fd(0.75)} x="66" y="136" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={TX} textAnchor="middle">
         {L.screening}
       </text>
-      <text className="fp" style={fd(0.9)} x="174" y="136" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S2} textAnchor="middle">
+      <text className="fp" style={fd(0.9)} x="174" y="136" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={TX} textAnchor="middle">
         {L.waiting}
       </text>
     </Svg>
@@ -885,7 +890,7 @@ function FigRadar({ active, rm }: FigProps) {
           fontSize={dimSize}
           fontFamily={lang === 'en' ? MONO : undefined}
           letterSpacing={1}
-          fill={S2}
+          fill={TX}
           textAnchor={seats[i].anchor}
         >
           {d}
@@ -913,13 +918,13 @@ function FigRing({ active, rm }: FigProps) {
       {/* where they meet */}
       <SignalDot cx={120} cy={32} r={2.4} delay={0.9} />
       <path className="fp" style={fd(1.2)} d="M112 127 l5 5 10 -11" stroke={T} strokeWidth={1.6} />
-      <text className="fp" style={fd(0.85)} x="44" y="84" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S2} textAnchor="middle">
+      <text className="fp" style={fd(0.85)} x="44" y="84" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={TX} textAnchor="middle">
         {L.seekers}
       </text>
-      <text className="fp" style={fd(1.0)} x="200" y="84" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S2} textAnchor="middle">
+      <text className="fp" style={fd(1.0)} x="200" y="84" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={TX} textAnchor="middle">
         {L.employers}
       </text>
-      <text className="fp" style={fd(1.3)} x="120" y="18" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S3} textAnchor="middle">
+      <text className="fp" style={fd(1.3)} x="120" y="18" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={TX2} textAnchor="middle">
         {L.loop}
       </text>
       <Traveler d="M120 32 A48 48 0 0 0 120 128" dur="7s" active={active} rm={rm} r={2.2} />
@@ -970,7 +975,7 @@ function FigDiscord({ active, rm }: FigProps) {
         { x: 58, y: 132 },
         { x: 169, y: 132 },
       ].map((p, i) => (
-        <text key={i} className="fp" style={fd(0.3 + i * 0.5)} x={p.x} y={p.y} fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S3} textAnchor="middle">
+        <text key={i} className="fp" style={fd(0.3 + i * 0.5)} x={p.x} y={p.y} fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={TX2} textAnchor="middle">
           {L.teams[i]}
         </text>
       ))}
@@ -987,7 +992,7 @@ function FigTimeline({ active, rm }: FigProps) {
       <path className="fd" pathLength={1} d="M30 92 H206" stroke={S} strokeWidth={1.3} />
       <path className="fp" style={fd(0.3)} d="M74 86 v12 M118 86 v12 M162 86 v12" stroke={S2} />
       {[74, 118, 162].map((x, i) => (
-        <text key={x} className="fp" style={fd(0.4 + i * 0.15)} x={x} y="112" fontSize={lang === 'en' ? 6.5 : 7} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={0.8} fill={S3} textAnchor="middle">
+        <text key={x} className="fp" style={fd(0.4 + i * 0.15)} x={x} y="112" fontSize={lang === 'en' ? 6.5 : 7} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={0.8} fill={TX2} textAnchor="middle">
           {weeks[i]}
         </text>
       ))}
@@ -997,7 +1002,7 @@ function FigTimeline({ active, rm }: FigProps) {
       {/* the proposal at the end of week four */}
       <path className="fd" style={fd(1.0)} pathLength={1} d="M206 92 V54" stroke={S} strokeWidth={1.3} />
       <path className="fp" style={fd(1.2)} d="M206 54 l18 7 -18 7 z" stroke={T} fill={TF} strokeWidth={1.2} />
-      <text className="fp" style={fd(1.35)} x="213" y="42" fontSize={lang === 'en' ? 6.5 : 7} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={0.8} fill={S2} textAnchor="middle">
+      <text className="fp" style={fd(1.35)} x="213" y="42" fontSize={lang === 'en' ? 6.5 : 7} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={0.8} fill={TX} textAnchor="middle">
         {lang === 'en' ? 'proposal' : '提案'}
       </text>
       <Traveler d="M30 92 H206" dur="5s" active={active} rm={rm} />
@@ -1045,7 +1050,7 @@ function FigQuadrants({ active, rm }: FigProps) {
         { x: 80, y: 130 },
         { x: 166, y: 130 },
       ].map((p, i) => (
-        <text key={i} className="fp" style={fd(0.6 + i * 0.2)} x={p.x} y={p.y} fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={0.8} fill={S2} textAnchor="middle">
+        <text key={i} className="fp" style={fd(0.6 + i * 0.2)} x={p.x} y={p.y} fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={0.8} fill={TX} textAnchor="middle">
           {L.q[i]}
         </text>
       ))}
@@ -1076,13 +1081,13 @@ function FigCascade({ active, rm }: FigProps) {
       <path className="fd" style={fd(1.2)} pathLength={1} d="M120 48 V66 M120 88 V112" stroke={S2} />
       <path className="fd" style={fd(1.3)} pathLength={1} d="M70 48 C80 60 90 66 102 72" stroke={S3} />
       <path className="fd" style={fd(1.4)} pathLength={1} d="M170 48 C160 60 150 66 138 72" stroke={S3} />
-      <text className="fp" style={fd(0.4)} x="120" y="14" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S2} textAnchor="middle">
+      <text className="fp" style={fd(0.4)} x="120" y="14" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={TX} textAnchor="middle">
         {L.common}
       </text>
       <text className="fp" style={fd(1.0)} x="146" y="81" fontSize={lang === 'en' ? 6 : L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={0.8} fill={T} opacity={0.85}>
         {L.chain}
       </text>
-      <text className="fp" style={fd(0.9)} x="120" y="152" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S2} textAnchor="middle">
+      <text className="fp" style={fd(0.9)} x="120" y="152" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={TX} textAnchor="middle">
         {L.contextual}
       </text>
       {/* signals descend the chain */}
@@ -1113,11 +1118,11 @@ function FigDashHonest({ active, rm }: FigProps) {
       </g>
       <rect className="fp" style={fd(0.7)} x="150" y="50" width="48" height="24" stroke={S2} strokeDasharray="3 3" opacity={0.7} />
       {[66, 120].map((x, i) => (
-        <text key={x} className="fp" style={fd(0.6 + i * 0.15)} x={x} y="86" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={0.8} fill={S3} textAnchor="middle">
+        <text key={x} className="fp" style={fd(0.6 + i * 0.15)} x={x} y="86" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={0.8} fill={TX2} textAnchor="middle">
           {L.cards[i]}
         </text>
       ))}
-      <text className="fp" style={fd(0.85)} x="174" y="64" fontSize={lang === 'en' ? 5.8 : L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={0.6} fill={S2} textAnchor="middle">
+      <text className="fp" style={fd(0.85)} x="174" y="64" fontSize={lang === 'en' ? 5.8 : L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={0.6} fill={TX} textAnchor="middle">
         {L.unverified}
       </text>
       <path className="fp" style={fd(0.9)} d="M70 122 v4 M110 122 v4 M150 122 v4" stroke={S3} />
@@ -1163,11 +1168,11 @@ function FigSwarm({ active, rm }: FigProps) {
           <path className="fp" style={fd(1.2 + i * 0.1)} d={`M${x - 6} 28 h12`} stroke={S2} />
         </g>
       ))}
-      <text className="fp" style={fd(0.15)} x="22" y="18" fontSize={lang === 'en' ? 6 : 7} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S3}>
+      <text className="fp" style={fd(0.15)} x="22" y="18" fontSize={lang === 'en' ? 6 : 7} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={TX2}>
         {lang === 'en' ? '56 sources' : '56 个来源'}
       </text>
       {cols.map((x, i) => (
-        <text key={`l${x}`} className="fp" style={fd(1.3 + i * 0.1)} x={x} y="148" fontSize={lang === 'en' ? 5.8 : 6.5} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={0.8} fill={S2} textAnchor="middle">
+        <text key={`l${x}`} className="fp" style={fd(1.3 + i * 0.1)} x={x} y="148" fontSize={lang === 'en' ? 5.8 : 6.5} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={0.8} fill={TX} textAnchor="middle">
           {lang === 'en' ? `domain 0${i + 1}` : `数据域 0${i + 1}`}
         </text>
       ))}
@@ -1207,7 +1212,7 @@ function FigPaths({ active, rm }: FigProps) {
       {legend.map((l, i) => (
         <g key={l.label}>
           <path className="fp" style={fd(0.9 + i * 0.12)} d={`M14 ${28 + i * 13} h16`} stroke={l.s} strokeWidth={1.6} />
-          <text className="fp" style={fd(0.95 + i * 0.12)} x="36" y={31 + i * 13} fontSize={lang === 'en' ? 6 : 7} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={0.8} fill={S2}>
+          <text className="fp" style={fd(0.95 + i * 0.12)} x="36" y={31 + i * 13} fontSize={lang === 'en' ? 6 : 7} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={0.8} fill={TX}>
             {l.label}
           </text>
         </g>
@@ -1230,13 +1235,13 @@ function FigHalve({ active, rm }: FigProps) {
       <path className="fd" style={fd(0.8)} pathLength={1} d="M162 126 V58" stroke={S} strokeWidth={4} />
       <path className="fd" style={fd(1.0)} pathLength={1} d="M192 126 V92" stroke={T} strokeWidth={4} />
       <path className="fp" style={fd(1.15)} d="M156 92 h16" stroke={S3} strokeDasharray="2 3" />
-      <text className="fp" style={fd(0.9)} x="162" y="50" fontSize={8} fontFamily={MONO} letterSpacing={0.5} fill={S2} textAnchor="middle">
+      <text className="fp" style={fd(0.9)} x="162" y="50" fontSize={8} fontFamily={MONO} letterSpacing={0.5} fill={TX} textAnchor="middle">
         8h
       </text>
       <text className="fp" style={fd(1.1)} x="192" y="84" fontSize={8} fontFamily={MONO} letterSpacing={0.5} fill={T} textAnchor="middle">
         4h
       </text>
-      <text className="fp" style={fd(1.3)} x="177" y="142" fontSize={7} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S3} textAnchor="middle">
+      <text className="fp" style={fd(1.3)} x="177" y="142" fontSize={7} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={TX2} textAnchor="middle">
         {lang === 'en' ? 'per task' : '单次任务'}
       </text>
     </Svg>
@@ -1265,10 +1270,10 @@ function FigDeskToPhone({ active, rm }: FigProps) {
       <g className="fpulse" style={{ '--plo': 0.25, '--phi': 0.8 } as CSSProperties}>
         <path d="M182 40 q8 -8 16 0 M176 32 q14 -14 28 0" stroke={T} />
       </g>
-      <text className="fp" style={fd(0.65)} x="72" y="134" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S2} textAnchor="middle">
+      <text className="fp" style={fd(0.65)} x="72" y="134" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={TX} textAnchor="middle">
         {L.desk}
       </text>
-      <text className="fp" style={fd(1.15)} x="190" y="134" fontSize={lang === 'en' ? 6 : L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S2} textAnchor="middle">
+      <text className="fp" style={fd(1.15)} x="190" y="134" fontSize={lang === 'en' ? 6 : L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={TX} textAnchor="middle">
         {L.road}
       </text>
       <Traveler d="M124 84 C146 70 158 68 172 76" dur="5s" active={active} rm={rm} />
@@ -1295,13 +1300,13 @@ function FigDayJourney({ active, rm }: FigProps) {
       <path className="fp" style={fd(0.9)} d="M120 74 a6 6 0 0 1 6 6 c0 4 -6 10 -6 10 s-6 -6 -6 -10 a6 6 0 0 1 6 -6 z" stroke={T} fill={TF} />
       {/* logged by the end of the day */}
       <path className="fp" style={fd(1.1)} d="M189 115 l4 5 8 -9" stroke={T} strokeWidth={1.4} />
-      <text className="fp" style={fd(0.8)} x="44" y="134" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S2} textAnchor="middle">
+      <text className="fp" style={fd(0.8)} x="44" y="134" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={TX} textAnchor="middle">
         {L.start}
       </text>
-      <text className="fp" style={fd(1.0)} x="120" y="104" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S2} textAnchor="middle">
+      <text className="fp" style={fd(1.0)} x="120" y="104" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={TX} textAnchor="middle">
         {L.visit}
       </text>
-      <text className="fp" style={fd(1.2)} x="196" y="134" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S2} textAnchor="middle">
+      <text className="fp" style={fd(1.2)} x="196" y="134" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={TX} textAnchor="middle">
         {L.logged}
       </text>
       <Traveler d="M44 118 C84 56 156 56 196 118" dur="8s" active={active} rm={rm} />
@@ -1339,10 +1344,10 @@ function FigIntoPhone({ active, rm }: FigProps) {
           fill={t.key ? TF : F2}
         />
       ))}
-      <text className="fp" style={fd(0.3)} x="52" y="30" fontSize={lang === 'en' ? 6 : 7} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S3} textAnchor="middle">
+      <text className="fp" style={fd(0.3)} x="52" y="30" fontSize={lang === 'en' ? 6 : 7} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={TX2} textAnchor="middle">
         {lang === 'en' ? 'scattered apps' : '散落的应用'}
       </text>
-      <text className="fp" style={fd(1.45)} x="120" y="152" fontSize={lang === 'en' ? 6.5 : 7.5} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={S2} textAnchor="middle">
+      <text className="fp" style={fd(1.45)} x="120" y="152" fontSize={lang === 'en' ? 6.5 : 7.5} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={TX} textAnchor="middle">
         {lang === 'en' ? 'one mobile platform' : '统一移动平台'}
       </text>
     </Svg>
@@ -1378,10 +1383,10 @@ function FigMaze({ active, rm }: FigProps) {
       />
       <circle className="fp" style={fd(0.75)} cx="32" cy="45" r="3.5" fill={S} stroke="none" />
       <SignalDot cx={208} cy={101} r={3.2} delay={2.6} />
-      <text className="fp" style={fd(0.7)} x="10" y="48" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={0.8} fill={S2}>
+      <text className="fp" style={fd(0.7)} x="10" y="48" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={0.8} fill={TX}>
         {L.sales}
       </text>
-      <text className="fp" style={fd(0.55)} x="112" y="114" fontSize={lang === 'en' ? 6 : L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={0.8} fill={S3} textAnchor="middle">
+      <text className="fp" style={fd(0.55)} x="112" y="114" fontSize={lang === 'en' ? 6 : L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={0.8} fill={TX2} textAnchor="middle">
         {L.blocked}
       </text>
       <text className="fp" style={fd(2.7)} x="208" y="136" fontSize={L.stepSize} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={0.8} fill={T} opacity={0.9} textAnchor="middle">
@@ -1407,7 +1412,7 @@ function FigLanes({ active, rm }: FigProps) {
         <circle key={i} className="fp" style={fd(0.4 + i * 0.08)} cx={n.x} cy={n.y} r="3" fill={S} stroke="none" />
       ))}
       {lanes.map((l, i) => (
-        <text key={l} className="fp" style={fd(0.5 + i * 0.15)} x="26" y={42 + i * 32} fontSize={lang === 'en' ? 6 : 7} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={0.8} fill={S3}>
+        <text key={l} className="fp" style={fd(0.5 + i * 0.15)} x="26" y={42 + i * 32} fontSize={lang === 'en' ? 6 : 7} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={0.8} fill={TX2}>
           {l}
         </text>
       ))}
@@ -1430,7 +1435,7 @@ function FigReconnect({ active, rm }: FigProps) {
       <path className="fp" style={fd(0.5)} d="M98 76 v16 M142 76 v16" stroke={S3} />
       <path className="fd" style={fd(0.7)} pathLength={1} d="M92 84 H148" stroke={T} strokeWidth={2.5} />
       <SignalDot cx={120} cy={84} r={3} delay={0.9} />
-      <text className="fp" style={fd(0.6)} x="60" y="66" fontSize={lang === 'en' ? 6 : 7} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={0.8} fill={S3} textAnchor="middle">
+      <text className="fp" style={fd(0.6)} x="60" y="66" fontSize={lang === 'en' ? 6 : 7} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={0.8} fill={TX2} textAnchor="middle">
         {lang === 'en' ? 'broken' : '断点'}
       </text>
       <text className="fp" style={fd(1.1)} x="120" y="66" fontSize={lang === 'en' ? 6.5 : 7.5} fontFamily={lang === 'en' ? MONO : undefined} letterSpacing={1} fill={T} opacity={0.9} textAnchor="middle">
@@ -1454,7 +1459,7 @@ function FigMethodToLine({ active, rm }: FigProps) {
     <Svg active={active} rm={rm}>
       {/* the idea — dashed, weightless */}
       <circle className="fd" style={fd(0.1)} pathLength={1} cx="46" cy="76" r="24" stroke={S2} strokeDasharray="4 4" />
-      <text className="fp" style={fd(0.25)} x="46" y="79" fontSize={7} letterSpacing={1.2} fill={S2} textAnchor="middle">
+      <text className="fp" style={fd(0.25)} x="46" y="79" fontSize={7} letterSpacing={1.2} fill={TX} textAnchor="middle">
         {L.method}
       </text>
       {/* materializes into the line */}
@@ -1465,7 +1470,7 @@ function FigMethodToLine({ active, rm }: FigProps) {
       {[124, 162, 200].map((x, i) => (
         <g key={x}>
           <rect className="fp" style={fd(0.55 + i * 0.12)} x={x - 12} y={68} width={24} height={16} stroke={i === 2 ? T : S} />
-          <text className="fp" style={fd(0.65 + i * 0.12)} x={x} y={98} fontSize={6.4} letterSpacing={1} fill={S2} textAnchor="middle">
+          <text className="fp" style={fd(0.65 + i * 0.12)} x={x} y={98} fontSize={6.4} letterSpacing={1} fill={TX} textAnchor="middle">
             {L.stages[i]}
           </text>
         </g>
@@ -1487,7 +1492,7 @@ function FigCertainty({ active, rm }: FigProps) {
       : { gen: '生成 · 不确定', prod: '生产 · 确定', locks: ['v1', 'v2', 'v3'] };
   return (
     <Svg active={active} rm={rm}>
-      <text className="fp" style={fd(0.1)} x="16" y="34" fontSize={6.4} letterSpacing={1.2} fill={S2}>
+      <text className="fp" style={fd(0.1)} x="16" y="34" fontSize={6.4} letterSpacing={1.2} fill={TX}>
         {L.gen}
       </text>
       {/* one prompt, fanning into divergent drafts */}
@@ -1507,7 +1512,7 @@ function FigCertainty({ active, rm }: FigProps) {
         <g key={x}>
           <rect className="fp" style={fd(0.68 + i * 0.1)} x={x - 11} y={134} width={22} height={16} stroke={S} />
           <path className="fd" style={fd(0.78 + i * 0.1)} pathLength={1} d={`M${x - 4} 142 l3 3 5 -6`} stroke={T} strokeWidth={1.1} />
-          <text className="fp" style={fd(0.84 + i * 0.1)} x={x} y={126} fontSize={6} letterSpacing={1} fill={S3} textAnchor="middle">
+          <text className="fp" style={fd(0.84 + i * 0.1)} x={x} y={126} fontSize={6} letterSpacing={1} fill={TX2} textAnchor="middle">
             {L.locks[i]}
           </text>
         </g>
@@ -1537,7 +1542,7 @@ function FigGates({ active, rm }: FigProps) {
       {stageX.map((x, i) => (
         <g key={`s${x}`}>
           <rect className="fp" style={fd(0.2 + i * 0.14)} x={x - 9} y={y - 7} width={18} height={14} stroke={i === stageX.length - 1 ? T : S} />
-          <text className="fp" style={fd(0.3 + i * 0.14)} x={x} y={y + 22} fontSize={6.2} letterSpacing={0.8} fill={S2} textAnchor="middle">
+          <text className="fp" style={fd(0.3 + i * 0.14)} x={x} y={y + 22} fontSize={6.2} letterSpacing={0.8} fill={TX} textAnchor="middle">
             {L.stages[i]}
           </text>
         </g>
@@ -1568,7 +1573,7 @@ function FigDraftFact({ active, rm }: FigProps) {
     <Svg active={active} rm={rm}>
       {/* the boundary */}
       <path className="fd" style={fd(0.2)} pathLength={1} d="M16 84 H224" stroke={S3} strokeDasharray="3 4" />
-      <text className="fp" style={fd(0.1)} x="16" y="30" fontSize={6.4} letterSpacing={1.2} fill={S2}>
+      <text className="fp" style={fd(0.1)} x="16" y="30" fontSize={6.4} letterSpacing={1.2} fill={TX}>
         {L.draft}
       </text>
       <text className="fp" style={fd(0.15)} x="16" y="118" fontSize={6.4} letterSpacing={1.2} fill={T} opacity={0.85}>
@@ -1618,13 +1623,13 @@ function FigHeartbeat({ active, rm }: FigProps) {
       ))}
       {/* the estimate — drawn faint, labeled as a guess */}
       <path className="fd" style={fd(0.65)} pathLength={1} d="M120 96 H200" stroke={S3} strokeDasharray="3 4" />
-      <text className="fp" style={fd(0.75)} x="124" y="86" fontSize={6} letterSpacing={0.8} fill={S3}>
+      <text className="fp" style={fd(0.75)} x="124" y="86" fontSize={6} letterSpacing={0.8} fill={TX2}>
         {L.estimate}
       </text>
       {/* recovery loop */}
       <path className="fd" style={fd(0.85)} pathLength={1} d="M200 96 C214 96 216 120 202 124 C188 128 178 118 184 108" stroke={S2} />
       <path className="fp" style={fd(0.95)} d="M181 105 l1 6 5 -3" stroke={S2} />
-      <text className="fp" style={fd(1.05)} x="199" y="142" fontSize={6} letterSpacing={1} fill={S3} textAnchor="middle">
+      <text className="fp" style={fd(1.05)} x="199" y="142" fontSize={6} letterSpacing={1} fill={TX2} textAnchor="middle">
         {L.recover}
       </text>
       <Traveler d="M16 96 H50 l5 -9 6 16 5 -11 4 4 H120" dur="5s" active={active} rm={rm} r={2.2} />
@@ -1660,7 +1665,7 @@ function FigClosedLoop({ active, rm }: FigProps) {
             y={y + (i === 0 ? -12 : i === 2 ? 20 : 3)}
             fontSize={6.2}
             letterSpacing={0.8}
-            fill={S2}
+            fill={TX}
             textAnchor="middle"
           >
             {L.nodes[i]}
@@ -1670,7 +1675,7 @@ function FigClosedLoop({ active, rm }: FigProps) {
       {/* the playable result at the center */}
       <circle className="fd" style={fd(0.85)} pathLength={1} cx={cx} cy={cy} r="14" stroke={T} />
       <path className="fp" style={fd(0.95)} d={`M${cx - 3.5} ${cy - 5.5} L${cx + 6} ${cy} L${cx - 3.5} ${cy + 5.5} Z`} fill={T} stroke="none" />
-      <text className="fp" style={fd(1.05)} x={cx} y={cy + 32} fontSize={6} letterSpacing={1.2} fill={S3} textAnchor="middle">
+      <text className="fp" style={fd(1.05)} x={cx} y={cy + 32} fontSize={6} letterSpacing={1.2} fill={TX2} textAnchor="middle">
         {L.files}
       </text>
       {/* open source mark */}

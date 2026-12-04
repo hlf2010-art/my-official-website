@@ -126,7 +126,7 @@ export default function AboutPage({ onBack }: Props) {
           transition: 'background-color 0.5s ease',
           backdropFilter: scrolled ? 'blur(8px)' : 'none',
           WebkitBackdropFilter: scrolled ? 'blur(8px)' : 'none',
-          backgroundColor: scrolled ? 'rgba(20,20,19,0.7)' : 'transparent',
+          backgroundColor: scrolled ? 'rgba(20,20,19,0.82)' : 'transparent',
         }}
       >
         <button
@@ -321,7 +321,9 @@ export default function AboutPage({ onBack }: Props) {
                         display: 'block',
                         fontSize: 12,
                         letterSpacing: '0.1em',
-                        color: cur ? 'rgba(200,199,187,0.95)' : on ? 'rgba(237, 234, 227,0.6)' : 'rgba(237, 234, 227,0.3)',
+                        /* visited and future stations step down by token, not by alpha, so
+                           every state still reads (2026-12-03: 0.3 measured 2.45:1) */
+                        color: cur ? 'rgba(200,199,187,0.95)' : on ? 'var(--paper-mid)' : 'var(--paper-low)',
                         transition: 'color 0.5s ease',
                       }}
                     >
@@ -333,7 +335,7 @@ export default function AboutPage({ onBack }: Props) {
                         fontSize: 10,
                         letterSpacing: '0.18em',
                         textTransform: 'uppercase',
-                        color: cur ? 'rgba(237, 234, 227,0.85)' : 'rgba(237, 234, 227,0.35)',
+                        color: cur ? 'rgba(237, 234, 227,0.85)' : 'var(--paper-low)',
                         marginTop: 3,
                         transition: 'color 0.5s ease',
                       }}

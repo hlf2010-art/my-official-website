@@ -23,7 +23,6 @@ const Footer = lazy(() => import('./sections/Footer'));
 const WorksIndex = lazy(() => import('./components/WorksIndex'));
 const QuickNav = lazy(() => import('./components/QuickNav'));
 const ChatWidget = lazy(() => import('./components/ChatWidget'));
-const CommandPalette = lazy(() => import('./components/CommandPalette'));
 const ProjectDetail = lazy(() => import('./pages/ProjectDetail'));
 const AboutPage = lazy(() => import('./pages/about/AboutPage'));
 const TokensPage = lazy(() => import('./pages/TokensPage'));
@@ -343,7 +342,6 @@ function App() {
         <Suspense fallback={null}>
           <WorksIndex currentId={selectedProjectId} />
           <ChatWidget />
-          <CommandPalette />
         </Suspense>
         <Cursor />
       </div>
@@ -363,7 +361,6 @@ function App() {
         <Suspense fallback={null}>
           <WorksIndex currentId={selectedProjectId} />
           <ChatWidget />
-          <CommandPalette />
         </Suspense>
         <Cursor />
       </div>
@@ -421,7 +418,6 @@ function App() {
         <Suspense fallback={null}>
           <WorksIndex currentId={selectedProjectId} />
           <ChatWidget />
-          <CommandPalette />
         </Suspense>
       )}
       <Cursor />
