@@ -178,6 +178,9 @@ export function createSympoPlayer(doc: Document, layout: WalkLayout): SympoPlaye
   const mapNew = qa<SVGElement>('[data-sx="map-new"]');
   const dimmed = qa<SVGPathElement>('[data-sx="dim-wire"],[data-sx="dim-root"]');
   const stages = qa<HTMLElement>('[data-sx^="stage-"]');
+  /* every other card steps back once the new evidence arrives, so the eye
+     stays on the new card and the page it challenges */
+  const others = qa<HTMLElement>('.card').filter((el) => el !== newCard && el !== bCard);
 
   const mapWorld = (mapSvg?.dataset.world ?? '0 0 1 1').split(' ').map(Number);
   const zones = (mapSvg?.dataset.zones ?? '').split(' ').map(Number);
@@ -393,6 +396,10 @@ export function createSympoPlayer(doc: Document, layout: WalkLayout): SympoPlaye
     const dim = seg(p, ...BEAT.dim);
     dimmed.forEach((path, i) => {
       path.style.opacity = lerp(dimFrom[i] ?? 1, dimTo[i] ?? 0.3, dim).toFixed(3);
+    });
+    const focus = easeOut(seg(p, BEAT.cardIn[0], BEAT.cardIn[1]));
+    others.forEach((el) => {
+      el.style.opacity = focus > 0.001 ? (1 - 0.58 * focus).toFixed(3) : '';
     });
 
     /* 4 · the camera reaches B and Strategist's note opens on it */

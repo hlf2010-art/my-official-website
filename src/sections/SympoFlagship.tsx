@@ -25,9 +25,9 @@ function HomeWalk(props: { src: string; poster: string; alt: string; label: stri
 
 /**
  * Sympo in two lengths.
- * home: Sympo's real interface played by scroll (see SympoWalk), then the
- *   name, the two-sentence intro, a row of four figures and the actions, all on one
- *   centred axis. This is the first work a visitor sees.
+ * home: the name and the two-sentence intro, then Sympo's real interface
+ *   played by scroll (see SympoWalk), then a row of four figures and the
+ *   actions, all on one centred axis. This is the first work a visitor sees.
  * case: the detail moved off the home page (the progress line, the decision
  *   panel and the orchestration), shown under the Sympo case overview. The
  *   spec sheet and the origin story are already covered by the case itself.
@@ -97,11 +97,14 @@ export default function SympoFlagship({ variant = 'home' }: { variant?: 'home' |
   if (variant === 'home') {
     return (
       <section ref={rootRef} className="sympo sympo--home" aria-labelledby="sympo-title">
-        <HomeWalk src={c.walkEmbed} poster={publicAsset(c.boardImage)} alt={c.walkAlt} label={`${c.title} · ${c.caseLabel}`} onOpen={openCase} />
-        <div className="sympo-card" data-reveal>
+        {/* name and intro first, so the walk below is read as Sympo */}
+        <div className="sympo-card sympo-intro" data-reveal>
           <p className="font-mono-label section-eyebrow sympo-eyebrow">{c.eyebrow}<span className="exhibit-domain">{c.domain}</span></p>
           <h3 id="sympo-title" className="sympo-title font-serif-display">{c.title}</h3>
           <p className="sympo-tagline font-sans-body">{c.tagline}</p>
+        </div>
+        <HomeWalk src={c.walkEmbed} poster={publicAsset(c.boardImage)} alt={c.walkAlt} label={`${c.title} · ${c.caseLabel}`} onOpen={openCase} />
+        <div className="sympo-card sympo-record" data-reveal>
           {/* The record as a row of readings: a label, the figure, one line
               on what it measures. */}
           <ul className="sympo-stats font-sans-body">

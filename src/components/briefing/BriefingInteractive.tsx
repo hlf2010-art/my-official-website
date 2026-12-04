@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  ArrowUp, Check, CheckCheck, Download, FileDown, Lock, RefreshCw,
+  ArrowUp, Check, CheckCheck, Download, FileDown, RefreshCw,
 } from 'lucide-react';
 import StageFrame from '../StageFrame';
 import DeckSlide from './DeckSlide';
@@ -338,26 +338,21 @@ export default function BriefingInteractive({ poster = false }: { poster?: boole
     return <Status tone="muted">AI 草稿</Status>;
   };
   const rail = (
-    <div className="dbx-rail" style={{ width: 200, flexShrink: 0, background: L.rail, borderRight: `1px solid ${L.line}`, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-      <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, padding: '14px 14px 10px' }}>
-        <span style={{ fontSize: 12, fontWeight: 600, color: L.t1 }}>{stage === 0 ? '页面' : persona.outlineTitle}</span>
-        <span style={{ fontSize: 11, color: L.t3, fontVariantNumeric: 'tabular-nums' }}>{stage === 0 ? '' : stage === 1 ? `${genPages} / ${TOTAL_PAGES}` : `${TOTAL_PAGES} 页`}</span>
+    <div
+      className="dbx-rail"
+      aria-hidden={stage === 0 || undefined}
+      style={{
+        width: stage === 0 ? 0 : 200, flexShrink: 0, background: L.rail, overflow: 'hidden',
+        borderRight: stage === 0 ? 'none' : `1px solid ${L.line}`,
+        display: 'flex', flexDirection: 'column', minHeight: 0,
+        transition: poster ? undefined : `width 0.45s ${EASE}`,
+      }}
+    >
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, padding: '14px 14px 10px', width: 200, boxSizing: 'border-box' }}>
+        <span style={{ fontSize: 12, fontWeight: 600, color: L.t1, whiteSpace: 'nowrap' }}>{persona.outlineTitle}</span>
+        {stage >= 2 && <span style={{ fontSize: 11, color: L.t3, fontVariantNumeric: 'tabular-nums' }}>{TOTAL_PAGES} 页</span>}
       </div>
-      <div style={{ flex: 1, minHeight: 0, overflow: 'hidden', padding: '0 8px', display: 'flex', flexDirection: 'column', gap: 2 }}>
-        {stage === 0 && (
-          <div style={{ padding: '6px 6px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {[0, 1, 2].map((i) => (
-              <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'center', opacity: 0.7 }}>
-                <span style={{ width: 64, height: 36, borderRadius: 3, border: `1px dashed ${L.lineStrong}`, flexShrink: 0 }} />
-                <span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 5 }}>
-                  <span style={{ height: 6, width: '80%', borderRadius: 3, background: L.track }} />
-                  <span style={{ height: 6, width: '50%', borderRadius: 3, background: L.track }} />
-                </span>
-              </div>
-            ))}
-            <span style={{ fontSize: 11, color: L.t3, lineHeight: 1.6, marginTop: 4 }}>Brief 确认后，页面会在这里逐页生成</span>
-          </div>
-        )}
+      <div style={{ flex: 1, minHeight: 0, overflow: 'hidden', padding: '0 8px', width: 200, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 2 }}>
         {stage >= 1 && outline.slice(0, rowsShown).map((r, i) => {
           const active = r.flagship && stage >= 2;
           return (
@@ -381,11 +376,6 @@ export default function BriefingInteractive({ poster = false }: { poster?: boole
             </div>
           );
         })}
-        {stage === 1 && rowsShown < outline.length && (
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center', padding: 6, fontSize: 11, color: L.t2 }}>
-            <Spinner /> 正在生成…
-          </div>
-        )}
         {stage >= 2 && (
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '8px 6px', fontSize: 11, color: L.t3, borderTop: `1px solid ${L.line}`, marginTop: 4 }}>
             <span style={{ width: 14 }} />
@@ -397,36 +387,59 @@ export default function BriefingInteractive({ poster = false }: { poster?: boole
   );
 
   /* ===================== center ===================== */
+  const askedQs = persona.questions.slice(0, visibleQ);
   const briefSheet = (
-    <div style={{ width: 500, background: '#FFFFFF', borderRadius: 8, boxShadow: `0 0 0 1px ${L.line}, 0 2px 8px rgba(0,0,0,0.05)`, padding: '20px 22px', display: 'flex', flexDirection: 'column', gap: 14 }}>
+    <div style={{ width: 520, background: '#FFFFFF', borderRadius: 8, boxShadow: `0 0 0 1px ${L.line}, 0 2px 8px rgba(0,0,0,0.05)`, padding: '20px 22px', display: 'flex', flexDirection: 'column', gap: 14 }}>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
         <span style={{ fontSize: 15, fontWeight: 700, color: L.t1 }}>Brief</span>
-        <span style={{ marginLeft: 'auto', fontSize: 11, color: L.t3, fontVariantNumeric: 'tabular-nums' }}>{answeredCount} / {persona.questions.length} 已确认</span>
+        <span style={{ marginLeft: 'auto', fontSize: 11, color: L.t3, fontVariantNumeric: 'tabular-nums' }}>{answeredCount} / {persona.questions.length}</span>
       </div>
-      <div>
-        <div style={{ fontSize: 11, color: L.t3, marginBottom: 4 }}>需求</div>
-        <div style={{ fontSize: 13, color: L.t1, lineHeight: 1.6 }}>{persona.request}</div>
-      </div>
-      <div style={{ borderTop: `1px solid ${L.line}` }}>
-        {persona.questions.map((q) => {
-          const a = answers[q.id];
-          return (
-            <div key={q.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '9px 0', borderBottom: `1px solid ${L.line}` }}>
-              <span style={{ width: 72, fontSize: 12, color: L.t2, flexShrink: 0 }}>{q.label}</span>
-              {a ? (
-                <span style={{ fontSize: 12.5, color: L.t1, fontWeight: 500, animation: `dbx-in 0.35s ${EASE} both` }}>{a}</span>
-              ) : (
-                <span style={{ fontSize: 12, color: L.t3 }}>待确认</span>
-              )}
-              {a && <Check size={13} color={L.brand} strokeWidth={2.4} style={{ marginLeft: 'auto' }} />}
-            </div>
-          );
-        })}
-      </div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        <Btn onClick={startGeneration} disabled={!allAnswered}>{persona.confirmCta}</Btn>
-        {!allAnswered && <span style={{ fontSize: 11, color: L.t3 }}>在右侧回答问题，Brief 会自动补全</span>}
-      </div>
+      <div style={{ fontSize: 13, color: L.t1, lineHeight: 1.6 }}>{persona.request}</div>
+      {askedQs.length > 0 && (
+        <div style={{ borderTop: `1px solid ${L.line}` }}>
+          {askedQs.map((q) => {
+            const a = answers[q.id];
+            if (a) {
+              return (
+                <div key={q.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '9px 0', borderBottom: `1px solid ${L.line}` }}>
+                  <span style={{ width: 64, fontSize: 12, color: L.t2, flexShrink: 0 }}>{q.label}</span>
+                  <span style={{ fontSize: 12.5, color: L.t1, fontWeight: 500 }}>{a}</span>
+                  <Check size={13} color={L.brand} strokeWidth={2.4} style={{ marginLeft: 'auto' }} />
+                </div>
+              );
+            }
+            return (
+              <div key={q.id} style={{ padding: '12px 0 14px', borderBottom: `1px solid ${L.line}`, display: 'flex', flexDirection: 'column', gap: 10, animation: poster ? undefined : `dbx-in 0.35s ${EASE} both` }}>
+                <span style={{ fontSize: 13.5, fontWeight: 600, color: L.t1 }}>{q.q}</span>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  {q.options.map((o) => (
+                    <button
+                      key={o}
+                      type="button"
+                      onClick={() => pick(q, o)}
+                      tabIndex={poster ? -1 : undefined}
+                      className="dbx-opt"
+                      style={{
+                        display: 'inline-flex', alignItems: 'center', gap: 8, fontFamily: UI, fontSize: 12.5, color: L.t1,
+                        padding: '8px 12px', borderRadius: 6, background: '#FFFFFF', border: `1px solid ${L.lineStrong}`,
+                        cursor: poster ? 'default' : 'pointer',
+                      }}
+                    >
+                      <span style={{ width: 12, height: 12, borderRadius: 6, boxSizing: 'border-box', border: `1.5px solid ${L.lineStrong}` }} />
+                      {o}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+      {allAnswered && (
+        <div style={{ animation: poster ? undefined : `dbx-in 0.35s ${EASE} both` }}>
+          <Btn onClick={startGeneration}>{persona.confirmCta}</Btn>
+        </div>
+      )}
     </div>
   );
 
@@ -441,33 +454,39 @@ export default function BriefingInteractive({ poster = false }: { poster?: boole
         <div className="dbx-shimmer" style={{ position: 'absolute', right: '6%', bottom: '14%', width: '44%', height: '40%', borderRadius: 3 }} />
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        <span style={{ fontSize: 12, color: L.t1, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>正在生成第 {Math.max(1, genPages)} / {TOTAL_PAGES} 页</span>
+        <span style={{ fontSize: 12, color: L.t1, fontWeight: 600, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>正在生成第 {Math.max(1, genPages)} / {TOTAL_PAGES} 页</span>
         <span style={{ flex: 1, height: 3, borderRadius: 2, background: L.track, overflow: 'hidden' }}>
           <span style={{ display: 'block', height: 3, width: `${(genPages / TOTAL_PAGES) * 100}%`, background: L.brand, transition: 'width 0.15s linear' }} />
         </span>
       </div>
+      <span style={{ fontSize: 11.5, color: L.t2 }}>{GEN_STEPS[Math.min(genStep, GEN_STEPS.length - 1)]}</span>
     </div>
   );
 
-  const candidates = (
+  const candidates = stamped ? (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px', borderRadius: 8, background: '#FFFFFF', border: `1px solid ${L.line}`, animation: poster ? undefined : `dbx-in 0.35s ${EASE} both` }}>
+      <Check size={14} color={L.brand} strokeWidth={2.4} />
+      <span style={{ fontSize: 12.5, fontWeight: 600, color: L.t1 }}>已应用版式 {chosen}：{chosen === 'B' ? DECISION.optionB : DECISION.optionA}</span>
+      <span style={{ marginLeft: 'auto', fontSize: 11.5, color: L.t2 }}>{DECISION.checked}</span>
+    </div>
+  ) : (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
     <div className="dbx-cands" style={{ width: 568, display: 'flex', alignItems: 'stretch', gap: 10 }}>
       {(['A', 'B'] as const).map((k) => {
         const on = chosen === k;
-        const dim = stamped && !on;
         return (
           <button
             key={k}
             type="button"
-            onClick={() => { if (!stamped && !poster) setChosen(k); }}
+            onClick={() => { if (!poster) setChosen(k); }}
             tabIndex={poster ? -1 : undefined}
             style={{
               flex: 1, display: 'flex', gap: 10, alignItems: 'center', textAlign: 'left',
               padding: 8, borderRadius: 8, fontFamily: UI,
               background: on ? L.brandTint : '#FFFFFF',
               border: `1px solid ${on ? L.brandLine : L.line}`,
-              opacity: dim ? 0.55 : 1,
-              cursor: stamped || poster ? 'default' : 'pointer',
-              transition: `background-color 0.2s ${EASE}, border-color 0.2s ${EASE}, opacity 0.2s ${EASE}`,
+              cursor: poster ? 'default' : 'pointer',
+              transition: `background-color 0.2s ${EASE}, border-color 0.2s ${EASE}`,
             }}
           >
             <span style={{ width: 92, flexShrink: 0, borderRadius: 2, overflow: 'hidden', boxShadow: `0 0 0 1px ${L.line}` }}>
@@ -483,6 +502,11 @@ export default function BriefingInteractive({ poster = false }: { poster?: boole
           </button>
         );
       })}
+    </div>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+      <span style={{ fontSize: 11.5, color: L.t2 }}>{persona.decisionLine}</span>
+      <span style={{ marginLeft: 'auto' }}><Btn onClick={confirmLayout} disabled={!chosen || poster}>{chosen ? `应用版式 ${chosen}` : '应用版式'}</Btn></span>
+    </div>
     </div>
   );
 
@@ -502,12 +526,7 @@ export default function BriefingInteractive({ poster = false }: { poster?: boole
           <span style={{ fontSize: 12, color: L.t3, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', flexShrink: 0 }}>第 {flag.no} 页</span>
           <span style={{ fontSize: 12.5, fontWeight: 600, color: L.t1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{flag.title}</span>
           <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 12, flexShrink: 0 }}>
-            {stamped ? <Status tone="green">已确认，{DECISION.checked}</Status> : (
-              <>
-                <span className="dbx-src" style={{ fontSize: 11, color: L.t2, whiteSpace: 'nowrap' }}>{persona.decisionLine}</span>
-                <Btn small onClick={confirmLayout} disabled={!chosen || poster}>{chosen ? `应用版式 ${chosen}` : '选择版式'}</Btn>
-              </>
-            )}
+            {stamped ? <Status tone="green">已确认</Status> : <Status tone="amber">待确认</Status>}
           </span>
         </>
       ) : (
@@ -517,15 +536,8 @@ export default function BriefingInteractive({ poster = false }: { poster?: boole
   );
 
   const exportBar = (
-    <div className="dbx-export" style={{ height: 52, flexShrink: 0, display: 'flex', alignItems: 'center', gap: 12, padding: '0 16px', borderTop: `1px solid ${L.line}`, background: '#FFFFFF' }}>
-      {stage < 3 ? (
-        <>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11.5, color: L.t3 }}>
-            <Lock size={12} /> {stage < 2 ? '生成完成并确认关键页后可导出' : `确认第 ${flag.no} 页后可导出`}
-          </span>
-          <span style={{ marginLeft: 'auto' }}><Btn disabled>{persona.exportCta}</Btn></span>
-        </>
-      ) : exporting === 'idle' ? (
+    <div className="dbx-export" style={{ height: 52, flexShrink: 0, display: 'flex', alignItems: 'center', gap: 12, padding: '0 16px', borderTop: `1px solid ${L.line}`, background: '#FFFFFF', animation: poster ? undefined : `dbx-up 0.45s ${EASE} both` }}>
+      {exporting === 'idle' ? (
         <>
           <span style={{ fontSize: 12, color: L.t1 }}>{persona.exportLine}</span>
           <span style={{ marginLeft: 'auto' }}><Btn onClick={poster ? undefined : runExport}>{persona.exportCta} <Download size={13} /></Btn></span>
@@ -568,7 +580,7 @@ export default function BriefingInteractive({ poster = false }: { poster?: boole
       <div className="dbx-stage" style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: '22px 16px 16px', overflow: 'hidden' }}>
         {stage === 0 ? briefSheet : stage === 1 ? drafting : pageView}
       </div>
-      {exportBar}
+      {stage >= 3 && exportBar}
     </div>
   );
 
@@ -590,41 +602,13 @@ export default function BriefingInteractive({ poster = false }: { poster?: boole
       >
         <You still={poster}>{persona.request}</You>
         {introShown && <Msg still={poster}>{persona.askIntro}</Msg>}
-        {persona.questions.slice(0, visibleQ).map((q, qi) => {
-          const picked = answers[q.id];
-          return (
-            <div key={q.id} style={{ display: 'contents' }}>
-              <div style={{ border: `1px solid ${L.line}`, borderRadius: 8, padding: 10, marginLeft: 24, display: 'flex', flexDirection: 'column', gap: 6, animation: poster ? undefined : `dbx-in 0.35s ${EASE} both` }}>
-                <span style={{ fontSize: 12.5, fontWeight: 600, color: L.t1 }}>{q.q}</span>
-                {q.options.map((o) => {
-                  const sel = picked === o;
-                  return (
-                    <button
-                      key={o}
-                      type="button"
-                      onClick={() => pick(q, o)}
-                      tabIndex={poster ? -1 : undefined}
-                      style={{
-                        display: 'flex', alignItems: 'center', gap: 8, textAlign: 'left', width: '100%',
-                        fontFamily: UI, fontSize: 12, color: L.t1, fontWeight: sel ? 600 : 400,
-                        padding: '7px 9px', borderRadius: 6,
-                        background: sel ? L.brandTint : '#FFFFFF',
-                        border: `1px solid ${sel ? L.brandLine : L.line}`,
-                        opacity: picked && !sel ? 0.6 : 1,
-                        cursor: stage === 0 && !poster ? 'pointer' : 'default',
-                        transition: `background-color 0.2s ${EASE}, border-color 0.2s ${EASE}`,
-                      }}
-                    >
-                      <span style={{ width: 12, height: 12, borderRadius: 6, boxSizing: 'border-box', flexShrink: 0, border: sel ? `4px solid ${L.brand}` : `1.5px solid ${L.lineStrong}` }} />
-                      {o}
-                    </button>
-                  );
-                })}
-              </div>
-              {bridgeShown > qi && persona.bridges[qi] && <Msg still={poster}>{persona.bridges[qi]}</Msg>}
-            </div>
-          );
-        })}
+        {persona.questions.slice(0, visibleQ).map((q, qi) => (
+          <div key={q.id} style={{ display: 'contents' }}>
+            <Msg still={poster}>{q.q}</Msg>
+            {answers[q.id] && <You still={poster}>{answers[q.id]}</You>}
+            {bridgeShown > qi && persona.bridges[qi] && <Msg still={poster}>{persona.bridges[qi]}</Msg>}
+          </div>
+        ))}
         {typing && (
           <div style={{ display: 'flex', gap: 4, paddingLeft: 26 }}>
             {[0, 1, 2].map((d) => (
@@ -632,29 +616,7 @@ export default function BriefingInteractive({ poster = false }: { poster?: boole
             ))}
           </div>
         )}
-        {allAnswered && bridgeShown >= persona.questions.length && !typing && stage === 0 && (
-          <Msg still={poster}>
-            Brief 已完整，可以开始。
-            <div style={{ marginTop: 8 }}><Btn small onClick={startGeneration}>{persona.confirmCta}</Btn></div>
-          </Msg>
-        )}
-        {stage >= 1 && (
-          <Msg still={poster}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-              {GEN_STEPS.map((s, i) => {
-                if (stage === 1 && genStep < i) return null;
-                const done = genStep > i;
-                return (
-                  <span key={s} style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 12, color: done ? L.t2 : L.t1 }}>
-                    {done ? <Check size={12} color={L.brand} strokeWidth={2.4} /> : <Spinner />}
-                    {s}
-                  </span>
-                );
-              })}
-            </div>
-          </Msg>
-        )}
-        {stage >= 2 && <Msg still={poster}>初稿共 {TOTAL_PAGES} 页。第 {flag.no} 页是决策页，我准备了两种版式，请选择后应用。</Msg>}
+        {stage >= 2 && <Msg still={poster}>初稿共 {TOTAL_PAGES} 页。第 {flag.no} 页是决策页，准备了两种版式供你选择。</Msg>}
         {stamped && <Msg still={poster}>已按版式 {chosen} 更新第 {flag.no} 页，{DECISION.checked}。</Msg>}
         {exported && (
           <Msg still={poster}>{persona.fileName ? '文件已保存到下载目录，可用 PowerPoint 或 WPS 继续编辑。' : persona.exportDone}</Msg>
@@ -694,6 +656,9 @@ export default function BriefingInteractive({ poster = false }: { poster?: boole
         <style>{`
           @keyframes dbx-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
           @keyframes dbx-spin { to { transform: rotate(360deg); } }
+          @keyframes dbx-up { from { opacity: 0; transform: translateY(100%); } to { opacity: 1; transform: none; } }
+          .dbx-opt { transition: border-color 0.2s, background-color 0.2s; }
+          .dbx-opt:hover { border-color: ${L.brandLine} !important; background-color: ${L.brandTint} !important; }
           @keyframes dbx-dot { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
           @keyframes dbx-sheen { from { background-position: 200% 0; } to { background-position: -200% 0; } }
           .dbx-shimmer {

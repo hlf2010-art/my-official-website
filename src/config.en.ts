@@ -758,7 +758,6 @@ export const aboutConfig: AboutConfig = {
 export const footerConfig: FooterConfig = {
   visionText:
     "If your team is building AI\u00A0agent products and looking for a design lead with both product judgment and hands-on build skills, I would welcome a conversation.",
-  emailCta: "Email me",
   brandName: "HUA LINFENG",
   columns: [
     {
