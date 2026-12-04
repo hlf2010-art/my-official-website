@@ -1,7 +1,7 @@
 import routeManifest from '../content/route-manifest.json';
 
 export type Locale = 'zh' | 'en';
-export type RouteKind = 'home' | 'about' | 'work' | 'tokens' | 'not-found';
+export type RouteKind = 'home' | 'about' | 'philosophy' | 'work' | 'tokens' | 'not-found';
 
 export interface PortfolioRoute {
   kind: RouteKind;
@@ -30,6 +30,7 @@ function normalizePathname(pathname: string) {
 export function pathForRoute(route: PortfolioRoute) {
   if (route.kind === 'home') return `/${route.locale}`;
   if (route.kind === 'about') return `/${route.locale}/about`;
+  if (route.kind === 'philosophy') return `/${route.locale}/philosophy`;
   if (route.kind === 'work' && route.projectId) return `/${route.locale}/work/${route.projectId}`;
   if (route.kind === 'tokens') return '/tokens';
   return `/${route.locale}`;
@@ -49,6 +50,7 @@ export function routeFromLocation(location = window.location): PortfolioRoute {
   const locale: Locale = parts[0] === 'en' ? 'en' : 'zh';
   if (parts.length === 1 && (parts[0] === 'zh' || parts[0] === 'en')) return { kind: 'home', locale };
   if (parts.length === 2 && parts[1] === 'about') return { kind: 'about', locale };
+  if (parts.length === 2 && parts[1] === 'philosophy') return { kind: 'philosophy', locale };
   if (parts.length === 3 && parts[1] === 'work') {
     const projectId = parts[2];
     if (routes.some((route) => route.locale === locale && route.projectId === projectId)) {

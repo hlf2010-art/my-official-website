@@ -85,6 +85,20 @@
       "description": "Linfeng Hua's background: industrial design at CCA, service design and digital product management in Shanghai, enterprise AI projects at BCG since 2022, and Sympo as an independent product."
     },
     {
+      "path": "/zh/philosophy",
+      "locale": "zh",
+      "kind": "philosophy",
+      "title": "设计哲学｜华临风",
+      "description": "华临风设计 AI 产品的四条原则：AI 的产出默认是草稿，人随时可以否决，失败的方向如实保留，否决的理由回流系统；以及按环节分工、多模型交叉核对的 AI 工作流。"
+    },
+    {
+      "path": "/en/philosophy",
+      "locale": "en",
+      "kind": "philosophy",
+      "title": "Design Philosophy｜Linfeng Hua",
+      "description": "Linfeng Hua's four principles for designing AI products: AI output is a draft by default, people can say no at any time, failed directions stay on the record, and the reasons for rejection feed back into the system. Plus an AI workflow that assigns models by stage and cross-checks important judgments."
+    },
+    {
       "path": "/zh/work/sympo",
       "locale": "zh",
       "kind": "work",

@@ -841,6 +841,11 @@ export const copilotShowcaseConfig: CopilotShowcaseConfig = {
 export const agentMethodConfig: AgentMethodConfig = {
   eyebrow: "Design philosophy",
   title: "Four principles for designing AI products",
+  teaser: [
+    "Most of my work is deciding which steps go to the AI and which must stay with people, then building that boundary into the interface.",
+    "AI output starts as a draft, people can say no at any time, and both failed directions and the reasons for rejection feed back into the product.",
+  ],
+  teaserCta: "See the principles and AI workflow",
   intro: "Most of my work is deciding which steps go to the AI and which must stay with people, then building that boundary into the interface. All four come from shipped products.",
   principles: [
     {

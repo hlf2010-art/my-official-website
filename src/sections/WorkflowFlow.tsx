@@ -147,7 +147,9 @@ function TaskCard({ story, still }: { story: Story; still: boolean }) {
   );
 }
 
-export default function WorkflowFlow({ cfg }: { cfg: AgentMethodConfig }) {
+export default function WorkflowFlow({ cfg, titleLevel = 3 }: { cfg: AgentMethodConfig; titleLevel?: 2 | 3 }) {
+  const ToolkitTitle = titleLevel === 2 ? 'h2' : 'h3';
+  const StageTitle = titleLevel === 2 ? 'h3' : 'h4';
   const scrub = useScrubbable();
   const story = cfg.toolkitStory;
   const rootRef = useRef<HTMLDivElement>(null);
@@ -241,7 +243,7 @@ export default function WorkflowFlow({ cfg }: { cfg: AgentMethodConfig }) {
         <li key={st.title} className={`flow-stage flow-stage-${i + 1}`}>
           <span className="flow-tick" aria-hidden="true" />
           <span className="font-mono-label flow-no">{String(i + 1).padStart(2, '0')}</span>
-          <h4 className="font-sans-body flow-title">{st.title}</h4>
+          <StageTitle className="font-sans-body flow-title">{st.title}</StageTitle>
           <p className="font-sans-body flow-line">{st.line}</p>
           {st.tools.length > 0 && (
             <ul className="flow-tools">
@@ -275,7 +277,7 @@ export default function WorkflowFlow({ cfg }: { cfg: AgentMethodConfig }) {
     <div className="toolkit">
       <div className="toolkit-head">
         <p className="font-mono-label section-eyebrow">{cfg.toolkitLabel}</p>
-        <h3 className="font-serif-display toolkit-title">{cfg.toolkitTitle}</h3>
+        <ToolkitTitle className="font-serif-display toolkit-title">{cfg.toolkitTitle}</ToolkitTitle>
         <p className="font-sans-body section-lede">{cfg.toolkitIntro}</p>
       </div>
       {scrub ? (

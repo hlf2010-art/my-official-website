@@ -208,6 +208,9 @@ export interface AgentMethodConfig {
   eyebrow: string
   title: string
   intro: string
+  /* Home page: a short distillation and a link to the standalone page */
+  teaser: string[]
+  teaserCta: string
   principles: { title: string; body: string; projectId: string }[]
   toolkitLabel: string
   toolkitTitle: string
@@ -1222,6 +1225,11 @@ export const copilotShowcaseConfig: CopilotShowcaseConfig = {
 export const agentMethodConfig: AgentMethodConfig = {
   eyebrow: "设计哲学",
   title: "设计 AI 产品的四条原则",
+  teaser: [
+    "我的工作重心，是界定哪些环节交给 AI、哪些必须由人负责，并把这条边界落实到界面上。",
+    "AI 的产出默认是草稿，人随时可以否决；失败的方向与否决的理由，都会回流到产品之中。",
+  ],
+  teaserCta: "查看设计原则与 AI 工作流",
   intro: "我的工作重心，是界定哪些环节交给 AI、哪些必须由人负责，并把这条边界落实到界面上。四条均来自已上线的项目。",
   principles: [
     {

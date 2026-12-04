@@ -7,7 +7,11 @@ import WorkflowFlow from './WorkflowFlow';
  * as four short columns, then the AI workflow told through one task card.
  * The principles read as general; the lede says once that all four come
  * from shipped products, so no column carries its own provenance line. */
-export default function AgentMethod() {
+export default function AgentMethod({ asPage = false }: { asPage?: boolean }) {
+  /* On its own page the chapter title is the page's h1 and every heading
+   * below it moves up one level. */
+  const Title = asPage ? 'h1' : 'h2';
+  const ItemTitle = asPage ? 'h2' : 'h3';
   const { agentMethodConfig: cfg } = useConfigs();
   const reduced = usePrefersReducedMotion();
   const listRef = useRef<HTMLOListElement>(null);
@@ -37,13 +41,13 @@ export default function AgentMethod() {
   }, [reduced, principles.length]);
 
   return (
-    <section className="agent-method" aria-labelledby="method-title">
+    <section className={`agent-method${asPage ? ' agent-method--page' : ''}`} aria-labelledby="method-title">
       <div className="agent-method-grid">
         <header className="agent-method-head">
           <p className="font-mono-label section-eyebrow">{cfg.eyebrow}</p>
-          <h2 id="method-title" className="font-serif-display section-title">
+          <Title id="method-title" className="font-serif-display section-title">
             {cfg.title}
-          </h2>
+          </Title>
           <p className="font-sans-body section-lede">{cfg.intro}</p>
         </header>
 
@@ -52,7 +56,7 @@ export default function AgentMethod() {
             <li key={p.title} className="principle">
               <span className="font-mono-label principle-no">{String(i + 1).padStart(2, '0')}</span>
               <div>
-                <h3 className="font-serif-display principle-title">{p.title}</h3>
+                <ItemTitle className="font-serif-display principle-title">{p.title}</ItemTitle>
                 <p className="font-sans-body principle-body">{p.body}</p>
               </div>
             </li>
@@ -60,7 +64,7 @@ export default function AgentMethod() {
         </ol>
       </div>
 
-      <WorkflowFlow cfg={cfg} />
+      <WorkflowFlow cfg={cfg} titleLevel={asPage ? 2 : 3} />
     </section>
   );
 }

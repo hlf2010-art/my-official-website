@@ -3999,3 +3999,12 @@ html[lang^="zh"] .sympo-keys strong { margin-right: 0; }
    under 4.5:1. The lamp lights the vellum around the screen, not the
    screen. */
 .sympo-stage::before { z-index: 0; }
+
+/* ═══════════ Design philosophy: home teaser and its own page ═══════════ */
+/* Home keeps the chapter head and two sentences; the principles and the
+   workflow live on /philosophy. */
+.agent-method--teaser { padding-top: clamp(96px, 14vh, 150px); padding-bottom: clamp(96px, 14vh, 150px); }
+.agent-method--teaser .section-lede + .section-lede { margin-top: 6px; }
+.method-teaser-more { margin-top: 28px; }
+/* On its own page the head sits under the top bar, not after a chapter. */
+.agent-method--page { padding-top: clamp(56px, 9vh, 96px); border-top: 0; }
