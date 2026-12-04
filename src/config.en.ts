@@ -1,4 +1,6 @@
 import type {
+  StartConfig,
+  FailureConfig,
   SiteConfig,
   NavigationConfig,
   HeroConfig,
@@ -32,7 +34,7 @@ export const navigationConfig: NavigationConfig = {
   quickNavWord: "Work",
   links: [
     { label: "Work", targetId: "gallery" },
-    { label: "Design philosophy", targetId: "method" },
+    { label: "Working together", targetId: "start" },
     { label: "About", targetId: "about" },
     { label: "Contact", targetId: "footer" },
   ],
@@ -48,8 +50,9 @@ export const heroConfig: HeroConfig = {
     "Senior Digital Expert at BCG and former Product Manager at Capgemini, with 8 years across product and design, from interaction architecture to production frontend.",
   ],
   resumeLabel: "Download résumé",
-  ctaText: "View work",
-  ctaTargetId: "gallery",
+  ctaText: "Try Sympo now",
+  ctaTargetId: "sympo",
+  clientsLabel: "Clients I've worked with",
   chatLinkLabel: "Ask my AI twin",
   exhibit: {
     no: "No. 01",
@@ -98,7 +101,7 @@ export const galleryConfig: GalleryConfig = {
   sectionLabel: "",
   title: "Selected work",
   lede: "",
-  exhibitIds: ["manufacturing-copilot", "briefing-agent", "recruiting-platform"],
+  exhibitIds: ["manufacturing-copilot", "recruiting-platform"],
   exhibitDemoLabel: "Open the demo",
   exhibitReadLabel: "Read the case",
   exhibitRoleLabel: "Role",
@@ -120,7 +123,7 @@ export const galleryConfig: GalleryConfig = {
         { label: "Timeline", value: "2026 to present" },
         { label: "Outcome", value: "A website, a macOS desktop app, a browser demo and a 49-component design system" },
       ],
-      link: { label: "Try the demo", href: "https://sympo-demo.pages.dev/" },
+      link: { label: "Try the demo", href: "https://sympoai.com/demo/?lang=en" },
       sections: [
         {
           label: "Origin",
@@ -275,66 +278,6 @@ export const galleryConfig: GalleryConfig = {
       ],
     },
     {
-      id: "briefing-agent",
-      domain: "Generative workflow",
-      title: "DeckBuddy",
-      location: "Shanghai",
-      year: "2026",
-      image: "images/project-4.jpg",
-      subtitle: "Get the request clear first, then generate the deck. An AI product I initiated and secured internal investment for, and why it stopped.",
-      meta: [
-        { label: "Role", value: "Initiator, Product Lead" },
-        { label: "Client", value: "Leading consultancy, internal product" },
-        { label: "Domain", value: "AI workflow, presentation production" },
-        { label: "Outcome", value: "Secured internal investment" },
-      ],
-      sections: [
-        {
-          label: "Origin",
-          statement: "Decks were reworked again and again, usually because the request was never clear to begin with.",
-          paragraphs: [
-            "That finding came from interviews I ran with the internal production team. Consulting teams often briefed them vaguely: reformat, polish, or rebuild the page? Designers had to guess, which led to repeated rework and sometimes complaints.",
-            "The interviews also showed that the most time-consuming part of deck production was repetitive work: briefs, layout adjustments, rebuilding screenshots and quality checks.",
-          ],
-        },
-        {
-          label: "Initiation and funding",
-          statement: "I initiated the project and secured internal investment for it.",
-          paragraphs: [
-            "Based on the interviews, I proposed the product concept: before anyone starts producing, the AI helps get the request clear, then generates an editable first draft. I led the product concept, the service model and the proof-of-concept roadmap, and on that basis secured internal investment.",
-          ],
-        },
-        {
-          label: "AI depth by role",
-          statement: "One tool, three kinds of user, and a different depth of AI involvement for each.",
-          paragraphs: [
-            "The three groups want different things. Associates need to bring a deck whose direction is already set up to a deliverable standard quickly. Consultants need to turn their insights into well-structured pages: choosing templates, visualising data and making the pages connect logically. PLs and Principals care whether the narrative and angle are persuasive enough for the client.",
-            "The AI's first job is the brief. Users bring their existing ideas and material, and the AI asks for what is missing: who the page is for, what argument it supports, where the data lives. The result is a structured brief both sides confirm. Only then does the AI organise the narrative around the core argument and generate an editable first draft aligned to the firm's templates. From there, for Associates it handles basic layout and language polish; for Consultants it recommends page templates and visualisations and maps the logic between pages; for PLs and Principals it provides a clear narrative skeleton to refine.",
-          ],
-        },
-        {
-          label: "Human confirmation points",
-          statement: "Four human confirmation points appear in the interface.",
-          paragraphs: [
-            "The core argument is confirmed by the consultant; high-value pages are flagged for human confirmation; layouts are chosen by a person from the AI's options; the final deck is quality-checked by a designer. These checkpoints are built into the interface rather than written in a process document.",
-          ],
-        },
-        {
-          label: "Why it stopped",
-          tone: "reflection",
-          paragraphs: [
-            "DeckBuddy was later stopped. General-purpose LLMs caught up quickly: clarifying requests, structuring a narrative and drafting pages were things a general model could now do, and a dedicated vertical agent no longer justified itself.",
-            "The experience left me with a working principle: a vertical agent's value depends on the capability gap between it and general-purpose models. Once that gap narrows, the vertical product no longer has a reason to exist on its own. The list of what stays with people and what goes to the AI still applies, and it is where I start when designing AI products now.",
-          ],
-        },
-      ],
-      decisions: [
-        { title: "Ask who you are first", rationale: "Associates, Consultants, and PLs and Principals have three different needs. The role chosen at the start sets the AI's depth of involvement: basic polish, structured expression or narrative skeleton." },
-        { title: "Clarify before generating", rationale: "Rework comes from unclear communication, so the AI's first step is to ask about the request rather than produce a draft." },
-        { title: "People choose the layout", rationale: "The AI offers A and B layouts with its reasoning, and a person chooses which to use." },
-      ],
-    },
-    {
       id: "recruiting-platform",
       domain: "Hiring AI",
       title: "Cross-border developer hiring platform",
@@ -400,6 +343,66 @@ export const galleryConfig: GalleryConfig = {
         { title: "Screen without returning to the list", rationale: "Inside the profile drawer, ← / → flips to the next candidate and Esc closes, with the order strictly following the live ranking. Screening is frequent and continuous, so returning to the list should be avoided wherever possible." },
         { title: "Compare two candidates", rationale: "Compare mode puts two candidates side by side: tornado bars show the gap on each dimension, and the overall leader is marked. Hiring decisions are usually a comparison between candidates." },
         { title: "The user picks the density", rationale: "List and grid views: dense rows for scanning, full cards for reading closely. The user chooses the density that suits the task at hand." },
+      ],
+    },
+    {
+      id: "briefing-agent",
+      domain: "Generative workflow",
+      title: "DeckBuddy",
+      location: "Shanghai",
+      year: "2026",
+      image: "images/project-4.jpg",
+      subtitle: "Get the request clear first, then generate the deck. An AI product I initiated and secured internal investment for, and why it stopped.",
+      meta: [
+        { label: "Role", value: "Initiator, Product Lead" },
+        { label: "Client", value: "Leading consultancy, internal product" },
+        { label: "Domain", value: "AI workflow, presentation production" },
+        { label: "Outcome", value: "Secured internal investment" },
+      ],
+      sections: [
+        {
+          label: "Origin",
+          statement: "Decks were reworked again and again, usually because the request was never clear to begin with.",
+          paragraphs: [
+            "That finding came from interviews I ran with the internal production team. Consulting teams often briefed them vaguely: reformat, polish, or rebuild the page? Designers had to guess, which led to repeated rework and sometimes complaints.",
+            "The interviews also showed that the most time-consuming part of deck production was repetitive work: briefs, layout adjustments, rebuilding screenshots and quality checks.",
+          ],
+        },
+        {
+          label: "Initiation and funding",
+          statement: "I initiated the project and secured internal investment for it.",
+          paragraphs: [
+            "Based on the interviews, I proposed the product concept: before anyone starts producing, the AI helps get the request clear, then generates an editable first draft. I led the product concept, the service model and the proof-of-concept roadmap, and on that basis secured internal investment.",
+          ],
+        },
+        {
+          label: "AI depth by role",
+          statement: "One tool, three kinds of user, and a different depth of AI involvement for each.",
+          paragraphs: [
+            "The three groups want different things. Associates need to bring a deck whose direction is already set up to a deliverable standard quickly. Consultants need to turn their insights into well-structured pages: choosing templates, visualising data and making the pages connect logically. PLs and Principals care whether the narrative and angle are persuasive enough for the client.",
+            "The AI's first job is the brief. Users bring their existing ideas and material, and the AI asks for what is missing: who the page is for, what argument it supports, where the data lives. The result is a structured brief both sides confirm. Only then does the AI organise the narrative around the core argument and generate an editable first draft aligned to the firm's templates. From there, for Associates it handles basic layout and language polish; for Consultants it recommends page templates and visualisations and maps the logic between pages; for PLs and Principals it provides a clear narrative skeleton to refine.",
+          ],
+        },
+        {
+          label: "Human confirmation points",
+          statement: "Four human confirmation points appear in the interface.",
+          paragraphs: [
+            "The core argument is confirmed by the consultant; high-value pages are flagged for human confirmation; layouts are chosen by a person from the AI's options; the final deck is quality-checked by a designer. These checkpoints are built into the interface rather than written in a process document.",
+          ],
+        },
+        {
+          label: "Why it stopped",
+          tone: "reflection",
+          paragraphs: [
+            "DeckBuddy was later stopped. General-purpose LLMs caught up quickly: clarifying requests, structuring a narrative and drafting pages were things a general model could now do, and a dedicated vertical agent no longer justified itself.",
+            "The experience left me with a working principle: a vertical agent's value depends on the capability gap between it and general-purpose models. Once that gap narrows, the vertical product no longer has a reason to exist on its own. The list of what stays with people and what goes to the AI still applies, and it is where I start when designing AI products now.",
+          ],
+        },
+      ],
+      decisions: [
+        { title: "Ask who you are first", rationale: "Associates, Consultants, and PLs and Principals have three different needs. The role chosen at the start sets the AI's depth of involvement: basic polish, structured expression or narrative skeleton." },
+        { title: "Clarify before generating", rationale: "Rework comes from unclear communication, so the AI's first step is to ask about the request rather than produce a draft." },
+        { title: "People choose the layout", rationale: "The AI offers A and B layouts with its reasoning, and a person chooses which to use." },
       ],
     },
     {
@@ -757,7 +760,7 @@ export const aboutConfig: AboutConfig = {
 
 export const footerConfig: FooterConfig = {
   visionText:
-    "If your team is building AI\u00A0agent products and looking for a design lead with both product judgment and hands-on build skills, I would welcome a conversation.",
+    "Have a specific problem you want AI to solve? Write to me. I reply myself.",
   emailCta: "Email me",
   brandName: "HUA LINFENG",
   columns: [
@@ -896,6 +899,8 @@ export const agentMethodConfig: AgentMethodConfig = {
       ],
     },
   ],
+  toolkitStoryShow: "Follow one task through it",
+  toolkitStoryHide: "Hide the example",
   toolkitStory: {
     label: "Example task",
     task: "Add a review view to Sympo",
@@ -935,7 +940,7 @@ export const sympoConfig: SympoConfig = {
   ],
   milestonesLabel: "Progress",
   milestones: [
-    { date: "2026.11.27", title: "Website live", notes: ["sympoai.pages.dev, still a test address"], gap: "1 day" },
+    { date: "2026.11.27", title: "Website live", notes: ["sympoai.com"], gap: "1 day" },
     { date: "2026.11.28", title: "MVP live", notes: ["First macOS release, four days after work began on November 24"] },
     { date: "2026.12", title: "Windows version adapted" },
     { date: "As of 2026.12", title: "In private beta", notes: ["10 one-person companies (OPCs) in the beta"], now: true },
@@ -951,9 +956,9 @@ export const sympoConfig: SympoConfig = {
     { label: "Platforms", value: "Built for macOS and Windows desktops, with interaction designed across devices" },
     { label: "Development", value: "Front end mainly with Claude; back end written and reviewed by Codex" },
   ],
-  siteHref: "https://sympoai.pages.dev/",
+  siteHref: "https://sympoai.com/",
   siteLabel: "Website",
-  demoHref: "https://sympo-demo.pages.dev/",
+  demoHref: "https://sympoai.com/demo/?lang=en",
   demoLabel: "Try the demo",
   demoNote: "The demo replays one real recorded run: local Qwen3.5 9B, 29 November 2026.",
   sourceHref: "https://github.com/hlf2010-art/Vellum",
@@ -970,6 +975,19 @@ export const sympoConfig: SympoConfig = {
   boardAlt: "The Sympo board: evidence, claims and directions laid out by stage",
   boardCaption: "The Sympo board is organised in four zones: Gather, Explore, Prototype and Snapshot.",
   walkEmbed: "embeds/sympo/board.en.html",
+  live: {
+    src: (import.meta.env.VITE_SYMPO_DEMO || "https://sympoai.com/demo/") + "?lang=en",
+    poster: "images/cases/sympo-board-en.jpg",
+    posterAlt: "The Sympo board: evidence, claims and directions laid out by stage",
+    title: "Sympo live demo",
+    hint: "Click to start using it",
+    hintPhone: "Open full screen to use it",
+    note: "The real product, not a recording. What you do stays in this browser.",
+    openLabel: "Open in a new window",
+    fullLabel: "Full screen",
+    exitLabel: "Exit full screen",
+    fallback: "The demo couldn't load here.",
+  },
   walkAlt: "The real Sympo interface, playing a recorded run from the demo as you scroll: direction B has been chosen, a new beta-test finding counters it, Strategist and Critic re-check it against the sources, and the user opens the decision panel to reopen it or keep it.",
   crewLabel: "Four AI roles",
   crewTitle: "Each role has one job, and reads a brief on the current stage before it speaks.",
@@ -1168,3 +1186,38 @@ export const archivedProjects = [
       ],
     },
 ] satisfies GalleryConfig["projects"]
+
+export const failureConfig: FailureConfig = {
+  projectId: "briefing-agent",
+  eyebrow: "The one that didn't ship",
+  title: "DeckBuddy\nFunded, built, then stopped",
+  lede: "Most portfolios only show what worked. This one never launched, and it says the most about how I decide whether an AI product is worth continuing.",
+  beats: [
+    { label: "Found", text: "Interviews with the in-house production team: decks were redone again and again because the request was unclear from the start." },
+    { label: "Funded", text: "I proposed having AI question the request first, then draft an editable deck. I led the concept and PoC roadmap and secured internal investment." },
+    { label: "Designed", text: "One tool for three roles, with AI stepping in more or less deeply for each; four human checkpoints sat right in the interface." },
+    { label: "Stopped", text: "General-purpose models soon clarified requests, structured narratives and drafted pages on their own. A dedicated vertical agent no longer justified itself." },
+  ],
+  takeawayLabel: "What I took from it",
+  takeaway: "A vertical agent is worth exactly the gap between it and general-purpose models. When the gap closes, stop.",
+  demoLabel: "Open the demo",
+  readLabel: "Read the full retrospective",
+}
+
+export const startConfig: StartConfig = {
+  eyebrow: "Working together",
+  title: "Start with one specific problem",
+  stepsLabel: "How to start",
+  steps: [
+    { title: "Send an email", text: "The business context, where things are stuck, and how soon you need to see results." },
+    { title: "A 30-minute call", text: "I'll tell you whether AI is the right fix. If it isn't, I'll say so." },
+    { title: "A one-page plan", text: "Scope, who does what between people and AI, the points a person must sign off, and the first prototype worth testing." },
+  ],
+  formsLabel: "What form it takes",
+  forms: [
+    { name: "Use-case scan", span: "1–2 weeks", text: "Narrow \u201cwhat can AI do for us\u201d down to one or two use cases worth testing, with the reasoning and priorities." },
+    { name: "Prototype test", span: "4–6 weeks", text: "A working prototype, put into real tasks to see how people and AI actually work together." },
+    { name: "Design lead", span: "Ongoing", text: "From product definition to launch, owning the experience that ships." },
+  ],
+  roleNote: "Also open to full-time AI product roles. The résumé is a click away.",
+}

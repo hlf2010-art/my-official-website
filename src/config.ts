@@ -30,6 +30,9 @@ export interface HeroConfig {
   resumeLabel?: string
   ctaText: string
   ctaTargetId: string
+  /** the trust line at the foot of the first screen (names come from
+   * experienceConfig.clients) */
+  clientsLabel: string
   chatLinkLabel: string
   /* the one work lit in the foyer */
   exhibit: {
@@ -216,6 +219,9 @@ export interface AgentMethodConfig {
    * tools used at that stage. A tool's detail opens on demand. */
   toolkit: { title: string; line: string; tools: { name: string; role: string; detail?: string }[] }[]
   /** An example task card that travels the three stages as the reader scrolls. */
+  /** compact home: the toggle that opens the example task */
+  toolkitStoryShow: string
+  toolkitStoryHide: string
   toolkitStory: {
     label: string
     task: string
@@ -267,6 +273,20 @@ export interface SympoConfig {
    * and what it shows, for screen readers. */
   walkEmbed: string
   walkAlt: string
+  /** The live demo on the home page (src/components/sympo/SympoLive.tsx). */
+  live: {
+    src: string
+    poster: string
+    posterAlt: string
+    title: string
+    hint: string
+    hintPhone: string
+    note: string
+    openLabel: string
+    fullLabel: string
+    exitLabel: string
+    fallback: string
+  }
   /** A real screen beside the origin story. Notes mark regions of the print,
    * with top and height as percentages of the image height. */
   ledeImage: string
@@ -362,7 +382,7 @@ export const navigationConfig: NavigationConfig = {
   quickNavWord: "作品",
   links: [
     { label: "作品", targetId: "gallery" },
-    { label: "设计哲学", targetId: "method" },
+    { label: "合作方式", targetId: "start" },
     { label: "关于", targetId: "about" },
     { label: "联系", targetId: "footer" },
   ],
@@ -379,8 +399,9 @@ export const heroConfig: HeroConfig = {
     "覆盖交互架构、产品体验设计及生产级前端开发，对端到端的产品交付与最终上线体验负责。",
   ],
   resumeLabel: "下载简历",
-  ctaText: "查看作品",
-  ctaTargetId: "gallery",
+  ctaText: "动手试一下 Sympo",
+  ctaTargetId: "sympo",
+  clientsLabel: "服务过的客户",
   chatLinkLabel: "向我的 AI 分身提问",
   exhibit: {
     no: "No. 01",
@@ -440,7 +461,7 @@ export const galleryConfig: GalleryConfig = {
   sectionLabel: "",
   title: "代表作",
   lede: "",
-  exhibitIds: ["manufacturing-copilot", "briefing-agent", "recruiting-platform"],
+  exhibitIds: ["manufacturing-copilot", "recruiting-platform"],
   exhibitDemoLabel: "打开 demo",
   exhibitReadLabel: "阅读案例",
   exhibitRoleLabel: "角色",
@@ -462,7 +483,7 @@ export const galleryConfig: GalleryConfig = {
         { label: "周期", value: "2026 年至今" },
         { label: "成果", value: "官网、macOS 桌面应用、浏览器 demo，以及 49 个组件的设计系统" },
       ],
-      link: { label: "体验 demo", href: "https://sympo-demo.pages.dev/" },
+      link: { label: "体验 demo", href: "https://sympoai.com/demo/?lang=zh" },
       sections: [
         {
           label: "项目缘起",
@@ -617,66 +638,6 @@ export const galleryConfig: GalleryConfig = {
       ],
     },
     {
-      id: "briefing-agent",
-      domain: "生成式工作流",
-      title: "DeckBuddy",
-      location: "上海",
-      year: "2026",
-      image: "images/project-4.jpg",
-      subtitle: "先把需求问清楚，再生成演示稿。一个由我发起、获得内部投资的 AI 产品，以及它为何停止。",
-      meta: [
-        { label: "角色", value: "发起人，Product Lead" },
-        { label: "客户", value: "头部咨询公司，内部产品" },
-        { label: "领域", value: "AI 工作流，演示稿制作" },
-        { label: "成果", value: "获内部投资立项" },
-      ],
-      sections: [
-        {
-          label: "项目缘起",
-          statement: "演示稿频繁返工，根源往往在于需求在起始阶段界定不清。",
-          paragraphs: [
-            "这一判断来自我对内部制作团队的访谈。咨询团队提出需求时常常表述不清：是调整格式、视觉美化，还是整页重做，设计师只能自行揣测，由此产生反复返工，甚至投诉。",
-            "访谈还显示，演示稿制作中最耗时的环节，是需求简报、版式调整、截图重建与质量检查等重复性工作。",
-          ],
-        },
-        {
-          label: "发起与立项",
-          statement: "我发起了这个项目，并争取到公司内部的投资立项。",
-          paragraphs: [
-            "基于访谈结论，我提出了 DeckBuddy 的产品概念：正式制作之前，先由 AI 协助澄清需求，再生成一份可继续编辑的初稿。产品概念、服务模型与概念验证（PoC）路线图由我主导，并以此获得了内部投资立项。",
-          ],
-        },
-        {
-          label: "按角色分配 AI 的介入深度",
-          statement: "同一个工具服务三类用户，AI 的介入深度因人而异。",
-          paragraphs: [
-            "三类用户的诉求各不相同。Associate 需要把方向已定的演示稿快速打磨到可交付的程度；Consultant 需要把自己的洞察整理成结构清晰的单页，包括模板选择、数据可视化与多页之间的逻辑衔接；PL 与 Principal 关注的则是叙事与切入点是否足以说服客户。",
-            "AI 的第一层介入在需求简报：用户导入已有的想法与素材，AI 主动追问缺失的信息，例如这一页给谁看、要支撑什么论点、数据在哪里，并整理成一份双方确认的结构化简报。简报确认后，AI 再以核心论点为先组织叙事，生成对齐企业模板、可继续编辑的初稿。在此基础上，对 Associate，AI 承担版式与语言的基础打磨；对 Consultant，AI 推荐单页模板与可视化形式，并梳理页面之间的逻辑；对 PL 与 Principal，AI 提供清晰的叙事骨架，供其推敲切入点。",
-          ],
-        },
-        {
-          label: "人工确认节点",
-          statement: "四个人工确认节点直接呈现在界面上。",
-          paragraphs: [
-            "核心论点由顾问确认；高价值页面标注「需人工确认」；版式方案由人从 AI 给出的选项中选择；终稿由设计师完成质检。这些节点放在界面上，而不是写在流程文档里。",
-          ],
-        },
-        {
-          label: "项目为何停止",
-          tone: "reflection",
-          paragraphs: [
-            "DeckBuddy 后来停止了。原因是通用大模型的能力迅速追上：澄清需求、组织叙事、生成初稿，通用模型已经能够胜任，一个专门的垂直 agent 不再有足够的存在价值。",
-            "这段经历让我形成一个判断：垂直 agent 的价值取决于它与通用模型之间的能力差距，差距缩小后，垂直产品就失去了单独存在的理由。项目中梳理出的人与 AI 分工清单仍然适用，也是我之后设计 AI 产品的起点。",
-          ],
-        },
-      ],
-      decisions: [
-        { title: "入口先问「你是谁」", rationale: "Associate、Consultant、PL 与 Principal 对应三条不同的诉求。入口处的角色选择直接决定 AI 的介入深度：基础打磨、结构化表达或叙事骨架。" },
-        { title: "先澄清，再生成", rationale: "返工的根源是沟通不清，因此 AI 的第一步是追问需求，而不是直接出稿。" },
-        { title: "版式由人选择", rationale: "AI 提供 A / B 两套版式方案并说明理由，由人决定采用哪一套。" },
-      ],
-    },
-    {
       id: "recruiting-platform",
       domain: "招聘 AI",
       title: "跨境开发者招聘平台",
@@ -742,6 +703,66 @@ export const galleryConfig: GalleryConfig = {
         { title: "筛选时不必返回列表", rationale: "档案抽屉内 ← / → 直接翻下一位、Esc 关闭，顺序严格跟随当前榜单。筛选是高频、连续的操作，应尽量避免返回列表造成的中断。" },
         { title: "支持两位候选人对比", rationale: "对比模式把两位候选人并排展示，tornado 对比条显示各维度的差距，并标注领先者。招聘决策通常是在候选人之间比较取舍。" },
         { title: "密度由人选择", rationale: "List / Grid 双视图：快速浏览时用高密度的列表，细看时用完整卡片。视图密度由使用者根据当前任务选择。" },
+      ],
+    },
+    {
+      id: "briefing-agent",
+      domain: "生成式工作流",
+      title: "DeckBuddy",
+      location: "上海",
+      year: "2026",
+      image: "images/project-4.jpg",
+      subtitle: "先把需求问清楚，再生成演示稿。一个由我发起、获得内部投资的 AI 产品，以及它为何停止。",
+      meta: [
+        { label: "角色", value: "发起人，Product Lead" },
+        { label: "客户", value: "头部咨询公司，内部产品" },
+        { label: "领域", value: "AI 工作流，演示稿制作" },
+        { label: "成果", value: "获内部投资立项" },
+      ],
+      sections: [
+        {
+          label: "项目缘起",
+          statement: "演示稿频繁返工，根源往往在于需求在起始阶段界定不清。",
+          paragraphs: [
+            "这一判断来自我对内部制作团队的访谈。咨询团队提出需求时常常表述不清：是调整格式、视觉美化，还是整页重做，设计师只能自行揣测，由此产生反复返工，甚至投诉。",
+            "访谈还显示，演示稿制作中最耗时的环节，是需求简报、版式调整、截图重建与质量检查等重复性工作。",
+          ],
+        },
+        {
+          label: "发起与立项",
+          statement: "我发起了这个项目，并争取到公司内部的投资立项。",
+          paragraphs: [
+            "基于访谈结论，我提出了 DeckBuddy 的产品概念：正式制作之前，先由 AI 协助澄清需求，再生成一份可继续编辑的初稿。产品概念、服务模型与概念验证（PoC）路线图由我主导，并以此获得了内部投资立项。",
+          ],
+        },
+        {
+          label: "按角色分配 AI 的介入深度",
+          statement: "同一个工具服务三类用户，AI 的介入深度因人而异。",
+          paragraphs: [
+            "三类用户的诉求各不相同。Associate 需要把方向已定的演示稿快速打磨到可交付的程度；Consultant 需要把自己的洞察整理成结构清晰的单页，包括模板选择、数据可视化与多页之间的逻辑衔接；PL 与 Principal 关注的则是叙事与切入点是否足以说服客户。",
+            "AI 的第一层介入在需求简报：用户导入已有的想法与素材，AI 主动追问缺失的信息，例如这一页给谁看、要支撑什么论点、数据在哪里，并整理成一份双方确认的结构化简报。简报确认后，AI 再以核心论点为先组织叙事，生成对齐企业模板、可继续编辑的初稿。在此基础上，对 Associate，AI 承担版式与语言的基础打磨；对 Consultant，AI 推荐单页模板与可视化形式，并梳理页面之间的逻辑；对 PL 与 Principal，AI 提供清晰的叙事骨架，供其推敲切入点。",
+          ],
+        },
+        {
+          label: "人工确认节点",
+          statement: "四个人工确认节点直接呈现在界面上。",
+          paragraphs: [
+            "核心论点由顾问确认；高价值页面标注「需人工确认」；版式方案由人从 AI 给出的选项中选择；终稿由设计师完成质检。这些节点放在界面上，而不是写在流程文档里。",
+          ],
+        },
+        {
+          label: "项目为何停止",
+          tone: "reflection",
+          paragraphs: [
+            "DeckBuddy 后来停止了。原因是通用大模型的能力迅速追上：澄清需求、组织叙事、生成初稿，通用模型已经能够胜任，一个专门的垂直 agent 不再有足够的存在价值。",
+            "这段经历让我形成一个判断：垂直 agent 的价值取决于它与通用模型之间的能力差距，差距缩小后，垂直产品就失去了单独存在的理由。项目中梳理出的人与 AI 分工清单仍然适用，也是我之后设计 AI 产品的起点。",
+          ],
+        },
+      ],
+      decisions: [
+        { title: "入口先问「你是谁」", rationale: "Associate、Consultant、PL 与 Principal 对应三条不同的诉求。入口处的角色选择直接决定 AI 的介入深度：基础打磨、结构化表达或叙事骨架。" },
+        { title: "先澄清，再生成", rationale: "返工的根源是沟通不清，因此 AI 的第一步是追问需求，而不是直接出稿。" },
+        { title: "版式由人选择", rationale: "AI 提供 A / B 两套版式方案并说明理由，由人决定采用哪一套。" },
       ],
     },
     {
@@ -1138,7 +1159,7 @@ export const aboutConfig: AboutConfig = {
 
 export const footerConfig: FooterConfig = {
   visionText:
-    "如果您的团队正在打造 AI\u00A0Agent 产品，并在寻找一位兼具产品判断与交付能力的设计负责人，欢迎与我联系。",
+    "手上有一个想用 AI\u00A0解决的具体问题？写信给我，我会亲自回复。",
   emailCta: "发邮件给我",
   brandName: "HUA LINFENG",
   columns: [
@@ -1277,6 +1298,8 @@ export const agentMethodConfig: AgentMethodConfig = {
       ],
     },
   ],
+  toolkitStoryShow: "看一个任务怎样走完这条流程",
+  toolkitStoryHide: "收起示例",
   toolkitStory: {
     label: "示例任务",
     task: "为 Sympo 新增复盘视图",
@@ -1316,7 +1339,7 @@ export const sympoConfig: SympoConfig = {
   ],
   milestonesLabel: "进展",
   milestones: [
-    { date: "2026.11.27", title: "官网上线", notes: ["sympoai.pages.dev，目前为测试地址"], gap: "1 天" },
+    { date: "2026.11.27", title: "官网上线", notes: ["sympoai.com"], gap: "1 天" },
     { date: "2026.11.28", title: "MVP 上线", notes: ["macOS 第一版，自 11 月 24 日开工用时 4 天"] },
     { date: "2026.12", title: "Windows 版本完成适配" },
     { date: "截至 2026.12", title: "内测中", notes: ["已有 10 家一人公司（OPC）参与内测"], now: true },
@@ -1332,9 +1355,9 @@ export const sympoConfig: SympoConfig = {
     { label: "平台", value: "适配 macOS 与 Windows 桌面端，并针对多终端设计交互" },
     { label: "开发", value: "前端主要借助 Claude，后端由 Codex 编写并审查" },
   ],
-  siteHref: "https://sympoai.pages.dev/",
+  siteHref: "https://sympoai.com/",
   siteLabel: "官网",
-  demoHref: "https://sympo-demo.pages.dev/",
+  demoHref: "https://sympoai.com/demo/?lang=zh",
   demoLabel: "体验 demo",
   demoNote: "demo 回放的是一次真实运行的录制：本地 Qwen3.5 9B，2026 年 11 月 29 日。",
   sourceHref: "https://github.com/hlf2010-art/Vellum",
@@ -1351,6 +1374,19 @@ export const sympoConfig: SympoConfig = {
   boardAlt: "Sympo 的画板：证据、判断和若干方向按阶段排列",
   boardCaption: "Sympo 的画板按阶段分为收集、探索、原型与快照四个区域。",
   walkEmbed: "embeds/sympo/board.zh.html",
+  live: {
+    src: (import.meta.env.VITE_SYMPO_DEMO || "https://sympoai.com/demo/") + "?lang=zh",
+    poster: "images/cases/sympo-board.jpg",
+    posterAlt: "Sympo 的画板：证据、判断和若干方向按阶段排列",
+    title: "Sympo 在线 demo",
+    hint: "点一下，开始操作",
+    hintPhone: "全屏打开，开始操作",
+    note: "真实产品，不是录屏。你的操作只留在这个浏览器里。",
+    openLabel: "在新窗口打开",
+    fullLabel: "全屏",
+    exitLabel: "退出全屏",
+    fallback: "demo 没能在这里加载。",
+  },
   walkAlt: "Sympo 的真实界面，随页面滚动播放 demo 里录制的一次运行：方向 B 已被选定，新增的内测证据反驳了它，Strategist 与 Critic 对照来源复核后给出结论，使用者打开决定面板，选择重新选择或仍然成立。",
   crewLabel: "四个 AI 角色",
   crewTitle: "每个角色只负责一项工作，发言前先读一份当前阶段的简报。",
@@ -1549,3 +1585,66 @@ export const archivedProjects = [
       ],
     },
 ] satisfies GalleryConfig["projects"]
+
+/* 「没落地的项目」—— DeckBuddy 从案例列表里拿出来，单独讲：
+ * 最能证明「能落地」的，是一个没落地、而且讲得清为什么的项目。
+ * 事实全部来自 galleryConfig 里 briefing-agent 的案例正文。 */
+export interface FailureConfig {
+  projectId: string
+  eyebrow: string
+  title: string
+  lede: string
+  beats: { label: string; text: string }[]
+  takeawayLabel: string
+  takeaway: string
+  demoLabel: string
+  readLabel: string
+}
+
+export const failureConfig: FailureConfig = {
+  projectId: "briefing-agent",
+  eyebrow: "没落地的项目",
+  title: "DeckBuddy\n拿到了投资，最后停了下来",
+  lede: "多数作品集只讲成功。这个项目没有上线，但它最能说明我怎样判断一个 AI 产品值不值得继续做。",
+  beats: [
+    { label: "发现", text: "访谈内部制作团队：演示稿反复返工，根源是需求在一开始就没说清。" },
+    { label: "立项", text: "我提出先由 AI 追问需求、再生成可编辑的初稿，主导概念与 PoC 路线图，争取到公司内部投资。" },
+    { label: "设计", text: "同一个工具服务三类角色，AI 的介入深度因人而异；四个人工确认节点直接放在界面上。" },
+    { label: "停止", text: "通用大模型很快也能澄清需求、组织叙事、生成初稿，专门的垂直 agent 不再有单独存在的理由。" },
+  ],
+  takeawayLabel: "我带走的判断",
+  takeaway: "垂直 agent 的价值，取决于它和通用模型之间的能力差距。差距缩小了，就该停下。",
+  demoLabel: "打开 demo",
+  readLabel: "阅读完整复盘",
+}
+
+/* 「怎么开始 / 什么形式」—— 首页是一份提案：问题 → 证据 → 怎么开始 → 什么形式 → 联系。
+ * 合作优先，也接受 AI 产品方向的全职机会（Mars，2026-12-04）。
+ * 时长与形式是草拟，待 Mars 确认。 */
+export interface StartConfig {
+  eyebrow: string
+  title: string
+  stepsLabel: string
+  steps: { title: string; text: string }[]
+  formsLabel: string
+  forms: { name: string; span: string; text: string }[]
+  roleNote: string
+}
+
+export const startConfig: StartConfig = {
+  eyebrow: "合作方式",
+  title: "从一个具体的问题开始",
+  stepsLabel: "怎么开始",
+  steps: [
+    { title: "发一封邮件", text: "讲清业务场景、现在卡在哪里、希望多久看到结果。" },
+    { title: "30 分钟通话", text: "我判断 AI 是不是合适的解法。如果不是，我会直接告诉你。" },
+    { title: "一页方案", text: "范围、人与 AI 的分工、哪些节点必须由人确认，以及第一个能验证的原型。" },
+  ],
+  formsLabel: "什么形式",
+  forms: [
+    { name: "场景诊断", span: "1–2 周", text: "把「AI 能做什么」收敛到一两个值得验证的场景，给出评估依据与优先级。" },
+    { name: "原型验证", span: "4–6 周", text: "做出能跑的原型，放进真实任务里，看人和 AI 实际怎样协作。" },
+    { name: "设计负责人", span: "长期", text: "从产品定义到上线，对最终交付的体验负责。" },
+  ],
+  roleNote: "也在考虑 AI 产品方向的全职机会，简历可以直接下载。",
+}

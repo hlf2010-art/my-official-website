@@ -1,17 +1,17 @@
 import { useEffect, useRef } from 'react';
-import { ArrowRightLeft, ArrowUpRight, FlaskConical, Github, Globe, MessageSquareText, Network, Play, Timer, User } from 'lucide-react';
+import { ArrowRightLeft, ArrowUpRight, FlaskConical, Github, Globe, MessageSquareText, Network, Timer, User } from 'lucide-react';
 import { NameGlyph } from '../lib/labelIcons';
 import { useConfigs } from '../i18n-hooks';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { publicAsset } from '../lib/publicAsset';
 import { keepWords } from '../lib/keepWords';
-import SympoWalk from '../components/sympo/SympoWalk';
+import SympoLive from '../components/sympo/SympoLive';
 
 /**
  * Sympo in two lengths.
- * home: Sympo's real interface played by scroll (see SympoWalk), then the
- *   name, the two-sentence intro, three key facts and the actions, all on one
- *   centred axis. This is the first work a visitor sees.
+ * home: Sympo itself, live and usable in place (see SympoLive), then the
+ *   name, the two-sentence intro, three key facts and one action (the case),
+ *   on one centred axis. This is the first work a visitor sees.
  * case: the detail moved off the home page (the progress line, the decision
  *   panel and the orchestration), shown under the Sympo case overview. The
  *   spec sheet and the origin story are already covered by the case itself.
@@ -51,13 +51,11 @@ export default function SympoFlagship({ variant = 'home' }: { variant?: 'home' |
   /* Home: one decision (try it) and one way to read on. The outbound
      links (website, source) belong to the case page, where a reader who
      has gone deeper wants them. */
+  /* Home: the demo is already in hand above the card, so the card has one
+     way on: how it solves the problem. Website and source live on the case. */
   const actions = (
     <div className="sympo-actions">
-      <a className="cta-signal font-sans-body" href={c.demoHref} target="_blank" rel="noopener noreferrer">
-        <Play size={14} strokeWidth={1.6} aria-hidden="true" />
-        {c.demoLabel}
-      </a>
-      <button type="button" className="ghost-button font-sans-body" onClick={openCase}>
+      <button type="button" className="cta-signal font-sans-body" onClick={openCase}>
         {c.caseLabel}
         <ArrowUpRight size={14} strokeWidth={1.6} aria-hidden="true" />
       </button>
@@ -83,7 +81,7 @@ export default function SympoFlagship({ variant = 'home' }: { variant?: 'home' |
   if (variant === 'home') {
     return (
       <section ref={rootRef} className="sympo sympo--home" aria-labelledby="sympo-title">
-        <SympoWalk src={c.walkEmbed} alt={c.walkAlt} label={`${c.title} · ${c.caseLabel}`} onOpen={openCase} />
+        <SympoLive copy={c.live} />
         <div className="sympo-card" data-reveal>
           <p className="font-mono-label section-eyebrow sympo-eyebrow">{c.eyebrow}<span className="exhibit-domain">{c.domain}</span></p>
           <h3 id="sympo-title" className="sympo-title font-serif-display">{c.title}</h3>
