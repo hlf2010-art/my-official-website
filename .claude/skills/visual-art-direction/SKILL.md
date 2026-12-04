@@ -1,6 +1,9 @@
 ---
-name: visual-art-direction
-description: 视觉艺术指导（Visual Art Direction），把需求转化为有明确观点的视觉概念、构图、色彩与字体关系、专属组件与编排过的动效，然后在真实渲染中做自我批判并迭代。适用于落地页、hero、案例与作品集、产品界面、数据故事等需要视觉质量与独特性的前端设计任务，包括「做得更有设计感」「这页太模板化」「做个 hero」「视觉升级」「重新设计这个页面」「art direction」「design this page」等请求。本 skill 负责审美判断与自我审查闭环；实现规范交给 frontend-design，结构化评审交给 design-critique，图表交给 dataviz，设计系统与无障碍分别由 design-system 与 accessibility-review 把关。
+name: |-
+  visual-art-direction
+description: |-
+  视觉艺术指导（Visual Art Direction），把需求转化为有明确观点的视觉概念、构图、色彩与字体关系、专属组件与编排过的动效，然后在真实渲染中做自我批判并迭代。适用于落地页、hero、案例与作品集、产品界面、数据故事等需要视觉质量与独特性的前端设计任务，包括「做得更有设计感」「这页太模板化」「做个 hero」「视觉升级」「重新设计这个页面」「art direction」「design this page」等请求；也负责多状态界面与 AI 参与时的注意力编排（用户此刻看什么、知道什么、操作什么，AI 是否介入、说多深），包括「信息太多」「太乱」「AI 太啰嗦」「什么时候该提示」等问题。本 skill 负责审美判断与自我审查闭环；实现规范交给 frontend-design，结构化评审交给 design-critique，图表交给 dataviz，设计系统与无障碍分别由 design-system 与 accessibility-review 把关。
+notion_page_id: 4290e375-d57a-81f5-b251-e38de959d756
 ---
 
 # 视觉艺术指导
@@ -21,6 +24,7 @@ description: 视觉艺术指导（Visual Art Direction），把需求转化为�
 
 - **信息是主角，容器是配角。** 先问内容最该被看见的形式是什么，再决定要不要卡片和网格。
 - **把力气花在一处。** 一个记忆点，其余安静克制。
+- **注意力是预算。** 每个交互状态一个主焦点；信息完成使命就退场；AI 的每一次主动发言也要付这笔账。
 - **删比加更难，也更有效。** 每轮迭代至少做一次删减。
 - **动效是时间维度的叙事，不是装饰。** 每一次运动都要回答"什么变了、为什么、谁发起"。
 - **质量由渲染结果裁决，不由代码是否跑通裁决。** 没有看过真实渲染，就不算完成。
@@ -50,6 +54,8 @@ description: 视觉艺术指导（Visual Art Direction），把需求转化为�
 
 把计划压缩成四部分：色彩（按角色列出，不是列表）、字体（角色与字阶）、布局概念（含对齐策略及理由）、原则（3 条以内，每条能被证伪）。
 
+界面有多个交互状态或 AI 参与时，加第五部分：注意力状态表（`references/attention-orchestration.md` 第 2 节）。
+
 逐条问：这条是为本 brief 做的选择，还是任何相似页面都会出现的默认？如果是后者，修改它，并记录改了什么。
 
 如果选定的概念与已知的生成感套路相似（例如"给标题里的一段换颜色"），不要直接放弃，也不要假装没看见：写下它与套路的区别，并在批判时检验这些条件是否真的成立。详见 `references/concept-and-direction.md` 第 4 节。
@@ -77,7 +83,7 @@ description: 视觉艺术指导（Visual Art Direction），把需求转化为�
    - **动效**：用 `--frames` 冻结页面时钟逐帧截取关键过程；用 `--reduced-motion` 截静止态。
    - 开场幕布、"只播一次"之类的门，用 `--session-storage` / `--local-storage` / `--init-script` 跳过。
 3. 用 `scripts/compare.cjs` 把前后对比、多个视口或逐帧画面拼成一张图，用 Read 打开，亲自观察。不要只看脚本的 JSON 输出。
-4. 按 `references/verification-and-critique.md` 的问题批判：眯眼测试、两秒测试、删减测试、移动端、动效关闭后的完整性。用 `--focus-scope` 核对焦点顺序与视觉顺序是否一致。
+4. 按 `references/verification-and-critique.md` 的问题批判：眯眼测试、两秒测试、删减测试、移动端、动效关闭后的完整性。用 `--focus-scope` 核对焦点顺序与视觉顺序是否一致。交互状态与 AI 介入按 `references/attention-orchestration.md` 第 4 节验收。
 5. 问题分级：**破坏理解**（必修）、**削弱观点**（应修）、**打磨**（择机）。先修前两级。
 6. 每轮在 `log.md` 记录决策。至少两轮迭代，除非第一轮已经达到你能给出的最高标准。若第二轮仍有破坏理解级别的问题，回到方向探索，不要继续修补细节。
 
@@ -126,6 +132,7 @@ description: 视觉艺术指导（Visual Art Direction），把需求转化为�
 | 文件 | 何时读 |
 | --- | --- |
 | `references/concept-and-direction.md` | 开始一个新页面，需要找概念、做方向探索、做平庸测试时 |
+| `references/attention-orchestration.md` | 界面有多个交互状态、需要决定信息何时出现与退场，或设计 AI 何时开口、说多深时 |
 | `references/composition-and-hierarchy.md` | 处理构图、视觉重量、节奏、留白、渐进披露，或移动端重新布局时 |
 | `references/color-type-material.md` | 选色板、字体、字阶，处理中英混排或材质时 |
 | `references/components-data-icons.md` | 设计专属组件、图标、图表的页面位置、状态与表单时 |
@@ -156,5 +163,6 @@ node .claude/skills/visual-art-direction/scripts/compare.cjs \
 
 ## 版本
 
+- 1.2（2026-12-04）：新增注意力编排：按交互状态写注意力状态表，AI 开口的四级闸门与表达深度，状态与 AI 介入的验收标准。只补随状态流转与 AI 介入的部分，单屏层级与动效规则仍在原文件。
 - 1.1（2026-12-01）：首次实际使用后的修订。新增第 0 轮基线、日志位置、概念与套路相撞时的判断方法、内容变体截图矩阵、移动端 DOM 顺序规则；`capture.cjs` 新增逐帧、开场门、等待条件、焦点顺序、预热与重试；新增 `compare.cjs`；去掉正文中特定仓库的路径。
 - 1.0（2026-12-01）：初版。
