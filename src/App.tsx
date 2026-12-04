@@ -13,6 +13,7 @@ import Foyer from './sections/Foyer';
 import ImmersiveGallery from './sections/ImmersiveGallery';
 import Footer from './sections/Footer';
 import AgentMethod from './sections/AgentMethod';
+import StartSection from './sections/StartSection';
 import { useConfigs, useLang } from './i18n-hooks';
 import { usePrefersReducedMotion } from './hooks/usePrefersReducedMotion';
 import RouteMeta from './components/RouteMeta';
@@ -180,8 +181,10 @@ function App() {
   useEffect(() => {
     const scrollToSection = (id: string) => {
       const el = document.getElementById(id);
+      /* the live demo starts at the top of its section: clear the fixed nav */
       if (el)
         scrollToEl(el as HTMLElement, {
+          offset: el.dataset.scrollOffset ? Number(el.dataset.scrollOffset) : 0,
           onComplete: () => breatheHighlight(el as HTMLElement),
         });
     };
@@ -379,6 +382,11 @@ function App() {
 
         <div id="method" style={{ position: 'relative', zIndex: 4 }}>
           <AgentMethod />
+        </div>
+
+        {/* the proposal's close: how to start, what form, then contact */}
+        <div id="start" style={{ position: 'relative', zIndex: 4 }}>
+          <StartSection />
         </div>
 
         <div style={{ position: 'relative', zIndex: 50 }}>

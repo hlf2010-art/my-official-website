@@ -60,7 +60,7 @@ export default function AgentMethod() {
         </ol>
       </div>
 
-      <WorkflowFlow cfg={cfg} />
+      <WorkflowFlow cfg={cfg} compact />
     </section>
   );
 }

@@ -34,6 +34,8 @@ export default function QuickNav() {
       const p = getProjectById(id);
       if (p) list.push({ key: id, target: `case-${id}`, no: no(id), label: p.title });
     });
+    const failed = getProjectById('briefing-agent');
+    if (failed) list.push({ key: 'unshipped', target: 'unshipped', no: no('briefing-agent'), label: failed.title });
     list.push({ key: 'archive', target: 'archive', no: `${String(list.length + 1).padStart(2, '0')}+`, label: galleryConfig.archiveLabel });
     return list;
   }, [galleryConfig, sympoConfig, getProjectById]);

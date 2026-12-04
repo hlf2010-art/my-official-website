@@ -81,23 +81,24 @@ export default function Footer() {
              Email leads; the résumé and the AI twin follow. */
           <div className="coda" data-coda>
             <p className="coda-line font-serif-display">{keepWords(footerConfig.visionText)}</p>
+            {/* buttons right, primary rightmost: the AI twin, the résumé, then email */}
             <div className="coda-actions">
-              {email && (
-                <a className="cta-signal font-sans-body" href={email}>
-                  <Mail size={15} strokeWidth={1.6} aria-hidden="true" />
-                  {footerConfig.emailCta ?? email.replace('mailto:', '')}
-                </a>
-              )}
+              <button type="button" className="text-link font-sans-body coda-chat" onClick={openLinfengChat}>
+                <Sparkles size={13} strokeWidth={1.5} aria-hidden="true" />
+                {chatConfig.entryLabel}
+              </button>
               {heroConfig.resumeLabel && (
                 <a className="ghost-button font-sans-body" href={publicAsset(experienceConfig.resumePath)} target="_blank" rel="noopener noreferrer">
                   {heroConfig.resumeLabel}
                   <ArrowUpRight size={14} strokeWidth={1.6} aria-hidden="true" />
                 </a>
               )}
-              <button type="button" className="text-link font-sans-body coda-chat" onClick={openLinfengChat}>
-                <Sparkles size={13} strokeWidth={1.5} aria-hidden="true" />
-                {chatConfig.entryLabel}
-              </button>
+              {email && (
+                <a className="cta-signal font-sans-body" href={email}>
+                  <Mail size={15} strokeWidth={1.6} aria-hidden="true" />
+                  {footerConfig.emailCta ?? email.replace('mailto:', '')}
+                </a>
+              )}
             </div>
           </div>
         )}

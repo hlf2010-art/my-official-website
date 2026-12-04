@@ -5,6 +5,7 @@ import { useIsMobile } from '../hooks/useIsMobile';
 import FloatingPreview from '../components/FloatingPreview';
 import AgentExhibits from './AgentExhibits';
 import SympoFlagship from './SympoFlagship';
+import FailureStory from './FailureStory';
 
 interface Props {
   onSelect: (id: string) => void;
@@ -13,7 +14,7 @@ interface Props {
 /* Selected work, on one centred axis: Sympo leads as a full-width board,
  * the BCG projects follow as image-and-text spreads, and the archive list
  * carries everything else. The Copilot scroll demo now opens its case page. */
-const FEATURED_IDS = ['sympo'];
+const FEATURED_IDS = ['sympo', 'briefing-agent'];
 
 export default function ImmersiveGallery({ onSelect }: Props) {
   const { galleryConfig } = useConfigs();
@@ -57,12 +58,15 @@ export default function ImmersiveGallery({ onSelect }: Props) {
       <h2 className="sr-only">{galleryConfig.title}</h2>
 
       {/* The flagship: board, intro, three facts */}
-      <div id="sympo">
+      <div id="sympo" data-scroll-offset="-88">
         <SympoFlagship variant="home" />
       </div>
 
       {/* The BCG projects: image and text, alternating sides */}
       <AgentExhibits />
+
+      {/* The one that didn't ship, told on its own */}
+      <FailureStory />
 
       {/* Archive projects: one line each, in a narrow centred column */}
       <div id="archive" className="gallery-archive">

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Plus } from 'lucide-react';
+import { ChevronDown, Plus } from 'lucide-react';
 import type { AgentMethodConfig } from '../config';
 import { NameGlyph } from '../lib/labelIcons';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
@@ -147,8 +147,12 @@ function TaskCard({ story, still }: { story: Story; still: boolean }) {
   );
 }
 
-export default function WorkflowFlow({ cfg }: { cfg: AgentMethodConfig }) {
-  const scrub = useScrubbable();
+/* compact (the home page): the three stages and their tools only, one
+   screen; the example task opens on request, still. The long scroll-driven
+   telling stays available for a full-length page. */
+export default function WorkflowFlow({ cfg, compact = false }: { cfg: AgentMethodConfig; compact?: boolean }) {
+  const [open, setOpen] = useState(false);
+  const scrub = useScrubbable() && !compact;
   const story = cfg.toolkitStory;
   const rootRef = useRef<HTMLDivElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
@@ -291,9 +295,19 @@ export default function WorkflowFlow({ cfg }: { cfg: AgentMethodConfig }) {
       ) : (
         <div className={`wf is-final ${BEATS.map(([name]) => name).join(' ')}`} data-stage="3" data-pane="check">
           {flow}
-          <div className="wf-final">
-            <TaskCard story={story} still />
-          </div>
+          {compact && (
+            <div className="wf-more">
+              <button type="button" className="text-link font-sans-body" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+                {open ? cfg.toolkitStoryHide : cfg.toolkitStoryShow}
+                <ChevronDown size={14} strokeWidth={1.6} aria-hidden="true" style={{ transform: open ? 'rotate(180deg)' : undefined }} />
+              </button>
+            </div>
+          )}
+          {(!compact || open) && (
+            <div className="wf-final">
+              <TaskCard story={story} still />
+            </div>
+          )}
         </div>
       )}
     </div>

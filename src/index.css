@@ -2485,7 +2485,7 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
 .coda-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; margin-top: clamp(36px, 5vh, 56px); }
 .coda-actions .cta-signal { min-height: 48px; padding: 0 22px 0 20px; font-size: 15px; }
 .coda-actions .ghost-button { min-height: 48px; }
-.coda-chat { margin-left: 6px; background-color: transparent; border: 0; cursor: pointer; font-size: 14px; color: var(--paper-mid); }
+.coda-chat { margin-right: 6px; background-color: transparent; border: 0; cursor: pointer; font-size: 14px; color: var(--paper-mid); }
 @media (max-width: 767px) {
   .coda-chat { margin-left: -4px; min-height: 44px; }
   .coda-actions .cta-signal, .coda-actions .ghost-button { flex: 1 1 auto; justify-content: center; }
@@ -3789,6 +3789,7 @@ html[lang^="en"] .coda-line { font-size: clamp(24px, 2.8vw, 42px); }
    the columns and the ruler are the real headlines of their chapters. */
 .gallery-head .section-title,
 .agent-method-head .section-title,
+.start-head .section-title,
 .toolkit-title,
 .archive-title {
   /* the signposts speak in the serif, small: voice tells them apart from
@@ -3801,6 +3802,7 @@ html[lang^="en"] .coda-line { font-size: clamp(24px, 2.8vw, 42px); }
 }
 :lang(zh) .gallery-head .section-title,
 :lang(zh) .agent-method-head .section-title,
+:lang(zh) .start-head .section-title,
 :lang(zh) .toolkit-title,
 :lang(zh) .archive-title {
   letter-spacing: 0.02em;
@@ -3982,3 +3984,249 @@ html[lang^="zh"] .sympo-keys strong { margin-right: 0; }
    under 4.5:1. The lamp lights the vellum around the screen, not the
    screen. */
 .sympo-stage::before { z-index: 0; }
+
+/* ——— Sympo, live (SympoLive) ———
+   The demo itself in a frame after the foyer. A clear layer takes the first
+   click so the board's wheel-to-pan never traps the page scroll; the layer
+   comes back when the pointer leaves. Poster first, board once it says ready. */
+.sympo-live { max-width: 1160px; margin: 0 auto; text-align: left; }
+.sympo-live-screen {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #050608;
+  box-shadow: 0 0 0 1px var(--hairline-strong), 0 24px 60px -28px rgba(0, 0, 0, 0.7);
+}
+.sympo-live-screen iframe {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: block;
+  border: 0;
+  transform-origin: 0 0;
+  color-scheme: dark;
+  opacity: 0;
+  transition: opacity 420ms var(--ease-expo);
+}
+.sympo-live-screen iframe.is-ready { opacity: 1; }
+.sympo-live-still { position: absolute; inset: 0; }
+.sympo-live-still img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+.sympo-live[data-phase='still'] .sympo-live-still img { animation: live-wait 2.4s ease-in-out infinite; }
+@keyframes live-wait { 50% { opacity: 0.72; } }
+.sympo-live-fallback {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: 8px 8px 8px 18px;
+  border-radius: 12px;
+  background: rgba(20, 20, 19, 0.82);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 0 0 1px var(--hairline-strong);
+  color: var(--paper-mid);
+  font-size: 14px;
+  text-decoration: none;
+}
+.sympo-live-fallback-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 560;
+}
+.sympo-live-arm {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: rgba(5, 6, 8, 0.22);
+  cursor: pointer;
+  transition: background 320ms var(--ease-expo);
+}
+.sympo-live-arm:hover { background: rgba(5, 6, 8, 0.32); }
+.sympo-live-arm:focus-visible { outline: 2px solid var(--paper); outline-offset: -4px; border-radius: 12px; }
+.sympo-live-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px 0 16px;
+  border-radius: 999px;
+  background: rgba(20, 20, 19, 0.86);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  color: var(--paper);
+  font-size: 14px;
+  font-weight: 560;
+  box-shadow: 0 0 0 1px rgba(237, 234, 227, 0.14), 0 14px 36px -14px rgba(0, 0, 0, 0.7);
+  transition: transform 320ms var(--ease-expo);
+}
+.sympo-live-arm:hover .sympo-live-hint { transform: translateY(-2px); }
+.sympo-live-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 14px;
+  color: var(--paper-low);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.sympo-live-note { display: inline-flex; align-items: baseline; gap: 10px; min-width: 0; }
+.sympo-live-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--paper-low);
+  opacity: 0.5;
+  transform: translateY(-1px);
+  transition: opacity 320ms var(--ease-expo), background 320ms var(--ease-expo);
+}
+.sympo-live-dot.is-on { background: var(--paper); opacity: 1; }
+.sympo-live-tools { display: inline-flex; gap: 4px; flex: none; }
+.sympo-live-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--paper-mid);
+  cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease-expo), color var(--dur-hover) var(--ease-expo);
+}
+.sympo-live-tool:hover { background: rgba(237, 234, 227, 0.07); color: var(--paper); }
+.sympo-live-tool:disabled { opacity: 0.35; cursor: default; background: none; }
+.sympo-live.is-full {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  max-width: none;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 12px 6px;
+  background: #0b0b0a;
+}
+html.sympo-full #gallery { z-index: 9100 !important; }
+.sympo-live.is-full .sympo-live-screen { flex: 1; border-radius: 10px; }
+.sympo-live.is-full .sympo-live-screen iframe { width: 100%; height: 100%; transform: none; }
+.sympo-live.is-full .sympo-live-bar { margin-top: 6px; padding: 0 4px calc(env(safe-area-inset-bottom, 0px)); }
+.sympo--home .sympo-live { margin-top: 0; }
+@media (max-width: 767px) {
+  .sympo-live-screen { border-radius: 10px; }
+  .sympo-live-bar { align-items: flex-start; font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sympo-live[data-phase='still'] .sympo-live-still img { animation: none; }
+  .sympo-live-screen iframe, .sympo-live-hint, .sympo-live-arm { transition: none; }
+}
+
+/* Clients on the first screen: names, not logos, in the quiet body face; a
+   hairline above separates them from the actions. */
+.foyer-clients { margin-top: clamp(48px, 8vh, 88px); padding-top: 20px; border-top: 1px solid var(--hairline); max-width: 760px; width: 100%; }
+.foyer-clients-label { margin: 0 0 12px; font-size: 11px; letter-spacing: 0.08em; color: var(--paper-low); }
+.foyer-clients-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 26px; margin: 0; padding: 0; list-style: none; }
+.foyer-clients-list li { font-size: 15px; line-height: 1.6; color: var(--paper-mid); white-space: nowrap; }
+.foyer.is-lit .foyer-clients.foyer-in { animation-delay: 1550ms; }
+@media (max-width: 640px) {
+  .foyer-clients { margin-top: 40px; }
+  .foyer-clients-list { justify-content: flex-start; gap: 4px 18px; }
+  .foyer-clients-list li { font-size: 14px; }
+}
+
+/* ——— The one that didn't ship (FailureStory) ———
+   Its own chapter after the shipped exhibits: head, four beats on one
+   dimension line that ends closed (the others run on), the judgement as a
+   pull quote, then the way in. Same line language as the Sympo milestones. */
+.unshipped { max-width: 1080px; margin: clamp(120px, 17vh, 200px) auto 0; padding: 0 6vw; box-sizing: content-box; }
+.unshipped-head { max-width: 880px; }
+.unshipped-title { white-space: pre-line; }
+.unshipped-title { margin: 0; font-size: clamp(34px, 4vw, 60px); font-weight: 560; line-height: 1.08; letter-spacing: -0.03em; color: var(--paper); }
+:lang(zh) .unshipped-title { letter-spacing: -0.01em; line-height: 1.2; }
+.unshipped-lede { margin: 22px 0 0; max-width: 36em; font-size: clamp(17px, 1.35vw, 20px); line-height: 1.65; color: var(--paper-mid); }
+.unshipped-beats { list-style: none; margin: clamp(56px, 8vh, 88px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.unshipped-beat { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 28px 28px 0 0; }
+.unshipped-beat::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: var(--hairline-strong); transform-origin: left; }
+.unshipped-beat.is-end::before { right: 28px; }
+.unshipped-tick { position: absolute; left: 0; top: -7px; width: 1px; height: 15px; background: var(--paper-mid); }
+/* the line stops here: a closing bar where the beat's rule ends */
+.unshipped-beat.is-end::after { content: ''; position: absolute; top: -7px; right: 28px; width: 1px; height: 15px; background: var(--paper); }
+.unshipped-beat-label { font-size: 11.5px; letter-spacing: 0.06em; color: var(--paper-mid); }
+.unshipped-beat.is-end .unshipped-beat-label { color: var(--paper); }
+.unshipped-beat-text { margin: 0; font-size: 15px; line-height: 1.65; color: var(--paper); }
+.unshipped-beats[data-reveal] .unshipped-beat::before { transform: scaleX(0); transition: transform 900ms var(--ease-expo); }
+.unshipped-beats[data-reveal] .unshipped-beat:nth-child(2)::before { transition-delay: 160ms; }
+.unshipped-beats[data-reveal] .unshipped-beat:nth-child(3)::before { transition-delay: 320ms; }
+.unshipped-beats[data-reveal] .unshipped-beat:nth-child(4)::before { transition-delay: 480ms; }
+.unshipped-beats.is-in .unshipped-beat::before { transform: none; }
+.unshipped-takeaway { margin: clamp(64px, 9vh, 104px) 0 0; padding: 28px 0 0; border-top: 1px solid var(--hairline); }
+.unshipped-takeaway-label { margin: 0 0 16px; font-size: 11px; letter-spacing: 0.08em; color: var(--paper-low); }
+.unshipped-takeaway blockquote { margin: 0; max-width: 22em; font-size: clamp(24px, 2.4vw, 36px); font-weight: 400; line-height: 1.4; color: var(--paper); }
+.unshipped-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 40px; }
+@media (max-width: 1023px) {
+  .unshipped-beats { grid-template-columns: 1fr; }
+  .unshipped-beat { padding: 0 0 30px 26px; }
+  .unshipped-beat:last-child { padding-bottom: 0; }
+  .unshipped-beat::before { top: 6px; bottom: 0; left: 0; right: auto; width: 1px; height: auto; transform-origin: top; }
+  .unshipped-beat.is-end::before { bottom: auto; height: 20px; right: auto; }
+  .unshipped-tick { left: -7px; top: 6px; width: 15px; height: 1px; }
+  .unshipped-beat.is-end::after { top: 26px; left: -7px; right: auto; width: 15px; height: 1px; }
+  .unshipped-beats[data-reveal] .unshipped-beat::before { transform: scaleY(0); }
+  .unshipped-beats.is-in .unshipped-beat::before { transform: none; }
+}
+@media (max-width: 640px) {
+  .unshipped { padding: 0 20px; }
+  .unshipped-actions { justify-content: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .unshipped-beats[data-reveal] .unshipped-beat::before { transform: none; transition: none; }
+}
+/* the archive eyebrow centres with its title (it is a flex row, so text-align alone left it at the edge) */
+.archive-head .section-eyebrow { justify-content: center; }
+@media (max-width: 767px) { .archive-head .section-eyebrow { justify-content: flex-start; } }
+/* compact workflow on the home page: the example task opens on request */
+.wf-more { display: flex; justify-content: center; margin-top: 36px; }
+.wf-more .text-link svg { transition: transform var(--dur-hover) var(--ease-expo); }
+@media (max-width: 640px) { .wf-more { justify-content: flex-start; } }
+@media (max-width: 640px) { .unshipped-title { font-size: 30px; } }
+
+/* ——— How to start / what form (StartSection) ——— */
+.start { max-width: 1080px; margin: 0 auto; padding: clamp(112px, 15vh, 180px) 6vw clamp(40px, 6vh, 72px); box-sizing: content-box; }
+.start-head { max-width: 760px; margin: 0 auto; text-align: center; }
+.start-head .section-eyebrow { justify-content: center; margin-bottom: 10px; }
+.start-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(40px, 6vw, 88px); margin-top: clamp(48px, 7vh, 72px); }
+.start-label { margin: 0 0 18px; font-size: 11px; letter-spacing: 0.08em; color: var(--paper-low); }
+.start-steps { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hairline-strong); }
+.start-steps li { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); gap: 8px; padding: 20px 0; border-bottom: 1px solid var(--hairline); }
+.start-no { padding-top: 3px; font-size: 11.5px; color: var(--paper-mid); }
+.start-step-title { margin: 0; font-size: 17px; font-weight: 500; color: var(--paper); }
+.start-text { margin: 6px 0 0; font-size: 14.5px; line-height: 1.65; color: var(--paper-mid); }
+.start-forms { margin: 0; border-top: 1px solid var(--hairline-strong); }
+.start-forms > div { padding: 20px 0; border-bottom: 1px solid var(--hairline); }
+.start-forms dt { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.start-form-name { font-size: 17px; font-weight: 500; color: var(--paper); }
+.start-span { font-size: 11.5px; color: var(--paper-mid); white-space: nowrap; }
+.start-forms dd { margin: 6px 0 0; }
+.start-role { margin: clamp(40px, 6vh, 56px) 0 0; text-align: center; font-size: 14px; color: var(--paper-low); }
+@media (max-width: 900px) { .start-grid { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+  .start { padding-left: 20px; padding-right: 20px; }
+  .start-head { text-align: left; }
+  .start-head .section-eyebrow { justify-content: flex-start; }
+  .start-role { text-align: left; }
+}

@@ -5,9 +5,8 @@ import { keepWords } from '../lib/keepWords';
 
 /**
  * The foyer: one centred statement that fits the first screen. Headline,
- * two lines of summary, the actions, and the record a recruiter checks first
- * (current role, education, what Mars is looking for). The work itself starts
- * one scroll down, so nothing here competes with it.
+ * two lines of summary, the actions, and the clients the work was for. The
+ * live product starts one scroll down, so nothing here competes with it.
  */
 export default function Foyer({ revealed = true }: { revealed?: boolean }) {
   const { heroConfig, experienceConfig } = useConfigs();
@@ -32,18 +31,31 @@ export default function Foyer({ revealed = true }: { revealed?: boolean }) {
             </p>
           ))}
         </div>
+        {/* Buttons right, primary rightmost: the résumé first, then the one
+            path the page is built around, trying the product. */}
         <div className="foyer-actions foyer-in" style={{ ['--i' as string]: 6 }}>
-          <button type="button" className="cta-signal font-sans-body" onClick={() => go(heroConfig.ctaTargetId)}>
-            {heroConfig.ctaText}
-            <ArrowDown size={15} strokeWidth={1.6} aria-hidden="true" />
-          </button>
           {heroConfig.resumeLabel && (
             <a className="ghost-button font-sans-body" href={publicAsset(experienceConfig.resumePath)} target="_blank" rel="noopener noreferrer">
               <Download size={14} strokeWidth={1.6} aria-hidden="true" />
               {heroConfig.resumeLabel}
             </a>
           )}
+          <button type="button" className="cta-signal font-sans-body" onClick={() => go(heroConfig.ctaTargetId)}>
+            {heroConfig.ctaText}
+            <ArrowDown size={15} strokeWidth={1.6} aria-hidden="true" />
+          </button>
         </div>
+        {/* The quickest trust signal, on the first screen: who the work was for. */}
+        {experienceConfig.clients.length > 0 && (
+          <div className="foyer-clients foyer-in" style={{ ['--i' as string]: 7 }}>
+            <p className="font-mono-label foyer-clients-label">{heroConfig.clientsLabel}</p>
+            <ul className="foyer-clients-list font-sans-body">
+              {experienceConfig.clients.map((c) => (
+                <li key={c.name}>{c.name}</li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
     </section>
   );
