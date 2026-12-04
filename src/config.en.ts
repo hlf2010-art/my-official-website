@@ -203,7 +203,7 @@ export const galleryConfig: GalleryConfig = {
       title: "Manufacturing Copilot",
       location: "Shanghai",
       year: "2024",
-      image: "images/cases/factory-ai-copilot.jpg",
+      image: "images/cases/copilot-ui.jpg",
       subtitle: "Designing AI assistance for production scheduling and process tuning, two tasks that depend heavily on senior expertise.",
       meta: [
         { label: "Role", value: "UX Lead" },
@@ -280,8 +280,8 @@ export const galleryConfig: GalleryConfig = {
       title: "DeckBuddy",
       location: "Shanghai",
       year: "2026",
-      image: "images/project-4.jpg",
-      subtitle: "Get the request clear first, then generate the deck. An AI product I initiated and secured internal investment for, and why it stopped.",
+      image: "images/cases/deckbuddy.jpg",
+      subtitle: "A deck-generation tool for consulting teams. Up-front request clarification and role-based levels of AI support solve unclear briefs and repeated rework.",
       meta: [
         { label: "Role", value: "Initiator, Product Lead" },
         { label: "Client", value: "Leading consultancy, internal product" },

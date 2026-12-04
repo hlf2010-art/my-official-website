@@ -24,10 +24,11 @@ function pickEntryIcon(text: string, href?: string, icon?: 'wechat' | 'pin' | 's
 }
 
 export default function Footer() {
-  const { footerConfig, chatConfig, heroConfig, experienceConfig } = useConfigs();
+  const { footerConfig, chatConfig, heroConfig, experienceConfig, navigationConfig } = useConfigs();
   const { lang } = useLang();
   const isMobile = useIsMobile();
   const email = footerConfig.columns.flatMap((c) => c.entries).find((e) => e.href?.startsWith('mailto:'))?.href;
+  const contactLabel = navigationConfig.links.find((l) => l.targetId === 'footer')?.label ?? '';
 
   if (!footerConfig.visionText && !footerConfig.brandName && footerConfig.columns.length === 0) {
     return null;
@@ -80,7 +81,20 @@ export default function Footer() {
           /* The coda: the invitation set large on one sheet of paper, then the
              ways to act on it. Email leads; the résumé and the AI twin follow. */
           <div className="coda coda--card" data-coda>
-            <p className="coda-line font-serif-display">{keepWords(footerConfig.visionText)}</p>
+            {/* Drafting-sheet furniture: crop marks at the corners and a
+                title-block rule along the top. Decoration only. */}
+            <span className="coda-crop coda-crop--tl" aria-hidden="true" />
+            <span className="coda-crop coda-crop--tr" aria-hidden="true" />
+            <span className="coda-crop coda-crop--bl" aria-hidden="true" />
+            <span className="coda-crop coda-crop--br" aria-hidden="true" />
+            <div className="coda-sheet-head font-mono-label" aria-hidden="true">
+              <span>{contactLabel}</span>
+              <span>{footerConfig.brandName}</span>
+            </div>
+            <div className="coda-body">
+              <p className="coda-line font-serif-display">{keepWords(footerConfig.visionText)}</p>
+              <span className="coda-seal font-serif-display" aria-hidden="true">临风</span>
+            </div>
             <div className="coda-actions">
               {email && (
                 <a className="cta-signal font-sans-body" href={email}>

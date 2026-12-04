@@ -550,7 +550,7 @@ export const galleryConfig: GalleryConfig = {
       title: "智造 Copilot",
       location: "上海",
       year: "2024",
-      image: "images/cases/factory-ai-copilot.jpg",
+      image: "images/cases/copilot-ui.jpg",
       subtitle: "为生产排产与工艺调参这两项高度依赖资深经验的任务，设计 AI 辅助的工作方式。",
       meta: [
         { label: "角色", value: "UX Lead" },
@@ -627,8 +627,8 @@ export const galleryConfig: GalleryConfig = {
       title: "DeckBuddy",
       location: "上海",
       year: "2026",
-      image: "images/project-4.jpg",
-      subtitle: "先把需求问清楚，再生成演示稿。一个由我发起、获得内部投资的 AI 产品，以及它为何停止。",
+      image: "images/cases/deckbuddy.jpg",
+      subtitle: "面向咨询团队的演示稿生成工具。通过前置的需求澄清与按角色分级的 AI 介入，解决需求界定不清、演示稿反复返工的痛点。",
       meta: [
         { label: "角色", value: "发起人，Product Lead" },
         { label: "客户", value: "头部咨询公司，内部产品" },

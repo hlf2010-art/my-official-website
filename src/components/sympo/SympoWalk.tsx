@@ -50,7 +50,7 @@ function frameFromWindow(layout: WalkLayout, pinned: boolean): Frame {
  * Mounted only after the visitor leaves the foyer (see SympoFlagship), so
  * this file and the ~200KB embed stay off the first paint.
  */
-export default function SympoWalk({ src, alt, label, onOpen }: { src: string; alt: string; label: string; onOpen: () => void }) {
+export default function SympoWalk({ src, poster, alt, label, onOpen }: { src: string; poster: string; alt: string; label: string; onOpen: () => void }) {
   const reduced = usePrefersReducedMotion();
   const isPhone = useIsMobile(768);
   const layout: WalkLayout = isPhone ? 'phone' : 'desk';
@@ -64,6 +64,14 @@ export default function SympoWalk({ src, alt, label, onOpen }: { src: string; al
   const progressRef = useRef(reduced ? 1 : 0);
   const [frame, setFrame] = useState<Frame>(() => frameFromWindow(layout, pinned));
   const [loaded, setLoaded] = useState(0);
+  /* The board's still shows until the player has set its first frame, so
+     the screen is never an empty black rectangle while the embed loads. */
+  const [ready, setReady] = useState(false);
+
+  /* Fetch the player alongside the embed instead of after it. */
+  useEffect(() => {
+    void import('./sympoWalkthrough');
+  }, []);
 
   /* size the screen to the column and the viewport height */
   useLayoutEffect(() => {
@@ -98,13 +106,17 @@ export default function SympoWalk({ src, alt, label, onOpen }: { src: string; al
     let cancelled = false;
     import('./sympoWalkthrough').then(({ createSympoPlayer }) => {
       if (cancelled) return;
-      const start = () => {
-        if (cancelled) return;
-        playerRef.current = createSympoPlayer(doc, layout);
+      /* Start at once; when the embed's fonts land, the text reflows, so
+         re-read the geometry then rather than waiting for it up front. */
+      playerRef.current = createSympoPlayer(doc, layout);
+      playerRef.current.seek(progressRef.current);
+      setReady(true);
+      const remeasure = () => {
+        if (cancelled || !playerRef.current) return;
+        playerRef.current.measure();
         playerRef.current.seek(progressRef.current);
       };
-      if (doc.fonts?.ready) doc.fonts.ready.then(start, start);
-      else start();
+      doc.fonts?.ready.then(remeasure, remeasure);
     });
     return () => {
       cancelled = true;
@@ -165,14 +177,14 @@ export default function SympoWalk({ src, alt, label, onOpen }: { src: string; al
           <div ref={mountRef} className="mount sympo-stage">
             <span className="tape tape-tl" aria-hidden="true" />
             <span className="tape tape-br" aria-hidden="true" />
-            <div className="sympo-screen" style={{ width: frame.w, height: frame.h }}>
+            <div className={`sympo-screen${ready ? ' is-ready' : ''}`} style={{ width: frame.w, height: frame.h }}>
+              <img className="sympo-screen-poster" src={poster} alt="" aria-hidden="true" decoding="async" />
               <iframe
                 ref={frameRef}
                 src={publicAsset(src)}
                 title={alt}
                 aria-hidden="true"
                 tabIndex={-1}
-                loading="lazy"
                 onLoad={onLoad}
                 style={{ width: frame.vw, height: frame.vh, transform: `scale(${scale})` }}
               />
