@@ -99,7 +99,6 @@ export default function SympoFlagship({ variant = 'home' }: { variant?: 'home' |
       <section ref={rootRef} className="sympo sympo--home" aria-labelledby="sympo-title">
         {/* name and intro first, so the walk below is read as Sympo */}
         <div className="sympo-card sympo-intro" data-reveal>
-          <p className="font-mono-label section-eyebrow sympo-eyebrow">{c.eyebrow}<span className="exhibit-domain">{c.domain}</span></p>
           <h3 id="sympo-title" className="sympo-title font-serif-display">{c.title}</h3>
           <p className="sympo-tagline font-sans-body">{c.tagline}</p>
         </div>
@@ -186,7 +185,6 @@ export default function SympoFlagship({ variant = 'home' }: { variant?: 'home' |
           A diagram for now; orchImage swaps in the real interface once it exists. */}
       <div className="sympo-block sympo-block--orch" data-reveal>
         <div className="sympo-block-head">
-          <p className="font-mono-label section-eyebrow">{c.orchLabel}</p>
           <h2 className="sympo-h3 font-serif-display">{keepWords(c.orchTitle)}</h2>
         </div>
         <figure className="orch">

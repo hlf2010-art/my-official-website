@@ -693,7 +693,6 @@ export const experienceConfig: ExperienceConfig = {
 
 export const aboutConfig: AboutConfig = {
   backLabel: "Back",
-  eyebrow: "Experience",
   heroTitle: "Nanjing, Raleigh, San Francisco, Shanghai",
   scrollHint: "Scroll down",
   cities: [
@@ -998,8 +997,6 @@ export const agentMethodConfig: AgentMethodConfig = {
 
 export const sympoConfig: SympoConfig = {
   projectId: "sympo",
-  eyebrow: "No. 01",
-  domain: "Multi-agent canvas",
   title: "Sympo",
   tagline: "A spatial multi-agent canvas for early product decisions. Visual version trails and granular rollback solve overwritten AI edits and buried chat context.",
   keyFacts: [
@@ -1055,7 +1052,6 @@ export const sympoConfig: SympoConfig = {
     { name: "Critic", job: "Reviews against sources", line: "“Nothing here says editors want one click.”" },
   ],
   crewFoot: "Quotes are sample lines from the Sympo site, set around a product decision for an AI video-editing agent.",
-  orchLabel: "Orchestration",
   orchTitle: "Copilot orchestrates. Each subagent sees only the context its role needs.",
   orchHub: { label: "Orchestrator", name: "Copilot", body: "Decides which roles a request needs, assigns at most two, and writes each a task. When the person names a role, only that role works. Every subagent reads a brief on the current stage before it speaks." },
   orchRoles: [

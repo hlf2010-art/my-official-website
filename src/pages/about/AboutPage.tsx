@@ -199,19 +199,6 @@ export default function AboutPage({ onBack }: Props) {
               minHeight: 0,
             }}
           >
-            <p
-              className="font-sans-body"
-              style={{
-                fontSize: 11,
-                letterSpacing: '0.3em',
-                color: 'rgba(237, 234, 227,0.6)',
-                textTransform: 'uppercase',
-                margin: 0,
-                marginBottom: 14,
-              }}
-            >
-              {aboutConfig.eyebrow}
-            </p>
             <h1
               className="font-serif-display"
               style={{

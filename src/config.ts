@@ -275,9 +275,6 @@ export interface AgentMethodConfig {
 
 export interface SympoConfig {
   projectId: string
-  eyebrow: string
-  /* product kind, shown after the number on the home card */
-  domain: string
   title: string
   tagline: string
   lede: string[]
@@ -320,7 +317,6 @@ export interface SympoConfig {
   /** How Copilot orchestrates the four subagents. Drawn as a diagram until the
    * real interface exists: set orchImage (a path under public/) and orchAlt to
    * show a screenshot or recording of it instead. */
-  orchLabel: string
   orchTitle: string
   orchHub: { label: string; name: string; body: string }
   orchRoles: { name: string; scope: string }[]
@@ -1093,7 +1089,6 @@ export interface AboutEduItem {
 
 export interface AboutConfig {
   backLabel: string
-  eyebrow: string
   heroTitle: string
   scrollHint: string
   cities: JourneyCity[]
@@ -1114,7 +1109,6 @@ export interface AboutConfig {
 
 export const aboutConfig: AboutConfig = {
   backLabel: "返回",
-  eyebrow: "经历",
   heroTitle: "南京、罗利、旧金山、上海",
   scrollHint: "向下滚动",
   cities: [
@@ -1419,8 +1413,6 @@ export const agentMethodConfig: AgentMethodConfig = {
 
 export const sympoConfig: SympoConfig = {
   projectId: "sympo",
-  eyebrow: "No. 01",
-  domain: "多 Agent 画布",
   title: "Sympo",
   tagline: "面向前期产品决策的多 Agent 空间画布。通过版本留痕与细粒度回退，解决 AI 改稿即覆盖、决策被长对话淹没的痛点。",
   keyFacts: [
@@ -1476,7 +1468,6 @@ export const sympoConfig: SympoConfig = {
     { name: "Critic", job: "对照来源审查", line: "“没有任何证据说明，剪辑师想要一键成片。”" },
   ],
   crewFoot: "引文为官网示例台词，场景是一个 AI 剪辑 agent 的产品决策。",
-  orchLabel: "协作架构",
   orchTitle: "Copilot 负责编排，每个子 Agent 只接收与职责相关的上下文。",
   orchHub: { label: "编排者", name: "Copilot", body: "根据请求判断需要哪些角色，最多指派两个，并为每个写明任务。使用者点名某个角色时，只由该角色处理。每个子 Agent 发言前先读一份当前阶段的简报。" },
   orchRoles: [
