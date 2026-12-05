@@ -77,15 +77,24 @@ export default function Footer() {
         }}
       >
         {footerConfig.visionText && (
-          /* The coda: the invitation set large, then the two ways to act on it.
-             Email leads; the résumé and the AI twin follow. */
-          <div className="coda" data-coda>
-            <p className="coda-line font-serif-display">{keepWords(footerConfig.visionText)}</p>
+          /* The coda: the invitation set large on one sheet of paper, then the
+             ways to act on it. The email address itself is the primary action,
+             so the footer list below leaves it out. */
+          <div className="coda coda--card" data-coda>
+            {/* Drafting-sheet crop marks at the corners. Decoration only. */}
+            <span className="coda-crop coda-crop--tl" aria-hidden="true" />
+            <span className="coda-crop coda-crop--tr" aria-hidden="true" />
+            <span className="coda-crop coda-crop--bl" aria-hidden="true" />
+            <span className="coda-crop coda-crop--br" aria-hidden="true" />
+            <div className="coda-body">
+              <p className="coda-line font-serif-display">{keepWords(footerConfig.visionText)}</p>
+              <span className="coda-seal font-serif-display" aria-hidden="true">临风</span>
+            </div>
             <div className="coda-actions">
               {email && (
                 <a className="cta-signal font-sans-body" href={email}>
                   <Mail size={15} strokeWidth={1.6} aria-hidden="true" />
-                  {footerConfig.emailCta ?? email.replace('mailto:', '')}
+                  {email.replace('mailto:', '')}
                 </a>
               )}
               {heroConfig.resumeLabel && (
@@ -138,7 +147,7 @@ export default function Footer() {
                   {col.heading}
                 </p>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: isMobile ? '14px' : '8px' }}>
-                  {col.entries.map((entry, idx) => {
+                  {col.entries.filter((entry) => !entry.href?.startsWith('mailto:')).map((entry, idx) => {
                     const EntryIcon = pickEntryIcon(entry.text, entry.href, entry.icon);
                     const isMultiLine = entry.text.includes('\n');
                     return entry.href ? (

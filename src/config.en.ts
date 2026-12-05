@@ -203,7 +203,7 @@ export const galleryConfig: GalleryConfig = {
       title: "Manufacturing Copilot",
       location: "Shanghai",
       year: "2024",
-      image: "images/cases/factory-ai-copilot.jpg",
+      image: "images/cases/copilot-ui.jpg",
       subtitle: "Designing AI assistance for production scheduling and process tuning, two tasks that depend heavily on senior expertise.",
       meta: [
         { label: "Role", value: "UX Lead" },
@@ -280,8 +280,8 @@ export const galleryConfig: GalleryConfig = {
       title: "DeckBuddy",
       location: "Shanghai",
       year: "2026",
-      image: "images/project-4.jpg",
-      subtitle: "Get the request clear first, then generate the deck. An AI product I initiated and secured internal investment for, and why it stopped.",
+      image: "images/cases/deckbuddy.jpg",
+      subtitle: "A deck-generation tool for consulting teams. Up-front request clarification and role-based levels of AI support solve unclear briefs and repeated rework.",
       meta: [
         { label: "Role", value: "Initiator, Product Lead" },
         { label: "Client", value: "Leading consultancy, internal product" },
@@ -693,7 +693,6 @@ export const experienceConfig: ExperienceConfig = {
 
 export const aboutConfig: AboutConfig = {
   backLabel: "Back",
-  eyebrow: "Experience",
   heroTitle: "Nanjing, Raleigh, San Francisco, Shanghai",
   scrollHint: "Scroll down",
   cities: [
@@ -758,7 +757,6 @@ export const aboutConfig: AboutConfig = {
 export const footerConfig: FooterConfig = {
   visionText:
     "If your team is building AI\u00A0agent products and looking for a design lead with both product judgment and hands-on build skills, I would welcome a conversation.",
-  emailCta: "Email me",
   brandName: "HUA LINFENG",
   columns: [
     {
@@ -839,32 +837,107 @@ export const copilotShowcaseConfig: CopilotShowcaseConfig = {
 }
 
 export const agentMethodConfig: AgentMethodConfig = {
-  eyebrow: "Design philosophy",
-  title: "Four principles for designing AI products",
-  intro: "Most of my work is deciding which steps go to the AI and which must stay with people, then building that boundary into the interface. All four come from shipped products.",
+  title: "Attention Orchestration",
+  teaser: [
+    "A user's attention is a limited design resource.",
+    "Designing AI products also means deciding when the AI steps in, when it goes into detail, and when it stays silent."
+  ],
+  teaserCta: "See the principles",
+  intro: "A user's attention is a limited design resource. The goal is the clearest, most natural and efficient experience at the minimum necessary cognitive load.",
   principles: [
     {
-      title: "What the AI produces is a draft by default",
-      body: "AI output lands in a draft area and takes effect only after a person confirms it.",
-      projectId: "sympo",
+      "title": "Restraint",
+      "body": "Every design element has to justify its existence. Elements that don't serve the current goal are removed, merged or toned down."
     },
     {
-      title: "People must always be able to say no",
-      body: "Every recommendation shows its evidence, and rejecting one costs nothing extra.",
-      projectId: "manufacturing-copilot",
+      "title": "Attention hierarchy",
+      "body": "Each interaction state has one primary focus. Everything else supports it rather than competing with it."
     },
     {
-      title: "Failed directions stay on the record",
-      body: "A failed direction is kept with its reason, so the AI does not propose it again.",
-      projectId: "sympo",
+      "title": "Progressive disclosure",
+      "body": "Information and features appear step by step, following the user's goal, progress and actual needs. Never expose every capability at once."
     },
     {
-      title: "Reasons for rejection feed back",
-      body: "Employers pick a reason when they reject a candidate, and the matching weights adjust to it.",
-      projectId: "recruiting-platform",
+      "title": "Attention transition",
+      "body": "When the user moves to the next stage, composition, hierarchy, state change and restrained motion guide attention there."
     },
+    {
+      "title": "Context continuity",
+      "body": "Simplicity never comes at the cost of hiding key context, breaking the links between information, or adding needless steps."
+    }
   ],
-  toolkitLabel: "AI workflow",
+  scenarioTitle: "In AI products",
+  scenarioIntro: "Traditional software responds to what people do. An AI agent thinks, speaks and acts on its own, so designing one also means deciding when the AI steps in, when it goes into detail, and when it stays silent.",
+  attention: {
+    "modeLabel": "AI behaviour",
+    "modes": [
+      {
+        "id": "raw",
+        "label": "Unorchestrated"
+      },
+      {
+        "id": "orch",
+        "label": "Orchestrated"
+      }
+    ],
+    "project": "AI editing agent",
+    "stage": "Prototype",
+    "directionTag": "Chosen",
+    "direction": "Direction B: rough cut + key moments marked",
+    "aiEdited": "Edited by AI",
+    "toast": "Direction B updated by AI",
+    "draftTag": "Proposed",
+    "factTag": "Observed",
+    "evidence": {
+      "title": "Interviews: 4 of 5 creators still rewatch every segment after a rough cut",
+      "source": "5 interview notes"
+    },
+    "unread": "{n} more new messages",
+    "states": {
+      "raw": {
+        "rewritten": "Direction B: rough cut + confidence hints + side-by-side review",
+        "messages": [
+          {
+            "role": "scout",
+            "text": "New interview notes: 4 of 5 creators say they still rewatch every segment after a rough cut to make sure nothing is missing. This is a very important insight worth deeper analysis."
+          },
+          {
+            "role": "strategist",
+            "text": "This shows users don't trust the AI rough cut. I suggest adding confidence hints, a side-by-side review view and one-tap replay to Direction B."
+          },
+          {
+            "role": "critic",
+            "text": "The problem may run deeper: if users always rewatch, marking key moments may not save time. That said, Strategist's plan makes sense too, so we could go ahead with it first."
+          },
+          {
+            "role": "wright",
+            "text": "Confidence hints and side-by-side review added to the prototype."
+          },
+          {
+            "role": "copilot",
+            "text": "In summary, Direction B and the prototype are updated based on the interviews. Let me know if anything looks off."
+          }
+        ],
+        "caption": "Four roles speak at once and the real objection is buried in message 3; the interview finding goes into the chosen direction without anyone signing off."
+      },
+      "orch": {
+        "messages": [
+          {
+            "role": "copilot",
+            "text": "1 new piece of interview evidence, added to the board as a draft."
+          },
+          {
+            "role": "critic",
+            "text": "Objection: 4 creators still rewatch every segment after a rough cut, so marking key moments may not save time.",
+            "check": "Check: test with 3 real clips and compare rewatch time with and without markers."
+          }
+        ],
+        "caption": "The evidence enters the board as a draft. Critic objects only when it disagrees with Strategist, pointing at a specific card with a check to run."
+      }
+    }
+  },
+  sympoLine: "These rules are written into Sympo's stage contract: AI output is a draft by default, Critic speaks only when it disagrees, and any AI feature that breaks the contract is treated as a bug.",
+  sympoCta: "Read the Sympo case",
   toolkitTitle: "How I build products with AI",
   toolkitIntro: "Each stage goes to the model best suited to it; important judgments are cross-checked across models.",
   toolkit: [
@@ -924,14 +997,13 @@ export const agentMethodConfig: AgentMethodConfig = {
 
 export const sympoConfig: SympoConfig = {
   projectId: "sympo",
-  eyebrow: "No. 01",
-  domain: "Multi-agent canvas",
   title: "Sympo",
   tagline: "A spatial multi-agent canvas for early product decisions. Visual version trails and granular rollback solve overwritten AI edits and buried chat context.",
   keyFacts: [
-    { icon: "solo", lead: "Solo.", text: "Research, interaction, visual design and front end" },
-    { icon: "days", lead: "4 days.", text: "From kickoff to a shipped MVP" },
-    { icon: "beta", lead: "In use.", text: "10 one-person companies in the private beta" },
+    { label: "Built solo", value: "1", unit: "person", text: "Research, interaction, visual design and front end" },
+    { label: "Website live", value: "3", unit: "days", text: "After work began on 24 November" },
+    { label: "macOS v1", value: "4", unit: "days", text: "From kickoff to first release" },
+    { label: "Private beta", value: "10", unit: "companies", text: "One-person companies testing it" },
   ],
   milestonesLabel: "Progress",
   milestones: [
@@ -980,7 +1052,6 @@ export const sympoConfig: SympoConfig = {
     { name: "Critic", job: "Reviews against sources", line: "“Nothing here says editors want one click.”" },
   ],
   crewFoot: "Quotes are sample lines from the Sympo site, set around a product decision for an AI video-editing agent.",
-  orchLabel: "Orchestration",
   orchTitle: "Copilot orchestrates. Each subagent sees only the context its role needs.",
   orchHub: { label: "Orchestrator", name: "Copilot", body: "Decides which roles a request needs, assigns at most two, and writes each a task. When the person names a role, only that role works. Every subagent reads a brief on the current stage before it speaks." },
   orchRoles: [

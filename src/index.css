@@ -3999,3 +3999,311 @@ html[lang^="zh"] .sympo-keys strong { margin-right: 0; }
    under 4.5:1. The lamp lights the vellum around the screen, not the
    screen. */
 .sympo-stage::before { z-index: 0; }
+
+/* ═══════════ Design philosophy: home teaser and its own page ═══════════ */
+/* Home keeps the chapter head and two sentences; the principles and the
+   workflow live on /philosophy. */
+.agent-method--teaser { padding-top: clamp(96px, 14vh, 150px); padding-bottom: clamp(96px, 14vh, 150px); }
+.agent-method--teaser .section-lede + .section-lede { margin-top: 6px; }
+.method-teaser-more { margin-top: 28px; }
+/* On its own page the head sits under the top bar, not after a chapter. */
+.agent-method--page { padding-top: clamp(56px, 9vh, 96px); border-top: 0; }
+
+/* ═══════════ Sympo figures and the contact sheet (2026-12-04) ═══════════ */
+/* Figures: a ruled row of readings wider than the intro above it. Each
+   reading is a pill label, the number set large with a small unit, and one
+   quiet line. The number is the only loud thing in the row. */
+.sympo--home .sympo-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: min(1080px, 88vw);
+  margin: clamp(36px, 5vh, 52px) 0 0 50%;
+  padding: 28px 0 0;
+  transform: translateX(-50%);
+  border-top: 1px solid var(--hairline-strong);
+  list-style: none;
+  text-align: left;
+}
+.sympo-stat { display: flex; flex-direction: column; align-items: flex-start; padding: 0 clamp(16px, 2vw, 28px); }
+.sympo-stat + .sympo-stat { border-left: 1px solid var(--hairline); }
+.sympo-stat-label {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 11px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--paper-mid);
+  white-space: nowrap;
+}
+.sympo-stat-value { display: flex; align-items: baseline; gap: 6px; margin: 18px 0 8px; color: var(--paper); }
+.sympo-stat-num {
+  font-size: clamp(48px, 5.2vw, 76px);
+  font-weight: 500;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.sympo-stat-unit { font-size: 15px; color: var(--paper-mid); }
+.sympo-stat-text { margin: 0; max-width: 15em; font-size: 13.5px; line-height: 1.55; color: var(--paper-mid); text-wrap: pretty; }
+@media (max-width: 767px) {
+  .sympo--home .sympo-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 28px; width: 100%; margin-left: 0; transform: none; }
+  .sympo-stat { padding: 0 14px 0 0; }
+  .sympo-stat:nth-child(2n) { padding-left: 14px; }
+  .sympo-stat:nth-child(2n + 1) { border-left: 0; }
+}
+
+/* The contact sheet (2026-12-04): the coda printed on a drafting sheet.
+   Paper with its grain and a faint 24px drawing grid, crop marks at the four
+   corners, a title-block rule along the top, the invitation set left in the
+   serif, and one vermilion seal as the sheet's only colour. The e-mail
+   button turns ink so it still leads. */
+.coda.coda--card {
+  position: relative;
+  max-width: 1180px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: clamp(28px, 3.2vw, 44px) clamp(28px, 5vw, 80px) clamp(40px, 5vw, 72px);
+  border-radius: 6px;
+  color: var(--ink);
+  text-align: left;
+  background:
+    linear-gradient(rgba(20, 20, 19, 0.035) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, rgba(20, 20, 19, 0.035) 1px, transparent 1px) 0 0 / 24px 24px,
+    radial-gradient(120% 90% at 0% 0%, #F4F1EA 0%, var(--paper) 55%, #E3DFD6 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.5),
+    0 1px 1px rgba(0, 0, 0, 0.4),
+    0 30px 80px -30px rgba(0, 0, 0, 0.8);
+}
+.coda.coda--card::after {
+  /* paper grain, the same noise as the vellum mats, darker */
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.55;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.28 0 0 0 0 0.25 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.coda-crop { position: absolute; width: 14px; height: 14px; pointer-events: none; }
+.coda-crop::before, .coda-crop::after { content: ''; position: absolute; background: rgba(20, 20, 19, 0.45); }
+.coda-crop::before { width: 14px; height: 1px; }
+.coda-crop::after { width: 1px; height: 14px; }
+.coda-crop--tl { top: 12px; left: 12px; }
+.coda-crop--tr { top: 12px; right: 12px; }
+.coda-crop--tr::before { right: 0; }
+.coda-crop--tr::after { right: 0; }
+.coda-crop--bl { bottom: 12px; left: 12px; }
+.coda-crop--bl::before { bottom: 0; }
+.coda-crop--bl::after { bottom: 0; }
+.coda-crop--br { bottom: 12px; right: 12px; }
+.coda-crop--br::before { right: 0; bottom: 0; }
+.coda-crop--br::after { right: 0; bottom: 0; }
+.coda-body {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: clamp(24px, 4vw, 64px);
+}
+.coda--card .coda-line { margin: 0; max-width: 17em; color: var(--ink); text-align: left; }
+html[lang^="en"] .coda--card .coda-line { max-width: 20em; }
+/* the seal: a vertical two-character chop in vermilion, pressed a little
+   off square, its ink thinned where the paper's grain shows through */
+.coda-seal {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  padding: 10px 0 9px;
+  border: 2px solid var(--signal);
+  border-radius: 4px;
+  color: var(--signal);
+  font-family: 'Noto Serif SC', var(--font-serif);
+  font-size: 21px;
+  line-height: 1.12;
+  letter-spacing: 0;
+  writing-mode: vertical-rl;
+  transform: rotate(-4deg);
+  opacity: 0.88;
+  mix-blend-mode: multiply;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.9'/%3E%3C/filter%3E%3Crect width='80' height='80' filter='url(%23n)'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.9'/%3E%3C/filter%3E%3Crect width='80' height='80' filter='url(%23n)'/%3E%3C/svg%3E");
+  margin-top: 0.4em;
+}
+.coda--card .coda-actions { position: relative; z-index: 1; justify-content: flex-start; margin-top: clamp(40px, 5vw, 64px); }
+.coda--card .ghost-button { border-color: rgba(20, 20, 19, 0.26); background: transparent; color: var(--ink); }
+.coda--card .ghost-button:hover { border-color: rgba(20, 20, 19, 0.5); background: rgba(20, 20, 19, 0.05); }
+.coda--card .coda-chat { color: #4A4843; }
+.coda--card .coda-chat:hover { color: var(--ink); }
+@media (max-width: 767px) {
+  .coda.coda--card { padding: 24px 22px 32px; }
+  .coda-body { grid-template-columns: 1fr; margin-top: 36px; }
+  .coda-seal { position: absolute; top: -18px; right: 0; width: 44px; font-size: 17px; }
+  .coda--card .coda-line { padding-right: 52px; }
+  .coda-crop { display: none; }
+}
+
+/* ═══════════ Sympo walk: a still until the player is ready (2026-12-04) ═══════════ */
+.sympo-screen-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  transition: opacity 360ms var(--ease-expo);
+}
+.sympo-screen iframe { opacity: 0; transition: opacity 360ms var(--ease-expo); }
+.sympo-screen.is-ready iframe { opacity: 1; }
+.sympo-screen.is-ready .sympo-screen-poster { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .sympo-screen iframe, .sympo-screen-poster { transition: none; }
+}
+
+/* Thinner mats (Mars, 2026-12-04): the vellum border around every board and
+   plate drops to a hairline-thin margin; corners follow the smaller inset. */
+.mount { padding: clamp(3px, 0.35vw, 5px); border-radius: 10px; }
+.exhibit-plate { padding: clamp(3px, 0.35vw, 5px); border-radius: 8px; }
+.exhibit-plate img { border-radius: 4px; }
+
+/* Sympo on home: the name and intro lead into the walk; the record follows it */
+.sympo--home .sympo-intro { margin-top: clamp(72px, 12vh, 140px); }
+.sympo--home .sympo-record { margin-top: clamp(32px, 5vh, 56px); }
+@media (max-width: 640px) {
+  .sympo--home .sympo-intro { margin-top: 56px; }
+}
+
+/* restraint: the project rail fades while the visitor reads; it returns on
+   scroll, hover or keyboard focus (the hit area stays live) */
+.quicknav.is-shown:not(.is-moving):not(:hover):not(:focus-within) { opacity: 0; transition-delay: 0.2s; }
+/* the chat entry keeps its label; the lifted-corner ornament is dropped */
+.dogear-corner { display: none !important; }
+.dogear { right: 20px; }
+
+/* exhibits: two columns, the catalogue facts folded into one line under the title */
+.exhibit { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr); grid-template-areas: 'body plate'; }
+.exhibit-flip { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr); grid-template-areas: 'plate body'; }
+.exhibit-meta { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 14px 0 0; font-size: 11.5px; letter-spacing: 0.06em; color: var(--paper-low); }
+@media (max-width: 767px) {
+  .exhibit, .exhibit-flip { grid-template-columns: 1fr; grid-template-areas: 'plate' 'body'; }
+}
+
+/* ── Attention orchestration (design philosophy page) ─────────────────────
+   The five rules sit under the head as five short columns. Below them, one
+   Sympo moment: a single switch, a window borrowing Sympo's dark board,
+   and one caption naming what the AI did. */
+.principles--five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.principles--five .principle-title { font-size: clamp(18px, 1.35vw, 21px); }
+.principles--five .principle-body { text-wrap: pretty; }
+
+.ao-scenario { margin-top: clamp(96px, 13vh, 144px); }
+.agent-method-head.ao-scenario-head .ao-scenario-title { font-size: clamp(22px, 1.8vw, 27px); }
+
+.ao { max-width: 1040px; margin: clamp(36px, 5vh, 52px) auto 0; }
+.ao-controls { display: flex; justify-content: center; margin-bottom: 18px; }
+.ao-seg { display: inline-flex; align-items: center; gap: 12px; }
+.ao-seg-label { font-size: var(--fs-micro); letter-spacing: 0.14em; color: var(--paper-low); }
+.ao-seg-track { display: inline-flex; padding: 3px; border: 1px solid var(--hairline-strong); border-radius: 999px; background: rgba(237, 234, 227, 0.03); }
+.ao-seg-opt {
+  appearance: none; border: 0; background: transparent; cursor: pointer;
+  min-height: 32px; padding: 0 14px; border-radius: 999px;
+  font-size: 13px; color: var(--paper-mid);
+  transition: background-color var(--dur-hover) var(--ease-expo), color var(--dur-hover) var(--ease-expo);
+}
+.ao-seg-opt:hover { color: var(--paper); }
+.ao-seg-opt.is-on { background: var(--paper); color: var(--ink); }
+.ao-seg-opt:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
+
+.ao-window {
+  border: 1px solid var(--hairline-strong); border-radius: 12px; overflow: hidden;
+  background: #171716; box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.7);
+  font-family: var(--font-body); text-align: left;
+}
+.ao-bar { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 16px; border-bottom: 1px solid var(--hairline); font-size: 12px; color: var(--paper-mid); }
+.ao-bar-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--twin-live); }
+.ao-bar-project { color: var(--paper); }
+.ao-bar-stage { padding: 2px 8px; border: 1px solid var(--hairline-strong); border-radius: 999px; font-size: 11px; }
+.ao-body { display: grid; grid-template-columns: minmax(0, 1fr) 340px; height: 380px; }
+
+.ao-board {
+  position: relative; overflow: hidden;
+  background-color: #141413;
+  background-image: radial-gradient(rgba(237, 234, 227, 0.07) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+.ao-wire { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ao-wire path { fill: none; stroke: rgba(237, 234, 227, 0.18); stroke-width: 1.2; vector-effect: non-scaling-stroke; stroke-dasharray: 4 4; }
+.ao-card {
+  position: absolute; z-index: 1; width: min(300px, 56%);
+  padding: 14px 16px; border: 1px solid var(--hairline-strong); border-radius: 8px;
+  background: #1F1F1D;
+}
+.ao-card--direction { top: 14%; left: 7%; }
+.ao-card--evidence { top: 52%; left: 40%; animation: ao-rise var(--dur-enter) var(--ease-expo) both; }
+.ao-card.is-draft { border-style: dashed; background: rgba(31, 31, 29, 0.92); }
+.ao-card.is-disputed { border-color: rgba(var(--lamp), 0.7); box-shadow: 0 0 0 3px rgba(var(--lamp), 0.12); }
+.ao-card-tag { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; font-size: 11px; color: var(--paper-low); }
+.ao-card--direction .ao-card-tag { color: var(--twin-live); }
+.ao-card-edited { margin-left: auto; padding: 1px 6px; border-radius: 4px; background: rgba(219, 114, 85, 0.16); color: var(--signal-hi); }
+.ao-card-title { margin: 0; font-size: 14px; line-height: 1.5; color: var(--paper); }
+.ao-card-title--old { margin-bottom: 4px; font-size: 12px; color: var(--paper-low); text-decoration: line-through; }
+.ao-card-source { margin: 6px 0 0; font-size: 12px; color: var(--paper-low); }
+.ao-toast {
+  position: absolute; z-index: 2; top: 14px; left: 50%;
+  margin: 0; padding: 6px 12px; border-radius: 6px; white-space: nowrap;
+  background: var(--paper); color: var(--ink); font-size: 12px;
+  animation: ao-toast var(--dur-enter) var(--ease-expo) 0.5s both;
+}
+
+.ao-rail { position: relative; border-left: 1px solid var(--hairline); overflow: hidden; }
+.ao-msgs { list-style: none; margin: 0; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.ao-msg { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; animation: ao-rise var(--dur-enter) var(--ease-expo) both; }
+.ao-msg--focus .ao-msg-body { padding: 12px; margin: -4px 0 0; border: 1px solid rgba(var(--lamp), 0.45); border-radius: 8px; background: rgba(var(--lamp), 0.05); }
+.ao-av { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; font-size: 10px; font-weight: 600; letter-spacing: 0.02em; color: var(--ink); }
+.ao-av--copilot { background: var(--paper); }
+.ao-av--scout { background: #8FB8A4; }
+.ao-av--strategist { background: #A9A6D6; }
+.ao-av--critic { background: rgb(var(--lamp)); }
+.ao-av--wright { background: #C9A88E; }
+.ao-msg-name { margin: 3px 0 2px; font-size: 11px; color: var(--paper-low); }
+.ao-msg-text { margin: 0; font-size: 13px; line-height: 1.6; color: var(--paper); }
+.ao-msg-check { margin: 8px 0 0; font-size: 12px; line-height: 1.6; color: var(--paper-mid); }
+.ao-unread {
+  position: absolute; left: 0; right: 0; bottom: 0; margin: 0;
+  padding: 44px 16px 14px; text-align: center; font-size: 12px; color: var(--paper);
+  background: linear-gradient(to bottom, rgba(23, 23, 22, 0), #171716 55%);
+}
+
+.ao-caption { text-wrap: balance; max-width: 680px; margin: 18px auto 0; text-align: center; font-size: 14px; line-height: 1.7; color: var(--paper-mid); }
+.ao-sympo { text-wrap: balance; max-width: 640px; margin: clamp(40px, 6vh, 56px) auto 0; text-align: center; font-size: 14px; line-height: 1.8; color: var(--paper-low); }
+.ao-sympo-link { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; white-space: nowrap; }
+
+@keyframes ao-rise { from { opacity: 0; transform: translateY(var(--rise-sm)); } to { opacity: 1; transform: none; } }
+@keyframes ao-toast { from { opacity: 0; transform: translate(-50%, var(--rise-sm)); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+@media (max-width: 1023px) {
+  .principles--five { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .ao-controls { justify-content: flex-start; }
+  .ao-body { grid-template-columns: 1fr; height: auto; }
+  .ao-board { height: 330px; }
+  .ao-wire { display: none; }
+  .ao-card { width: 78%; }
+  .ao-card--direction { top: 56px; left: 5%; }
+  .ao-card--evidence { top: auto; bottom: 18px; left: 17%; }
+  .ao-rail { border-left: 0; border-top: 1px solid var(--hairline); height: 320px; }
+  .ao-caption, .ao-sympo { text-align: left; }
+}
+@media (max-width: 640px) {
+  .principles--five { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ao-card, .ao-msg, .ao-toast { animation: none; }
+  .ao-toast { transform: translateX(-50%); }
+}

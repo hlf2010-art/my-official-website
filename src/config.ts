@@ -152,7 +152,6 @@ export interface FooterColumn {
 export interface FooterConfig {
   visionText: string
   /* label on the primary mail button in the coda */
-  emailCta?: string
   brandName: string
   columns: FooterColumn[]
   copyright: string
@@ -204,12 +203,51 @@ export interface CopilotShowcaseConfig {
 /* 「方法」区块 —— how I design agents. Every principle is a real design
    decision from a shipped case; the section reads them from galleryConfig
    by project id + decision title, so the wording lives in one place. */
+export type AttentionRole = 'scout' | 'strategist' | 'critic' | 'wright' | 'copilot'
+export interface AttentionMessage {
+  role: AttentionRole
+  text: string
+  /** an executable check that comes with an objection */
+  check?: string
+}
+export interface AttentionState {
+  messages: AttentionMessage[]
+  /** one line under the window naming what the AI did */
+  caption: string
+  /** raw mode only: the AI's rewrite of the chosen direction */
+  rewritten?: string
+}
+/** One Sympo moment, two AI behaviours: new interview evidence arrives
+ * during the prototype stage. */
+export interface AttentionConfig {
+  modes: { id: 'raw' | 'orch'; label: string }[]
+  modeLabel: string
+  project: string
+  stage: string
+  directionTag: string
+  direction: string
+  aiEdited: string
+  toast: string
+  draftTag: string
+  factTag: string
+  evidence: { title: string; source: string }
+  unread: string
+  states: Record<'raw' | 'orch', AttentionState>
+}
+
 export interface AgentMethodConfig {
-  eyebrow: string
   title: string
   intro: string
-  principles: { title: string; body: string; projectId: string }[]
-  toolkitLabel: string
+  /* Home page: a short distillation and a link to the standalone page */
+  teaser: string[]
+  teaserCta: string
+  /** The rules, stated generally, before any example */
+  principles: { title: string; body: string }[]
+  scenarioTitle: string
+  scenarioIntro: string
+  attention: AttentionConfig
+  sympoLine: string
+  sympoCta: string
   toolkitTitle: string
   toolkitIntro: string
   /** The workflow, stage by stage: one line on what happens there, and the
@@ -237,9 +275,6 @@ export interface AgentMethodConfig {
 
 export interface SympoConfig {
   projectId: string
-  eyebrow: string
-  /* product kind, shown after the number on the home card */
-  domain: string
   title: string
   tagline: string
   lede: string[]
@@ -247,7 +282,9 @@ export interface SympoConfig {
   /** The three facts under the intro on the home page */
   /** Under the intro: an icon, a bold lead, then a quiet continuation in
    * the same line (Solo. Research, interaction…). */
-  keyFacts: { icon: 'solo' | 'days' | 'beta'; lead: string; text: string }[]
+  /** The record as figures: a label, the number and its unit, one line on
+   * what it measures. Every figure must match the milestones below. */
+  keyFacts: { label: string; value: string; unit: string; text: string }[]
   /** Progress drawn as a dimension line. `gap` labels the span to the next
    * point; `now` marks the current state (live dot, open-ended line). */
   milestonesLabel: string
@@ -280,7 +317,6 @@ export interface SympoConfig {
   /** How Copilot orchestrates the four subagents. Drawn as a diagram until the
    * real interface exists: set orchImage (a path under public/) and orchAlt to
    * show a screenshot or recording of it instead. */
-  orchLabel: string
   orchTitle: string
   orchHub: { label: string; name: string; body: string }
   orchRoles: { name: string; scope: string }[]
@@ -545,7 +581,7 @@ export const galleryConfig: GalleryConfig = {
       title: "智造 Copilot",
       location: "上海",
       year: "2024",
-      image: "images/cases/factory-ai-copilot.jpg",
+      image: "images/cases/copilot-ui.jpg",
       subtitle: "为生产排产与工艺调参这两项高度依赖资深经验的任务，设计 AI 辅助的工作方式。",
       meta: [
         { label: "角色", value: "UX Lead" },
@@ -622,8 +658,8 @@ export const galleryConfig: GalleryConfig = {
       title: "DeckBuddy",
       location: "上海",
       year: "2026",
-      image: "images/project-4.jpg",
-      subtitle: "先把需求问清楚，再生成演示稿。一个由我发起、获得内部投资的 AI 产品，以及它为何停止。",
+      image: "images/cases/deckbuddy.jpg",
+      subtitle: "面向咨询团队的演示稿生成工具。通过前置的需求澄清与按角色分级的 AI 介入，解决需求界定不清、演示稿反复返工的痛点。",
       meta: [
         { label: "角色", value: "发起人，Product Lead" },
         { label: "客户", value: "头部咨询公司，内部产品" },
@@ -1053,7 +1089,6 @@ export interface AboutEduItem {
 
 export interface AboutConfig {
   backLabel: string
-  eyebrow: string
   heroTitle: string
   scrollHint: string
   cities: JourneyCity[]
@@ -1074,7 +1109,6 @@ export interface AboutConfig {
 
 export const aboutConfig: AboutConfig = {
   backLabel: "返回",
-  eyebrow: "经历",
   heroTitle: "南京、罗利、旧金山、上海",
   scrollHint: "向下滚动",
   cities: [
@@ -1139,7 +1173,6 @@ export const aboutConfig: AboutConfig = {
 export const footerConfig: FooterConfig = {
   visionText:
     "如果您的团队正在打造 AI\u00A0Agent 产品，并在寻找一位兼具产品判断与交付能力的设计负责人，欢迎与我联系。",
-  emailCta: "发邮件给我",
   brandName: "HUA LINFENG",
   columns: [
     {
@@ -1220,32 +1253,107 @@ export const copilotShowcaseConfig: CopilotShowcaseConfig = {
 }
 
 export const agentMethodConfig: AgentMethodConfig = {
-  eyebrow: "设计哲学",
-  title: "设计 AI 产品的四条原则",
-  intro: "我的工作重心，是界定哪些环节交给 AI、哪些必须由人负责，并把这条边界落实到界面上。四条均来自已上线的项目。",
+  title: "注意力编排",
+  teaser: [
+    "用户的注意力是有限的设计资源。",
+    "设计 AI 产品，还要决定 AI 何时介入、何时展开、何时保持沉默。"
+  ],
+  teaserCta: "查看设计原则",
+  intro: "用户的注意力是有限的设计资源。设计的目标，是以最小必要的认知负担，实现清晰、自然且高效的用户体验。",
   principles: [
     {
-      title: "AI 的产出，默认是草稿",
-      body: "AI 生成的内容先进入草稿区，经人确认后生效。",
-      projectId: "sympo",
+      "title": "克制",
+      "body": "每一个设计元素都必须证明其存在的必要性。主动删除、合并或弱化不能有效服务当前目标的元素。"
     },
     {
-      title: "人必须随时可以否决",
-      body: "每条建议附带依据，否决没有额外成本。",
-      projectId: "manufacturing-copilot",
+      "title": "注意力层级",
+      "body": "每个交互状态原则上只建立一个主注意力焦点，其余元素应服务于该焦点，而非与其争夺注意力。"
     },
     {
-      title: "失败的方向要如实保留",
-      body: "验证失败的方向连同原因保留，避免 AI 重复推荐。",
-      projectId: "sympo",
+      "title": "渐进式披露",
+      "body": "根据用户的当前目标、交互进度和实际需求，逐步呈现信息与功能。不要一次性暴露所有产品能力。"
     },
     {
-      title: "否决的理由要回流",
-      body: "雇主否决时选择理由，系统据此调整匹配权重。",
-      projectId: "recruiting-platform",
+      "title": "注意力转移",
+      "body": "当用户进入下一阶段时，通过构图、层级、状态变化和适当的动效，自然引导注意力转移。"
     },
+    {
+      "title": "上下文连续性",
+      "body": "不要为了追求简洁而隐藏关键上下文、破坏信息关联，或增加不必要的操作成本。"
+    }
   ],
-  toolkitLabel: "AI 工作流",
+  scenarioTitle: "在 AI 产品中",
+  scenarioIntro: "传统软件响应用户的操作，AI Agent 则会主动思考、表达和行动。因此设计 AI 产品，还要决定 AI 何时介入、何时展开、何时保持沉默。",
+  attention: {
+    "modeLabel": "AI 行为",
+    "modes": [
+      {
+        "id": "raw",
+        "label": "未编排"
+      },
+      {
+        "id": "orch",
+        "label": "编排后"
+      }
+    ],
+    "project": "AI 剪辑 agent",
+    "stage": "原型",
+    "directionTag": "已选定",
+    "direction": "方向 B：粗剪 + 标出关键瞬间",
+    "aiEdited": "AI 已修改",
+    "toast": "方向 B 已由 AI 更新",
+    "draftTag": "提议",
+    "factTag": "已观察到",
+    "evidence": {
+      "title": "访谈：5 位创作者中 4 位表示，粗剪后仍要逐段重看",
+      "source": "访谈记录 5 份"
+    },
+    "unread": "还有 {n} 条新消息",
+    "states": {
+      "raw": {
+        "rewritten": "方向 B：粗剪 + 置信度提示 + 逐段对照",
+        "messages": [
+          {
+            "role": "scout",
+            "text": "新增访谈记录：5 位创作者中 4 位表示，粗剪完成后仍要逐段重看素材，确认没有遗漏。这是非常重要的用户洞察，值得深入分析。"
+          },
+          {
+            "role": "strategist",
+            "text": "这说明用户对 AI 粗剪的信任不足。建议在方向 B 中加入置信度提示、逐段对照视图和一键回看，以提升信任。"
+          },
+          {
+            "role": "critic",
+            "text": "问题可能更根本：如果用户始终要重看，标出关键瞬间未必能节省时间。不过 Strategist 的方案也有道理，可以先按该方案推进。"
+          },
+          {
+            "role": "wright",
+            "text": "已在原型中加入置信度提示与逐段对照视图。"
+          },
+          {
+            "role": "copilot",
+            "text": "综上，已根据访谈更新方向 B 并调整原型。如有问题请告诉我。"
+          }
+        ],
+        "caption": "四个角色同时发言，真正的反对夹在第 3 条消息里；访谈结论未经确认，就被写入已选方向。"
+      },
+      "orch": {
+        "messages": [
+          {
+            "role": "copilot",
+            "text": "新增 1 条访谈证据，已作为草稿加入画板。"
+          },
+          {
+            "role": "critic",
+            "text": "反对：4 位创作者在粗剪后仍会逐段重看，「标出关键瞬间」可能省不下时间。",
+            "check": "核查：用 3 段真实素材测试，比较有无标注时的重看时长。"
+          }
+        ],
+        "caption": "证据以草稿进入画板。只有与 Strategist 结论相左时，Critic 才提出反对，并附上核查方法。"
+      }
+    }
+  },
+  sympoLine: "这套规则写入了 Sympo 的阶段约定：AI 生成的内容默认是草稿，Critic 只在意见相左时发言，任何 AI 功能违反约定都按缺陷处理。",
+  sympoCta: "阅读 Sympo 案例",
   toolkitTitle: "我怎样用 AI 做产品",
   toolkitIntro: "按环节分配模型，重要判断经多个模型交叉核对。",
   toolkit: [
@@ -1305,14 +1413,13 @@ export const agentMethodConfig: AgentMethodConfig = {
 
 export const sympoConfig: SympoConfig = {
   projectId: "sympo",
-  eyebrow: "No. 01",
-  domain: "多 Agent 画布",
   title: "Sympo",
   tagline: "面向前期产品决策的多 Agent 空间画布。通过版本留痕与细粒度回退，解决 AI 改稿即覆盖、决策被长对话淹没的痛点。",
   keyFacts: [
-    { icon: "solo", lead: "一个人。", text: "调研、交互、视觉到前端" },
-    { icon: "days", lead: "4 天。", text: "从开工到 MVP 上线" },
-    { icon: "beta", lead: "有人在用。", text: "10 家一人公司参与内测" },
+    { label: "独立完成", value: "1", unit: "人", text: "调研、交互、视觉与前端开发" },
+    { label: "官网上线", value: "3", unit: "天", text: "自 11 月 24 日开工起" },
+    { label: "macOS 首版", value: "4", unit: "天", text: "从开工到首版发布" },
+    { label: "内测用户", value: "10", unit: "家", text: "一人公司参与内测" },
   ],
   milestonesLabel: "进展",
   milestones: [
@@ -1361,7 +1468,6 @@ export const sympoConfig: SympoConfig = {
     { name: "Critic", job: "对照来源审查", line: "“没有任何证据说明，剪辑师想要一键成片。”" },
   ],
   crewFoot: "引文为官网示例台词，场景是一个 AI 剪辑 agent 的产品决策。",
-  orchLabel: "协作架构",
   orchTitle: "Copilot 负责编排，每个子 Agent 只接收与职责相关的上下文。",
   orchHub: { label: "编排者", name: "Copilot", body: "根据请求判断需要哪些角色，最多指派两个，并为每个写明任务。使用者点名某个角色时，只由该角色处理。每个子 Agent 发言前先读一份当前阶段的简报。" },
   orchRoles: [

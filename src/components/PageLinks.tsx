@@ -9,7 +9,7 @@ import { LangToggle } from './Navigation';
  * case never has to go "back" to reach out. Mobile keeps only the
  * language switch; the case page's works index covers navigation there.
  */
-export default function PageLinks({ current }: { current?: 'about' }) {
+export default function PageLinks({ current }: { current?: 'about' | 'method' }) {
   const { navigationConfig } = useConfigs();
   const isMobile = useIsMobile();
   /* Same tabs, type and spacing as the home navigation, so the bar does not
@@ -32,13 +32,13 @@ export default function PageLinks({ current }: { current?: 'about' }) {
             key={l.targetId}
             type="button"
             className="font-sans-body nav-link"
-            aria-current={current === 'about' && l.targetId === 'about' ? 'page' : undefined}
+            aria-current={current === l.targetId ? 'page' : undefined}
             onClick={() => go(l.targetId)}
             style={{
               background: 'none',
               border: 'none',
               color: '#EDEAE3',
-              opacity: current === 'about' && l.targetId === 'about' ? 1 : 0.72,
+              opacity: current === l.targetId ? 1 : 0.72,
               fontSize: '13.5px',
               letterSpacing: '0',
               padding: '12px 8px',
@@ -46,7 +46,7 @@ export default function PageLinks({ current }: { current?: 'about' }) {
               transition: 'opacity 0.4s ease',
             }}
             onMouseEnter={(e) => (e.currentTarget.style.opacity = '1')}
-            onMouseLeave={(e) => (e.currentTarget.style.opacity = current === 'about' && l.targetId === 'about' ? '1' : '0.72')}
+            onMouseLeave={(e) => (e.currentTarget.style.opacity = current === l.targetId ? '1' : '0.72')}
           >
             {l.label}
           </button>
