@@ -80,10 +80,15 @@ export interface Persona {
   label: string;
   docName: string;
   request: string;
+  /* opening line: what the assistant already knows, then how many questions */
   askIntro: string;
+  /* material the assistant found on its own, shown read-only in the brief */
+  sources?: { label: string; value: string };
   questions: BriefQuestion[];
   /* short acknowledgement after each answer */
   bridges: string[];
+  /* closes the last turn, next to the generate button */
+  ready: string;
   confirmCta: string;
   outlineTitle: string;
   decisionLine: string;
@@ -100,11 +105,12 @@ export const PERSONAS: Persona[] = [
     label: 'Associate',
     docName: '项目周会材料',
     request: 'PL 已经定好方向和框架，帮我把这几页改到可以上会的程度。',
-    askIntro: '方向和框架保持不变，开始前确认一点：',
+    askIntro: '方向和框架保持不变，开始前确认一点。',
     questions: [
       { id: 'frame', label: '框架', q: '是否沿用 PL 确认的框架？', options: ['沿用，只优化表达', '允许微调局部结构'] },
     ],
     bridges: ['好，框架不动，只调整措辞、图表和版式。'],
+    ready: '可以开始精修。',
     confirmCta: '开始精修',
     outlineTitle: '精修清单',
     decisionLine: '请确认版式',
@@ -117,17 +123,17 @@ export const PERSONAS: Persona[] = [
     label: 'Consultant',
     docName: '客户进展汇报',
     request: '把这周的客户洞察整理成一份进展汇报。',
-    askIntro: '开始起草前，需要确认三件事。',
+    askIntro: '已读取市场数据.xlsx 与 3 份访谈纪要。开始起草前，需要确认两件事。',
+    sources: { label: '素材', value: '市场数据.xlsx，访谈纪要 3 份' },
     questions: [
       { id: 'audience', label: '汇报对象', q: '汇报对象是谁？', options: ['CFO，关注成本与回报', 'CEO，关注增长'] },
       { id: 'argument', label: '核心论点', q: '核心论点是什么？', options: ['先让利换份额', '稳毛利守存量'] },
-      { id: 'data', label: '数据来源', q: '数据从哪里取？', options: ['市场数据.xlsx 与访谈纪要', '暂用占位数据'] },
     ],
     bridges: [
       '好，措辞和图表按 CFO 的关注点组织。',
-      '收到，这将作为第 03 页的核心判断。',
-      '好，每页都会标注数据来源。',
+      '收到，这将作为汇报的核心判断。',
     ],
+    ready: '信息已齐，可以生成初稿，每页都会标注数据来源。',
     confirmCta: '生成初稿',
     outlineTitle: '叙事大纲',
     decisionLine: '决策页，请确认版式',
@@ -150,6 +156,7 @@ export const PERSONAS: Persona[] = [
       '收到，这个顾虑会单独成章，正面回应。',
       '好，页数和节奏按这个时长控制。',
     ],
+    ready: '信息已齐，可以生成叙事方案。',
     confirmCta: '生成叙事方案',
     outlineTitle: '叙事方案',
     decisionLine: '请选择说服路径',

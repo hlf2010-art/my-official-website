@@ -131,6 +131,39 @@ function Msg({ children, still }: { children: React.ReactNode; still?: boolean }
   );
 }
 
+/* an assistant turn: the acknowledgement in grey, then the line the user
+ * acts on in ink, on its own line; actions sit under the text */
+function Turn({ lead, ask, children, still }: { lead?: string; ask?: React.ReactNode; children?: React.ReactNode; still?: boolean }) {
+  return (
+    <Msg still={still}>
+      {lead && <div style={{ color: ask ? L.t2 : L.t1 }}>{lead}</div>}
+      {ask && <div style={{ fontWeight: 500, color: L.t1, marginTop: lead ? 2 : 0 }}>{ask}</div>}
+      {children && <div style={{ marginTop: 8 }}>{children}</div>}
+    </Msg>
+  );
+}
+
+function Chips({ options, onPick }: { options: string[]; onPick: (o: string) => void }) {
+  return (
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+      {options.map((o) => (
+        <button
+          key={o}
+          type="button"
+          onClick={() => onPick(o)}
+          className="dbx-opt"
+          style={{
+            fontFamily: UI, fontSize: 12, color: L.t1, lineHeight: 1.3, textAlign: 'left',
+            padding: '6px 10px', borderRadius: 6, background: '#FFFFFF', border: `1px solid ${L.lineStrong}`, cursor: 'pointer',
+          }}
+        >
+          {o}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function You({ children, still }: { children: React.ReactNode; still?: boolean }) {
   return (
     <div style={{ display: 'flex', justifyContent: 'flex-end', animation: still ? undefined : `dbx-in 0.35s ${EASE} both` }}>
@@ -387,59 +420,23 @@ export default function BriefingInteractive({ poster = false }: { poster?: boole
   );
 
   /* ===================== center ===================== */
-  const askedQs = persona.questions.slice(0, visibleQ);
+  /* The brief on the canvas is read-only context: it fills in as the
+   * conversation answers it. Questions are asked and answered in the chat. */
+  const briefRow = (label: string, value: React.ReactNode, done: boolean, key: string) => (
+    <div key={key} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '9px 0', borderBottom: `1px solid ${L.line}` }}>
+      <span style={{ width: 64, fontSize: 12, color: L.t2, flexShrink: 0 }}>{label}</span>
+      <span style={{ fontSize: 12.5, color: done ? L.t1 : L.t3, fontWeight: done ? 500 : 400 }}>{value}</span>
+      {done && <Check size={13} color={L.brand} strokeWidth={2.4} style={{ marginLeft: 'auto' }} />}
+    </div>
+  );
   const briefSheet = (
     <div style={{ width: 520, background: '#FFFFFF', borderRadius: 8, boxShadow: `0 0 0 1px ${L.line}, 0 2px 8px rgba(0,0,0,0.05)`, padding: '20px 22px', display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-        <span style={{ fontSize: 15, fontWeight: 700, color: L.t1 }}>Brief</span>
-        <span style={{ marginLeft: 'auto', fontSize: 11, color: L.t3, fontVariantNumeric: 'tabular-nums' }}>{answeredCount} / {persona.questions.length}</span>
-      </div>
+      <span style={{ fontSize: 15, fontWeight: 700, color: L.t1 }}>Brief</span>
       <div style={{ fontSize: 13, color: L.t1, lineHeight: 1.6 }}>{persona.request}</div>
-      {askedQs.length > 0 && (
-        <div style={{ borderTop: `1px solid ${L.line}` }}>
-          {askedQs.map((q) => {
-            const a = answers[q.id];
-            if (a) {
-              return (
-                <div key={q.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '9px 0', borderBottom: `1px solid ${L.line}` }}>
-                  <span style={{ width: 64, fontSize: 12, color: L.t2, flexShrink: 0 }}>{q.label}</span>
-                  <span style={{ fontSize: 12.5, color: L.t1, fontWeight: 500 }}>{a}</span>
-                  <Check size={13} color={L.brand} strokeWidth={2.4} style={{ marginLeft: 'auto' }} />
-                </div>
-              );
-            }
-            return (
-              <div key={q.id} style={{ padding: '12px 0 14px', borderBottom: `1px solid ${L.line}`, display: 'flex', flexDirection: 'column', gap: 10, animation: poster ? undefined : `dbx-in 0.35s ${EASE} both` }}>
-                <span style={{ fontSize: 13.5, fontWeight: 600, color: L.t1 }}>{q.q}</span>
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  {q.options.map((o) => (
-                    <button
-                      key={o}
-                      type="button"
-                      onClick={() => pick(q, o)}
-                      tabIndex={poster ? -1 : undefined}
-                      className="dbx-opt"
-                      style={{
-                        display: 'inline-flex', alignItems: 'center', gap: 8, fontFamily: UI, fontSize: 12.5, color: L.t1,
-                        padding: '8px 12px', borderRadius: 6, background: '#FFFFFF', border: `1px solid ${L.lineStrong}`,
-                        cursor: poster ? 'default' : 'pointer',
-                      }}
-                    >
-                      <span style={{ width: 12, height: 12, borderRadius: 6, boxSizing: 'border-box', border: `1.5px solid ${L.lineStrong}` }} />
-                      {o}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-      {allAnswered && (
-        <div style={{ animation: poster ? undefined : `dbx-in 0.35s ${EASE} both` }}>
-          <Btn onClick={startGeneration}>{persona.confirmCta}</Btn>
-        </div>
-      )}
+      <div style={{ borderTop: `1px solid ${L.line}` }}>
+        {persona.sources && briefRow(persona.sources.label, persona.sources.value, true, 'src')}
+        {persona.questions.map((q) => briefRow(q.label, answers[q.id] ?? '待确认', Boolean(answers[q.id]), q.id))}
+      </div>
     </div>
   );
 
@@ -601,18 +598,30 @@ export default function BriefingInteractive({ poster = false }: { poster?: boole
         style={{ flex: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 12, padding: '14px 14px 10px' }}
       >
         <You still={poster}>{persona.request}</You>
-        {visibleQ > 0 && <Msg still={poster}>{persona.askIntro}{persona.questions[0].q}</Msg>}
         {persona.questions.slice(0, visibleQ).map((q, qi) => {
-          const next = visibleQ > qi + 1 ? persona.questions[qi + 1] : undefined;
+          const prev = qi === 0 ? persona.askIntro : persona.bridges[qi - 1];
           return (
             <div key={q.id} style={{ display: 'contents' }}>
-              {answers[q.id] && <You still={poster}>{answers[q.id]}</You>}
-              {bridgeShown > qi && persona.bridges[qi] && (
-                <Msg still={poster}>{persona.bridges[qi]}{next?.q ?? ''}</Msg>
+              {(qi === 0 || bridgeShown >= qi) && (
+                <Turn still={poster} lead={prev} ask={q.q}>
+                  {!answers[q.id] && !poster && <Chips options={q.options} onPick={(o) => pick(q, o)} />}
+                </Turn>
               )}
+              {answers[q.id] && <You still={poster}>{answers[q.id]}</You>}
             </div>
           );
         })}
+        {bridgeShown >= persona.questions.length && (
+          <Turn still={poster} lead={persona.bridges[persona.questions.length - 1]} ask={persona.ready}>
+            {stage === 0 ? (
+              <Btn small onClick={startGeneration}>{persona.confirmCta}</Btn>
+            ) : stage === 1 ? (
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11.5, color: L.t2 }}><Spinner size={10} />正在起草</span>
+            ) : (
+              <Status tone="green">已生成 {TOTAL_PAGES} 页</Status>
+            )}
+          </Turn>
+        )}
         {typing && (
           <div style={{ display: 'flex', gap: 4, paddingLeft: 26 }}>
             {[0, 1, 2].map((d) => (
@@ -620,15 +629,12 @@ export default function BriefingInteractive({ poster = false }: { poster?: boole
             ))}
           </div>
         )}
-        {/* a button press is the user's turn, so it is echoed in the thread and
-            every assistant message answers exactly one turn */}
-        {stage >= 1 && <You still={poster}>{persona.confirmCta}</You>}
-        {stage >= 2 && <Msg still={poster}>初稿共 {TOTAL_PAGES} 页。第 {flag.no} 页是决策页，准备了两种版式供你选择。</Msg>}
-        {stamped && <You still={poster}>应用版式 {chosen}</You>}
-        {stamped && <Msg still={poster}>已按版式 {chosen} 更新第 {flag.no} 页，{DECISION.checked}。</Msg>}
-        {exporting !== 'idle' && <You still={poster}>{persona.exportCta}</You>}
-        {exported && (
-          <Msg still={poster}>{persona.fileName ? '文件已保存到下载目录，可用 PowerPoint 或 WPS 继续编辑。' : persona.exportDone}</Msg>
+        {/* decisions taken on the canvas update this turn in place rather than
+            adding messages */}
+        {stage >= 2 && (
+          <Turn still={poster} ask={`第 ${flag.no} 页是决策页，准备了两种版式，请在页面下方选择。`}>
+            {stamped && <Status tone="green">已应用版式 {chosen}，{DECISION.checked}</Status>}
+          </Turn>
         )}
       </div>
       <div style={{ padding: '10px 12px 12px', borderTop: `1px solid ${L.line}` }}>
