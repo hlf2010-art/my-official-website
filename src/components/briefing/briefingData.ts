@@ -100,7 +100,7 @@ export const PERSONAS: Persona[] = [
     label: 'Associate',
     docName: '项目周会材料',
     request: 'PL 已经定好方向和框架，帮我把这几页改到可以上会的程度。',
-    askIntro: '方向和框架保持不变。开始之前确认一点：',
+    askIntro: '方向和框架保持不变，开始前确认一点：',
     questions: [
       { id: 'frame', label: '框架', q: '是否沿用 PL 确认的框架？', options: ['沿用，只优化表达', '允许微调局部结构'] },
     ],
@@ -117,7 +117,7 @@ export const PERSONAS: Persona[] = [
     label: 'Consultant',
     docName: '客户进展汇报',
     request: '把这周的客户洞察整理成一份进展汇报。',
-    askIntro: '开始起草前，需要确认三件事：',
+    askIntro: '开始起草前，需要确认三件事。',
     questions: [
       { id: 'audience', label: '汇报对象', q: '汇报对象是谁？', options: ['CFO，关注成本与回报', 'CEO，关注增长'] },
       { id: 'argument', label: '核心论点', q: '核心论点是什么？', options: ['先让利换份额', '稳毛利守存量'] },
@@ -141,7 +141,7 @@ export const PERSONAS: Persona[] = [
     label: 'Partner',
     docName: '指导委员会汇报',
     request: '客户对方案仍有顾虑，帮我调整汇报叙事，推动客户做出决定。',
-    askIntro: '关键在叙事的切入点。先确认两件事：',
+    askIntro: '关键在叙事的切入点，需要先确认两件事。',
     questions: [
       { id: 'objection', label: '主要顾虑', q: '客户最大的顾虑是什么？', options: ['价格与短期回报', '组织变革风险'] },
       { id: 'venue', label: '汇报场合', q: '汇报场合是？', options: ['指导委员会，20 分钟', '董事会，5 分钟'] },

@@ -169,7 +169,6 @@ export default function BriefingInteractive({ poster = false }: { poster?: boole
   const [answers, setAnswers] = useState<Record<string, string>>(poster ? allFirst : {});
   const [visibleQ, setVisibleQ] = useState(poster ? initial.questions.length : 0);
   const [bridgeShown, setBridgeShown] = useState(poster ? initial.questions.length : 0);
-  const [introShown, setIntroShown] = useState(poster);
   const [typing, setTyping] = useState(false);
   const [stage, setStage] = useState(poster ? 3 : 0); // 0 brief · 1 drafting · 2 confirm · 3 export
   const [genStep, setGenStep] = useState(poster ? GEN_STEPS.length : 0);
@@ -187,15 +186,14 @@ export default function BriefingInteractive({ poster = false }: { poster?: boole
   useEffect(() => () => { timers.current.forEach((t) => window.clearTimeout(t)); }, []);
   useEffect(() => {
     chatRef.current?.scrollTo({ top: 99999, behavior: poster ? 'auto' : 'smooth' });
-  }, [poster, answers, visibleQ, bridgeShown, introShown, typing, stage, genStep, stamped, exporting, exported]);
+  }, [poster, answers, visibleQ, bridgeShown, typing, stage, genStep, stamped, exporting, exported]);
 
   const later = (fn: () => void, ms: number) => { timers.current.push(window.setTimeout(fn, ms)); };
 
   const kickOff = () => {
     if (poster) return;
     later(() => setTyping(true), 60);
-    later(() => { setIntroShown(true); setTyping(true); }, 700);
-    later(() => { setVisibleQ(1); setTyping(false); }, 1300);
+    later(() => { setVisibleQ(1); setTyping(false); }, 900);
   };
 
   const switchPersona = (p: Persona) => {
@@ -205,7 +203,6 @@ export default function BriefingInteractive({ poster = false }: { poster?: boole
     setAnswers({});
     setVisibleQ(0);
     setBridgeShown(0);
-    setIntroShown(false);
     setTyping(false);
     setStage(0);
     setGenStep(0);
@@ -232,10 +229,13 @@ export default function BriefingInteractive({ poster = false }: { poster?: boole
     setAnswers((a) => ({ ...a, [q.id]: option }));
     if (isRePick) return;
     const k = persona.questions.findIndex((x) => x.id === q.id);
+    /* one reply per turn: the acknowledgement and the next question arrive together */
     later(() => setTyping(true), 300);
-    later(() => setBridgeShown(k + 1), 900);
-    if (k + 1 < persona.questions.length) later(() => { setVisibleQ(k + 2); setTyping(false); }, 1500);
-    else later(() => setTyping(false), 1150);
+    later(() => {
+      setBridgeShown(k + 1);
+      if (k + 1 < persona.questions.length) setVisibleQ(k + 2);
+      setTyping(false);
+    }, 1100);
   };
 
   const outline = INTERACTIVE_OUTLINES[persona.id];
@@ -601,14 +601,18 @@ export default function BriefingInteractive({ poster = false }: { poster?: boole
         style={{ flex: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 12, padding: '14px 14px 10px' }}
       >
         <You still={poster}>{persona.request}</You>
-        {introShown && <Msg still={poster}>{persona.askIntro}</Msg>}
-        {persona.questions.slice(0, visibleQ).map((q, qi) => (
-          <div key={q.id} style={{ display: 'contents' }}>
-            <Msg still={poster}>{q.q}</Msg>
-            {answers[q.id] && <You still={poster}>{answers[q.id]}</You>}
-            {bridgeShown > qi && persona.bridges[qi] && <Msg still={poster}>{persona.bridges[qi]}</Msg>}
-          </div>
-        ))}
+        {visibleQ > 0 && <Msg still={poster}>{persona.askIntro}{persona.questions[0].q}</Msg>}
+        {persona.questions.slice(0, visibleQ).map((q, qi) => {
+          const next = visibleQ > qi + 1 ? persona.questions[qi + 1] : undefined;
+          return (
+            <div key={q.id} style={{ display: 'contents' }}>
+              {answers[q.id] && <You still={poster}>{answers[q.id]}</You>}
+              {bridgeShown > qi && persona.bridges[qi] && (
+                <Msg still={poster}>{persona.bridges[qi]}{next?.q ?? ''}</Msg>
+              )}
+            </div>
+          );
+        })}
         {typing && (
           <div style={{ display: 'flex', gap: 4, paddingLeft: 26 }}>
             {[0, 1, 2].map((d) => (
@@ -616,8 +620,13 @@ export default function BriefingInteractive({ poster = false }: { poster?: boole
             ))}
           </div>
         )}
+        {/* a button press is the user's turn, so it is echoed in the thread and
+            every assistant message answers exactly one turn */}
+        {stage >= 1 && <You still={poster}>{persona.confirmCta}</You>}
         {stage >= 2 && <Msg still={poster}>初稿共 {TOTAL_PAGES} 页。第 {flag.no} 页是决策页，准备了两种版式供你选择。</Msg>}
+        {stamped && <You still={poster}>应用版式 {chosen}</You>}
         {stamped && <Msg still={poster}>已按版式 {chosen} 更新第 {flag.no} 页，{DECISION.checked}。</Msg>}
+        {exporting !== 'idle' && <You still={poster}>{persona.exportCta}</You>}
         {exported && (
           <Msg still={poster}>{persona.fileName ? '文件已保存到下载目录，可用 PowerPoint 或 WPS 继续编辑。' : persona.exportDone}</Msg>
         )}
