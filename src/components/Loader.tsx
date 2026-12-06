@@ -59,14 +59,15 @@ export default function Loader({ onReveal }: Props) {
     if (reduced) onRevealRef.current();
   }, [reduced]);
 
-  /* Lock scroll while the curtain covers the page. */
+  /* Lock scroll while the curtain covers the page; release it as the
+     curtain starts to lift (the Loader stays mounted after it is gone). */
   useEffect(() => {
-    if (reduced) return;
+    if (reduced || phase !== 'loading') return;
     document.documentElement.style.overflow = 'hidden';
     return () => {
       document.documentElement.style.overflow = '';
     };
-  }, [reduced]);
+  }, [reduced, phase]);
 
   useEffect(() => {
     if (reduced) return;
@@ -74,6 +75,7 @@ export default function Loader({ onReveal }: Props) {
     let p = 0;
     let ready = false;
     let lifting = false;
+    let liftTimer = 0;
     const start = performance.now();
 
     const windowLoaded = new Promise<void>((res) => {
@@ -91,8 +93,8 @@ export default function Loader({ onReveal }: Props) {
     }, FORCE_READY_MS);
 
     const tick = (now: number) => {
-      raf = requestAnimationFrame(tick);
       if (lifting) return;
+      raf = requestAnimationFrame(tick);
       const target = ready && now - start > MIN_HOLD_MS ? 100 : 90;
       p += (target - p) * (target === 100 ? 0.14 : 0.045);
 
@@ -101,7 +103,7 @@ export default function Loader({ onReveal }: Props) {
         if (numRef.current) numRef.current.textContent = '100';
         if (barRef.current) barRef.current.style.transform = 'scaleX(1)';
         /* hold on 100 for a breath, then lift the curtain */
-        setTimeout(() => {
+        liftTimer = window.setTimeout(() => {
           setPhase('lifting');
           markSeen();
           onRevealRef.current();
@@ -116,6 +118,7 @@ export default function Loader({ onReveal }: Props) {
     return () => {
       cancelAnimationFrame(raf);
       clearTimeout(force);
+      clearTimeout(liftTimer);
     };
   }, [reduced]);
 

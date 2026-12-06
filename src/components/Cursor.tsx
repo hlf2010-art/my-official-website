@@ -54,22 +54,29 @@ export default function Cursor() {
     let ringY = -100;
     let raf = 0;
 
-    const onMove = (e: MouseEvent) => {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-      setVisible(true);
-    };
-
+    /* The loop runs only while the ink is catching up with the pointer and
+       sleeps once both marks have settled, so an idle page does no work. */
     const tick = () => {
       dotX += (mouseX - dotX) * 0.4;
       dotY += (mouseY - dotY) * 0.4;
       ringX += (mouseX - ringX) * 0.16;
       ringY += (mouseY - ringY) * 0.16;
+      const settled = Math.abs(mouseX - ringX) < 0.1 && Math.abs(mouseY - ringY) < 0.1;
+      if (settled) {
+        dotX = ringX = mouseX;
+        dotY = ringY = mouseY;
+      }
       dot.style.transform = `translate3d(${dotX}px, ${dotY}px, 0) translate(-50%, -50%)`;
       ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%)`;
-      raf = requestAnimationFrame(tick);
+      raf = settled ? 0 : requestAnimationFrame(tick);
     };
-    raf = requestAnimationFrame(tick);
+
+    const onMove = (e: MouseEvent) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      setVisible(true);
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
 
     /* State resolution by whatever sits under the cursor. */
     const onOver = (e: MouseEvent) => {
