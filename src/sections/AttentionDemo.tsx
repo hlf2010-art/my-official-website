@@ -1,112 +1,81 @@
-import { useState } from 'react';
-import { Check } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import type { AttentionConfig, AttentionRole } from '../config';
 
-/* One Sympo moment under the principles: interview evidence arrives during
- * the prototype stage. A single switch compares the AI without and with
- * orchestration; one caption under the window names what changed. */
+/* One Sympo moment under the principles: five agents are at work and only
+ * one decision reaches the user. When the window scrolls into view the
+ * silent agents dim, the objection rises, and routine output stays a
+ * quiet line underneath. */
 
-const ROLE_MARK: Record<AttentionRole, string> = {
-  scout: 'Sc',
-  strategist: 'St',
-  critic: 'Cr',
-  wright: 'Wr',
-  copilot: 'Co',
-};
-const ROLE_NAME: Record<AttentionRole, string> = {
-  scout: 'Scout',
-  strategist: 'Strategist',
-  critic: 'Critic',
-  wright: 'Wright',
-  copilot: 'Copilot',
-};
-
-type ModeId = AttentionConfig['modes'][number]['id'];
+const ROLES: { id: AttentionRole; mark: string; name: string }[] = [
+  { id: 'scout', mark: 'Sc', name: 'Scout' },
+  { id: 'strategist', mark: 'St', name: 'Strategist' },
+  { id: 'critic', mark: 'Cr', name: 'Critic' },
+  { id: 'wright', mark: 'Wr', name: 'Wright' },
+  { id: 'copilot', mark: 'Co', name: 'Copilot' },
+];
 
 export default function AttentionDemo({ cfg }: { cfg: AttentionConfig }) {
-  const [mode, setMode] = useState<ModeId>('orch');
-  const state = cfg.states[mode];
-  const raw = mode === 'raw';
-  /* The raw rail is a fixed height: what doesn't fit is the point. */
-  const hidden = raw ? 2 : 0;
+  const ref = useRef<HTMLElement>(null);
+  /* Without motion or an observer the final state shows at once. */
+  const [live, setLive] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)),
+  );
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || live) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setLive(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.5 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [live]);
 
   return (
-    <div className="ao">
-      <div className="ao-controls">
-        <div className="ao-seg">
-          <span className="ao-seg-label font-mono-label" id="ao-mode">{cfg.modeLabel}</span>
-          <div className="ao-seg-track" role="radiogroup" aria-labelledby="ao-mode">
-            {cfg.modes.map((o) => (
-              <button
-                key={o.id}
-                type="button"
-                role="radio"
-                aria-checked={mode === o.id}
-                className={`ao-seg-opt font-sans-body${mode === o.id ? ' is-on' : ''}`}
-                onClick={() => setMode(o.id)}
-              >
-                {o.label}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <div className={`ao-window${raw ? ' is-raw' : ''}`} key={mode}>
+    <figure className={`ao${live ? ' is-live' : ''}`} ref={ref}>
+      <div className="ao-window">
         <div className="ao-bar">
           <span className="ao-bar-dot" aria-hidden="true" />
           <span className="ao-bar-project">{cfg.project}</span>
           <span className="ao-bar-stage">{cfg.stage}</span>
         </div>
-
-        <div className="ao-body">
-          <div className="ao-board">
-            {raw && <p className="ao-toast">{cfg.toast}</p>}
-
-            <article className={`ao-card ao-card--direction${raw ? '' : ' is-disputed'}`}>
-              <p className="ao-card-tag">
-                <Check size={11} strokeWidth={2.2} aria-hidden="true" />
-                {cfg.directionTag}
-                {raw && <span className="ao-card-edited">{cfg.aiEdited}</span>}
-              </p>
-              {raw && <p className="ao-card-title ao-card-title--old">{cfg.direction}</p>}
-              <p className="ao-card-title">{raw ? state.rewritten : cfg.direction}</p>
-            </article>
-
-            <svg className="ao-wire" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M 30 34 C 30 44, 55 42, 55 52" />
-            </svg>
-
-            <article className={`ao-card ao-card--evidence${raw ? ' is-fact' : ' is-draft'}`}>
-              <p className="ao-card-tag">{raw ? cfg.factTag : cfg.draftTag}</p>
-              <p className="ao-card-title">{cfg.evidence.title}</p>
-              <p className="ao-card-source">{cfg.evidence.source}</p>
-            </article>
-          </div>
-
-          <div className="ao-rail">
-            <ol className="ao-msgs">
-              {state.messages.map((m, i) => (
-                <li
-                  key={i}
-                  className={`ao-msg${m.check ? ' ao-msg--focus' : ''}`}
-                  style={{ animationDelay: `${120 + i * 140}ms` }}
-                >
-                  <span className={`ao-av ao-av--${m.role}`} aria-hidden="true">{ROLE_MARK[m.role]}</span>
-                  <div className="ao-msg-body">
-                    <p className="ao-msg-name">{ROLE_NAME[m.role]}</p>
-                    <p className="ao-msg-text">{m.text}</p>
-                    {m.check && <p className="ao-msg-check">{m.check}</p>}
-                  </div>
+        <div className="ao-main">
+          <p className="ao-dir">
+            <span className="ao-dir-label">{cfg.directionLabel}</span>
+            <span className="ao-dir-value">{cfg.direction}</span>
+          </p>
+          <div className="ao-agents">
+            <ul className="ao-avs">
+              {ROLES.map((r) => (
+                <li key={r.id} className={`ao-av ao-av--${r.id}${r.id === cfg.speaker ? ' is-speaker' : ''}`} title={r.name}>
+                  <span aria-hidden="true">{r.mark}</span>
+                  <span className="ao-sr">{r.name}</span>
                 </li>
               ))}
-            </ol>
-            {hidden > 0 && <p className="ao-unread">{cfg.unread.replace('{n}', String(hidden))}</p>}
+            </ul>
+            <span className="ao-silent">{cfg.silent}</span>
           </div>
+          <div className="ao-focus">
+            <p className="ao-focus-label">{cfg.focus.label}</p>
+            <p className="ao-focus-text">{cfg.focus.text}</p>
+            <div className="ao-actions">
+              {cfg.focus.actions.map((a, i) => (
+                <span key={a} className={`ao-act${i === 0 ? ' is-primary' : ''}`}>{a}</span>
+              ))}
+            </div>
+          </div>
+          <p className="ao-quiet">{cfg.quiet}</p>
         </div>
       </div>
-
-      <p className="ao-caption font-sans-body" aria-live="polite">{state.caption}</p>
-    </div>
+      <figcaption className="ao-caption font-sans-body">{cfg.caption}</figcaption>
+    </figure>
   );
 }

@@ -204,35 +204,20 @@ export interface CopilotShowcaseConfig {
    decision from a shipped case; the section reads them from galleryConfig
    by project id + decision title, so the wording lives in one place. */
 export type AttentionRole = 'scout' | 'strategist' | 'critic' | 'wright' | 'copilot'
-export interface AttentionMessage {
-  role: AttentionRole
-  text: string
-  /** an executable check that comes with an objection */
-  check?: string
-}
-export interface AttentionState {
-  messages: AttentionMessage[]
-  /** one line under the window naming what the AI did */
-  caption: string
-  /** raw mode only: the AI's rewrite of the chosen direction */
-  rewritten?: string
-}
-/** One Sympo moment, two AI behaviours: new interview evidence arrives
- * during the prototype stage. */
+/** One Sympo moment: five agents are working and a single decision reaches
+ * the user. The other agents are shown silent; routine output is a quiet line. */
 export interface AttentionConfig {
-  modes: { id: 'raw' | 'orch'; label: string }[]
-  modeLabel: string
   project: string
   stage: string
-  directionTag: string
+  directionLabel: string
   direction: string
-  aiEdited: string
-  toast: string
-  draftTag: string
-  factTag: string
-  evidence: { title: string; source: string }
-  unread: string
-  states: Record<'raw' | 'orch', AttentionState>
+  /** the one agent that speaks */
+  speaker: AttentionRole
+  silent: string
+  focus: { label: string; text: string; actions: string[] }
+  /** low-priority output, shown quietly under the decision */
+  quiet: string
+  caption: string
 }
 
 export interface AgentMethodConfig {
@@ -1285,72 +1270,22 @@ export const agentMethodConfig: AgentMethodConfig = {
   scenarioTitle: "在 AI 产品中",
   scenarioIntro: "传统软件响应用户的操作，AI Agent 则会主动思考、表达和行动。因此设计 AI 产品，还要决定 AI 何时介入、何时展开、何时保持沉默。",
   attention: {
-    "modeLabel": "AI 行为",
-    "modes": [
-      {
-        "id": "raw",
-        "label": "未编排"
-      },
-      {
-        "id": "orch",
-        "label": "编排后"
-      }
-    ],
-    "project": "AI 剪辑 agent",
-    "stage": "原型",
-    "directionTag": "已选定",
-    "direction": "方向 B：粗剪 + 标出关键瞬间",
-    "aiEdited": "AI 已修改",
-    "toast": "方向 B 已由 AI 更新",
-    "draftTag": "提议",
-    "factTag": "已观察到",
-    "evidence": {
-      "title": "访谈：5 位创作者中 4 位表示，粗剪后仍要逐段重看",
-      "source": "访谈记录 5 份"
+    "project": "AI 剪辑 Agent",
+    "stage": "原型阶段",
+    "directionLabel": "当前方向",
+    "direction": "粗剪，并标出关键瞬间",
+    "speaker": "critic",
+    "silent": "其余 4 个 Agent 保持静默",
+    "focus": {
+      "label": "Critic 提出反对",
+      "text": "5 位受访创作者中有 4 位在粗剪后仍会逐段重看素材，标出关键瞬间未必能节省时间。",
+      "actions": [
+        "用 3 段素材验证",
+        "维持当前方向"
+      ]
     },
-    "unread": "还有 {n} 条新消息",
-    "states": {
-      "raw": {
-        "rewritten": "方向 B：粗剪 + 置信度提示 + 逐段对照",
-        "messages": [
-          {
-            "role": "scout",
-            "text": "新增访谈记录：5 位创作者中 4 位表示，粗剪完成后仍要逐段重看素材，确认没有遗漏。这是非常重要的用户洞察，值得深入分析。"
-          },
-          {
-            "role": "strategist",
-            "text": "这说明用户对 AI 粗剪的信任不足。建议在方向 B 中加入置信度提示、逐段对照视图和一键回看，以提升信任。"
-          },
-          {
-            "role": "critic",
-            "text": "问题可能更根本：如果用户始终要重看，标出关键瞬间未必能节省时间。不过 Strategist 的方案也有道理，可以先按该方案推进。"
-          },
-          {
-            "role": "wright",
-            "text": "已在原型中加入置信度提示与逐段对照视图。"
-          },
-          {
-            "role": "copilot",
-            "text": "综上，已根据访谈更新方向 B 并调整原型。如有问题请告诉我。"
-          }
-        ],
-        "caption": "四个角色同时发言，真正的反对夹在第 3 条消息里；访谈结论未经确认，就被写入已选方向。"
-      },
-      "orch": {
-        "messages": [
-          {
-            "role": "copilot",
-            "text": "新增 1 条访谈证据，已作为草稿加入画板。"
-          },
-          {
-            "role": "critic",
-            "text": "反对：4 位创作者在粗剪后仍会逐段重看，「标出关键瞬间」可能省不下时间。",
-            "check": "核查：用 3 段真实素材测试，比较有无标注时的重看时长。"
-          }
-        ],
-        "caption": "证据以草稿进入画板。只有与 Strategist 结论相左时，Critic 才提出反对，并附上核查方法。"
-      }
-    }
+    "quiet": "新增访谈记录 5 份，已作为草稿存入画板。",
+    "caption": "五个 Agent 同时工作，用户只需处理一项判断。"
   },
   sympoLine: "这套规则写入了 Sympo 的阶段约定：AI 生成的内容默认是草稿，Critic 只在意见相左时发言，任何 AI 功能违反约定都按缺陷处理。",
   sympoCta: "阅读 Sympo 案例",

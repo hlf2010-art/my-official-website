@@ -869,72 +869,22 @@ export const agentMethodConfig: AgentMethodConfig = {
   scenarioTitle: "In AI products",
   scenarioIntro: "Traditional software responds to what people do. An AI agent thinks, speaks and acts on its own, so designing one also means deciding when the AI steps in, when it goes into detail, and when it stays silent.",
   attention: {
-    "modeLabel": "AI behaviour",
-    "modes": [
-      {
-        "id": "raw",
-        "label": "Unorchestrated"
-      },
-      {
-        "id": "orch",
-        "label": "Orchestrated"
-      }
-    ],
     "project": "AI editing agent",
     "stage": "Prototype",
-    "directionTag": "Chosen",
-    "direction": "Direction B: rough cut + key moments marked",
-    "aiEdited": "Edited by AI",
-    "toast": "Direction B updated by AI",
-    "draftTag": "Proposed",
-    "factTag": "Observed",
-    "evidence": {
-      "title": "Interviews: 4 of 5 creators still rewatch every segment after a rough cut",
-      "source": "5 interview notes"
+    "directionLabel": "Current direction",
+    "direction": "Rough cut with key moments marked",
+    "speaker": "critic",
+    "silent": "The other 4 agents stay silent",
+    "focus": {
+      "label": "Critic objects",
+      "text": "4 of the 5 creators interviewed still rewatch every segment after the rough cut, so marking key moments may not save time.",
+      "actions": [
+        "Test with 3 clips",
+        "Keep direction"
+      ]
     },
-    "unread": "{n} more new messages",
-    "states": {
-      "raw": {
-        "rewritten": "Direction B: rough cut + confidence hints + side-by-side review",
-        "messages": [
-          {
-            "role": "scout",
-            "text": "New interview notes: 4 of 5 creators say they still rewatch every segment after a rough cut to make sure nothing is missing. This is a very important insight worth deeper analysis."
-          },
-          {
-            "role": "strategist",
-            "text": "This shows users don't trust the AI rough cut. I suggest adding confidence hints, a side-by-side review view and one-tap replay to Direction B."
-          },
-          {
-            "role": "critic",
-            "text": "The problem may run deeper: if users always rewatch, marking key moments may not save time. That said, Strategist's plan makes sense too, so we could go ahead with it first."
-          },
-          {
-            "role": "wright",
-            "text": "Confidence hints and side-by-side review added to the prototype."
-          },
-          {
-            "role": "copilot",
-            "text": "In summary, Direction B and the prototype are updated based on the interviews. Let me know if anything looks off."
-          }
-        ],
-        "caption": "Four roles speak at once and the real objection is buried in message 3; the interview finding goes into the chosen direction without anyone signing off."
-      },
-      "orch": {
-        "messages": [
-          {
-            "role": "copilot",
-            "text": "1 new piece of interview evidence, added to the board as a draft."
-          },
-          {
-            "role": "critic",
-            "text": "Objection: 4 creators still rewatch every segment after a rough cut, so marking key moments may not save time.",
-            "check": "Check: test with 3 real clips and compare rewatch time with and without markers."
-          }
-        ],
-        "caption": "The evidence enters the board as a draft. Critic objects only when it disagrees with Strategist, pointing at a specific card with a check to run."
-      }
-    }
+    "quiet": "5 new interview notes, added to the board as drafts.",
+    "caption": "Five agents are working. The user handles one decision."
   },
   sympoLine: "These rules are written into Sympo's stage contract: AI output is a draft by default, Critic speaks only when it disagrees, and any AI feature that breaks the contract is treated as a bug.",
   sympoCta: "Read the Sympo case",
