@@ -14,11 +14,13 @@
  *   - stage headers keep the stage name only, no subtitle;
  *   - the decision panel header has no subtitle, and the title shares one
  *     line box with the icon buttons;
- *   - "Added after the decision" lists only the evidence that counters the
- *     decision, in its own words, with one plain reading, on a neutral
- *     surface: no provenance line, no times, and no Critic line that only
- *     says it has no objection (the same line is dropped from the
- *     Strategist note).
+ *   - the decision panel leads with the evidence that counters the
+ *     decision, one plain line on what it changes, and the two choices;
+ *     the chosen option, its reason and the alternatives follow, one line
+ *     each. The empty "reopen if" field and the question line are dropped
+ *     (copy in LANGS[].panel);
+ *   - no Critic line that only says it has no objection (the same line is
+ *     dropped from the Strategist note).
  *
  *   node scripts/capture-sympo-embed.mjs
  *
@@ -51,13 +53,41 @@ const LANGS = [
   {
     lang: 'zh',
     locale: 'zh-CN',
-    reading: '削弱了 B 在长素材上的速度优势，短素材不受影响。',
+    panel: {
+        "alert": "内测结果与方案 B 冲突",
+        "evidence": "长素材中，挑选关键瞬间比手动剪辑更慢。",
+        "reading": "B 在长素材上的效率优势不成立，短素材不受影响。",
+        "reopen": "重新选择",
+        "hold": "维持 B",
+        "current": "当前方案",
+        "why": "AI 只完成剪辑师会保留的剪辑，关键瞬间由人判断。",
+        "meta": "15:12 选定，依据操作日志、剪辑师观察与用户评论。",
+        "asideLabel": "备选方案",
+        "aside": {
+            "A": "效率高，但关键瞬间由 AI 决定。",
+            "C": "保留控制权，但不节省时间。"
+        }
+    },
   },
   {
     lang: 'en',
     locale: 'en-US',
-    reading: 'Weakens B’s speed advantage on long footage. Short clips are unaffected.',
-  },
+    panel: {
+        "alert": "Beta test conflicts with B",
+        "evidence": "On long clips, picking moments takes longer than cutting by hand.",
+        "reading": "B’s speed advantage does not hold on long footage. Short clips are unaffected.",
+        "reopen": "Choose again",
+        "hold": "Keep B",
+        "current": "Current choice",
+        "why": "The AI makes only the cuts editors keep. Editors choose the moments.",
+        "meta": "Chosen at 3:12 PM, based on session logs, editor observation and reviews.",
+        "asideLabel": "Alternatives",
+        "aside": {
+            "A": "Fast, but the AI chooses the moments.",
+            "C": "Keeps control, saves no time."
+        }
+    },
+  }
 ];
 
 /* ---------------------------------------------------------------- capture */
@@ -173,7 +203,7 @@ async function capture(browser, { lang, locale }) {
 /* Runs in a blank page that carries the demo's CSS: assembles the embed DOM
    from the captured steps, marks what the walkthrough animates, applies the
    design edits listed at the top of this file, and returns the markup. */
-function assemble({ initial, review, decision, cues, busy, frames, reading }) {
+function assemble({ initial, review, decision, cues, busy, frames, panel: copy }) {
   const parse = (html) => {
     const t = document.createElement('template');
     t.innerHTML = html;
@@ -348,24 +378,26 @@ function assemble({ initial, review, decision, cues, busy, frames, reading }) {
   /* ---- design edits (see the header of this script) ---- */
   app.querySelectorAll('.bay-head p').forEach((p) => p.remove());
   panel.querySelector('.dv-head small')?.remove();
-  const since = panel.querySelector('.dv-since');
-  if (since) {
-    since.classList.remove('ctr');
-    since.classList.add('sx-since');
-    since.querySelector('.dv-rc')?.remove();
-    since.querySelectorAll('time').forEach((t) => t.remove());
-    /* only the evidence that counters the decision, the reason this block exists */
-    since.querySelectorAll('.dv-list > li').forEach((li) => {
-      if (!li.querySelector(`[data-dv-go="${added.id}"]`)) li.remove();
-    });
-    /* the evidence in its own words, not just the card's name */
-    const label = since.querySelector('.dv-row .dv-rt');
-    const quote = newCard.querySelector('[data-edit="text"]')?.textContent?.trim();
-    if (label && quote) label.textContent = quote;
-    const p = document.createElement('p');
-    p.className = 'sx-reading';
-    p.textContent = reading;
-    since.querySelector('.dv-list')?.after(p);
+  /* the decision panel, rebuilt around the one thing to act on: the evidence
+     that counters the decision, what it changes, and the two choices. The
+     chosen option, its reason and the alternatives follow, one line each. */
+  const body = panel.querySelector('.dv-body');
+  if (body) {
+    const text = (sel) => panel.querySelector(sel)?.textContent?.trim() ?? '';
+    const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const alts = Array.from(panel.querySelectorAll('.dv-at')).map((el) => esc(el.textContent.trim()));
+    body.innerHTML =
+      '<article class="dv-dec sx-dec" style="--i:0"><div class="dv-since sx-since">' +
+      `<p class="sx-alert">${copy.alert}</p><p class="sx-ev">${copy.evidence}</p>` +
+      `<p class="sx-reading">${copy.reading}</p>` +
+      `<div class="dv-acts"><button type="button" class="dv-act">${copy.reopen}</button>` +
+      `<button type="button" class="dv-act primary">${copy.hold}</button></div></div>` +
+      `<div class="sx-sec"><span class="dv-k">${copy.current}</span>` +
+      `<div class="dv-chose"><span class="chip pg-B">B</span><span class="dv-ct">${esc(text('.dv-chose .dv-ct'))}</span></div>` +
+      `<p class="sx-why">${copy.why}</p><p class="sx-meta">${copy.meta}</p></div>` +
+      `<div class="sx-sec"><span class="dv-k">${copy.asideLabel}</span>` +
+      `<p class="sx-alt"><span class="chip">A</span><b>${alts[0]}</b>${copy.aside.A}</p>` +
+      `<p class="sx-alt"><span class="chip">C</span><b>${alts[1]}</b>${copy.aside.C}</p></div></article>`;
   }
   /* "Critic: no strong objection" says nothing; Critic stays silent when it agrees */
   const note = pop.querySelector('.adv-note');
@@ -516,6 +548,18 @@ body{pointer-events:none;user-select:none}
 .dv-since.sx-since .dv-row{align-items:flex-start}
 .dv-since.sx-since .dv-rt{display:block;-webkit-line-clamp:unset;line-clamp:none;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.45}
 .sx-reading{margin:6px 0 0 22px;font:450 12.5px/1.45 var(--ui);color:var(--label-2)}
+.sx-dec .dv-since.sx-since{margin:0;padding:14px 16px 14px;border-radius:14px;background:color-mix(in srgb,var(--danger) 7%,var(--card-2));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--danger) 28%,transparent)}
+.sx-alert{margin:0 0 6px;font:600 12px/1.3 var(--ui);color:var(--danger)}
+.sx-ev{margin:0;font:600 15px/1.45 var(--ui);color:var(--label);text-wrap:pretty}
+.sx-dec .sx-reading{margin:6px 0 0;font:450 13px/1.5 var(--ui);color:var(--label-2)}
+.sx-dec .dv-acts{margin-top:14px}
+.sx-sec{margin:18px 2px 0}
+.sx-sec .dv-chose{align-items:center;cursor:default}
+.sx-why{margin:6px 0 0 31px;font:450 13px/1.5 var(--ui);color:var(--label-2);text-wrap:pretty}
+.sx-meta{margin:4px 0 0 31px;font:450 12px/1.4 var(--ui);color:var(--label-3)}
+.sx-alt{display:flex;align-items:baseline;gap:8px;margin:6px 0 0;font:450 13px/1.5 var(--ui);color:var(--label-2)}
+.sx-alt .chip{flex:none;align-self:center}
+.sx-alt b{flex:none;font-weight:600;color:var(--label)}
 #sx-cursor{position:absolute;left:0;top:0;z-index:200;width:22px;height:22px;pointer-events:none;transform-origin:3px 2px;will-change:transform;filter:drop-shadow(0 2px 4px rgba(0,0,0,.45))}
 #sx-cursor svg{display:block;width:100%;height:100%}
 `;
@@ -539,7 +583,7 @@ async function main() {
     await page.evaluate((css) => {
       document.getElementById('demo-css').textContent = css;
     }, cap.css);
-    const built = await page.evaluate(assemble, { ...cap, reading: spec.reading });
+    const built = await page.evaluate(assemble, { ...cap, panel: spec.panel });
 
     /* match rules in each state the walkthrough passes through */
     const selectors = selectorsOf(cap.css);

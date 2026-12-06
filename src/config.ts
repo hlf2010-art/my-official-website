@@ -1393,7 +1393,7 @@ export const sympoConfig: SympoConfig = {
   boardAlt: "Sympo 的画板：证据、判断和若干方向按阶段排列",
   boardCaption: "Sympo 的画板按阶段分为收集、探索、原型与快照四个区域。",
   walkEmbed: "embeds/sympo/board.zh.html",
-  walkAlt: "Sympo 的真实界面，随页面滚动播放 demo 里录制的一次运行：方向 B 已被选定，新增的内测证据反驳了它，Strategist 与 Critic 对照来源复核后给出结论，使用者打开决定面板，选择重新选择或仍然成立。",
+  walkAlt: "Sympo 的真实界面，随页面滚动播放 demo 里录制的一次运行：方向 B 已被选定，新增的内测证据反驳了它，Strategist 与 Critic 对照来源复核后给出结论，使用者打开决定面板，在维持 B 与重新选择之间做出决定。",
   crewLabel: "四个 AI 角色",
   crewTitle: "每个角色只负责一项工作，发言前先读一份当前阶段的简报。",
   crew: [
