@@ -14,6 +14,7 @@ import RouteMeta from './components/RouteMeta';
 import { navigateTo, ROUTE_CHANGE_EVENT, routeFromLocation } from './lib/routes';
 import type { PortfolioRoute } from './lib/routes';
 import { installMountSheen } from './lib/mountSheen';
+import { readHashId } from './lib/hash';
 
 /* Code-split: three.js (WebGL fluid), the work chapter, chrome that is not
  * the foyer, and the two secondary views leave the entry chunk. */
@@ -163,7 +164,7 @@ function App() {
    * land on the intended evidence block instead of the case hero. */
   useEffect(() => {
     if (!selectedProjectId || !window.location.hash) return;
-    const id = decodeURIComponent(window.location.hash.slice(1));
+    const id = readHashId();
     let innerFrame = 0;
     const outerFrame = requestAnimationFrame(() => {
       innerFrame = requestAnimationFrame(() => {
@@ -282,12 +283,15 @@ function App() {
 
     lenis.on('scroll', ScrollTrigger.update);
 
-    gsap.ticker.add((time) => {
+    const onTick = (time: number) => {
       lenis.raf(time * 1000);
-    });
+    };
+    gsap.ticker.add(onTick);
     gsap.ticker.lagSmoothing(0);
 
     return () => {
+      gsap.ticker.remove(onTick);
+      lenis.off('scroll', ScrollTrigger.update);
       lenisRef.current = null;
       lenisStore.current = null;
       lenis.destroy();

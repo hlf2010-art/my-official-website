@@ -4,6 +4,7 @@ import { useIsMobile } from '../hooks/useIsMobile';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { lenisStore } from '../lib/lenis';
 import { useDialogFocus } from '../hooks/useDialogFocus';
+import { readHashId } from '../lib/hash';
 
 export interface Chapter {
   id: string;
@@ -27,7 +28,7 @@ export default function ChapterNav({ chapters }: Props) {
   const isMobile = useIsMobile();
   const reducedMotion = usePrefersReducedMotion();
   const [activeId, setActiveId] = useState(() => {
-    const hashId = typeof window === 'undefined' ? '' : decodeURIComponent(window.location.hash.slice(1));
+    const hashId = readHashId();
     return chapters.some((chapter) => chapter.id === hashId) ? hashId : chapters[0]?.id ?? '';
   });
   const [railVisible, setRailVisible] = useState(false);

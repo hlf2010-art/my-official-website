@@ -75,8 +75,11 @@ export default function Navigation() {
 
   /* Lock page scroll while the mobile menu is open */
   useEffect(() => {
-    document.documentElement.style.overflow = menuOpen ? 'hidden' : '';
     window.dispatchEvent(new CustomEvent('linfeng-nav-menu', { detail: menuOpen }));
+    /* Only touch the lock while the menu is open: clearing it on every
+       mount would undo other owners' locks (the loader curtain). */
+    if (!menuOpen) return;
+    document.documentElement.style.overflow = 'hidden';
     return () => {
       document.documentElement.style.overflow = '';
     };
