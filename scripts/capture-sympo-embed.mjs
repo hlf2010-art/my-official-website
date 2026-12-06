@@ -18,7 +18,8 @@
  *     decision, one plain line on what it changes, and the two choices;
  *     the chosen option, its reason and the alternatives follow, one line
  *     each. The empty "reopen if" field and the question line are dropped
- *     (copy in LANGS[].panel);
+ *     (copy in LANGS[].panel). The panel has no card inside it and no
+ *     export buttons, only close;
  *   - no Critic line that only says it has no objection (the same line is
  *     dropped from the Strategist note).
  *
@@ -378,6 +379,8 @@ function assemble({ initial, review, decision, cues, busy, frames, panel: copy }
   /* ---- design edits (see the header of this script) ---- */
   app.querySelectorAll('.bay-head p').forEach((p) => p.remove());
   panel.querySelector('.dv-head small')?.remove();
+  /* export actions belong after the decision settles, not while it is in question */
+  panel.querySelectorAll('.dv-memo, .dv-page').forEach((el) => el.remove());
   /* the decision panel, rebuilt around the one thing to act on: the evidence
      that counters the decision, what it changes, and the two choices. The
      chosen option, its reason and the alternatives follow, one line each. */
@@ -548,6 +551,7 @@ body{pointer-events:none;user-select:none}
 .dv-since.sx-since .dv-row{align-items:flex-start}
 .dv-since.sx-since .dv-rt{display:block;-webkit-line-clamp:unset;line-clamp:none;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.45}
 .sx-reading{margin:6px 0 0 22px;font:450 12.5px/1.45 var(--ui);color:var(--label-2)}
+.sx-dec{padding:2px 10px 4px;border-radius:0;background:none;box-shadow:none}
 .sx-dec .dv-since.sx-since{margin:0;padding:14px 16px 14px;border-radius:14px;background:color-mix(in srgb,var(--danger) 7%,var(--card-2));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--danger) 28%,transparent)}
 .sx-alert{margin:0 0 6px;font:600 12px/1.3 var(--ui);color:var(--danger)}
 .sx-ev{margin:0;font:600 15px/1.45 var(--ui);color:var(--label);text-wrap:pretty}
