@@ -8,7 +8,8 @@ import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
  * A rail of ticks in the left margin, one per project on the home page,
  * like the graduations on a rule. The tick of the project on screen is
  * long and lit; hovering the rail opens it into a list of names. It only
- * shows while the visitor is among the projects. On phones it becomes a
+ * shows while the visitor is among the projects, and fades while they read
+ * (it returns on scroll, hover or focus). On phones it becomes a
  * small chip in the bottom-left corner that opens the same list.
  */
 
@@ -25,6 +26,8 @@ export default function QuickNav() {
   const [active, setActive] = useState(0);
   const [shown, setShown] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
+  /* the rail steps back while the visitor reads, and returns while they scroll */
+  const [moving, setMoving] = useState(false);
   const chipRef = useRef<HTMLDivElement>(null);
 
   const items = useMemo<Item[]>(() => {
@@ -57,8 +60,12 @@ export default function QuickNav() {
       setActive(current);
       setShown(inRange);
     };
+    let idle = 0;
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(measure);
+      setMoving(true);
+      window.clearTimeout(idle);
+      idle = window.setTimeout(() => setMoving(false), 1400);
     };
     measure();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -67,6 +74,7 @@ export default function QuickNav() {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
       if (frame) cancelAnimationFrame(frame);
+      window.clearTimeout(idle);
     };
   }, [items]);
 
@@ -123,7 +131,7 @@ export default function QuickNav() {
 
   return (
     <>
-      <nav className={`quicknav font-sans-body${shown ? ' is-shown' : ''}`} aria-label={navigationConfig.quickNavLabel} aria-hidden={!shown} inert={!shown}>
+      <nav className={`quicknav font-sans-body${shown ? ' is-shown' : ''}${moving ? ' is-moving' : ''}`} aria-label={navigationConfig.quickNavLabel} aria-hidden={!shown} inert={!shown}>
         {list}
       </nav>
 

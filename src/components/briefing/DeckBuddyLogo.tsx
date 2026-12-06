@@ -48,7 +48,7 @@ export default function DeckBuddyLogo({
       {mark && <DeckBuddyMark size={Math.round(size * 1.3)} />}
       {wordmark && (
         <span style={{ fontSize: size, fontWeight: 700, letterSpacing: '0.01em' }}>
-          <span style={{ color: dark ? '#FFFFFF' : B.textHi }}>Deck</span>
+          <span style={{ color: dark ? '#FFFFFF' : '#1D211F' }}>Deck</span>
           <span style={{ color: dark ? B.accent : B.green }}>Buddy</span>
         </span>
       )}

@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
 import { ArrowUpRight, Flag, Play } from 'lucide-react';
-import { LabelGlyph } from '../lib/labelIcons';
 import { useConfigs } from '../i18n-hooks';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
@@ -8,11 +7,10 @@ import { publicAsset } from '../lib/publicAsset';
 
 /**
  * Editorial exhibits for the AI products that follow the one live demo.
- * Each reads as a catalogue spread rather than a card: a mono fact column
- * (case no. / year / role / client), a serif title with the case's own
- * one-line thesis, the outcome, and two actions — play the demo in place
- * on the case page, or read the case. The product screenshot sits in a
- * registration-mark frame and drifts a few pixels on scroll.
+ * Each reads as a catalogue spread: a serif title, one mono catalogue line
+ * (no. / year / field / client), the case's one-line thesis, the outcome,
+ * and two actions: play the demo on the case page, or read the case. The
+ * product screenshot is the spread's focus.
  */
 export default function AgentExhibits() {
   const { galleryConfig } = useConfigs();
@@ -68,31 +66,17 @@ export default function AgentExhibits() {
             className={`exhibit${flip ? ' exhibit-flip' : ''}`}
             aria-labelledby={`exhibit-${project.id}`}
           >
-            <div className="exhibit-facts font-mono-label">
-              <span className="fig-no">
-                <span className="fig-no-prefix">No.</span>
-                {caseNos.get(project.id)}
-                {/* the year belongs to the catalogue line, not to the client */}
-                <span className="exhibit-year">{project.year}</span>
-              </span>
-              <dl>
-                {project.domain && (
-                  <div>
-                    <dt><LabelGlyph label={galleryConfig.exhibitKindLabel} size={14} /></dt>
-                    <dd>{project.domain}</dd>
-                  </div>
-                )}
-                <div>
-                  <dt><LabelGlyph label={project.meta.find((m) => m.label === '客户' || m.label === 'Client')?.label ?? ''} size={14} /></dt>
-                  <dd>{client}</dd>
-                </div>
-              </dl>
-            </div>
-
             <div className="exhibit-body">
               <h3 id={`exhibit-${project.id}`} className="exhibit-title font-serif-display">
                 {project.title}
               </h3>
+              {/* one catalogue line: number, year, field, client */}
+              <p className="exhibit-meta font-mono-label">
+                <span>No. {caseNos.get(project.id)}</span>
+                <span>{project.year}</span>
+                {project.domain && <span>{project.domain}</span>}
+                {client && <span>{client}</span>}
+              </p>
               <p className="exhibit-thesis font-serif-display">{project.subtitle}</p>
               {outcome && (
                 <p className="exhibit-outcome font-sans-body">
@@ -119,7 +103,6 @@ export default function AgentExhibits() {
               aria-label={`${galleryConfig.exhibitDemoLabel} · ${project.title}`}
               data-cursor="view"
             >
-              <span className="tape tape-tl" aria-hidden="true" />
               <img src={publicAsset(project.image)} alt="" loading="lazy" decoding="async" width={1024} height={640} />
             </button>
           </article>

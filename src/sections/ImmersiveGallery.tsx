@@ -68,7 +68,6 @@ export default function ImmersiveGallery({ onSelect }: Props) {
       <div id="archive" className="gallery-archive">
         {/* Archive sub-header */}
         <div className="archive-head" style={{ marginBottom: isMobile ? 28 : 40, textAlign: isMobile ? 'left' : 'center' }}>
-          <p className="font-mono-label section-eyebrow" style={{ textShadow }}>{galleryConfig.archiveLabel}</p>
           <h3 className="font-serif-display section-title archive-title" style={{ textShadow }}>
             {galleryConfig.archiveTitle}
           </h3>

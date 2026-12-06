@@ -27,28 +27,7 @@ export const FONT = `'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-seri
    this constant so the facade swap lands at zero height delta. */
 export const BRIX_BODY_H = 620;
 
-export const BSTEPS = ['素材溯源', '大纲生成', '人工确认', '导出交付'];
-
-/* Act 1 — scattered raw inputs. s* = scattered pose, t* = tidied pose (%/deg) */
-export interface Frag {
-  id: string;
-  icon: 'doc' | 'sheet' | 'img' | 'mic' | 'pdf';
-  name: string;
-  meta: string;
-  tag: string;
-  sx: number; sy: number; sr: number;
-  tx: number; ty: number;
-}
-
-export const FRAGS: Frag[] = [
-  { id: 'f1', icon: 'doc', name: '访谈纪要.docx', meta: '12 页 · 3.2k 字', tag: '访谈', sx: 4, sy: 6, sr: -7, tx: 2, ty: 4 },
-  { id: 'f2', icon: 'sheet', name: '市场数据.xlsx', meta: '8 表 · 2019—2025', tag: '数据', sx: 34, sy: 40, sr: 5, tx: 35, ty: 4 },
-  { id: 'f3', icon: 'img', name: '竞品截图 ×3', meta: '官网 · 财报页', tag: '竞品', sx: 62, sy: 2, sr: -4, tx: 68, ty: 4 },
-  { id: 'f4', icon: 'mic', name: "语音备忘 2'31''", meta: 'CEO 访谈片段', tag: '访谈', sx: 16, sy: 62, sr: 9, tx: 18, ty: 56 },
-  { id: 'f5', icon: 'pdf', name: '旧版汇报.pdf', meta: '去年 Q4 · 42 页', tag: '参考', sx: 58, sy: 68, sr: -6, tx: 52, ty: 56 },
-];
-
-/* Act 2 — generated narrative outline; every page carries its source trail */
+/* generated narrative outline; every page carries its source trail */
 export interface OutlineRow {
   no: string;
   title: string;
@@ -59,33 +38,28 @@ export interface OutlineRow {
 }
 
 export const OUTLINE: OutlineRow[] = [
-  { no: '01', title: '市场拐点已至', type: '封面 · 观点', note: '拐点判断由数据支撑', src: '市场数据.xlsx' },
-  { no: '02', title: '三种破局路径', type: '对比页', note: '横向对标三家竞品', src: '竞品截图 ×3' },
-  { no: '03', title: '推荐路径与代价', type: '决策页', note: '高价值页面 · 需人工确认', src: '访谈纪要.docx · 语音备忘', flagship: true },
-  { no: '04', title: '落地路线图', type: '路线图', note: '已重建旧版 deck 第 7 页', src: '旧版汇报.pdf' },
+  { no: '01', title: '市场拐点已至', type: '观点页', note: '数据支撑拐点判断', src: '市场数据.xlsx' },
+  { no: '02', title: '三种破局路径', type: '对比页', note: '对标三家竞品', src: '竞品截图 ×3' },
+  { no: '03', title: '推荐路径与代价', type: '决策页', note: '需人工确认', src: '访谈纪要.docx、语音备忘', flagship: true },
+  { no: '04', title: '落地路线图', type: '路线图', note: '沿用旧版第 7 页', src: '旧版汇报.pdf' },
 ];
 
-/* Act 3 — human decision on the flagship page */
+/* Human decision on the flagship page */
 export const DECISION = {
-  badge: '需人工确认',
-  optionA: '左右分栏 · 观点 + 证据',
-  optionB: '全宽图表 · 数据先行',
-  /* why the AI proposes each layout — a real copilot argues its candidates */
-  reasonA: '观点先行：先给判断再上证据，适合指导委员会的快节奏场合',
-  reasonB: '数据先行：收益曲线自己说话，适合 CFO 逐格追问的场景',
-  confirm: '确认版式',
-  stamped: '已应用 · 人工确认',
+  optionA: '观点 + 证据',
+  optionB: '全宽图表',
+  reasonA: '先给判断再给证据，适合指导委员会',
+  reasonB: '以图表为主，适合 CFO 逐项核对数据',
+  stamped: '已确认',
   sources: ['访谈纪要.docx', '市场数据.xlsx', "语音备忘 2'31''"],
   checked: '4 处引用已核对',
-  exportReady: '初稿已就绪 —— 18 页，全部可继续编辑',
-  exportCta: '导出 PPTX',
 };
 
-/* drafting pipeline — narrated step by step while the outline streams in */
+/* drafting pipeline, narrated while the pages stream in */
 export const GEN_STEPS = [
-  '解析 5 份素材，抽取论点与数据点…',
-  '按「结论先行」组织叙事骨架…',
-  '套用品牌模板 v3，重建图表与版式…',
+  '读取 5 份素材，提取论点与数据',
+  '按结论先行搭建叙事结构',
+  '套用品牌模板，生成图表与版式',
 ];
 
 /* ==================================================================
@@ -96,6 +70,7 @@ export const GEN_STEPS = [
 
 export interface BriefQuestion {
   id: string;
+  label: string;
   q: string;
   options: string[];
 }
@@ -103,19 +78,24 @@ export interface BriefQuestion {
 export interface Persona {
   id: 'associate' | 'consultant' | 'partner';
   label: string;
+  docName: string;
   request: string;
+  /* opening line: what the assistant already knows, then how many questions */
   askIntro: string;
+  /* material the assistant found on its own, shown read-only in the brief */
+  sources?: { label: string; value: string };
   questions: BriefQuestion[];
-  /* short acknowledgement after each answer — the interview feels two-way */
+  /* short acknowledgement after each answer */
   bridges: string[];
+  /* closes the last turn, next to the generate button */
+  ready: string;
   confirmCta: string;
   outlineTitle: string;
-  outlineNote: string;
   decisionLine: string;
   exportLine: string;
   exportCta: string;
   exportDone: string;
-  /* exported deck — a real file lands in downloads */
+  /* exported deck: a real file lands in downloads */
   fileName?: string;
 }
 
@@ -123,87 +103,83 @@ export const PERSONAS: Persona[] = [
   {
     id: 'associate',
     label: 'Associate',
-    request: 'PL 已经把方向和框架定好了——帮我把这页片子 polish 到能上会的程度。',
-    askIntro: '收到。方向不动，动笔前只确认一件事：',
+    docName: '项目周会材料',
+    request: 'PL 已经定好方向和框架，帮我把这几页改到可以上会的程度。',
+    askIntro: '方向和框架保持不变，开始前确认一点。',
     questions: [
-      { id: 'frame', q: '框架沿用 PL 已定版本？', options: ['沿用，只优化表达', '微调局部结构'] },
+      { id: 'frame', label: '框架', q: '是否沿用 PL 确认的框架？', options: ['沿用，只优化表达', '允许微调局部结构'] },
     ],
-    bridges: ['好——框架锁定，我只在表达层动刀。'],
+    bridges: ['好，框架不动，只调整措辞、图表和版式。'],
+    ready: '可以开始精修。',
     confirmCta: '开始精修',
-    outlineTitle: '精修清单 · AI 已按 PL 框架完成',
-    outlineNote: '表达升级，方向不动——每一处修改都可追溯：',
-    decisionLine: '关键页的版式仍由你确认：AI 排版，人做判断。',
-    exportLine: '精修完成 —— 同步至项目共享盘，PL 可直接审阅',
+    outlineTitle: '精修清单',
+    decisionLine: '请确认版式',
+    exportLine: '精修完成，可同步至项目共享盘',
     exportCta: '同步至共享盘',
-    exportDone: '已同步 · PL 收到审阅提醒',
+    exportDone: '已同步，PL 已收到审阅提醒',
   },
   {
     id: 'consultant',
     label: 'Consultant',
-    request: '帮我把这周的客户洞察整理成一份进展汇报。',
-    askIntro: '在动笔前，我需要确认三件事——brief 越清楚，返工越少：',
+    docName: '客户进展汇报',
+    request: '把这周的客户洞察整理成一份进展汇报。',
+    askIntro: '已读取市场数据.xlsx 与 3 份访谈纪要。开始起草前，需要确认两件事。',
+    sources: { label: '素材', value: '市场数据.xlsx，访谈纪要 3 份' },
     questions: [
-      { id: 'audience', q: '这份汇报给谁看？', options: ['CFO · 关注成本与回报', 'CEO · 关注增长叙事'] },
-      { id: 'argument', q: '核心论点是什么？', options: ['先压毛利换份额', '稳毛利守存量'] },
-      { id: 'data', q: '数据在哪里？', options: ['市场数据.xlsx + 访谈纪要', '还在收集，先用占位'] },
+      { id: 'audience', label: '汇报对象', q: '汇报对象是谁？', options: ['CFO，关注成本与回报', 'CEO，关注增长'] },
+      { id: 'argument', label: '核心论点', q: '核心论点是什么？', options: ['先让利换份额', '稳毛利守存量'] },
     ],
     bridges: [
-      '明白——措辞与图表都按 CFO 的阅读顺序来。',
-      '收到，这会成为第 03 页的核心判断。',
-      '好，素材够了。引用会逐页标注来源。',
+      '好，措辞和图表按 CFO 的关注点组织。',
+      '收到，这将作为汇报的核心判断。',
     ],
+    ready: '信息已齐，可以生成初稿，每页都会标注数据来源。',
     confirmCta: '生成初稿',
-    outlineTitle: '叙事大纲 · AI 生成',
-    outlineNote: '按「结论先行」组织——每页都挂着自己的素材来源：',
-    decisionLine: '第 03 页是客户的决策页，版式由你定：',
-    exportLine: '初稿已就绪 —— 18 页，全部可继续编辑',
+    outlineTitle: '叙事大纲',
+    decisionLine: '决策页，请确认版式',
+    exportLine: '初稿共 18 页，均可继续编辑',
     exportCta: '导出 PPTX',
-    exportDone: '已导出 · 18 页均可继续编辑',
+    exportDone: '已导出 18 页',
     fileName: '客户进展汇报-初稿-v3.pptx',
   },
   {
     id: 'partner',
     label: 'Partner',
-    request: '客户对方案还有顾虑——帮我把汇报的叙事做得更有信服力，促成签单。',
-    askIntro: '明白，这一单的关键在叙事切入。两个问题：',
+    docName: '指导委员会汇报',
+    request: '客户对方案仍有顾虑，帮我调整汇报叙事，推动客户做出决定。',
+    askIntro: '关键在叙事的切入点，需要先确认两件事。',
     questions: [
-      { id: 'objection', q: '客户最大的反对点是什么？', options: ['价格与短期回报', '组织变革风险'] },
-      { id: 'venue', q: '汇报的场合？', options: ['指导委员会 · 20 分钟', '董事会 · 5 分钟'] },
+      { id: 'objection', label: '主要顾虑', q: '客户最大的顾虑是什么？', options: ['价格与短期回报', '组织变革风险'] },
+      { id: 'venue', label: '汇报场合', q: '汇报场合是？', options: ['指导委员会，20 分钟', '董事会，5 分钟'] },
     ],
     bridges: [
-      '收到——反对点会被写成章节，化质疑为议程。',
-      '好，节奏按这个场合掐：每一页都要挣到下一张的时间。',
+      '收到，这个顾虑会单独成章，正面回应。',
+      '好，页数和节奏按这个时长控制。',
     ],
-    confirmCta: '生成叙事策略',
-    outlineTitle: '叙事策略 · 双版本对照',
-    outlineNote: '两种切入——A 开门见山先给答案，B 层层递进制造共识：',
-    decisionLine: '说服路径由你判断：AI 提供选项，不替你下注。',
-    exportLine: '终版叙事已锁定 —— 附 12 条反对点应答',
-    exportCta: '导出 PPTX + 应答附录',
-    exportDone: '已导出 · 应答附录随附',
-    fileName: '签单叙事-终版-v3.pptx',
+    ready: '信息已齐，可以生成叙事方案。',
+    confirmCta: '生成叙事方案',
+    outlineTitle: '叙事方案',
+    decisionLine: '请选择说服路径',
+    exportLine: '终版叙事已确定，附 12 条顾虑应答',
+    exportCta: '导出 PPTX 与附录',
+    exportDone: '已导出，含应答附录',
+    fileName: '指导委员会汇报-终版-v3.pptx',
   },
 ];
 
-/* generated outline per persona — consultant reuses the showcase outline */
+/* generated outline per persona; consultant reuses the showcase outline */
 export const INTERACTIVE_OUTLINES: Record<Persona['id'], OutlineRow[]> = {
   associate: [
-    { no: '01', title: '标题：从描述改为结论', type: '措辞', note: '「市场概况」→「拐点已至」', src: '第 01 页' },
-    { no: '02', title: '数据先行：图表前置，论证殿后', type: '结构', note: '贴合 CFO 阅读习惯', src: '第 02 页' },
-    { no: '03', title: '统一措辞锋利度 · 删除 14 处口语化表达', type: '措辞', note: '高价值页 · 需人工确认', src: '第 03 页', flagship: true },
-    { no: '04', title: '配色与版式对齐品牌模板 v3', type: '视觉', note: '自动套用，可追溯', src: '全篇' },
+    { no: '01', title: '标题改为结论句', type: '措辞', note: '「市场概况」改为「市场拐点已至」', src: '第 01 页' },
+    { no: '02', title: '图表前置，论证后置', type: '结构', note: '符合 CFO 阅读顺序', src: '第 02 页' },
+    { no: '03', title: '推荐路径与代价', type: '决策页', note: '需人工确认', src: '第 03 页', flagship: true },
+    { no: '04', title: '配色与版式对齐模板', type: '视觉', note: '自动套用', src: '全篇' },
   ],
   consultant: OUTLINE,
   partner: [
-    { no: '01', title: '开场：把客户的成本焦虑前置', type: '叙事', note: '先共情，再给答案', src: '访谈纪要.docx' },
-    { no: '02', title: '代价透明化——把反对点写成章节', type: '叙事', note: '化质疑为议程', src: '市场数据.xlsx' },
-    { no: '03', title: '决策页：推荐路径与让步空间', type: '决策页', note: '高价值页 · 需人工确认', src: '访谈纪要.docx · 语音备忘', flagship: true },
-    { no: '04', title: '附录：反对点应答手册', type: '附录', note: 'Q&A 预演 12 条', src: '旧版汇报.pdf' },
+    { no: '01', title: '开场回应成本顾虑', type: '叙事', note: '先共情，再给答案', src: '访谈纪要.docx' },
+    { no: '02', title: '顾虑单独成章', type: '叙事', note: '正面回应质疑', src: '市场数据.xlsx' },
+    { no: '03', title: '推荐路径与让步空间', type: '决策页', note: '需人工确认', src: '访谈纪要.docx、语音备忘', flagship: true },
+    { no: '04', title: '附录：顾虑应答', type: '附录', note: '12 条问答', src: '旧版汇报.pdf' },
   ],
-};
-
-/* human-in-the-loop boundaries, stated where the user can see them */
-export const HITL = {
-  aiNote: 'AI 排版 · 人做判断',
-  exportLocked: '确认关键页后可导出',
 };

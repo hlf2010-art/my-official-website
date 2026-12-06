@@ -19,13 +19,14 @@ import { readHashId } from './lib/hash';
 /* Code-split: three.js (WebGL fluid), the work chapter, chrome that is not
  * the foyer, and the two secondary views leave the entry chunk. */
 const ImmersiveGallery = lazy(() => import('./sections/ImmersiveGallery'));
-const AgentMethod = lazy(() => import('./sections/AgentMethod'));
+const MethodTeaser = lazy(() => import('./sections/MethodTeaser'));
 const Footer = lazy(() => import('./sections/Footer'));
 const WorksIndex = lazy(() => import('./components/WorksIndex'));
 const QuickNav = lazy(() => import('./components/QuickNav'));
 const ChatWidget = lazy(() => import('./components/ChatWidget'));
 const ProjectDetail = lazy(() => import('./pages/ProjectDetail'));
 const AboutPage = lazy(() => import('./pages/about/AboutPage'));
+const PhilosophyPage = lazy(() => import('./pages/PhilosophyPage'));
 const TokensPage = lazy(() => import('./pages/TokensPage'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
@@ -65,6 +66,10 @@ function App() {
   const pendingSectionRef = useRef<string | null>(null);
   const selectedProjectId = route.kind === 'work' ? route.projectId ?? null : null;
   const aboutOpen = route.kind === 'about';
+  const philosophyOpen = route.kind === 'philosophy';
+  /* About and the design philosophy are standalone pages that share the
+   * same open / back mechanics. */
+  const pageOpen = aboutOpen || philosophyOpen;
   const selectedProject = selectedProjectId ? getProjectById(selectedProjectId) : null;
 
   useEffect(() => installMountSheen(), []);
@@ -106,7 +111,7 @@ function App() {
   /* The standalone About page reuses the same view-switch mechanics as the
    * project detail: save the home scroll position, land at the top, restore
    * on the way back. */
-  const handleOpenAbout = useCallback(() => {
+  const handleOpenPage = useCallback((kind: 'about' | 'philosophy') => {
     savedScrollRef.current = window.scrollY;
     // Stop any in-flight home-page momentum before replacing its content.
     // Native scroll and Lenis keep separate state, so update both now; the
@@ -114,8 +119,10 @@ function App() {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     lenisRef.current?.scrollTo(0, { immediate: true, force: true });
     pendingScrollRef.current = 0;
-    navigateTo({ kind: 'about', locale: lang });
+    navigateTo({ kind, locale: lang });
   }, [lang]);
+  const handleOpenAbout = useCallback(() => handleOpenPage('about'), [handleOpenPage]);
+  const handleOpenPhilosophy = useCallback(() => handleOpenPage('philosophy'), [handleOpenPage]);
 
   const handleBackAbout = useCallback(() => {
     pendingScrollRef.current = savedScrollRef.current;
@@ -196,24 +203,37 @@ function App() {
       const hash = typeof detail === 'string' ? undefined : detail?.hash;
       if (id && getProjectById(id)) handleSelectProject(id, hash);
     };
-    const onOpenAbout = () => {
+    /* From a case or the other standalone page, go home first so the home
+     * scroll position is saved, then open the page. */
+    const openPage = (kind: 'about' | 'philosophy') => {
+      const section = kind === 'about' ? 'about' : 'method';
+      if (route.kind === kind) return;
       if (selectedProjectId) {
-        pendingSectionRef.current = 'about';
+        pendingSectionRef.current = section;
         handleBack();
-      } else if (!aboutOpen) {
-        handleOpenAbout();
+      } else if (pageOpen) {
+        pendingSectionRef.current = section;
+        handleBackAbout();
+      } else {
+        handleOpenPage(kind);
       }
     };
+    const onOpenAbout = () => openPage('about');
+    const onOpenPhilosophy = () => openPage('philosophy');
     const onScrollSection = (e: Event) => {
       const id = (e as CustomEvent<string>).detail;
       if (id === 'about') {
         onOpenAbout();
         return;
       }
+      if (id === 'method') {
+        onOpenPhilosophy();
+        return;
+      }
       if (selectedProjectId) {
         pendingSectionRef.current = id;
         handleBack();
-      } else if (aboutOpen) {
+      } else if (pageOpen) {
         pendingSectionRef.current = id;
         handleBackAbout();
       } else {
@@ -222,13 +242,15 @@ function App() {
     };
     window.addEventListener('linfeng-open-project', onOpenProject);
     window.addEventListener('linfeng-open-about', onOpenAbout);
+    window.addEventListener('linfeng-open-philosophy', onOpenPhilosophy);
     window.addEventListener('linfeng-scroll-section', onScrollSection);
     return () => {
       window.removeEventListener('linfeng-open-project', onOpenProject);
       window.removeEventListener('linfeng-open-about', onOpenAbout);
+      window.removeEventListener('linfeng-open-philosophy', onOpenPhilosophy);
       window.removeEventListener('linfeng-scroll-section', onScrollSection);
     };
-  }, [aboutOpen, getProjectById, handleBack, handleBackAbout, handleOpenAbout, handleSelectProject, selectedProjectId]);
+  }, [route.kind, pageOpen, getProjectById, handleBack, handleBackAbout, handleOpenPage, handleSelectProject, selectedProjectId]);
 
   useLayoutEffect(() => {
     /* Returning home to a specific section takes priority over restoring
@@ -239,6 +261,10 @@ function App() {
       pendingScrollRef.current = null;
       if (section === 'about') {
         handleOpenAbout();
+        return;
+      }
+      if (section === 'method') {
+        handleOpenPhilosophy();
         return;
       }
       requestAnimationFrame(() => {
@@ -266,7 +292,7 @@ function App() {
         lenisRef.current?.scrollTo(target, { immediate: true, force: true });
       });
     });
-  }, [selectedProjectId, aboutOpen, handleOpenAbout]);
+  }, [selectedProjectId, pageOpen, route.kind, handleOpenAbout, handleOpenPhilosophy]);
 
   /* Lenis smooth scrolling is skipped entirely under prefers-reduced-motion:
    * native scrolling keeps full control with the user. */
@@ -352,14 +378,14 @@ function App() {
     );
   }
 
-  if (aboutOpen) {
+  if (pageOpen) {
     return (
       <div style={{ position: 'relative' }}>
         <RouteMeta route={route} />
         <StaticBackdrop />
         <main id="main-content">
           <Suspense fallback={null}>
-            <AboutPage onBack={handleBackAbout} />
+            {aboutOpen ? <AboutPage onBack={handleBackAbout} /> : <PhilosophyPage onBack={handleBackAbout} />}
           </Suspense>
         </main>
         <Suspense fallback={null}>
@@ -403,7 +429,7 @@ function App() {
         <div id="method" style={{ position: 'relative', zIndex: 4 }}>
           {afterFoyer && (
             <Suspense fallback={null}>
-              <AgentMethod />
+              <MethodTeaser />
             </Suspense>
           )}
         </div>

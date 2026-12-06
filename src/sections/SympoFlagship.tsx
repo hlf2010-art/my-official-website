@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef } from 'react';
-import { ArrowRightLeft, ArrowUpRight, FlaskConical, Github, Globe, MessageSquareText, Network, Play, Timer, User } from 'lucide-react';
+import { ArrowRightLeft, ArrowUpRight, Github, Globe, MessageSquareText, Network, Play } from 'lucide-react';
 import { NameGlyph } from '../lib/labelIcons';
 import { useConfigs } from '../i18n-hooks';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
@@ -15,7 +15,7 @@ function WalkPlaceholder() {
 
 /** Mounted only after the foyer (see App). The player chunk and the ~200KB
  *  embed then load together, instead of with the first paint. */
-function HomeWalk(props: { src: string; alt: string; label: string; onOpen: () => void }) {
+function HomeWalk(props: { src: string; poster: string; alt: string; label: string; onOpen: () => void }) {
   return (
     <Suspense fallback={<WalkPlaceholder />}>
       <SympoWalk {...props} />
@@ -25,16 +25,14 @@ function HomeWalk(props: { src: string; alt: string; label: string; onOpen: () =
 
 /**
  * Sympo in two lengths.
- * home: Sympo's real interface played by scroll (see SympoWalk), then the
- *   name, the two-sentence intro, three key facts and the actions, all on one
- *   centred axis. This is the first work a visitor sees.
+ * home: the name and the two-sentence intro, then Sympo's real interface
+ *   played by scroll (see SympoWalk), then a row of four figures and the
+ *   actions, all on one centred axis. This is the first work a visitor sees.
  * case: the detail moved off the home page (the progress line, the decision
  *   panel and the orchestration), shown under the Sympo case overview. The
  *   spec sheet and the origin story are already covered by the case itself.
  * Text blocks rise once as they arrive; only the board follows the scroll.
  */
-const FACT_ICON = { solo: User, days: Timer, beta: FlaskConical } as const;
-const STOP = /[。.]$/;
 
 export default function SympoFlagship({ variant = 'home' }: { variant?: 'home' | 'case' }) {
   const { sympoConfig: c } = useConfigs();
@@ -99,26 +97,26 @@ export default function SympoFlagship({ variant = 'home' }: { variant?: 'home' |
   if (variant === 'home') {
     return (
       <section ref={rootRef} className="sympo sympo--home" aria-labelledby="sympo-title">
-        <HomeWalk src={c.walkEmbed} alt={c.walkAlt} label={`${c.title} · ${c.caseLabel}`} onOpen={openCase} />
-        <div className="sympo-card" data-reveal>
-          <p className="font-mono-label section-eyebrow sympo-eyebrow">{c.eyebrow}<span className="exhibit-domain">{c.domain}</span></p>
+        {/* name and intro first, so the walk below is read as Sympo */}
+        <div className="sympo-card sympo-intro" data-reveal>
           <h3 id="sympo-title" className="sympo-title font-serif-display">{c.title}</h3>
           <p className="sympo-tagline font-sans-body">{c.tagline}</p>
-          <ul className="sympo-keys font-sans-body">
-            {c.keyFacts.map((k) => {
-              const Icon = FACT_ICON[k.icon];
-              return (
-                <li key={k.lead}>
-                  <Icon className="sympo-key-icon" size={15} strokeWidth={1.5} aria-hidden="true" />
-                  <span>
-                    {/* the stop belongs to the inline (phone) reading only;
-                        stacked on desktop, the lead stands as a heading */}
-                    <strong>{k.lead.replace(STOP, '')}<span className="sympo-key-stop">{k.lead.match(STOP)?.[0]}</span></strong>
-                    {keepWords(k.text)}
-                  </span>
-                </li>
-              );
-            })}
+        </div>
+        <HomeWalk src={c.walkEmbed} poster={publicAsset(c.boardImage)} alt={c.walkAlt} label={`${c.title} · ${c.caseLabel}`} onOpen={openCase} />
+        <div className="sympo-card sympo-record" data-reveal>
+          {/* The record as a row of readings: a label, the figure, one line
+              on what it measures. */}
+          <ul className="sympo-stats font-sans-body">
+            {c.keyFacts.map((k) => (
+              <li key={k.label} className="sympo-stat">
+                <span className="sympo-stat-label">{k.label}</span>
+                <p className="sympo-stat-value">
+                  <span className="sympo-stat-num">{k.value}</span>
+                  <span className="sympo-stat-unit">{k.unit}</span>
+                </p>
+                <p className="sympo-stat-text">{keepWords(k.text)}</p>
+              </li>
+            ))}
           </ul>
           {actions}
         </div>
@@ -187,7 +185,6 @@ export default function SympoFlagship({ variant = 'home' }: { variant?: 'home' |
           A diagram for now; orchImage swaps in the real interface once it exists. */}
       <div className="sympo-block sympo-block--orch" data-reveal>
         <div className="sympo-block-head">
-          <p className="font-mono-label section-eyebrow">{c.orchLabel}</p>
           <h2 className="sympo-h3 font-serif-display">{keepWords(c.orchTitle)}</h2>
         </div>
         <figure className="orch">
