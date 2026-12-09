@@ -185,7 +185,7 @@ export const galleryConfig: GalleryConfig = {
           label: "Current status",
           tone: "reflection",
           paragraphs: [
-            "Sympo's website went live on 27 November 2026, the first macOS version was released on 28 November, and the Windows version has since been adapted. Ten one-person companies (OPCs) are using it as seed users. The browser demo is available now: the board holds a decision an AI video-editing agent has already made. Add a new piece of beta data and watch the four roles re-examine that decision, then choose whether to keep it or reopen it. The demo replays a real recorded run (local Qwen3.5 9B, 29 November 2026), not hand-written mock data.",
+            "Sympo's website went live on 27 November 2026, the first macOS version was released on 28 November, and the Windows version has since been adapted. Ten one-person companies (OPCs) are in the private beta. The browser demo is available now: the board holds a decision an AI video-editing agent has already made. Add a new piece of beta data and watch the four roles re-examine that decision, then choose whether to keep it or reopen it. The demo replays a real recorded run (local Qwen3.5 9B, 29 November 2026), not hand-written mock data.",
           ],
         },
       ],
@@ -635,7 +635,6 @@ export const mediumsConfig: MediumsConfig = {
 }
 
 export const experienceConfig: ExperienceConfig = {
-  sectionLabel: "Career",
   title: "Career",
   jobs: [
     {
@@ -675,7 +674,6 @@ export const experienceConfig: ExperienceConfig = {
       logoPath: "images/logos/frog.svg",
     },
   ],
-  clientsLabel: "CLIENTS",
   clientsTitle: "Clients served",
   clients: [
     { name: "Ant Group", industry: "Fintech" },
@@ -731,7 +729,6 @@ export const aboutConfig: AboutConfig = {
   ],
   presentLabel: "Present",
   clusterLabel: "Origin and destination, about 300 km apart",
-  bioLabel: "About",
   bioTitle: "Linfeng Hua",
   bioParagraphs: [
     "Linfeng moved to the U.S. at 17 and studied at California College of the Arts (CCA), majoring in Industrial Design with a minor in Human-Computer Interaction.",
@@ -779,7 +776,7 @@ export const footerConfig: FooterConfig = {
       ],
     },
     {
-      heading: "Based in",
+      heading: "Location & education",
       entries: [
         { text: "Shanghai, China", icon: "pin" },
         { text: "High school and college in the US", icon: "globe" },
@@ -816,12 +813,12 @@ export const worksIndexConfig: WorksIndexConfig = {
   chaptersLabel: "Chapters",
   overviewLabel: "Overview",
   demoEntryLabel: "Live demo",
+  progressEntryLabel: "Progress & architecture",
   decisionsEntryLabel: "Decisions",
   nextEntryLabel: "Next project",
 }
 
 export const copilotShowcaseConfig: CopilotShowcaseConfig = {
-  sectionLabel: "BCG, for a leading EMS manufacturer",
   title: "Manufacturing Copilot demo",
   caption: "From a broad initial question to a recommendation on the floor that can be accepted or rejected.",
   scenes: [
@@ -958,7 +955,7 @@ export const sympoConfig: SympoConfig = {
   milestonesLabel: "Progress",
   milestones: [
     { date: "2026.11.27", title: "Website live", notes: ["sympoai.com"], gap: "1 day" },
-    { date: "2026.11.28", title: "MVP live", notes: ["First macOS release, four days after work began on November 24"] },
+    { date: "2026.11.28", title: "MVP live", notes: ["First macOS release, four days after work began on 24 November"] },
     { date: "2026.12", title: "Windows version adapted" },
     { date: "As of 2026.12", title: "In private beta", notes: ["10 one-person companies (OPCs) in the beta"], now: true },
   ],
@@ -1001,7 +998,6 @@ export const sympoConfig: SympoConfig = {
     { name: "Wright", job: "Builds prototypes", line: "“The moment-marker prototype for B is ready. Keep it?”" },
     { name: "Critic", job: "Reviews against sources", line: "“Nothing here says editors want one click.”" },
   ],
-  crewFoot: "Quotes are sample lines from the Sympo site, set around a product decision for an AI video-editing agent.",
   orchTitle: "Copilot orchestrates. Each subagent sees only the context its role needs.",
   orchHub: { label: "Orchestrator", name: "Copilot", body: "Decides which roles a request needs, assigns at most two, and writes each a task. When the person names a role, only that role works. Every subagent reads a brief on the current stage before it speaks." },
   orchRoles: [
@@ -1014,7 +1010,6 @@ export const sympoConfig: SympoConfig = {
   orchHandoffTag: "Reviews handed-off drafts",
   orchHandoff: "Handoff review: in planning mode, or when a review is requested, a subagent's draft goes to Critic to be checked against the sources on the board.",
   orchOut: { label: "Synthesis", name: "One answer", body: "Copilot combines the subagents' reports into a single answer." },
-  orchFoot: "Drawn from the dispatch logic in Sympo's code. The interface for orchestration is still being built and will replace this diagram.",
   rulesLabel: "Rules for the AI",
   rulesTitle: "These rules are written down as a contract. Any AI feature that breaks it is treated as a defect.",
   rules: [

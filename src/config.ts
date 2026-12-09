@@ -128,10 +128,8 @@ export interface ClientItem {
 }
 
 export interface ExperienceConfig {
-  sectionLabel: string
   title: string
   jobs: JobItem[]
-  clientsLabel: string
   clientsTitle: string
   clients: ClientItem[]
   resumeLabel: string
@@ -187,12 +185,12 @@ export interface WorksIndexConfig {
   chaptersLabel: string
   overviewLabel: string
   demoEntryLabel: string
+  progressEntryLabel: string
   decisionsEntryLabel: string
   nextEntryLabel: string
 }
 
 export interface CopilotShowcaseConfig {
-  sectionLabel: string
   title: string
   caption: string
   scenes: string[]
@@ -298,7 +296,6 @@ export interface SympoConfig {
   crewLabel: string
   crewTitle: string
   crew: { name: string; job: string; line: string }[]
-  crewFoot: string
   /** How Copilot orchestrates the four subagents. Drawn as a diagram until the
    * real interface exists: set orchImage (a path under public/) and orchAlt to
    * show a screenshot or recording of it instead. */
@@ -309,7 +306,6 @@ export interface SympoConfig {
   orchHandoff: string
   orchHandoffTag: string
   orchOut: { label: string; name: string; body: string }
-  orchFoot: string
   orchImage?: string
   orchAlt?: string
   rulesLabel: string
@@ -548,7 +544,7 @@ export const galleryConfig: GalleryConfig = {
           label: "当前进展",
           tone: "reflection",
           paragraphs: [
-            "Sympo 的官网于 2026 年 11 月 27 日上线，macOS 第一版于 11 月 28 日发布，Windows 版本也已完成适配；目前已有 10 家一人公司（OPC）作为种子用户试用。浏览器 demo 可以直接体验：画板上是一个 AI 剪辑 agent 的既有决定，放入一条新的内测数据后，可以看到四个角色如何重新检查这项决定，最终由使用者决定保留还是重新开启。demo 回放的是一次真实运行的录制（本地 Qwen3.5 9B，2026 年 11 月 29 日），而非手写的模拟数据。",
+            "Sympo 的官网于 2026 年 11 月 27 日上线，macOS 第一版于 11 月 28 日发布，Windows 版本也已完成适配；目前已有 10 家一人公司（OPC）参与内测。浏览器 demo 可以直接体验：画板上是一个 AI 剪辑 agent 的既有决定，放入一条新的内测数据后，可以看到四个角色如何重新检查这项决定，最终由使用者决定保留还是重新开启。demo 回放的是一次真实运行的录制（本地 Qwen3.5 9B，2026 年 11 月 29 日），而非手写的模拟数据。",
           ],
         },
       ],
@@ -998,13 +994,12 @@ export const mediumsConfig: MediumsConfig = {
 }
 
 export const experienceConfig: ExperienceConfig = {
-  sectionLabel: "履历",
   title: "履历",
   jobs: [
     {
       period: "2022 — 至今",
       company: "BCG 波士顿咨询",
-      role: "Senior Digital Expert",
+      role: "资深数字专家",
       location: "上海",
       summary:
         "为大型企业提供 AI 与数字化转型服务，客户多为世界 500 强，覆盖制造、金融与保险等行业。近两年主要负责企业 AI 工作流的体验设计，以及 AI 创意工作流的搭建；从机会识别到可验证的 PoC，负责体验策略与产品设计。",
@@ -1038,7 +1033,6 @@ export const experienceConfig: ExperienceConfig = {
       logoPath: "images/logos/frog.svg",
     },
   ],
-  clientsLabel: "CLIENTS",
   clientsTitle: "服务过的客户",
   clients: [
     { name: "蚂蚁集团", industry: "金融科技" },
@@ -1079,7 +1073,6 @@ export interface AboutConfig {
   cities: JourneyCity[]
   presentLabel: string
   clusterLabel: string
-  bioLabel: string
   bioTitle: string
   bioParagraphs: string[]
   eduLabel: string
@@ -1132,7 +1125,6 @@ export const aboutConfig: AboutConfig = {
   ],
   presentLabel: "至今",
   clusterLabel: "起点与终点，相距约 300 公里",
-  bioLabel: "关于",
   bioTitle: "华临风",
   bioParagraphs: [
     "临风 17 岁赴美高中求学，本科就读于加州艺术学院，主修工业设计、辅修人机交互。",
@@ -1180,7 +1172,7 @@ export const footerConfig: FooterConfig = {
       ],
     },
     {
-      heading: "驻地",
+      heading: "驻地与教育",
       entries: [
         { text: "中国上海", icon: "pin" },
         { text: "高中与本科均在美国就读", icon: "globe" },
@@ -1217,12 +1209,12 @@ export const worksIndexConfig: WorksIndexConfig = {
   chaptersLabel: "章节",
   overviewLabel: "概览",
   demoEntryLabel: "现场 demo",
+  progressEntryLabel: "进展与架构",
   decisionsEntryLabel: "设计决策",
   nextEntryLabel: "下一项目",
 }
 
 export const copilotShowcaseConfig: CopilotShowcaseConfig = {
-  sectionLabel: "BCG，客户为某头部 EMS 制造商",
   title: "智造 Copilot 演示",
   caption: "从一个宽泛的问题，到车间中一条可确认、也可否决的建议。",
   scenes: [
@@ -1402,7 +1394,6 @@ export const sympoConfig: SympoConfig = {
     { name: "Wright", job: "制作原型", line: "“B 方案的原型好了，要保留吗？”" },
     { name: "Critic", job: "对照来源审查", line: "“没有任何证据说明，剪辑师想要一键成片。”" },
   ],
-  crewFoot: "引文为官网示例台词，场景是一个 AI 剪辑 agent 的产品决策。",
   orchTitle: "Copilot 负责编排，每个子 Agent 只接收与职责相关的上下文。",
   orchHub: { label: "编排者", name: "Copilot", body: "根据请求判断需要哪些角色，最多指派两个，并为每个写明任务。使用者点名某个角色时，只由该角色处理。每个子 Agent 发言前先读一份当前阶段的简报。" },
   orchRoles: [
@@ -1415,7 +1406,6 @@ export const sympoConfig: SympoConfig = {
   orchHandoffTag: "复核交接的草稿",
   orchHandoff: "交接复核：在规划模式下或使用者要求审查时，子 Agent 的草稿交由 Critic 对照板上的来源复核。",
   orchOut: { label: "汇总", name: "一条回答", body: "Copilot 整合各子 Agent 的报告，形成一条回答。" },
-  orchFoot: "示意图依据 Sympo 代码中的调度逻辑整理。编排过程的界面尚在开发，完成后将以实际界面替换此图。",
   rulesLabel: "AI 行为规范",
   rulesTitle: "这些规则写在一份约定里，违反约定的 AI 功能按缺陷处理。",
   rules: [

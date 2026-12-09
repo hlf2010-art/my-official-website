@@ -131,7 +131,8 @@ function GooeyTextRow({ item, filterId, isMobile, children, onHover, onLeaveHove
       onMouseEnter={onEnter}
       onMouseLeave={onLeave}
       style={{
-        cursor: 'pointer',
+        /* hover only plays the CN↔EN morph; the row is not a link */
+        cursor: 'default',
         borderBottom: '1px solid rgba(237, 234, 227,0.08)',
         padding: '28px 0',
         transition: 'border-color 0.4s',
@@ -239,7 +240,9 @@ export default function MediumsGlossary({ embedded = false }: { embedded?: boole
       </p>
       {/* Glossary rows: term on the left, definition always visible on the
        * right — the gooey CN↔EN morph is hover delight, not a gate. */}
-      <div style={{ maxWidth: isMobile ? 'none' : 1080 }}>
+      {/* embedded in About, the rows run to the same right edge as the
+          rules that open each block there */}
+      <div style={{ maxWidth: isMobile || embedded ? 'none' : 1080 }}>
         {mediums.map((item, idx) => (
           <GooeyTextRow
             key={idx}

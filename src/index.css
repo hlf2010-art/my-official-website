@@ -2211,7 +2211,7 @@ html { scrollbar-color: rgba(237, 234, 227, 0.18) transparent; scrollbar-width: 
 .orch-role.is-review { border-top: 1px dashed rgba(219, 114, 85, 0.45); }
 .orch-tag { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 11px; letter-spacing: 0.04em; color: var(--signal-hi); }
 .orch-shot { display: block; width: 100%; height: auto; border: 1px solid var(--hairline); }
-.orch-caption { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; margin-top: 28px; }
+.orch-caption { margin-top: 28px; max-width: 72ch; }
 .orch-caption p { margin: 0; font-size: 12.5px; line-height: 1.7; color: var(--paper-low); }
 .orch-caption .orch-handoff { color: var(--paper-mid); }
 :lang(zh) .orch-caption p,
@@ -4269,4 +4269,12 @@ html[lang^="en"] .coda--card .coda-line { max-width: 20em; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ao-av, .ao-silent, .ao-focus, .ao-quiet { transition: none; }
+}
+
+/* Case chapters without a figure: drop the empty slot so the statement and
+   its body stay one group instead of floating a figure's height apart. */
+.pd-fig-slot:empty { display: none; }
+.pd-fig-slot:empty + .pd-sec-body { margin-top: 26px; }
+@media (max-width: 767px) {
+  .pd-fig-slot:empty + .pd-sec-body { margin-top: 6px; }
 }

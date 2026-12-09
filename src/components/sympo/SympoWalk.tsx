@@ -4,6 +4,7 @@ import { useIsMobile } from '../../hooks/useIsMobile';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import { publicAsset } from '../../lib/publicAsset';
 import type { SympoPlayer, WalkLayout } from './sympoWalkthrough';
+import { srcSetFor } from '../../lib/responsiveImage';
 
 interface Frame {
   /** the board's own viewport, in CSS px */
@@ -24,7 +25,9 @@ function fitFrame(layout: WalkLayout, availW: number, availH: number, pinned: bo
     const scale = w / 390;
     return { vw: 390, vh: Math.round(h / scale), w, h };
   }
-  const w = pinned ? Math.min(availW, availH * 1.6) : availW;
+  /* Capped so the stage never outgrows the demo's own 1440 px viewport on
+     large screens; the still board matches the exhibit column (1240). */
+  const w = pinned ? Math.min(availW, availH * 1.6, 1440) : Math.min(availW, 1240);
   const h = w / 1.6;
   const vw = Math.round(Math.min(1440, Math.max(1100, w / 0.84)));
   return { vw, vh: Math.round(vw / 1.6), w, h };
@@ -178,7 +181,7 @@ export default function SympoWalk({ src, poster, alt, label, onOpen }: { src: st
             <span className="tape tape-tl" aria-hidden="true" />
             <span className="tape tape-br" aria-hidden="true" />
             <div className={`sympo-screen${ready ? ' is-ready' : ''}`} style={{ width: frame.w, height: frame.h }}>
-              <img className="sympo-screen-poster" src={poster} alt="" aria-hidden="true" decoding="async" />
+              <img className="sympo-screen-poster" src={poster} srcSet={srcSetFor(poster)} sizes={`${Math.round(frame.w)}px`} alt="" aria-hidden="true" decoding="async" />
               <iframe
                 ref={frameRef}
                 src={publicAsset(src)}

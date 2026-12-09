@@ -15,6 +15,7 @@ import type { Chapter } from '../components/ChapterNav';
 import { LabelGlyph } from '../lib/labelIcons';
 import { publicAsset } from '../lib/publicAsset';
 import { lenisStore } from '../lib/lenis';
+import { srcSetFor } from '../lib/responsiveImage';
 
 interface Props {
   project: ProjectData;
@@ -61,9 +62,6 @@ export default function ProjectDetail({ project, onBack }: Props) {
   const projects = galleryConfig.projects;
   const currentIdx = projects.findIndex((p) => p.id === project.id);
   const nextProject = projects[(currentIdx + 1) % projects.length];
-  /* This case's catalog number — the same CASE.NN carried by the works
-     index and the gallery archive, closing the cross-reference loop */
-  const caseNo = String(currentIdx + 1).padStart(2, '0');
   /* The drama workbench is intentionally inset within its wide case frame.
      Keep the invitation facade on that exact stage width so activating the
      demo never makes the product surface appear to narrow. */
@@ -107,6 +105,9 @@ export default function ProjectDetail({ project, onBack }: Props) {
   const chapters: Chapter[] = [
     { id: 'pd-top', label: worksIndexConfig.overviewLabel },
     ...(demo ? [{ id: 'project-demo', label: worksIndexConfig.demoEntryLabel }] : []),
+    /* Sympo's progress line, decision panel and architecture run several
+       screens; without their own entry the rail kept saying "overview". */
+    ...(project.id === 'sympo' ? [{ id: 'pd-detail', label: worksIndexConfig.progressEntryLabel }] : []),
     ...project.sections.map((s, i) => ({ id: `pd-sec-${i}`, label: s.label })),
     ...(project.decisions && project.decisions.length > 0
       ? [{ id: 'pd-decisions', label: worksIndexConfig.decisionsEntryLabel }]
@@ -265,24 +266,6 @@ export default function ProjectDetail({ project, onBack }: Props) {
         >
           {/* Title block — full width, stacked above the cover */}
           <div style={{ gridColumn: isMobile ? 'auto' : '1 / 13' }}>
-            <div
-              className="font-sans-body pd-rise"
-              style={{
-                ...rise(0.05),
-                fontSize: 11,
-                letterSpacing: '0.3em',
-                textTransform: 'uppercase',
-                color: 'rgba(255,255,255,0.6)',
-                textShadow,
-                marginBottom: '3.2vh',
-              }}
-            >
-              <span className="fig-no" style={{ marginRight: 16 }}>
-                <span className="fig-no-prefix">CASE.</span>
-                {caseNo}
-              </span>
-              <span className="meta-pair"><span>{project.title}</span><span>{project.location}</span><span>{project.year}</span></span>
-            </div>
             <h1
               className="font-serif-display pd-rise"
               style={{
@@ -411,7 +394,10 @@ export default function ProjectDetail({ project, onBack }: Props) {
                 ) : (
                   <img
                     src={publicAsset(project.image)}
+                    srcSet={srcSetFor(project.image)}
+                    sizes="(max-width: 767px) 92vw, 90vw"
                     alt={project.title}
+                    decoding="async"
                     style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                   />
                 )}
@@ -603,7 +589,9 @@ export default function ProjectDetail({ project, onBack }: Props) {
                 caption={section.label}
                 className="fig-plate-quote"
               >
-                <div style={{ textAlign: 'center' }}>
+                {/* a reflection runs several lines: set it left-aligned like
+                    every other paragraph longer than two lines */}
+                <div>
                   {section.paragraphs.map((p, idx) => (
                     <p
                       key={idx}
@@ -638,6 +626,9 @@ export default function ProjectDetail({ project, onBack }: Props) {
               <div
                 style={{
                   gridColumn: isMobile ? 'auto' : '1 / 4',
+                  /* the label spans statement, figure and body, so a tall
+                     label never pushes the body away from its statement */
+                  gridRow: isMobile ? undefined : '1 / span 3',
                 }}
               >
                 <div
@@ -711,6 +702,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
                   held to the same reading column (4 / 10) so the stage never
                   outruns the text it illustrates */}
               <div
+                className="pd-fig-slot"
                 style={{
                   gridColumn: isMobile ? 'auto' : '4 / 10',
                   marginTop: isMobile ? 26 : '3.4vh',
@@ -720,7 +712,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
               >
                 <CaseFigure projectId={project.id} sectionIndex={i} caption={section.label} />
               </div>
-              <div style={{ gridColumn: isMobile ? 'auto' : '4 / 10' }}>
+              <div className="pd-sec-body" style={{ gridColumn: isMobile ? 'auto' : '4 / 10' }}>
                 {section.paragraphs.map((p, idx) => (
                   <p
                     key={idx}

@@ -185,19 +185,6 @@ export default function CopilotShowcase({ onSelect }: { onSelect?: (id: string) 
 
         {/* header */}
         <div style={{ maxWidth: 896, width: '80%', margin: '0 auto', marginBottom: isMobile ? 14 : 24 }}>
-          <div
-            className="font-sans-body"
-            style={{
-              fontSize: 'var(--fs-eyebrow)',
-              letterSpacing: '0.3em',
-              color: 'rgba(255,255,255,0.6)',
-              textTransform: 'uppercase',
-              marginBottom: 14,
-              textShadow,
-            }}
-          >
-            {copilotShowcaseConfig.sectionLabel}
-          </div>
           <h2
             className="font-serif-display"
             style={{

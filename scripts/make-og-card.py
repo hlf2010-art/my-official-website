@@ -161,5 +161,6 @@ def make_favicon(size, out):
     print("saved:", out)
 
 
-make_favicon(512, ROOT / "public" / "images" / "favicon.png")
+# 96 px covers a 32 px tab icon at 3x; the 512 px file cost 26 KB on every page
+make_favicon(96, ROOT / "public" / "images" / "favicon.png")
 make_favicon(180, ROOT / "public" / "images" / "apple-touch-icon.png")
