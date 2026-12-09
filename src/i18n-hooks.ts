@@ -1,8 +1,8 @@
 import { createContext, useContext } from 'react';
 import * as zh from './config';
-import * as en from './config.en';
 
 export type Lang = 'zh' | 'en';
+export type Configs = typeof zh;
 
 export interface LangContextValue {
   lang: Lang;
@@ -18,7 +18,30 @@ export function useLang(): LangContextValue {
   return useContext(LangContext);
 }
 
-export function useConfigs(): typeof zh {
+/* The English copy ships as its own chunk, so a Chinese visitor never
+   downloads it. main.tsx waits for it before the first render of an /en
+   route, and LangProvider loads it before switching to English, so
+   useConfigs never has to fall back mid-page. */
+let en: Configs | null = null;
+let enRequest: Promise<Configs> | null = null;
+
+export function loadEnglish(): Promise<Configs> {
+  if (en) return Promise.resolve(en);
+  enRequest ??= import('./config.en').then(
+    (mod) => (en = mod),
+    (error) => {
+      enRequest = null;
+      throw error;
+    },
+  );
+  return enRequest;
+}
+
+export function englishReady(): boolean {
+  return en !== null;
+}
+
+export function useConfigs(): Configs {
   const { lang } = useLang();
-  return lang === 'en' ? en : zh;
+  return lang === 'en' && en ? en : zh;
 }

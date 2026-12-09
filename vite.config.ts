@@ -84,6 +84,9 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   return {
     base: '/',
+    /* scripts/prerender-routes.mjs reads the manifest to preload each
+       route's view chunk, then removes it from dist. */
+    build: { manifest: true },
     plugins: [mode === 'development' ? inspectAttr() : null, react(), routeHeadPlugin(), devChatProxy(env.DEEPSEEK_API_KEY)].filter(Boolean),
     resolve: {
       alias: {

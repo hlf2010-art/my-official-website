@@ -3,8 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#141413" />
     <link rel="preload" href="/fonts/geist-latin-wght.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="icon" type="image/png" href="/images/favicon.png" />
+    <!-- The page is dark from the first frame, before the stylesheet lands.
+         The prerendered summary in #root is for crawlers and visitors without
+         JavaScript; the app replaces it within a moment, so it stays hidden
+         rather than flashing a different layout first. If the app has not
+         rendered after four seconds it appears anyway. -->
+    <style>
+      html { background: #141413; color-scheme: dark; }
+      #prerendered-content { opacity: 0; animation: prerender-fallback 0.4s ease 4s forwards; }
+      @keyframes prerender-fallback { to { opacity: 1; } }
+    </style>
+    <noscript><style>#prerendered-content { opacity: 1; animation: none; }</style></noscript>
+    <link rel="icon" type="image/png" sizes="96x96" href="/images/favicon.png" />
     <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
     <!-- The head below is filled from src/content/route-manifest.json by
          src/lib/routeHead.js: at build time for /zh, then per route by

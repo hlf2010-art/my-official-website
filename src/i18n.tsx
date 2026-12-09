@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import * as zh from './config';
-import * as en from './config.en';
-import { LangContext } from './i18n-hooks';
+import { englishReady, LangContext, loadEnglish } from './i18n-hooks';
 import type { Lang } from './i18n-hooks';
 import { navigateTo, ROUTE_CHANGE_EVENT, routeForLocale, routeFromLocation } from './lib/routes';
 
@@ -26,6 +25,11 @@ export function LangProvider({ children }: { children: ReactNode }) {
    * the words change while nothing is legible, then it settles back. The
    * nav stays put, so the pill's thumb slides on its own. */
   const setLang = (l: Lang) => {
+    /* Fetch the English copy first; the switch itself then runs as before. */
+    if (l === 'en' && !englishReady()) {
+      loadEnglish().then(() => setLang('en'), () => {});
+      return;
+    }
     const root = document.documentElement;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce || l === lang || root.classList.contains('is-lang-out')) {
@@ -59,11 +63,18 @@ export function LangProvider({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
-    document.documentElement.lang = lang === 'en' ? en.siteConfig.language : zh.siteConfig.language;
+    document.documentElement.lang = lang === 'en' ? 'en' : zh.siteConfig.language;
   }, [lang]);
 
   useEffect(() => {
-    const syncLanguageFromRoute = () => setLangState(routeFromLocation().locale);
+    const syncLanguageFromRoute = () => {
+      const locale = routeFromLocation().locale;
+      if (locale === 'en' && !englishReady()) {
+        loadEnglish().then(() => setLangState(routeFromLocation().locale), () => {});
+        return;
+      }
+      setLangState(locale);
+    };
     window.addEventListener('popstate', syncLanguageFromRoute);
     window.addEventListener(ROUTE_CHANGE_EVENT, syncLanguageFromRoute);
     return () => {

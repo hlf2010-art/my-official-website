@@ -4,6 +4,7 @@ import { useConfigs } from '../i18n-hooks';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { publicAsset } from '../lib/publicAsset';
+import { srcSetFor } from '../lib/responsiveImage';
 
 /**
  * Editorial exhibits for the AI products that follow the one live demo.
@@ -103,7 +104,7 @@ export default function AgentExhibits() {
               aria-label={`${galleryConfig.exhibitDemoLabel} · ${project.title}`}
               data-cursor="view"
             >
-              <img src={publicAsset(project.image)} alt="" loading="lazy" decoding="async" width={1024} height={640} />
+              <img src={publicAsset(project.image)} srcSet={srcSetFor(project.image)} sizes="(max-width: 767px) 92vw, 720px" alt="" loading="lazy" decoding="async" width={1024} height={640} />
             </button>
           </article>
         );

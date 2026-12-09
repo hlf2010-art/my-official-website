@@ -229,7 +229,6 @@ export default function SympoFlagship({ variant = 'home' }: { variant?: 'home' |
           )}
           <figcaption className="orch-caption">
             <p className="font-sans-body orch-handoff">{c.orchHandoff}</p>
-            <p className="font-sans-body orch-foot">{c.crewFoot} {c.orchFoot}</p>
           </figcaption>
         </figure>
       </div>

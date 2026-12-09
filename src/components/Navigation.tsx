@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Menu, X } from 'lucide-react';
-import { useConfigs, useLang } from '../i18n-hooks';
+import { loadEnglish, useConfigs, useLang } from '../i18n-hooks';
 import type { Lang } from '../i18n-hooks';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { useDialogFocus } from '../hooks/useDialogFocus';
@@ -27,7 +27,16 @@ export function LangToggle({ compact }: { compact?: boolean }) {
    * sit level with the menu icon; each segment's hit area is padded out to
    * 44px by ::before, so it stays an honest touch target. */
   return (
-    <div role="group" aria-label="Language / 语言" className={`lang-pill${compact ? ' is-compact' : ''}`} data-lang={shown}>
+    <div
+      role="group"
+      aria-label="Language / 语言"
+      className={`lang-pill${compact ? ' is-compact' : ''}`}
+      data-lang={shown}
+      /* fetch the English copy as soon as the pointer or focus arrives, so
+         the switch itself does not wait on the network */
+      onPointerEnter={lang === 'zh' ? () => void loadEnglish().catch(() => {}) : undefined}
+      onFocus={lang === 'zh' ? () => void loadEnglish().catch(() => {}) : undefined}
+    >
       <span className="lang-pill-thumb" aria-hidden="true" />
       {(['zh', 'en'] as Lang[]).map((l) => (
         <button key={l} type="button" onClick={() => {

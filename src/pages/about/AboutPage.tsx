@@ -280,6 +280,9 @@ export default function AboutPage({ onBack }: Props) {
             <div
               style={{
                 display: 'flex',
+                /* top-aligned: a station whose name wraps (San Francisco)
+                   must not push its year below the others */
+                alignItems: 'flex-start',
                 gap: isMobile ? 18 : 26,
                 marginTop: isMobile ? 20 : 36,
               }}
@@ -383,19 +386,6 @@ export default function AboutPage({ onBack }: Props) {
                 : { position: 'sticky', top: '12vh', alignSelf: 'start' }
             }
           >
-            <p
-              className="font-sans-body"
-              style={{
-                fontSize: 12,
-                letterSpacing: '0.3em',
-                color: 'rgba(237, 234, 227,0.6)',
-                textTransform: 'uppercase',
-                margin: 0,
-                marginBottom: 16,
-              }}
-            >
-              {aboutConfig.bioLabel}
-            </p>
             <h2
               className="font-serif-display"
               style={{
@@ -414,8 +404,15 @@ export default function AboutPage({ onBack }: Props) {
               <figure style={{ margin: isMobile ? '36px 0 0' : '52px 0 0', maxWidth: 280, padding: 0 }}>
                 <img
                   src={publicAsset(philosophyConfig.avatarPath)}
+                  srcSet={`${publicAsset('images/avatar-600.jpg')} 600w, ${publicAsset(philosophyConfig.avatarPath)} 1080w`}
+                  sizes="280px"
                   alt="华临风 · Linfeng Hua"
+                  width={1080}
+                  height={1440}
+                  loading="lazy"
+                  decoding="async"
                   style={{
+                    height: 'auto',
                     display: 'block',
                     width: '100%',
                     aspectRatio: '3 / 4',
@@ -524,18 +521,6 @@ export default function AboutPage({ onBack }: Props) {
           background: '#141413',
         }}
       >
-        <p
-          className="font-sans-body"
-          style={{
-            fontSize: 12,
-            letterSpacing: '0.3em',
-            color: 'rgba(237, 234, 227,0.6)',
-            textTransform: 'uppercase',
-            marginBottom: 16,
-          }}
-        >
-          {experienceConfig.sectionLabel}
-        </p>
         <h2
           className="font-serif-display"
           style={{
@@ -663,19 +648,6 @@ export default function AboutPage({ onBack }: Props) {
             borderTop: '1px solid rgba(255,255,255,0.08)',
           }}
         >
-          <p
-            className="font-sans-body"
-            style={{
-              fontSize: 11,
-              letterSpacing: '0.3em',
-              color: 'rgba(237, 234, 227,0.6)',
-              textTransform: 'uppercase',
-              margin: 0,
-              marginBottom: 10,
-            }}
-          >
-            {experienceConfig.clientsLabel}
-          </p>
           <h3
             className="font-serif-display"
             style={{
@@ -721,70 +693,24 @@ export default function AboutPage({ onBack }: Props) {
           style={{
             display: 'flex',
             flexWrap: 'wrap',
-            gap: 16,
+            gap: 12,
             marginTop: isMobile ? 48 : 64,
             marginLeft: isMobile ? 36 : 52,
           }}
         >
+          {/* The same two controls the home page uses: the résumé as a quiet
+              ghost button, the conversation as the one primary action. */}
           <a
-            href={experienceConfig.resumePath}
-            download
-            className="font-sans-body"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 10,
-              minHeight: isMobile ? 44 : undefined,
-              padding: '13px 30px',
-              borderRadius: 40,
-              border: '1px solid rgba(255,255,255,0.35)',
-              background: 'transparent',
-              color: '#EDEAE3',
-              fontSize: 13,
-              letterSpacing: '0.15em',
-              textDecoration: 'none',
-              transition: 'all 0.35s ease',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.borderColor = 'rgba(200,199,187,0.8)';
-              e.currentTarget.style.background = 'rgba(200,199,187,0.1)';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.borderColor = 'rgba(255,255,255,0.35)';
-              e.currentTarget.style.background = 'transparent';
-            }}
+            className="ghost-button font-sans-body"
+            href={publicAsset(experienceConfig.resumePath)}
+            target="_blank"
+            rel="noopener noreferrer"
           >
-            <Download size={14} strokeWidth={1.5} />
+            <Download size={14} strokeWidth={1.6} aria-hidden="true" />
             {experienceConfig.resumeLabel}
           </a>
-          <a
-            href={aboutConfig.contactCtaHref}
-            className="font-sans-body"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 10,
-              minHeight: isMobile ? 44 : undefined,
-              padding: '13px 30px',
-              borderRadius: 40,
-              border: '1px solid rgba(200,199,187,0.5)',
-              background: 'rgba(200,199,187,0.08)',
-              color: '#EDEAE3',
-              fontSize: 13,
-              letterSpacing: '0.15em',
-              textDecoration: 'none',
-              transition: 'all 0.35s ease',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.borderColor = 'rgba(200,199,187,0.9)';
-              e.currentTarget.style.background = 'rgba(200,199,187,0.16)';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.borderColor = 'rgba(200,199,187,0.5)';
-              e.currentTarget.style.background = 'rgba(200,199,187,0.08)';
-            }}
-          >
-            <Mail size={14} strokeWidth={1.5} />
+          <a className="cta-signal font-sans-body" href={aboutConfig.contactCtaHref}>
+            <Mail size={15} strokeWidth={1.6} aria-hidden="true" />
             {aboutConfig.contactCtaLabel}
           </a>
         </div>
