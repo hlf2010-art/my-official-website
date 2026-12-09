@@ -947,10 +947,10 @@ export const sympoConfig: SympoConfig = {
   title: "Sympo",
   tagline: "A spatial multi-agent canvas for early product decisions. Visual version trails and granular rollback solve overwritten AI edits and buried chat context.",
   keyFacts: [
-    { label: "Built solo", value: "1", unit: "person", text: "Research, interaction, visual design and front end" },
-    { label: "Website live", value: "3", unit: "days", text: "After work began on 24 November" },
-    { label: "macOS v1", value: "4", unit: "days", text: "From kickoff to first release" },
-    { label: "Private beta", value: "10", unit: "companies", text: "One-person companies testing it" },
+    { label: "Product build", value: "0–1", text: "Defined and delivered solo" },
+    { label: "Architecture", value: "Hybrid", text: "Local and cloud models split the work" },
+    { label: "Collaboration", value: "Multi-Agent", text: "Several roles weigh in on analysis and decisions" },
+    { label: "Validation", value: "10", unit: "companies", text: "One-person companies in private beta" },
   ],
   milestonesLabel: "Progress",
   milestones: [

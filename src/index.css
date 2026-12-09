@@ -4011,8 +4011,9 @@ html[lang^="zh"] .sympo-keys strong { margin-right: 0; }
 
 /* ═══════════ Sympo figures and the contact sheet (2026-12-04) ═══════════ */
 /* Figures: a ruled row of readings wider than the intro above it. Each
-   reading is a pill label, the number set large with a small unit, and one
-   quiet line. The number is the only loud thing in the row. */
+   reading is a pill label, the reading set large (a figure with a small
+   unit, or a term), and one quiet line. The reading is the only loud thing
+   in the row. */
 .sympo--home .sympo-stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -4023,6 +4024,8 @@ html[lang^="zh"] .sympo-keys strong { margin-right: 0; }
   border-top: 1px solid var(--hairline-strong);
   list-style: none;
   text-align: left;
+  /* terms below are sized to one column of this row */
+  container-type: inline-size;
 }
 .sympo-stat { display: flex; flex-direction: column; align-items: flex-start; padding: 0 clamp(16px, 2vw, 28px); }
 .sympo-stat + .sympo-stat { border-left: 1px solid var(--hairline); }
@@ -4037,21 +4040,41 @@ html[lang^="zh"] .sympo-keys strong { margin-right: 0; }
   color: var(--paper-mid);
   white-space: nowrap;
 }
-.sympo-stat-value { display: flex; align-items: baseline; gap: 6px; margin: 18px 0 8px; color: var(--paper); }
-.sympo-stat-num {
-  font-size: clamp(48px, 5.2vw, 76px);
+/* The value line is set at the figure size even when it holds a term, so
+   its strut gives every column the same line box: figures and terms sit on
+   one baseline and the lines under them start level. */
+.sympo-stat-value {
+  margin: 18px 0 8px;
+  font-size: clamp(44px, 4.7vw, 68px);
   font-weight: 500;
   line-height: 0.9;
-  letter-spacing: -0.04em;
-  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--paper);
 }
-.sympo-stat-unit { font-size: 15px; color: var(--paper-mid); }
-.sympo-stat-text { margin: 0; max-width: 15em; font-size: 13.5px; line-height: 1.55; color: var(--paper-mid); text-wrap: pretty; }
+/* Proportional figures: tabular ones pad the 1 and open a gap after the
+   dash in 0–1. Nothing in the row lines up vertically. */
+.sympo-stat-num { letter-spacing: -0.04em; font-variant-numeric: proportional-nums; }
+.sympo-stat-unit { margin-left: 6px; font-size: 15px; font-weight: 400; color: var(--paper-mid); }
+/* A term (Hybrid, Multi-Agent) is sized to the column, not to the figures:
+   the longest, Multi-Agent (~5.2em), fills about 95% of it. Both terms share
+   one size, so the row reads figure, term, term, figure. Set about half the
+   figure size, a touch heavier, so their strokes keep the figures' colour.
+   Column = a quarter of the row less its side padding; the vw line is the
+   fallback where container units are missing. */
+.sympo-stat.is-term .sympo-stat-num {
+  font-size: min(2.7vw, 44px);
+  font-size: min(calc((25cqi - 2 * clamp(16px, 2vw, 28px)) * 0.182), 44px);
+  font-weight: 530;
+  letter-spacing: -0.025em;
+}
+.sympo-stat-text { margin: 0; max-width: 15em; font-size: 13.5px; line-height: 1.55; color: var(--paper-mid); text-wrap: balance; }
 @media (max-width: 767px) {
   .sympo--home .sympo-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 28px; width: 100%; margin-left: 0; transform: none; }
   .sympo-stat { padding: 0 14px 0 0; }
   .sympo-stat:nth-child(2n) { padding-left: 14px; }
   .sympo-stat:nth-child(2n + 1) { border-left: 0; }
+  /* half the row less the inner column's 14px + 14px padding */
+  .sympo-stat.is-term .sympo-stat-num { font-size: 6.8vw; font-size: calc((50cqi - 28px) * 0.182); }
 }
 
 /* The contact sheet (2026-12-04): the coda printed on a drafting sheet.

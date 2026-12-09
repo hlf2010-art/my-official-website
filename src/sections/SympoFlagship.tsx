@@ -104,15 +104,17 @@ export default function SympoFlagship({ variant = 'home' }: { variant?: 'home' |
         </div>
         <HomeWalk src={c.walkEmbed} poster={publicAsset(c.boardImage)} alt={c.walkAlt} label={`${c.title} · ${c.caseLabel}`} onOpen={openCase} />
         <div className="sympo-card sympo-record" data-reveal>
-          {/* The record as a row of readings: a label, the figure, one line
-              on what it measures. */}
+          {/* The record as a row of readings: a label, the reading, one line
+              on what it means. A reading is a figure (0–1, 10) or a term
+              (Hybrid, Multi-Agent); terms are set to their column, figures
+              keep the large size. */}
           <ul className="sympo-stats font-sans-body">
             {c.keyFacts.map((k) => (
-              <li key={k.label} className="sympo-stat">
+              <li key={k.label} className={`sympo-stat${/[A-Za-z]/.test(k.value) ? ' is-term' : ''}`}>
                 <span className="sympo-stat-label">{k.label}</span>
                 <p className="sympo-stat-value">
                   <span className="sympo-stat-num">{k.value}</span>
-                  <span className="sympo-stat-unit">{k.unit}</span>
+                  {k.unit && <span className="sympo-stat-unit">{k.unit}</span>}
                 </p>
                 <p className="sympo-stat-text">{keepWords(k.text)}</p>
               </li>

@@ -265,9 +265,10 @@ export interface SympoConfig {
   /** The three facts under the intro on the home page */
   /** Under the intro: an icon, a bold lead, then a quiet continuation in
    * the same line (Solo. Research, interaction…). */
-  /** The record as figures: a label, the number and its unit, one line on
-   * what it measures. Every figure must match the milestones below. */
-  keyFacts: { label: string; value: string; unit: string; text: string }[]
+  /** The record as a row of readings: a label, the reading (a figure with
+   * its unit, or a short term such as Hybrid), one line on what it means.
+   * Every figure must match the milestones below. */
+  keyFacts: { label: string; value: string; unit?: string; text: string }[]
   /** Progress drawn as a dimension line. `gap` labels the span to the next
    * point; `now` marks the current state (live dot, open-ended line). */
   milestonesLabel: string
@@ -1343,10 +1344,10 @@ export const sympoConfig: SympoConfig = {
   title: "Sympo",
   tagline: "面向前期产品决策的多 Agent 空间画布。通过版本留痕与细粒度回退，解决 AI 改稿即覆盖、决策被长对话淹没的痛点。",
   keyFacts: [
-    { label: "独立完成", value: "1", unit: "人", text: "调研、交互、视觉与前端开发" },
-    { label: "官网上线", value: "3", unit: "天", text: "自 11 月 24 日开工起" },
-    { label: "macOS 首版", value: "4", unit: "天", text: "从开工到首版发布" },
-    { label: "内测用户", value: "10", unit: "家", text: "一人公司参与内测" },
+    { label: "产品建设", value: "0–1", text: "独立完成产品定义与交付" },
+    { label: "技术架构", value: "Hybrid", text: "本地与云端模型协同" },
+    { label: "协作机制", value: "Multi-Agent", text: "多角色参与分析与决策" },
+    { label: "产品验证", value: "10", unit: "家", text: "一人公司参与内测" },
   ],
   milestonesLabel: "进展",
   milestones: [
