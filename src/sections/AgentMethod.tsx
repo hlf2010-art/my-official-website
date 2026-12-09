@@ -3,11 +3,10 @@ import { ArrowUpRight } from 'lucide-react';
 import { useConfigs, useLang } from '../i18n-hooks';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import AttentionDemo from './AttentionDemo';
-import WorkflowFlow from './WorkflowFlow';
 
 /* Design philosophy: attention orchestration. The general rules come first,
  * five short columns under a centred head. Below them, one Sympo moment
- * shows the rules applied to an AI agent, then the AI workflow. */
+ * shows the rules applied to an AI agent. */
 export default function AgentMethod({ asPage = false }: { asPage?: boolean }) {
   /* On its own page the chapter title is the page's h1 and every heading
    * below it moves up one level. */
@@ -83,7 +82,6 @@ export default function AgentMethod({ asPage = false }: { asPage?: boolean }) {
         </div>
       </div>
 
-      <WorkflowFlow cfg={cfg} titleLevel={asPage ? 2 : 3} />
     </section>
   );
 }

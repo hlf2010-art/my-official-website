@@ -231,30 +231,47 @@ export interface AgentMethodConfig {
   attention: AttentionConfig
   sympoLine: string
   sympoCta: string
-  toolkitTitle: string
-  toolkitIntro: string
-  /** The workflow, stage by stage: one line on what happens there, and the
-   * tools used at that stage. A tool's detail opens on demand. */
-  toolkit: { title: string; line: string; tools: { name: string; role: string; detail?: string }[] }[]
-  /** An example task card that travels the three stages as the reader scrolls. */
-  toolkitStory: {
-    label: string
-    task: string
-    brief: string
-    seals: string[]
-    branches: { model: string; role: string; line: string }[]
-    reviewer: string
-    reviewHead: string
-    code: string[]
-    notes: string[]
-    checkHead: string
-    verdicts: { model: string; verdict: string; dissent?: boolean }[]
-    decision: string
-    shipped: string
-    aria: string
-  }
 }
 
+
+/* The home page's account of how I take an idea to a product: one Sympo
+   example passes four stages on a stack of vellum sheets, over the shared
+   project context. Layout and motion live in WorkflowStack. */
+export interface WorkflowConfig {
+  title: string
+  lede: string
+  /** The four stages on the ruler under the stage, in order. */
+  stages: { title: string; line: string }[]
+  /** Stage 1: loose thoughts. `struck` ones fall to the model's question. */
+  fragments: { text: string; struck?: boolean }[]
+  /** The one question that reframes the thoughts, and who asks it. */
+  askedBy: string
+  question: string
+  problem: string
+  /** Stage 2: the brief, traced onto a sheet. The problem line moves into
+   * the row marked `problem`; the row marked `accept` returns at the end. */
+  sheetTitle: string
+  sheetProject: string
+  rows: { label: string; value: string; problem?: boolean; accept?: boolean }[]
+  /** Stage 3: one task per model. `reads` indexes `context`. */
+  tasks: { model: string; role: string; task: string; depth: string; reads: number[] }[]
+  depthLabel: string
+  readsLabel: string
+  /** The foundation under every stage. */
+  contextLabel: string
+  contextWhere: string
+  context: string[]
+  /** Stage 4: the task sent back, the note on it, and what the redo adds. */
+  reworkTask: number
+  reviewNote: string
+  reworkLine: string
+  /** The acceptance criteria, each pointed at the delivered screen (the
+   * Sympo decision panel, sympoConfig.ledeImage / ledeNotes). */
+  criteria: string[]
+  productCaption: string
+  /** Read by screen readers in place of the animated stage. */
+  aria: string
+}
 
 export interface SympoConfig {
   projectId: string
@@ -529,7 +546,7 @@ export const galleryConfig: GalleryConfig = {
           label: "取舍",
           statement: "2026 年 11 月 18 日，我决定暂不做 24 小时在线的 agent。",
           paragraphs: [
-            "我研究过一份完整的 always-on agent 指南，涵盖事件收件箱、定时器、长期记忆，以及需要批准才能继续的权限设计。但 Sympo 定位为本地优先、人在场的工具，阶段规则本身就是为了防止 AI 抢在人之前行动。后台常驻运行会带来成本与隐私问题，也容易让使用者感到失控。",
+            "我研究过一份完整的 always-on agent 指南，涵盖事件收件箱、定时器、长期记忆，以及需要批准才能继续的权限设计。但 Sympo 是使用者在场时才工作的工具，阶段规则本身就是为了防止 AI 抢在人之前行动。后台常驻运行会带来成本与隐私问题，也容易让使用者感到失控。",
             "最终我只借鉴了其中的分工思路，而这些思路大多在 Sympo 中已有对应：草稿即「暂停等待批准」，回到应用时的简报即「发件箱」。唯一值得引入的定时器，是测试上的「到期查看结果」。若将来确有必须在应用关闭时运行的任务，再另行评估。",
           ],
         },
@@ -553,7 +570,7 @@ export const galleryConfig: GalleryConfig = {
         { title: "AI 的产出默认是草稿", rationale: "AI 生成的卡片经人确认保留后才生效；已保留的内容，AI 只能提出修改建议，不能直接修改。" },
         { title: "失败的方向保留在画板上", rationale: "测试未通过时记录结果与原因，便于回溯；该结果写入记忆，避免 AI 重复推荐同一方案。" },
         { title: "Critic 先独立判断", rationale: "先阅读画板并写下结论，再参考 Strategist；意见一致时保持沉默，提出反对时必须指向具体卡片并给出核查方法。" },
-        { title: "暂不做 24 小时在线的 agent", rationale: "本地优先、人在场。后台常驻运行带来成本与隐私问题，也容易让使用者感到失控，待确有必要时再评估。" },
+        { title: "暂不做 24 小时在线的 agent", rationale: "Sympo 只在使用者在场时工作。后台常驻运行带来成本与隐私问题，也容易让使用者感到失控，待确有必要时再评估。" },
         { title: "重任务上云，轻任务在本地", rationale: "本地 9B 模型负责对话与打标签，拆解方向与综合判断交给云端；设每日预算，并预留四分之一给重任务。" },
       ],
     },
@@ -1288,61 +1305,54 @@ export const agentMethodConfig: AgentMethodConfig = {
   },
   sympoLine: "这套规则写入了 Sympo 的阶段约定：AI 生成的内容默认是草稿，Critic 只在意见相左时发言，任何 AI 功能违反约定都按缺陷处理。",
   sympoCta: "阅读 Sympo 案例",
-  toolkitTitle: "我怎样用 AI 做产品",
-  toolkitIntro: "按环节分配模型，重要判断经多个模型交叉核对。",
-  toolkit: [
-    {
-      title: "需求定义",
-      line: "以自然语言定义目标与约束，设计规范沉淀为 skill，各模型按统一标准产出。",
-      tools: [
-        { name: "Impeccable", role: "视觉规范", detail: "缺少约束时，模型容易重复造轮子，字号、颜色与页面风格难以统一。加载这套规范后，产出保持一致。" },
-        { name: "frontend-design", role: "前端设计规范", detail: "与 Impeccable 配合加载，是我在设计工作中使用频率最高的两个 skill。" },
-      ],
-    },
-    {
-      title: "设计执行",
-      line: "按模型所长分工执行，全程以自然语言驱动，不再手写代码。",
-      tools: [
-        { name: "Claude", role: "前端开发", detail: "日常使用频率最高的工具，前端开发主要由它完成。" },
-        { name: "Codex", role: "后端开发", detail: "后端代码由 Codex 编写，代码审查同样由它负责。" },
-        { name: "Gemini", role: "文案" },
-        { name: "DeepSeek harness", role: "插件开发", detail: "模型决定能力上限；harness 提供的工具与权限，决定模型实际能完成多少工作。" },
-        { name: "ComfyUI", role: "图像与视频", detail: "以节点搭建图像与视频的生成流程。" },
-        { name: "本地模型", role: "本地推理", detail: "自行部署，偏好混合专家（MoE）架构：每个 token 只激活少数专家，推理速度快；配合量化并将部分专家卸载至内存，中端显卡即可运行。Sympo 的本地模型是部署在 Mac mini 上的 Qwen3.5 9B。" },
-      ],
-    },
-    {
-      title: "代码审查",
-      line: "后端代码由 Codex 复审，关键节点代码亲自审阅；重要判断交由多个模型独立评估、交叉核对，结论分歧时由我决策。",
-      tools: [
-        { name: "Codex", role: "代码审查" },
-      ],
-    },
+}
+
+export const workflowConfig: WorkflowConfig = {
+  title: "从模糊的想法到上线的产品",
+  lede: "通过提问找到真正的问题，用结构化思考把它写成需求，再把任务交给合适的模型。方案取舍与最终验收由我负责。",
+  stages: [
+    { title: "问题定义", line: "与 ChatGPT 反复追问、质疑假设，从零散的想法里找出真正要解决的问题。" },
+    { title: "结构化", line: "借助咨询工作中积累的思维框架拆解问题，形成产品需求、执行指令与验收标准。" },
+    { title: "任务分配", line: "按复杂度与风险选择模型和推理深度，每项任务只读取所需的上下文。" },
+    { title: "验证与交付", line: "重要判断交由多个模型分别评估、相互核对，未达标准的任务退回重做。" },
   ],
-  toolkitStory: {
-    label: "示例任务",
-    task: "为 Sympo 新增复盘视图",
-    brief: "按时间线回溯各方向的保留与否决依据，证据与结论并列呈现，不新增入口。",
-    seals: ["Impeccable", "frontend-design"],
-    branches: [
-      { model: "Claude", role: "前端", line: "<ReviewTimeline board={id} />" },
-      { model: "Codex", role: "后端", line: "GET /boards/:id/review" },
-      { model: "Gemini", role: "文案", line: "被否决的方向，连同理由一并保留。" },
-    ],
-    reviewer: "Codex",
-    reviewHead: "Codex 编写的后端，由 Codex 复审",
-    code: ["const items = await getReview(id)", "return items.map(toEntry)"],
-    notes: ["缺少空状态处理", "未设分页上限"],
-    checkHead: "多模型独立评估",
-    verdicts: [
-      { model: "Claude", verdict: "通过" },
-      { model: "Codex", verdict: "通过" },
-      { model: "Gemini", verdict: "存疑：与快照入口重叠", dissent: true },
-    ],
-    decision: "结论分歧，由我决策：并入快照入口",
-    shipped: "已上线",
-    aria: "示例：一张任务卡依次经过需求定义、设计执行和代码审查。需求按两套设计规范定义；前端、后端与文案分别交由 Claude、Codex 和 Gemini 执行；Codex 复审后端代码，三个模型独立评估，出现分歧时由我决策，任务上线。",
-  },
+  fragments: [
+    { text: "做一个更聪明的聊天机器人？", struck: true },
+    { text: "换一个更强的模型？", struck: true },
+    { text: "在笔记软件里接入 AI？", struck: true },
+    { text: "聊了一下午，结论在哪里" },
+    { text: "否决过的方案又被提了一遍" },
+    { text: "证据和观点混在一起" },
+    { text: "有了新信息，之前的判断还成立吗" },
+  ],
+  askedBy: "ChatGPT",
+  question: "问题出在模型能力，还是思考过程没有留下来？",
+  problem: "对话一长，已定的结论和否决的理由就被淹没。",
+  sheetTitle: "需求说明",
+  sheetProject: "Sympo",
+  rows: [
+    { label: "用户", value: "借助 AI 推演前期产品决策的一人公司" },
+    { label: "问题", value: "结论与否决理由被长对话淹没", problem: true },
+    { label: "需求", value: "证据、判断与方向并列在一块画板上" },
+    { label: "验收", value: "否决的方向保留理由；出现新证据时提示重新评估", accept: true },
+  ],
+  tasks: [
+    { model: "ChatGPT", role: "需求澄清", task: "界定哪些决定只能由人做出", depth: "高", reads: [0, 2] },
+    { model: "Claude Code", role: "设计与前端", task: "画板、卡片与决定面板", depth: "中", reads: [1] },
+    { model: "Codex", role: "后端与系统逻辑", task: "本地与云端模型的任务路由", depth: "高", reads: [2, 3] },
+    { model: "Gemini", role: "创意探索", task: "四个 AI 角色的命名方案", depth: "低", reads: [0] },
+  ],
+  depthLabel: "推理",
+  readsLabel: "读取",
+  contextLabel: "项目上下文",
+  contextWhere: "GitHub / Notion",
+  context: ["项目背景", "设计规范", "关键决策", "执行进展"],
+  reworkTask: 2,
+  reviewNote: "云端不可用时怎么办？",
+  reworkLine: "补充：云端不可用时明确提示",
+  criteria: ["否决的方向保留理由", "出现新证据时提示重新评估"],
+  productCaption: "Sympo macOS 版，2026.11.28 首次上线",
+  aria: "以 Sympo 为例：七条零散的想法经 ChatGPT 一句追问，三条关于工具和模型的假设被划掉，剩下的指向真正的问题：对话一长，已定的结论和否决的理由就被淹没。问题被写成需求说明，包括用户、问题、需求与验收标准，再拆成四项任务，分别交给 ChatGPT、Claude Code、Codex 与 Gemini，推理深度各不相同，每项任务只读取所需的项目上下文。验证时，Codex 的任务因缺少云端不可用时的处理被退回，补充后通过。最终交付 Sympo 的决定面板，两条验收标准都在界面上兑现，由我验收。",
 }
 
 export const sympoConfig: SympoConfig = {
@@ -1371,7 +1381,7 @@ export const sympoConfig: SympoConfig = {
     { label: "架构", value: "Superagent 架构：一个 Orchestrator 统筹调度四个专职 Subagent" },
     { label: "模型", value: "同时接入云端模型与本地模型，按任务分配" },
     { label: "平台", value: "适配 macOS 与 Windows 桌面端，并针对多终端设计交互" },
-    { label: "开发", value: "前端主要借助 Claude，后端由 Codex 编写并审查" },
+    { label: "开发", value: "设计与前端由 Claude Code 完成，后端与系统逻辑由 Codex 完成，关键代码由我审查" },
   ],
   siteHref: "https://sympoai.com",
   siteLabel: "官网",
@@ -1428,7 +1438,7 @@ export const sympoConfig: SympoConfig = {
     {
       date: "2026.11.18",
       title: "暂不做 24 小时在线的 agent",
-      body: "我研究过一份完整的 always-on agent 指南。但 Sympo 定位为本地优先、人在场的工具，后台常驻运行会带来成本与隐私问题，也容易让使用者感到失控。最终只借鉴了其中的角色分工思路；若将来确有必须在应用关闭时运行的任务，再另行评估。",
+      body: "我研究过一份完整的 always-on agent 指南。但 Sympo 是使用者在场时才工作的工具，后台常驻运行会带来成本与隐私问题，也容易让使用者感到失控。最终只借鉴了其中的角色分工思路；若将来确有必须在应用关闭时运行的任务，再另行评估。",
     },
     {
       date: "路由",

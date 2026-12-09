@@ -1,0 +1,596 @@
+/* ═══════════ From a vague idea to a shipped product (2026-12-09) ═══════════
+   A stack of vellum sheets over a drafting table. The stage is drawn at a
+   fixed logical size (--ws-w × --ws-h) and scaled to fit, so every position
+   below is in stage pixels. Steps are cumulative classes on .ws (s0 … s11);
+   a0 … a3 name the task that is lit. Red pencil (--signal-hi) is the only
+   colour, and only for my marks: the struck thoughts, the ring round the
+   problem, the review note, the ticks and the seal. */
+
+.ws-section {
+  position: relative;
+  padding: clamp(104px, 15vh, 168px) 6vw clamp(64px, 9vh, 104px);
+  background: linear-gradient(180deg, transparent 0, var(--ink) 140px, var(--ink) calc(100% - 160px), transparent 100%);
+}
+.ws-head { max-width: 760px; margin: 0 auto; text-align: center; }
+.ws-head .section-title {
+  font-family: var(--font-serif);
+  font-size: clamp(23px, 2vw, 30px);
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+}
+:lang(zh) .ws-head .section-title { letter-spacing: 0.02em; }
+.ws-head .section-lede { margin: 12px auto 0; max-width: 36em; }
+
+.ws { position: relative; margin-top: clamp(40px, 6vh, 72px); }
+.ws-pin { position: sticky; top: 72px; }
+.ws-runway { height: 280vh; }
+.ws--narrow .ws-runway { height: 250vh; }
+
+/* ——— the stage ——— */
+.ws-frame { display: flex; justify-content: center; width: 100%; }
+/* zoom, not a scale transform: the stage lays out at its size, so its text
+   and the product screenshot rasterise sharp */
+.ws-stage {
+  position: relative;
+  flex: none;
+  width: var(--ws-w);
+  height: var(--ws-h);
+  zoom: var(--ws-scale);
+  --cx: 560px;
+  --cy: 230px;
+  --ph: 440px;
+  --pw: calc(var(--ph) * var(--ws-ratio));
+}
+.ws--narrow .ws-stage { --cx: 180px; --cy: 250px; --ph: 330px; }
+.ws-space {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 460px;
+  perspective: 1400px;
+  perspective-origin: 50% 38%;
+}
+.ws--narrow .ws-space { height: 480px; perspective: 1000px; }
+
+/* shared motion: arrivals ease out, everything is reversible */
+.ws-space > *,
+.ws-frag,
+.ws-task,
+.ws-row,
+.ws-criteria li {
+  transition:
+    transform var(--dur-enter) var(--ease-expo),
+    opacity 600ms var(--ease-swift),
+    border-color var(--dur-hover) ease,
+    background-color var(--dur-hover) ease;
+}
+.ws-ring path,
+.ws-pass path,
+.ws-crit-tick path,
+.ws-threads path { fill: none; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 520ms var(--ease-inout); }
+
+/* the material: vellum, the same sheet the site's boards sit on */
+.ws-frag,
+.ws-question,
+.ws-sheet,
+.ws-task {
+  background: rgba(237, 234, 227, 0.045);
+  border: 1px solid rgba(237, 234, 227, 0.1);
+  border-radius: 3px;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, var(--shd-1);
+}
+
+/* 1 — the loose thoughts */
+.ws-frag {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  max-width: 270px;
+  margin: 0;
+  padding: 9px 13px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--paper-mid);
+  transform: translate3d(0, 0, var(--z)) rotate(var(--r));
+  transition-delay: calc(var(--i) * 30ms);
+}
+.ws--narrow .ws-frag { max-width: 186px; padding: 7px 10px; font-size: 13.5px; }
+.ws-frag span { position: relative; }
+.ws-pencil {
+  display: block;
+  height: 1.5px;
+  border-radius: 1px;
+  background: var(--signal-hi);
+  transform: scaleX(0) rotate(-0.6deg);
+  transform-origin: left center;
+  transition: transform 460ms var(--ease-inout);
+}
+.ws-strike { position: absolute; left: -3%; top: 52%; width: 106%; }
+
+.ws-question {
+  position: absolute;
+  left: 50%;
+  top: 14px;
+  width: 440px;
+  padding: 12px 16px 13px;
+  border-color: rgba(237, 234, 227, 0.18);
+  background: rgba(28, 28, 26, 0.92);
+  opacity: 0;
+  transform: translate(-50%, 10px);
+}
+.ws--narrow .ws-question { top: 8px; width: 340px; padding: 10px 13px 11px; }
+.ws-who { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; letter-spacing: 0.06em; color: var(--paper-low); }
+.ws-question p { margin: 6px 0 0; font-size: 17px; line-height: 1.5; color: var(--paper); }
+.ws--narrow .ws-question p { font-size: 15px; }
+
+.ws-problem {
+  position: absolute;
+  left: var(--cx);
+  top: var(--cy);
+  width: 780px;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.94);
+  text-align: center;
+}
+.ws--narrow .ws-problem { width: 320px; }
+.ws-problem p { margin: 0; padding: 24px 44px; font-family: var(--font-serif); font-size: 30px; line-height: 1.35; color: var(--paper); text-wrap: balance; }
+.ws--narrow .ws-problem p { padding: 18px 22px; font-size: 21px; }
+.ws-ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ws-ring path { stroke: var(--signal-hi); stroke-width: 0.75; transition-duration: 900ms; }
+
+/* step 1: the question arrives */
+.ws.s1 .ws-question { opacity: 1; transform: translate(-50%, 0); }
+/* step 2: three assumptions fall to it */
+.ws.s2 .ws-frag.is-struck .ws-strike { transform: scaleX(1) rotate(-0.6deg); }
+.ws.s2 .ws-frag.is-struck { opacity: 0.32; transform: translate3d(0, 0, calc(var(--z) - 180px)) rotate(var(--r)); transition-delay: 380ms; }
+.ws.s2 .ws-frag.is-kept { color: var(--paper); border-color: rgba(237, 234, 227, 0.16); }
+/* step 3: the rest close in on the real problem */
+.ws.s3 .ws-frag.is-struck { opacity: 0; }
+.ws.s3 .ws-frag.is-kept {
+  opacity: 0;
+  transform: translate3d(calc(var(--cx) - var(--x)), calc(var(--cy) - var(--y)), 0) translate(-50%, -50%) scale(0.6);
+}
+.ws.s3 .ws-question { opacity: 0.4; }
+.ws.s3 .ws-problem { opacity: 1; transform: translate(-50%, -50%) scale(1); transition-delay: 260ms; }
+.ws.s3 .ws-ring path { stroke-dashoffset: 0; transition-delay: 700ms; }
+
+/* 2 — the requirements sheet */
+.ws-sheet {
+  position: absolute;
+  left: 300px;
+  top: 22px;
+  width: 520px;
+  padding: 0 24px 6px;
+  opacity: 0;
+  transform: translate3d(0, 0, 160px);
+  background:
+    linear-gradient(rgba(237, 234, 227, 0.035) 1px, transparent 1px) 0 0 / 100% 24px,
+    rgba(30, 30, 28, 0.94);
+  border-color: rgba(237, 234, 227, 0.16);
+}
+.ws--narrow .ws-sheet { left: 6px; top: 10px; width: 348px; padding: 0 16px 4px; }
+.ws-sheet-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 15px 0 13px;
+  border-bottom: 1px solid var(--hairline-strong);
+  font-size: 14px;
+  color: var(--paper-mid);
+}
+.ws-sheet-head .font-mono-label { font-size: 11px; letter-spacing: 0.08em; color: var(--paper-low); }
+.ws-rows { margin: 0; }
+.ws-row {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: 14px;
+  padding: 17px 0;
+  border-bottom: 1px solid var(--hairline);
+  opacity: 0;
+  transform: translateY(6px);
+}
+.ws-row:last-child { border-bottom: 0; }
+.ws--narrow .ws-row { grid-template-columns: 1fr; gap: 4px; padding: 14px 0; }
+.ws-row dt { padding-top: 4px; font-size: 12px; letter-spacing: 0.08em; color: var(--paper-low); }
+.ws--narrow .ws-row dt { padding-top: 0; }
+.ws-row dd { margin: 0; font-size: 17px; line-height: 1.5; color: var(--paper); text-wrap: pretty; }
+.ws--narrow .ws-row dd { font-size: 15px; }
+
+/* step 4: the sheet is laid down and the problem is traced onto it */
+.ws.s4 .ws-sheet { opacity: 1; transform: translate3d(0, 0, 0); }
+.ws.s4 .ws-row { opacity: 1; transform: none; transition-delay: calc(240ms + var(--i) * 110ms); }
+.ws.s4 .ws-row.is-problem { transition-delay: 520ms; }
+.ws.s4 .ws-problem { opacity: 0; transform: translate(-50%, -50%) translate(40px, -58px) scale(0.56); transition-delay: 0ms; }
+.ws--narrow.s4 .ws-problem { transform: translate(-50%, -50%) translate(0, -112px) scale(0.7); }
+.ws.s4 .ws-ring path { stroke-dashoffset: 1; transition-delay: 0ms; transition-duration: 300ms; }
+.ws.s4 .ws-question { opacity: 0; }
+/* steps 5 on: it steps back and stays in view, faint, behind the work */
+.ws.s5 .ws-sheet { opacity: 0.09; transform: translate3d(0, -110px, -460px); }
+.ws--narrow.s5 .ws-sheet { opacity: 0; transform: translate3d(0, -40px, -300px); }
+.ws.s11 .ws-sheet { opacity: 0; }
+
+/* 3 — one task per model */
+.ws-tasks { margin: 0; padding: 0; list-style: none; }
+.ws-task {
+  position: absolute;
+  top: 196px;
+  left: calc(36px + var(--i) * 274px);
+  width: 236px;
+  display: flex;
+  flex-direction: column;
+  padding: 15px 16px 13px;
+  background: rgba(30, 30, 28, 0.94);
+  opacity: 0;
+  transform: translate(calc(560px - 36px - var(--i) * 274px - 118px), -40px) scale(0.7);
+  transition-delay: calc(var(--i) * 70ms);
+}
+.ws--narrow .ws-task { top: 6px; width: 168px; padding: 12px 12px 11px; transform: translateY(-20px) scale(0.85); }
+.ws--narrow .ws-task-2,
+.ws--narrow .ws-task-3 { top: 203px; }
+.ws--narrow .ws-task-1,
+.ws--narrow .ws-task-3 { left: 186px; }
+.ws--narrow .ws-task-0,
+.ws--narrow .ws-task-2 { left: 6px; }
+.ws-task-who { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 560; color: var(--paper); }
+.ws-task-role { margin-top: 3px; font-size: 12px; letter-spacing: 0.04em; color: var(--paper-low); }
+.ws-task-what { margin-top: 12px; font-size: 16px; line-height: 1.45; color: var(--paper); text-wrap: pretty; }
+.ws--narrow .ws-task-what { margin-top: 9px; font-size: 14px; }
+.ws-task-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--hairline);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--paper-low);
+}
+.ws--narrow .ws-task-meta { margin-top: 8px; padding-top: 7px; font-size: 11px; }
+/* on a phone the lit zones on the table below already say what each task reads */
+.ws--narrow .ws-reads { display: none; }
+.ws-task-meta b { font-weight: 500; color: var(--paper-mid); }
+.ws-pass { position: absolute; top: 13px; right: 13px; width: 18px; height: 18px; overflow: visible; }
+.ws-pass path { stroke: var(--signal-hi); stroke-width: 2; }
+/* the review note and the redo, collapsed until step 9 */
+.ws-note,
+.ws-added {
+  position: relative;
+  display: block;
+  max-height: 0;
+  overflow: hidden;
+  font-size: 13.5px;
+  line-height: 1.45;
+  opacity: 0;
+  transition: max-height 500ms var(--ease-expo), opacity 400ms ease, margin 500ms var(--ease-expo);
+}
+.ws--narrow .ws-note,
+.ws--narrow .ws-added { font-size: 12.5px; }
+.ws-note { color: var(--signal-hi); }
+.ws-note-line { width: 92%; margin-top: 3px; }
+.ws-added { color: var(--paper); }
+.ws-added::before { content: '+ '; color: var(--paper-low); }
+
+/* steps 5–8: the tasks come off the sheet; one lit at a time */
+.ws.s5 .ws-task { opacity: 1; transform: none; }
+.ws-task > * { transition: opacity var(--dur-move) ease; }
+.ws.s5 .ws-task:not(.is-active) > :not(.ws-pass) { opacity: 0.38; }
+.ws.s9 .ws-task > * { opacity: 1 !important; }
+.ws.s5 .ws-task.is-active {
+  opacity: 1;
+  border-color: rgba(237, 234, 227, 0.3);
+  background-color: rgba(38, 37, 35, 0.97);
+  box-shadow: 0 0 0 1px rgba(var(--lamp), 0.06), 0 18px 48px rgba(0, 0, 0, 0.45), 0 0 60px rgba(var(--lamp), 0.07);
+  transform: translateY(-6px);
+  transition-delay: 0ms;
+}
+/* step 9: review. Three pass; one goes back with a note */
+.ws.s9 .ws-task { opacity: 1; transition-delay: 0ms; }
+.ws.s9 .ws-task:not(.is-rework) .ws-pass path { stroke-dashoffset: 0; transition-delay: calc(200ms + var(--i) * 120ms); }
+.ws.s9 .ws-task.is-rework { transform: translateY(26px) rotate(-1.2deg); border-color: rgba(219, 114, 85, 0.5); }
+.ws--narrow.s9 .ws-task.is-rework { transform: translateY(8px) rotate(-1.2deg); }
+.ws.s9 .ws-note { max-height: 60px; margin-top: 10px; opacity: 1; transition-delay: 300ms; }
+.ws.s9 .ws-note-line { transform: scaleX(1) rotate(-0.6deg); transition-delay: 700ms; }
+/* step 10: it comes back with the gap filled */
+.ws.s10 .ws-task.is-rework { transform: none; border-color: rgba(237, 234, 227, 0.16); }
+.ws.s10 .ws-note { max-height: 0; margin-top: 0; opacity: 0; transition-delay: 0ms; }
+.ws.s10 .ws-added { max-height: 60px; margin-top: 10px; opacity: 1; transition-delay: 250ms; }
+.ws--narrow.s9 .ws-note,
+.ws--narrow.s10 .ws-added { margin-top: 7px; }
+.ws.s10 .ws-task.is-rework .ws-pass path { stroke-dashoffset: 0; transition-delay: 650ms; }
+/* step 11: the pieces become one product */
+.ws.s11 .ws-task {
+  opacity: 0;
+  transform: translate(calc(var(--cx) - 36px - var(--i) * 274px - 118px), 20px) scale(0.5);
+}
+.ws--narrow.s11 .ws-task { transform: translateY(20px) scale(0.5); }
+
+/* 4 — what shipped */
+.ws-product {
+  position: absolute;
+  top: 6px;
+  left: calc(var(--cx) - var(--pw) / 2);
+  width: var(--pw);
+  margin: 0;
+  opacity: 0;
+  transform: translateY(28px) scale(0.92);
+}
+.ws--narrow .ws-product { left: 6px; top: 12px; }
+.ws-product img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  outline: 1px solid var(--hairline-strong);
+  outline-offset: 0;
+  box-shadow: var(--shd-4);
+}
+.ws-seal {
+  position: absolute;
+  top: -14px;
+  right: -26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  padding: 9px 0 8px;
+  border: 2px solid var(--signal-hi);
+  border-radius: 4px;
+  background: rgba(20, 20, 19, 0.6);
+  color: var(--signal-hi);
+  font-family: 'Noto Serif SC', var(--font-serif);
+  font-size: 18px;
+  line-height: 1.12;
+  writing-mode: vertical-rl;
+  opacity: 0;
+  transform: rotate(-6deg) scale(1.5);
+  transition: transform 260ms cubic-bezier(0.5, 0, 0.75, 0), opacity 160ms ease;
+}
+.ws--narrow .ws-seal { width: 38px; font-size: 15px; right: -14px; }
+.ws-criteria {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  width: calc(var(--cx) - var(--pw) / 2 - 24px);
+  height: var(--ph);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ws-criteria li {
+  position: absolute;
+  right: 0;
+  top: calc(var(--ph) * var(--at) / 100);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--paper);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-10px, -50%);
+}
+.ws--narrow .ws-criteria {
+  left: calc(6px + var(--pw) + 20px);
+  right: 0;
+  width: auto;
+  height: var(--ph);
+}
+.ws--narrow .ws-criteria li {
+  left: 0;
+  right: auto;
+  top: calc(100% * var(--at) / 100);
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 13px;
+  white-space: normal;
+  transform: translate(10px, -50%);
+}
+.ws-crit-tick { flex: none; width: 16px; height: 16px; overflow: visible; }
+.ws-crit-tick path { stroke: var(--signal-hi); stroke-width: 2; }
+.ws-leader {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  width: 68px;
+  height: 1px;
+  background: rgba(219, 114, 85, 0.7);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 500ms var(--ease-inout);
+}
+.ws--narrow .ws-leader { left: auto; right: 100%; top: 0.7em; width: 34px; transform-origin: right center; }
+.ws-caption {
+  position: absolute;
+  top: 380px;
+  left: calc(var(--cx) + var(--pw) / 2 + 40px);
+  margin: 0;
+  white-space: nowrap;
+  font-size: 11.5px;
+  line-height: 1.6;
+  letter-spacing: 0.04em;
+  color: var(--paper-low);
+  opacity: 0;
+}
+.ws--narrow .ws-caption { top: calc(12px + var(--ph) + 16px); left: 6px; max-width: none; }
+
+.ws.s11 .ws-product { opacity: 1; transform: none; transition-delay: 220ms; }
+.ws.s11 .ws-criteria li { opacity: 1; transform: translate(0, -50%); transition-delay: calc(700ms + var(--i) * 160ms); }
+.ws.s11 .ws-crit-tick path { stroke-dashoffset: 0; transition-delay: calc(820ms + var(--i) * 160ms); }
+.ws.s11 .ws-leader { transform: scaleX(1); transition-delay: calc(900ms + var(--i) * 160ms); }
+.ws.s11 .ws-seal { opacity: 0.95; transform: rotate(-6deg) scale(1); transition-delay: 1300ms; }
+.ws.s11 .ws-caption { opacity: 1; transition-delay: 1100ms; }
+
+/* ——— the table: the shared project context ———
+   A drafting table seen from above the front edge, in four zones. Tasks
+   draw threads down to the zones they read; zones written to glow once. */
+.ws-base { position: absolute; left: 0; right: 0; top: 400px; height: 140px; }
+.ws--narrow .ws-base { top: 474px; height: 86px; }
+.ws-base-label {
+  position: absolute;
+  left: 0;
+  top: 46px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--paper-mid);
+}
+.ws-base-label .font-mono-label { font-size: 10.5px; letter-spacing: 0.06em; color: var(--paper-low); }
+.ws--narrow .ws-base-label { top: 0; flex-direction: row; gap: 10px; align-items: baseline; font-size: 12px; }
+.ws-table {
+  position: absolute;
+  left: 220px;
+  width: 900px;
+  top: calc(78px - 300px);
+  height: 300px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  transform: perspective(820px) rotateX(76deg);
+  transform-origin: 50% 100%;
+  border: 1px solid rgba(237, 234, 227, 0.12);
+  border-bottom-color: var(--hairline-strong);
+  background:
+    linear-gradient(90deg, rgba(237, 234, 227, 0.05) 1px, transparent 1px) 0 0 / 30px 30px,
+    linear-gradient(rgba(237, 234, 227, 0.05) 1px, transparent 1px) 0 0 / 30px 30px,
+    linear-gradient(180deg, transparent, rgba(237, 234, 227, 0.035));
+}
+.ws--narrow .ws-table { left: 0; width: 360px; top: calc(52px - 150px); height: 150px; transform: perspective(520px) rotateX(74deg); }
+.ws-zone { position: relative; border-left: 1px solid rgba(237, 234, 227, 0.08); transition: background-color var(--dur-move) var(--ease-expo); }
+.ws-zone:first-child { border-left: 0; }
+.ws-zone.is-lit { background-color: rgba(var(--lamp), 0.12); }
+.ws-zone.is-written { animation: ws-zone-write 1600ms var(--ease-expo) 500ms both; }
+@keyframes ws-zone-write {
+  0% { background-color: rgba(var(--lamp), 0); }
+  25% { background-color: rgba(var(--lamp), 0.2); }
+  100% { background-color: rgba(var(--lamp), 0.04); }
+}
+.ws-slots {
+  position: absolute;
+  left: 220px;
+  width: 900px;
+  top: 86px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ws--narrow .ws-slots { left: 0; width: 360px; top: 58px; }
+.ws-slot {
+  position: relative;
+  font-size: 14px;
+  text-align: center;
+  color: var(--paper-low);
+  transition: color var(--dur-move) var(--ease-expo);
+}
+.ws--narrow .ws-slot { font-size: 12px; }
+.ws-slot.is-lit { color: var(--paper); }
+.ws-slot.is-written { animation: ws-write 1600ms var(--ease-expo) 500ms both; }
+@keyframes ws-write {
+  0% { color: var(--paper-low); }
+  25% { color: var(--paper); }
+  100% { color: var(--paper-mid); }
+}
+.ws-threads { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.ws-threads path { stroke: rgba(200, 199, 187, 0.45); stroke-width: 1; stroke-dasharray: 1; transition-duration: 600ms; }
+.ws-threads path.is-on { stroke-dashoffset: 0; transition-delay: 250ms; }
+
+/* ——— the ruler ——— */
+.ws-ruler {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: min(100%, calc(var(--ws-w) * var(--ws-scale)));
+  margin: 30px auto 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--hairline);
+}
+/* the work done so far, as a fill along the rule */
+.ws-ruler::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: calc(var(--ws-p, 0) * 100%);
+  height: 1px;
+  background: rgba(200, 199, 187, 0.55);
+}
+.ws-stage-item { position: relative; padding: 18px 28px 0 0; }
+.ws-stage-item::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 0;
+  width: 20px;
+  height: 3px;
+  background: var(--hairline-strong);
+  transition: width var(--dur-move) var(--ease-expo), background-color var(--dur-move) ease;
+}
+.ws-stage-item.is-on::before { width: 44px; background: var(--paper); }
+.ws-no { display: block; font-size: 10.5px; letter-spacing: 0.1em; color: var(--paper-low); }
+.ws-stage-title {
+  margin: 8px 0 0;
+  font-size: 16px;
+  font-weight: 560;
+  line-height: 1.35;
+  color: var(--paper-low);
+  transition: color var(--dur-move) ease;
+}
+.ws-stage-line {
+  margin: 6px 0 0;
+  max-width: 21em;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--paper-low);
+  opacity: 0.7;
+  text-wrap: pretty;
+  transition: color var(--dur-move) ease, opacity var(--dur-move) ease;
+}
+.ws-stage-item.is-past .ws-stage-title { color: var(--paper-mid); }
+.ws-stage-item.is-on .ws-stage-title { color: var(--paper); }
+.ws-stage-item.is-on .ws-stage-line { color: var(--paper-mid); opacity: 1; }
+
+/* narrow: four ticks, and only the current stage's words under them */
+.ws--narrow .ws-ruler { column-gap: 10px; margin-top: 18px; border-top: 0; }
+.ws--narrow .ws-ruler::before { display: none; }
+.ws--narrow .ws-stage-item { display: contents; }
+.ws--narrow .ws-stage-item::before { display: none; }
+.ws--narrow .ws-no { grid-row: 1; padding-top: 9px; border-top: 2px solid var(--hairline-strong); transition: border-color var(--dur-move) ease, color var(--dur-move) ease; }
+.ws--narrow .ws-stage-item:nth-child(1) .ws-no { grid-column: 1; }
+.ws--narrow .ws-stage-item:nth-child(2) .ws-no { grid-column: 2; }
+.ws--narrow .ws-stage-item:nth-child(3) .ws-no { grid-column: 3; }
+.ws--narrow .ws-stage-item:nth-child(4) .ws-no { grid-column: 4; }
+.ws--narrow .ws-stage-item.is-past .ws-no { border-top-color: rgba(200, 199, 187, 0.5); }
+.ws--narrow .ws-stage-item.is-on .ws-no { border-top-color: var(--paper); color: var(--paper); }
+.ws--narrow .ws-stage-title,
+.ws--narrow .ws-stage-line { grid-column: 1 / -1; }
+.ws--narrow .ws-stage-title { grid-row: 2; margin-top: 12px; font-size: 15px; }
+.ws--narrow .ws-stage-line { grid-row: 3; max-width: none; font-size: 13px; }
+.ws--narrow .ws-stage-item:not(.is-on) .ws-stage-title,
+.ws--narrow .ws-stage-item:not(.is-on) .ws-stage-line {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Reduced motion: every state still arrives, by fading, with nothing moving. */
+@media (prefers-reduced-motion: reduce) {
+  .ws *,
+  .ws *::before {
+    transition-property: opacity, color, border-color, background-color !important;
+    transition-delay: 0ms !important;
+    animation: none !important;
+  }
+  .ws-ring path,
+  .ws-pass path,
+  .ws-crit-tick path,
+  .ws-threads path { transition: none !important; }
+}

@@ -18,6 +18,8 @@ export function LabelGlyph({ label, size = 15, className = '' }: { label: string
 
 const BRAND_FOR: Record<string, string> = {
   Claude: 'Claude',
+  'Claude Code': 'Claude',
+  ChatGPT: 'OpenAI',
   Codex: 'Codex',
   Gemini: 'Gemini',
   'DeepSeek harness': 'DeepSeek',
