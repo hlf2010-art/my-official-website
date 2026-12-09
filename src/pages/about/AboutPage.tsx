@@ -2,7 +2,7 @@ import PageLinks from '../../components/PageLinks';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, CalendarDays, Download, Mail, MapPin } from 'lucide-react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useConfigs } from '../../i18n-hooks';
+import { useConfigs, useLang } from '../../i18n-hooks';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import { lenisStore } from '../../lib/lenis';
@@ -20,6 +20,7 @@ interface Props {
 
 export default function AboutPage({ onBack }: Props) {
   const { aboutConfig, experienceConfig, philosophyConfig } = useConfigs();
+  const { lang } = useLang();
   const isMobile = useIsMobile();
   const reduced = usePrefersReducedMotion();
 
@@ -199,7 +200,7 @@ export default function AboutPage({ onBack }: Props) {
               minHeight: 0,
             }}
           >
-            <h1
+            <h2
               className="font-serif-display"
               style={{
                 fontSize: isMobile ? 24 : 'clamp(24px, 2.2vw, 34px)',
@@ -211,7 +212,7 @@ export default function AboutPage({ onBack }: Props) {
               }}
             >
               {aboutConfig.heroTitle}
-            </h1>
+            </h2>
 
             <div style={{ display: 'flex', alignItems: 'flex-end', gap: 16 }}>
               <YearOdometer ref={yearRef} fontSize={odometerSize} />
@@ -363,7 +364,10 @@ export default function AboutPage({ onBack }: Props) {
         </div>
       </div>
 
-      {/* ——— Bio ——— */}
+      {/* ——— Bio ———
+          The name heads the reading column and the portrait faces it, top
+          edges aligned, so picture and text read as one block. Name, then the
+          positioning line, then the story; education closes as a quiet row. */}
       <section
         style={{
           position: 'relative',
@@ -375,135 +379,130 @@ export default function AboutPage({ onBack }: Props) {
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: isMobile ? '1fr' : 'minmax(220px, 4fr) 8fr',
-            columnGap: '4vw',
+            gridTemplateColumns: isMobile ? 'minmax(0, 1fr)' : 'clamp(220px, 22vw, 300px) minmax(0, 36em)',
+            gridTemplateAreas: isMobile
+              ? '"title" "lead" "portrait" "body"'
+              : '"portrait title" "portrait lead" "portrait body"',
+            gridTemplateRows: isMobile ? undefined : 'auto auto 1fr',
+            columnGap: 'clamp(40px, 6vw, 96px)',
           }}
         >
-          <div
-            style={
-              isMobile
-                ? undefined
-                : { position: 'sticky', top: '12vh', alignSelf: 'start' }
-            }
+          <h1
+            className="font-serif-display"
+            style={{
+              gridArea: 'title',
+              fontSize: isMobile ? 32 : 'clamp(32px, 3.4vw, 44px)',
+              fontWeight: 520,
+              lineHeight: 1.1,
+              color: '#ffffff',
+              letterSpacing: '-0.02em',
+              margin: 0,
+            }}
           >
-            <h2
-              className="font-serif-display"
+            {aboutConfig.bioTitle}
+          </h1>
+
+          <p
+            className="font-serif-display"
+            style={{
+              gridArea: 'lead',
+              fontSize: isMobile ? 19 : 'clamp(20px, 1.75vw, 25px)',
+              fontWeight: 400,
+              lineHeight: 1.55,
+              color: 'var(--paper)',
+              margin: 0,
+              marginTop: isMobile ? 18 : 22,
+              textWrap: 'balance',
+              /* Chinese breaks only at the space or punctuation, never
+                 inside a word; the config keeps "AI 应用" on one line */
+              wordBreak: 'keep-all',
+            }}
+          >
+            {aboutConfig.bioLead}
+          </p>
+
+          {philosophyConfig.avatarPath && (
+            <figure
               style={{
-                fontSize: 'clamp(26px, 3.4vw, 42px)',
-                fontWeight: 520,
-                color: '#ffffff',
-                letterSpacing: '-0.02em',
-                margin: 0,
+                gridArea: 'portrait',
+                margin: isMobile ? '36px 0 0' : '6px 0 0',
+                padding: 0,
+                maxWidth: isMobile ? 280 : undefined,
+                ...(isMobile ? null : { position: 'sticky' as const, top: '12vh', alignSelf: 'start' }),
               }}
             >
-              {aboutConfig.bioTitle}
-            </h2>
-            {/* The person behind the text — the same portrait that signs the
-                philosophy section, given its formal editorial treatment here. */}
-            {philosophyConfig.avatarPath && (
-              <figure style={{ margin: isMobile ? '36px 0 0' : '52px 0 0', maxWidth: 280, padding: 0 }}>
-                <img
-                  src={publicAsset(philosophyConfig.avatarPath)}
-                  srcSet={`${publicAsset('images/avatar-600.jpg')} 600w, ${publicAsset(philosophyConfig.avatarPath)} 1080w`}
-                  sizes="280px"
-                  alt="华临风 · Linfeng Hua"
-                  width={1080}
-                  height={1440}
-                  loading="lazy"
-                  decoding="async"
-                  style={{
-                    height: 'auto',
-                    display: 'block',
-                    width: '100%',
-                    aspectRatio: '3 / 4',
-                    objectFit: 'cover',
-                    borderRadius: 2,
-                    border: '1px solid rgba(255,255,255,0.12)',
-                  }}
-                />
-                <figcaption
-                  className="font-sans-body"
-                  style={{
-                    marginTop: 14,
-                    fontSize: 11,
-                    letterSpacing: '0.25em',
-                    textTransform: 'uppercase',
-                    color: 'rgba(237, 234, 227,0.6)',
-                  }}
-                >
-                  华临风{'\u3000'}Linfeng Hua
-                </figcaption>
-              </figure>
-            )}
-          </div>
-          <div style={{ marginTop: isMobile ? 36 : 6 }}>
+              <img
+                src={publicAsset(philosophyConfig.avatarPath)}
+                srcSet={`${publicAsset('images/avatar-600.jpg')} 600w, ${publicAsset(philosophyConfig.avatarPath)} 1080w`}
+                sizes={isMobile ? '280px' : '300px'}
+                alt={aboutConfig.portraitAlt}
+                width={1080}
+                height={1440}
+                loading="lazy"
+                decoding="async"
+                style={{
+                  height: 'auto',
+                  display: 'block',
+                  width: '100%',
+                  aspectRatio: '3 / 4',
+                  objectFit: 'cover',
+                  borderRadius: 2,
+                  border: '1px solid rgba(255,255,255,0.12)',
+                }}
+              />
+            </figure>
+          )}
+
+          <div style={{ gridArea: 'body', marginTop: isMobile ? 36 : 36 }}>
             {aboutConfig.bioParagraphs.map((para, i) => (
               <p
                 key={i}
                 className="font-sans-body"
                 style={{
-                  fontSize: 15,
-                  lineHeight: 2,
-                  fontWeight: 300,
-                  color: 'rgba(237, 234, 227,0.62)',
+                  fontSize: isMobile ? 15 : 16,
+                  lineHeight: lang === 'zh' ? 1.9 : 1.7,
+                  fontWeight: 400,
+                  color: 'var(--paper-mid)',
                   margin: 0,
-                  marginBottom: i === aboutConfig.bioParagraphs.length - 1 ? 0 : 22,
-                  maxWidth: 640,
+                  marginBottom: i === aboutConfig.bioParagraphs.length - 1 ? 0 : '1.25em',
                 }}
               >
                 {para}
               </p>
             ))}
 
-            {/* Education */}
-            <div style={{ marginTop: 48 }}>
-              <p
-                className="font-sans-body"
-                style={{
-                  fontSize: 11,
-                  letterSpacing: '0.3em',
-                  color: 'rgba(237, 234, 227,0.6)',
-                  textTransform: 'uppercase',
-                  margin: 0,
-                  marginBottom: 20,
-                }}
-              >
-                {aboutConfig.eduLabel}
-              </p>
+            {/* Education — secondary: one hairline row, aux size, no label
+                on screen (the heading stays for screen readers). */}
+            <div
+              style={{
+                marginTop: isMobile ? 44 : 56,
+                borderTop: '1px solid var(--hairline)',
+                paddingTop: 18,
+              }}
+            >
+              <h2 className="sr-only">{aboutConfig.eduLabel}</h2>
               {aboutConfig.eduItems.map((edu) => (
                 <div
                   key={edu.school}
+                  className="font-sans-body"
                   style={{
-                    display: 'flex',
-                    flexDirection: isMobile ? 'column' : 'row',
-                    gap: isMobile ? 4 : 32,
-                    padding: '18px 0',
-                    borderTop: '1px solid rgba(255,255,255,0.08)',
-                    alignItems: isMobile ? 'flex-start' : 'baseline',
+                    display: 'grid',
+                    gridTemplateColumns: isMobile ? 'minmax(0, 1fr)' : 'auto minmax(0, 1fr)',
+                    columnGap: 24,
+                    rowGap: 4,
+                    alignItems: 'baseline',
+                    fontSize: 'var(--fs-aux)',
+                    lineHeight: 1.6,
                   }}
                 >
-                  <span
-                    className="font-sans-body"
-                    style={{
-                      fontSize: 12,
-                      letterSpacing: '0.18em',
-                      color: 'rgba(200,199,187,0.85)',
-                      minWidth: 120,
-                    }}
-                  >
+                  <span style={{ color: 'var(--paper-low)', fontVariantNumeric: 'tabular-nums', letterSpacing: '0.04em' }}>
                     {edu.period}
                   </span>
-                  <span
-                    className="font-serif-display"
-                    style={{ fontSize: 20, color: 'rgba(237, 234, 227,0.9)', letterSpacing: '-0.02em' }}
-                  >
-                    {edu.school}
-                  </span>
-                  <span
-                    className="font-sans-body"
-                    style={{ fontSize: 13, color: 'rgba(237, 234, 227,0.6)', letterSpacing: '0.05em' }}
-                  >
-                    {edu.detail}
+                  {/* school and degree share a cell, so a wrapped degree lines
+                      up under the school instead of under the years */}
+                  <span style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: isMobile ? '4px 0' : '2px 24px' }}>
+                    <span style={{ color: 'var(--paper-mid)', fontSize: 14, flexBasis: isMobile ? '100%' : 'auto' }}>{edu.school}</span>
+                    <span style={{ color: 'var(--paper-low)' }}>{edu.detail}</span>
                   </span>
                 </div>
               ))}

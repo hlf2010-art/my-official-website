@@ -1354,33 +1354,12 @@ a {
 .agent-loop-detail { font-size: 12px; line-height: 1.5; color: var(--paper-mid); }
 .agent-loop-caption { grid-column: 1 / -1; font-size: var(--fs-micro); letter-spacing: 0.14em; text-transform: uppercase; color: var(--paper-low); }
 
-.toolkit {
-  display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-  gap: clamp(40px, 7vw, 120px);
-  margin-top: clamp(96px, 14vh, 160px);
-}
-.toolkit-title { margin: 0; font-size: clamp(26px, 2.6vw, 40px); font-weight: 300; line-height: 1.15; color: var(--paper); }
-.toolkit-list { margin: 0; }
-.toolkit-row {
-  display: grid;
-  grid-template-columns: 200px 1fr;
-  gap: 20px;
-  padding: 18px 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  align-items: baseline;
-}
-.toolkit-row:last-child { border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
-.toolkit-row dt { font-size: 12px; letter-spacing: 0.08em; color: var(--paper); }
-.toolkit-row dd { margin: 0; font-size: 15px; line-height: 1.75; color: var(--paper-mid); }
-.toolkit-link { margin: 0 0 0 12px; min-height: 0; vertical-align: baseline; }
 
 @media (max-width: 767px) {
-  .agent-method-grid, .toolkit { grid-template-columns: 1fr; gap: 36px; }
+  .agent-method-grid { grid-template-columns: 1fr; gap: 36px; }
   .agent-method-head { position: static; }
   .agent-loop { grid-template-columns: 1fr; justify-items: start; margin-top: 8px; }
   .agent-loop svg { width: 168px; height: 168px; }
-  .toolkit-row { grid-template-columns: 1fr; gap: 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .exhibit, .principle { opacity: 1; transform: none; transition: none; }
@@ -1791,7 +1770,6 @@ a {
 .exhibit-play { border-radius: 10px; letter-spacing: 0; font-size: 14px; }
 .exhibit-read { letter-spacing: 0; font-size: 14px; }
 .principle-title,
-.toolkit-title { font-weight: 540; letter-spacing: -0.02em; }
 .agent-method { background: none; border-top: 1px solid var(--hairline); }
 
 /* ——— Navigation ——— */
@@ -2101,9 +2079,6 @@ html { scrollbar-color: rgba(237, 234, 227, 0.18) transparent; scrollbar-width: 
 .agent-loop-steps li.is-human .agent-loop-no { color: var(--signal-hi); }
 
 /* Toolkit: glyph + tool name */
-.toolkit-row { align-items: start; }
-.toolkit-row dt.toolkit-name { display: flex; align-items: center; gap: 10px; padding-top: 4px; }
-.toolkit-row:hover .name-glyph { color: var(--signal-hi); }
 
 /* Board caption: a small camera glyph marks the recording note */
 .board-note { display: inline-flex; align-items: center; gap: 7px; }
@@ -2235,7 +2210,6 @@ html { scrollbar-color: rgba(237, 234, 227, 0.18) transparent; scrollbar-width: 
 }
 /* Product marks stay in the type colour and brighten on hover, never take the signal red */
 .name-glyph.brand-mark { color: var(--paper-mid); }
-.toolkit-row:hover .name-glyph.brand-mark { color: var(--paper); }
 /* English headline runs longer than the Chinese; keep it to two lines on desktop */
 @media (min-width: 1024px) {
   :lang(en) .foyer-title { font-size: clamp(36px, 3.4vw, 56px); }
@@ -2451,11 +2425,6 @@ html { scrollbar-color: rgba(237, 234, 227, 0.18) transparent; scrollbar-width: 
 .stats-value { font-size: clamp(56px, 6vw, 104px); }
 
 /* ── Polish round 2: method details, the career link, the coda ───────── */
-/* Tools: the heading holds while the list scrolls past it. */
-@media (min-width: 768px) {
-  .toolkit { align-items: start; }
-  .toolkit-head { position: sticky; top: 96px; }
-}
 /* The loop diagram earns a little more room beside its steps. */
 .agent-loop { grid-template-columns: 240px 1fr; gap: 36px; }
 .agent-loop svg { width: 240px; height: 240px; }
@@ -3351,261 +3320,6 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
   .mount .board-view .board-pano + .board-chrome + .board-map { opacity: 1; }
 }
 
-/* ——— AI workflow (2026-12-01): replaces the tool inventory ———
-   The heading sits above; the four stages run along one measured line, the
-   same drafting language as the Sympo progress line. Each tool is a single
-   row (mark, name, role); the specifics open in place. */
-.toolkit { display: block; }
-.toolkit-head { position: static !important; max-width: 40em; }
-.flow {
-  list-style: none;
-  margin: clamp(40px, 6vh, 64px) 0 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-.flow-stage { position: relative; display: flex; flex-direction: column; padding: 28px 28px 0 0; }
-.flow-stage::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--hairline-strong); }
-.flow-stage:last-child::before { right: 28px; }
-.flow-tick { position: absolute; left: 0; top: -7px; width: 1px; height: 15px; background: var(--paper-mid); }
-.flow-stage:last-child .flow-tick { left: auto; right: 28px; }
-.flow-no { font-size: 11px; letter-spacing: 0.06em; color: var(--paper-low); font-variant-numeric: tabular-nums; }
-.flow-title { margin: 10px 0 0; font-size: 19px; font-weight: 560; line-height: 1.3; color: var(--paper); }
-.flow-line { margin: 10px 0 0; font-size: 14px; line-height: 1.75; color: var(--paper-mid); text-wrap: pretty; }
-.flow-tools { list-style: none; margin: 20px 0 0; padding: 0; border-top: 1px solid var(--hairline); }
-.flow-tool { border-bottom: 1px solid var(--hairline); }
-.flow-tool summary,
-.flow-tool-row {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: 10px;
-  min-height: 40px;
-  list-style: none;
-}
-.flow-tool summary { cursor: pointer; }
-.flow-tool summary::-webkit-details-marker { display: none; }
-.flow-tool summary:focus-visible { outline: 1px solid var(--signal-hi); outline-offset: 2px; border-radius: 4px; }
-.flow-tool-name { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; letter-spacing: 0.04em; color: var(--paper); white-space: nowrap; }
-.flow-tool-name .name-glyph { flex: none; color: var(--paper-mid); transition: color var(--dur-hover) ease; }
-.flow-tool-role { justify-self: end; font-size: 13px; color: var(--paper-low); text-align: right; }
-.flow-tool-row::after { content: ""; width: 13px; }
-.flow-tool-more { color: var(--paper-low); transition: transform var(--dur-hover) var(--ease-expo), color var(--dur-hover) ease; }
-.flow-tool summary:hover .flow-tool-more,
-.flow-tool summary:hover .name-glyph { color: var(--signal-hi); }
-.flow-tool summary:hover .name-glyph.brand-mark { color: var(--paper); }
-.flow-tool details[open] .flow-tool-more { transform: rotate(45deg); }
-.flow-tool-detail { margin: 0; padding: 0 0 14px; font-size: 13px; line-height: 1.7; color: var(--paper-mid); }
-.flow-tool details[open] .flow-tool-detail { animation: rise-sm 260ms var(--ease-expo) both; }
-@media (max-width: 1023px) {
-  .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 48px; }
-  .flow-stage:nth-child(2)::before { right: 28px; }
-}
-@media (max-width: 640px) {
-  .flow { grid-template-columns: 1fr; row-gap: 0; }
-  .flow-stage { padding: 0 0 36px 26px; }
-  .flow-stage:last-child { padding-bottom: 0; }
-  .flow-stage::before,
-  .flow-stage:last-child::before,
-  .flow-stage:nth-child(2)::before { left: 0; right: auto; top: 6px; bottom: 0; width: 1px; height: auto; }
-  .flow-tick,
-  .flow-stage:last-child .flow-tick { left: -7px; right: auto; top: 6px; width: 15px; height: 1px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .flow-tool details[open] .flow-tool-detail { animation: none; }
-}
-
-/* ——— Workflow story: one task card rides the ruler ——————————————————
-   Wide screens: the lane, ruler and stages pin; the runway below drives
-   progress (--wf-col, --wf-fill and beat classes set from scroll). The
-   card is a vellum sheet like the hero board. 朱砂 appears as seals: the
-   two design skills stamp the brief in outline; shipping is the one
-   filled seal. Narrow screens and reduced motion: the finished card sits
-   still after the stages. */
-.wf { position: relative; }
-.wf .flow { position: relative; }
-.wf.is-scrub .flow { margin-top: 0; }
-.wf-pin { position: relative; z-index: 1; }
-.wf.is-pinned .wf-pin { position: sticky; }
-.wf-runway { height: 74vh; }
-.wf.is-scrub:not(.is-pinned) .wf-runway { display: none; }
-.wf.is-scrub { margin-top: clamp(36px, 5vh, 56px); }
-.wf-lane { position: relative; height: 244px; margin: 0 0 20px; }
-
-/* progress along the ruler, and the ticks the card has reached. The ruler
-   is an instrument, so its fill is stone; vermilion is kept for the one
-   moment inside the card where a model dissents and a person decides. */
-.wf .flow::before {
-  content: ""; position: absolute; z-index: 1; left: 0; top: 0; height: 1px;
-  width: var(--wf-fill, 0px); background: var(--stone);
-}
-/* still: the card carries the finished state; the ruler stays as drawn */
-.wf.is-final .flow::before { display: none; }
-.wf .flow-tick { z-index: 2; transition: background-color var(--dur-hover) ease; }
-.wf.is-scrub[data-stage="1"] .flow-stage-1 .flow-tick,
-.wf.is-scrub[data-stage="2"] :is(.flow-stage-1, .flow-stage-2) .flow-tick,
-.wf.is-scrub[data-stage="3"] .flow-tick { background: var(--stone); }
-@media (min-width: 1024px) {
-  .wf .flow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-.wf.is-scrub .flow-tool summary,
-.wf.is-scrub .flow-tool-row { min-height: 34px; }
-
-/* tools in use light up, the rest step back. By colour, not opacity: a
-   stepped-back tool still reads at paper-low (5:1; opacity 0.32 measured
-   1.6:1), and the tools in use gain a step to keep the contrast between
-   the two (2026-12-03). The glyph is the only thing that fades. */
-.wf .flow-tool :is(.flow-tool-name, .flow-tool-role, .flow-tool-detail, .name-glyph) {
-  transition: color var(--dur-move) var(--ease-expo), opacity var(--dur-move) var(--ease-expo);
-}
-.wf.is-scrub[data-stage="2"] .flow-tool.wf-dim-build :is(.flow-tool-name, .flow-tool-detail),
-.wf.is-scrub[data-stage="3"] .flow-stage-2 .flow-tool:not(.wf-lit-review) :is(.flow-tool-name, .flow-tool-detail) { color: var(--paper-low); }
-.wf.is-scrub[data-stage="2"] .flow-tool.wf-dim-build .name-glyph,
-.wf.is-scrub[data-stage="3"] .flow-stage-2 .flow-tool:not(.wf-lit-review) .name-glyph { opacity: 0.4; }
-.wf.is-scrub[data-stage="2"] .flow-tool.wf-lit-build .flow-tool-role,
-.wf.is-scrub[data-stage="3"] .flow-tool.wf-lit-review .flow-tool-role { color: var(--paper-mid); }
-.wf.is-scrub[data-stage="2"] .flow-tool.wf-lit-build .name-glyph:not(.brand-mark),
-.wf.is-scrub[data-stage="3"] .flow-tool.wf-lit-review .name-glyph:not(.brand-mark) { color: var(--signal-hi); }
-
-/* the card */
-.wf-card { margin: 0; }
-.wf.is-scrub .wf-card {
-  position: absolute; left: 0; bottom: 0; height: 100%;
-  width: var(--wf-cardw, 22%);
-  transform: translate3d(var(--wf-x, 0px), 0, 0);
-}
-/* the pin from the card down to the ruler */
-.wf.is-scrub .wf-card::after {
-  content: ""; position: absolute; left: var(--wf-pinx, 0px); bottom: -20px; width: 1px; height: 20px;
-  background: linear-gradient(to bottom, var(--vellum-edge), var(--signal-hi));
-}
-.wf-card-sheet {
-  position: relative; height: 100%; box-sizing: border-box;
-  padding: 14px 16px 14px;
-  border: 1px solid var(--vellum-edge); border-radius: 6px;
-  background:
-    linear-gradient(158deg, rgba(var(--lamp), 0.06), rgba(var(--lamp), 0) 46%),
-    var(--ink-raised);
-  box-shadow: var(--shd-2);
-  overflow: hidden;
-}
-.wf-card-head { display: flex; flex-direction: column; gap: 4px; padding-right: 64px; }
-.wf-card-label { font-size: var(--fs-micro); letter-spacing: 0.12em; text-transform: uppercase; color: var(--paper-low); }
-.wf-card-task { font-size: 15px; font-weight: 540; line-height: 1.35; color: var(--paper); }
-.wf-panes { position: relative; height: calc(100% - 50px); margin-top: 12px; }
-.wf-pane {
-  position: absolute; inset: 0; opacity: 0; transform: translate3d(0, 6px, 0);
-  transition: opacity var(--dur-move) var(--ease-expo), transform var(--dur-move) var(--ease-expo);
-}
-.wf[data-pane="define"] .wf-pane-define,
-.wf[data-pane="build"] .wf-pane-build,
-.wf[data-pane="review"] .wf-pane-review,
-.wf[data-pane="check"] .wf-pane-check { opacity: 1; transform: none; }
-
-/* 01 define */
-.wf-brief { margin: 0; font-size: 13px; line-height: 1.7; color: var(--paper-mid); min-height: 3.4em; }
-.wf-brief.is-typing::after,
-.wf-branch-line.is-typing::after {
-  content: ""; display: inline-block; width: 1px; height: 1.05em; margin-left: 2px;
-  vertical-align: -0.18em; background: var(--signal-hi);
-}
-.wf-seals { position: absolute; right: 2px; bottom: 4px; display: flex; gap: 10px; }
-.wf-seal {
-  font-size: var(--fs-micro); letter-spacing: 0.06em; color: var(--signal-hi);
-  padding: 4px 7px 3px; border: 1px solid currentColor; border-radius: 2px;
-  outline: 1px solid rgba(219, 114, 85, 0.45); outline-offset: 2px;
-  opacity: 0; transform: rotate(var(--tilt, -4deg)) scale(1.4);
-  transition: opacity 140ms ease, transform var(--dur-move) var(--ease-expo);
-}
-.wf-seal-2 { --tilt: 3deg; }
-.wf.is-seal-1 .wf-seal-1,
-.wf.is-seal-2 .wf-seal-2 { opacity: 1; transform: rotate(var(--tilt, -4deg)) scale(1); }
-
-/* 02 build */
-.wf-branches { list-style: none; margin: 0; padding: 0 0 0 14px; position: relative; display: grid; gap: 9px; }
-.wf-branches::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 8px; width: 1px; background: var(--hairline-strong); }
-.wf-branch { position: relative; display: grid; gap: 3px; opacity: 0; transform: translate3d(-6px, 0, 0); transition: opacity var(--dur-move) var(--ease-expo), transform var(--dur-move) var(--ease-expo); }
-.wf-branch::before { content: ""; position: absolute; left: -14px; top: 7px; width: 9px; height: 1px; background: var(--hairline-strong); }
-.wf-branch:nth-child(2) { transition-delay: 70ms; }
-.wf-branch:nth-child(3) { transition-delay: 140ms; }
-.wf.is-branches .wf-branch { opacity: 1; transform: none; }
-.wf-branch-who { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--paper); }
-.wf-branch-who em { font-style: normal; color: var(--paper-low); margin-left: 2px; }
-.wf-branch-line { display: block; min-height: 1.5em; font-family: var(--font-mono); font-size: 11.5px; line-height: 1.5; color: var(--paper-mid); white-space: nowrap; overflow: hidden; }
-
-/* 03 review: red pencil, then the hold for sign-off */
-.wf-review-head { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 11px; color: var(--paper-low); }
-.wf-code { margin-top: 10px; display: grid; gap: 8px; opacity: 0; transition: opacity var(--dur-move) var(--ease-expo); }
-.wf.is-code .wf-code { opacity: 1; }
-.wf-code-line { position: relative; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-.wf-code-text { position: relative; min-width: 0; }
-.wf-code-line code { font-family: var(--font-mono); font-size: 11.5px; color: var(--paper); white-space: nowrap; }
-.wf-pencil { position: absolute; left: -2px; right: -2px; bottom: -5px; width: calc(100% + 4px); height: 6px; overflow: visible; }
-.wf-pencil path { fill: none; stroke: var(--signal-hi); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset var(--dur-enter) var(--ease-expo); }
-.wf-pane-check .wf-review-head { margin-bottom: 6px; }
-.wf-note { flex: none; font-size: 11px; color: var(--signal-hi); opacity: 0; transform: translate3d(4px, 0, 0); transition: opacity var(--dur-move) var(--ease-expo) 200ms, transform var(--dur-move) var(--ease-expo) 200ms; }
-.wf.is-note-1 .wf-code-line-1 .wf-pencil path,
-.wf.is-note-2 .wf-code-line-2 .wf-pencil path { stroke-dashoffset: 0; }
-.wf.is-note-1 .wf-code-line-1 .wf-note,
-.wf.is-note-2 .wf-code-line-2 .wf-note { opacity: 1; transform: none; }
-.wf-signoff {
-  position: absolute; left: 0; right: 0; bottom: 0; margin: 0;
-  display: flex; align-items: center; gap: 8px; padding-top: 10px;
-  border-top: 1px dashed var(--hairline-strong);
-  font-size: 12.5px; color: var(--paper); opacity: 0;
-  transition: opacity var(--dur-move) var(--ease-expo);
-}
-.wf-check { width: 18px; height: 18px; flex: none; }
-.wf-check path { fill: none; stroke: var(--signal-hi); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset var(--dur-reveal) var(--ease-expo) 120ms; }
-.wf.is-signed .wf-signoff { opacity: 1; }
-.wf.is-signed .wf-check path { stroke-dashoffset: 0; }
-
-/* 04 cross-check */
-.wf-verdicts { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-.wf-verdict {
-  display: grid; grid-template-columns: 76px 1fr; align-items: baseline; gap: 8px;
-  padding: 4px 8px; margin: 0 -8px; border-radius: 4px;
-  opacity: 0; transform: translate3d(0, 4px, 0);
-  transition: opacity var(--dur-move) var(--ease-expo), transform var(--dur-move) var(--ease-expo), background-color var(--dur-hover) ease;
-}
-.wf-verdict:nth-child(2) { transition-delay: 70ms, 70ms, 0ms; }
-.wf-verdict:nth-child(3) { transition-delay: 140ms, 140ms, 0ms; }
-.wf.is-verdicts .wf-verdict { opacity: 1; transform: none; }
-.wf-verdict-who { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--paper); }
-.wf-verdict-say { font-size: 12.5px; line-height: 1.5; color: var(--paper-mid); transition: color var(--dur-hover) ease; }
-/* the objection is lit until I make the call, then stays on record, quietly */
-.wf.is-dissent:not(.is-signed) .wf-verdict.is-dissent { background: rgba(176, 78, 51, 0.12); box-shadow: inset 2px 0 0 var(--signal-hi); }
-.wf.is-dissent:not(.is-signed) .wf-verdict.is-dissent .wf-verdict-say { color: var(--signal-hi); }
-.wf.is-signed .wf-verdict.is-dissent { box-shadow: inset 2px 0 0 var(--hairline-strong); }
-
-/* shipped: the one filled seal */
-.wf-shipped {
-  position: absolute; top: 14px; right: 14px;
-  font-size: 11px; letter-spacing: 0.08em; color: var(--paper);
-  background: rgba(237, 234, 227, 0.1); padding: 5px 9px 4px; border-radius: 2px;
-  outline: 1px solid rgba(237, 234, 227, 0.42); outline-offset: 2px;
-  opacity: 0; transform: rotate(-5deg) scale(1.45);
-  transition: opacity 140ms ease, transform var(--dur-move) var(--ease-expo);
-}
-.wf.is-shipped .wf-shipped { opacity: 1; transform: rotate(-5deg) scale(1); }
-
-/* Chinese tool roles such as 前端设计规范 never break across lines. */
-:lang(zh) .flow-tool-role { white-space: nowrap; }
-
-/* still: the finished card after the stages */
-.wf-final { margin-top: 40px; max-width: 380px; }
-.wf-card.is-still .wf-card-sheet { height: auto; }
-.wf-card.is-still .wf-panes { height: auto; }
-.wf-card.is-still .wf-pane { display: none; }
-.wf-card.is-still .wf-pane-check { display: block; position: static; opacity: 1; transform: none; }
-.wf-card.is-still .wf-signoff { position: static; margin-top: 12px; }
-.wf.is-final .wf-verdict,
-.wf.is-final .wf-verdict-say,
-.wf.is-final .wf-shipped { transition: none; }
-@media (max-width: 640px) {
-  .wf-final { margin-top: 32px; max-width: none; }
-}
-
 /* ——— Home, trimmed (2026-12-02) ———
    One centred axis down the page. Single-focus content (the hero, the
    Sympo board, section heads, the archive list) sits on the axis; the BCG
@@ -3743,20 +3457,14 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
 .principle-title { font-size: clamp(19px, 1.45vw, 22px); line-height: 1.35; }
 .principle-body { margin-top: 10px; font-size: 14px; line-height: 1.7; }
 .principle-source { margin-top: auto; padding-top: 10px; }
-.agent-method .toolkit { max-width: 1240px; margin-left: auto; margin-right: auto; margin-top: clamp(88px, 12vh, 136px); }
-.agent-method .toolkit-head { max-width: 760px; margin: 0 auto; text-align: center; }
-.agent-method .toolkit-head .section-eyebrow { justify-content: center; }
-.agent-method .toolkit-head .section-lede { margin-left: auto; margin-right: auto; }
 @media (max-width: 1023px) {
   .principles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .principle:nth-child(odd) { padding-left: 0; border-left: 0; }
   .principle:nth-child(n + 3) { border-top: 1px solid var(--hairline); }
 }
 @media (max-width: 640px) {
-  .agent-method-head,
-  .agent-method .toolkit-head { text-align: left; }
-  .agent-method-head .section-eyebrow,
-  .agent-method .toolkit-head .section-eyebrow { justify-content: flex-start; }
+  .agent-method-head { text-align: left; }
+  .agent-method-head .section-eyebrow { justify-content: flex-start; }
   .principles { grid-template-columns: minmax(0, 1fr); }
   .principle,
   .principle + .principle { padding: 20px 0 4px; border-left: 0; }
@@ -3806,7 +3514,6 @@ html[lang^="en"] .coda-line { font-size: clamp(24px, 2.8vw, 42px); }
    the columns and the ruler are the real headlines of their chapters. */
 .gallery-head .section-title,
 .agent-method-head .section-title,
-.toolkit-title,
 .archive-title {
   /* the signposts speak in the serif, small: voice tells them apart from
      the bold sans content below, so size no longer has to */
@@ -3818,19 +3525,16 @@ html[lang^="en"] .coda-line { font-size: clamp(24px, 2.8vw, 42px); }
 }
 :lang(zh) .gallery-head .section-title,
 :lang(zh) .agent-method-head .section-title,
-:lang(zh) .toolkit-title,
 :lang(zh) .archive-title {
   letter-spacing: 0.02em;
 }
 .gallery-head .section-eyebrow,
 .agent-method-head .section-eyebrow,
-.toolkit-head .section-eyebrow,
 .archive-head .section-eyebrow {
   margin-bottom: 10px;
 }
 .gallery-head .section-lede,
-.agent-method-head .section-lede,
-.toolkit-head .section-lede {
+.agent-method-head .section-lede {
   margin-top: 12px;
 }
 
@@ -4011,8 +3715,9 @@ html[lang^="zh"] .sympo-keys strong { margin-right: 0; }
 
 /* ═══════════ Sympo figures and the contact sheet (2026-12-04) ═══════════ */
 /* Figures: a ruled row of readings wider than the intro above it. Each
-   reading is a pill label, the number set large with a small unit, and one
-   quiet line. The number is the only loud thing in the row. */
+   reading is a pill label, the reading set large (a figure with a small
+   unit, or a term), and one quiet line. The reading is the only loud thing
+   in the row. */
 .sympo--home .sympo-stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -4023,35 +3728,56 @@ html[lang^="zh"] .sympo-keys strong { margin-right: 0; }
   border-top: 1px solid var(--hairline-strong);
   list-style: none;
   text-align: left;
+  /* terms below are sized to one column of this row */
+  container-type: inline-size;
 }
 .sympo-stat { display: flex; flex-direction: column; align-items: flex-start; padding: 0 clamp(16px, 2vw, 28px); }
 .sympo-stat + .sympo-stat { border-left: 1px solid var(--hairline); }
+/* A plain label, not a pill: the pills just below are the two buttons,
+   and a static label should not look like one of them. */
 .sympo-stat-label {
-  display: inline-flex;
-  align-items: center;
-  height: 26px;
-  padding: 0 11px;
-  border: 1px solid var(--hairline-strong);
-  border-radius: 999px;
-  font-size: 12px;
-  color: var(--paper-mid);
+  display: block;
+  font-size: 13px;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  color: var(--paper-low);
   white-space: nowrap;
 }
-.sympo-stat-value { display: flex; align-items: baseline; gap: 6px; margin: 18px 0 8px; color: var(--paper); }
-.sympo-stat-num {
-  font-size: clamp(48px, 5.2vw, 76px);
+/* The value line is set at the figure size even when it holds a term, so
+   its strut gives every column the same line box: figures and terms sit on
+   one baseline and the lines under them start level. */
+.sympo-stat-value {
+  margin: 18px 0 8px;
+  font-size: clamp(44px, 4.7vw, 68px);
   font-weight: 500;
   line-height: 0.9;
-  letter-spacing: -0.04em;
-  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--paper);
 }
-.sympo-stat-unit { font-size: 15px; color: var(--paper-mid); }
-.sympo-stat-text { margin: 0; max-width: 15em; font-size: 13.5px; line-height: 1.55; color: var(--paper-mid); text-wrap: pretty; }
+/* Proportional figures: tabular ones pad the 1 and open a gap after the
+   dash in 0–1. Nothing in the row lines up vertically. */
+.sympo-stat-num { letter-spacing: -0.04em; font-variant-numeric: proportional-nums; }
+.sympo-stat-unit { margin-left: 6px; font-size: 15px; font-weight: 400; color: var(--paper-mid); }
+/* A term (Hybrid, Multi-Agent) is sized to the column, not to the figures:
+   the longest, Multi-Agent (~5.2em), fills about 95% of it. Both terms share
+   one size, so the row reads figure, term, term, figure. Set about half the
+   figure size, a touch heavier, so their strokes keep the figures' colour.
+   Column = a quarter of the row less its side padding; the vw line is the
+   fallback where container units are missing. */
+.sympo-stat.is-term .sympo-stat-num {
+  font-size: min(2.7vw, 44px);
+  font-size: min(calc((25cqi - 2 * clamp(16px, 2vw, 28px)) * 0.182), 44px);
+  font-weight: 530;
+  letter-spacing: -0.025em;
+}
+.sympo-stat-text { margin: 0; max-width: 15em; font-size: 13.5px; line-height: 1.55; color: var(--paper-mid); text-wrap: balance; }
 @media (max-width: 767px) {
   .sympo--home .sympo-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 28px; width: 100%; margin-left: 0; transform: none; }
   .sympo-stat { padding: 0 14px 0 0; }
   .sympo-stat:nth-child(2n) { padding-left: 14px; }
   .sympo-stat:nth-child(2n + 1) { border-left: 0; }
+  /* half the row less the inner column's 14px + 14px padding */
+  .sympo-stat.is-term .sympo-stat-num { font-size: 6.8vw; font-size: calc((50cqi - 28px) * 0.182); }
 }
 
 /* The contact sheet (2026-12-04): the coda printed on a drafting sheet.

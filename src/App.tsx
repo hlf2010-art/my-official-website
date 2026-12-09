@@ -19,6 +19,7 @@ import { readHashId } from './lib/hash';
 /* Code-split: three.js (WebGL fluid), the work chapter, chrome that is not
  * the foyer, and the two secondary views leave the entry chunk. */
 const ImmersiveGallery = lazy(() => import('./sections/ImmersiveGallery'));
+const WorkflowStack = lazy(() => import('./sections/WorkflowStack'));
 const MethodTeaser = lazy(() => import('./sections/MethodTeaser'));
 const Footer = lazy(() => import('./sections/Footer'));
 const WorksIndex = lazy(() => import('./components/WorksIndex'));
@@ -423,6 +424,16 @@ function App() {
             </Suspense>
           ) : (
             <div className="sympo-walk is-slot" aria-hidden="true" />
+          )}
+        </div>
+
+        {/* How an idea becomes a product: right after the work, so the
+            reader sees how it was made. */}
+        <div id="workflow" style={{ position: 'relative', zIndex: 4 }}>
+          {afterFoyer && (
+            <Suspense fallback={null}>
+              <WorkflowStack />
+            </Suspense>
           )}
         </div>
 

@@ -2,7 +2,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { useConfigs } from '../i18n-hooks';
 
 /* Home page: the design philosophy in one sentence, and a link to its own
- * page, where the principles, a Sympo scenario and the AI workflow are set out in full. */
+ * page, where the principles and a Sympo scenario are set out in full. */
 export default function MethodTeaser() {
   const { agentMethodConfig: cfg } = useConfigs();
   return (

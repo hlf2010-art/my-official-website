@@ -89,14 +89,14 @@
       "locale": "zh",
       "kind": "philosophy",
       "title": "设计哲学｜华临风",
-      "description": "华临风的设计哲学：注意力编排。克制、注意力层级、渐进式披露、注意力转移与上下文连续性五项原则，及其在 Sympo 中的应用；以及按环节分工、多模型交叉核对的 AI 工作流。"
+      "description": "华临风的设计哲学：注意力编排。克制、注意力层级、渐进式披露、注意力转移与上下文连续性五项原则，及其在 Sympo 中的应用。"
     },
     {
       "path": "/en/philosophy",
       "locale": "en",
       "kind": "philosophy",
       "title": "Design Philosophy｜Linfeng Hua",
-      "description": "Linfeng Hua's design philosophy, attention orchestration: five principles (restraint, attention hierarchy, progressive disclosure, attention transition, context continuity) and how they apply in Sympo. Plus an AI workflow that assigns models by stage and cross-checks important judgments."
+      "description": "Linfeng Hua's design philosophy, attention orchestration: five principles (restraint, attention hierarchy, progressive disclosure, attention transition, context continuity) and how they apply in Sympo."
     },
     {
       "path": "/zh/work/sympo",

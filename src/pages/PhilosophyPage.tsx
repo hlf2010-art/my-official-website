@@ -9,8 +9,8 @@ interface Props {
   onBack: () => void;
 }
 
-/* The design philosophy on its own page: attention orchestration and the
- * AI workflow, under the same top bar as the About page. */
+/* The design philosophy on its own page: attention orchestration, under
+ * the same top bar as the About page. */
 export default function PhilosophyPage({ onBack }: Props) {
   const { aboutConfig } = useConfigs();
   const isMobile = useIsMobile();
