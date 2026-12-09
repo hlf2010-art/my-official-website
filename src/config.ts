@@ -441,7 +441,7 @@ export const pathConfig: PathConfig = {
   intro:
     "我转向 AI 产品是多年积累的结果。工业设计训练让我养成了一个工作习惯：尽早做出原型，在真实场景中验证。此后我先后从事服务设计、数字产品管理和 BCG 的企业项目，工作对象几经变化，这个习惯一直保留下来。",
   stages: [
-    { discipline: "工业设计", org: "CCA", period: "2013 — 2018", gained: "以原型推进设计，在真实场景中验证" },
+    { discipline: "工业设计", org: "CCA", period: "2013 — 2017", gained: "以原型推进设计，在真实场景中验证" },
     { discipline: "用户体验与服务设计", org: "CBi ChinaBridge", period: "2019 — 2020", gained: "从单一产品扩展到完整的服务链路与相关角色" },
     { discipline: "数字产品设计与管理", org: "Capgemini", period: "2020 — 2022", gained: "在业务、技术与组织之间协调推进" },
     { discipline: "企业 AI 体验与工作流设计", org: "BCG", period: "2022 — 至今", gained: "界定哪些工作交给 AI，哪些由人负责" },
@@ -1074,7 +1074,10 @@ export interface AboutConfig {
   presentLabel: string
   clusterLabel: string
   bioTitle: string
+  /* The first sentence, set as the positioning line under the name. */
+  bioLead: string
   bioParagraphs: string[]
+  portraitAlt: string
   eduLabel: string
   eduItems: AboutEduItem[]
   contactCtaLabel: string
@@ -1126,20 +1129,23 @@ export const aboutConfig: AboutConfig = {
   presentLabel: "至今",
   clusterLabel: "起点与终点，相距约 300 公里",
   bioTitle: "华临风",
+  bioLead: "我专注于数字产品与 AI\u00A0应用的设计、构建和交付。",
   bioParagraphs: [
-    "临风 17 岁赴美高中求学，本科就读于加州艺术学院，主修工业设计、辅修人机交互。",
-    "2018 年回到上海，先后从事服务设计与数字产品管理，2022 年加入 BCG。工作重心从具体产品与服务，逐步扩展到组织中人与 AI 的协作策略与体验。",
-    "工作之外，他也是 AI 极客与独立构建者。早在 2024 年，他就用 Ollama 部署过本地模型，并用 ComfyUI 搭建过个人创作工作流。此后，他从零设计与开发了多款产品，涵盖浏览器插件、桌面端与多终端 App、个人 AI Agent 和 AI Harness 插件，目前已有三款上线并开放使用。",
+    "17 岁赴美求学，在加州艺术学院主修工业设计，辅修人机交互。2018 年回国后，先后从事服务设计、数字产品管理和企业数字化咨询，于 2022 年加入 BCG。",
+    "我的工作横跨业务、设计与技术。从理解复杂的业务问题，到产品定义、技术验证和实际交付，我始终关注如何将想法转化为真正可用的产品。",
+    "工作之外，我持续探索 AI 的应用边界。自 2024 年起，我开始研究本地模型与 AI 工作流，并独立设计和开发多款产品，目前已有三款上线并开放使用。",
+    "我尤其关注人与 AI 的协作关系：如何让 AI 帮助人更好地理解问题、形成判断和采取行动，同时保留人对最终决策的掌控权。",
   ],
+  portraitAlt: "华临风",
   eduLabel: "教育",
   eduItems: [
     {
-      period: "2013 — 2018",
+      period: "2013 — 2017",
       school: "CCA 加州艺术学院",
       detail: "工业设计学士，辅修人机交互",
     },
   ],
-  contactCtaLabel: "联系临风",
+  contactCtaLabel: "联系我",
   contactCtaHref: "mailto:hualinfeng2020@gmail.com",
   teaserLabel: "经历",
   teaserTitle: "经历",
