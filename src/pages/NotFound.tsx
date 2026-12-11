@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { useLang } from '../i18n-hooks';
 import { navigateTo } from '../lib/routes';
+import { openWorksIndex } from '../lib/worksIndex';
 import PageLinks from '../components/PageLinks';
 
 const COPY = {
@@ -61,7 +62,7 @@ export default function NotFound() {
           <button
             type="button"
             className="hero-chat-link font-sans-body"
-            onClick={() => window.dispatchEvent(new CustomEvent('linfeng-open-works-index'))}
+            onClick={openWorksIndex}
           >
             {c.index}
           </button>

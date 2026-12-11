@@ -54,6 +54,47 @@ function StaticBackdrop() {
   );
 }
 
+/* True while a home chapter below the foyer is still a placeholder: its
+ * lazy chunk has not loaded yet, so everything after it will move. */
+function homeChaptersPending() {
+  if (document.querySelector('#gallery > .is-slot')) return true;
+  return ['workflow', 'method', 'footer'].some((id) => {
+    const node = document.getElementById(id);
+    return !!node && node.childElementCount === 0;
+  });
+}
+
+/* Resolves once the home chapters have mounted and the document height has
+ * stopped changing for a few frames (pin spacers added), or after maxMs.
+ * Resolves on the second frame when nothing is loading, so ordinary jumps
+ * are not delayed. */
+function waitForStableHeight(maxMs = 4000): Promise<void> {
+  return new Promise((resolve) => {
+    const start = performance.now();
+    let last = document.documentElement.scrollHeight;
+    let stableFrames = 0;
+    let changed = false;
+    const tick = () => {
+      const h = document.documentElement.scrollHeight;
+      if (homeChaptersPending()) {
+        changed = true;
+        stableFrames = 0;
+        last = h;
+      } else if (h !== last) {
+        changed = true;
+        stableFrames = 0;
+        last = h;
+      } else {
+        stableFrames += 1;
+      }
+      const needed = changed ? 8 : 2;
+      if (stableFrames >= needed || performance.now() - start > maxMs) resolve();
+      else requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+}
+
 function App() {
   const { getProjectById } = useConfigs();
   const { lang } = useLang();
@@ -189,12 +230,31 @@ function App() {
   }, [selectedProjectId]);
 
   useEffect(() => {
+    /* The chapters below the foyer mount lazily, on the visitor's first
+     * pointer or key press. A jump requested by that same first click would
+     * aim at a position that moves as they load, so wait for the page height
+     * to settle before scrolling, and correct once more if the target still
+     * moved while the scroll ran. */
     const scrollToSection = (id: string) => {
       const el = document.getElementById(id);
-      if (el)
-        scrollToEl(el as HTMLElement, {
-          onComplete: () => breatheHighlight(el as HTMLElement),
+      if (!el) return;
+      let corrections = 0;
+      const go = () => {
+        lenisRef.current?.resize();
+        scrollToEl(el, {
+          onComplete: () => {
+            const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+            const landed = Math.abs(el.getBoundingClientRect().top) <= 4 || window.scrollY >= maxScroll - 4;
+            if (!landed && corrections < 2) {
+              corrections += 1;
+              waitForStableHeight().then(go);
+              return;
+            }
+            breatheHighlight(el);
+          },
         });
+      };
+      waitForStableHeight().then(go);
     };
     /* detail is a project id, or { id, hash } to land on a chapter such as
        the live demo (#project-demo) */

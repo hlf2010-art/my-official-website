@@ -5,6 +5,7 @@ import type { Lang } from '../i18n-hooks';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { useDialogFocus } from '../hooks/useDialogFocus';
 import { lenisStore } from '../lib/lenis';
+import { openWorksIndex } from '../lib/worksIndex';
 import Magnetic from './Magnetic';
 
 function BrandLogo({ size }: { size: number }) {
@@ -102,7 +103,7 @@ export default function Navigation() {
   const handleNavClick = (id: string) => {
     closeMenu();
     if (id === 'gallery') {
-      window.dispatchEvent(new CustomEvent('linfeng-open-works-index'));
+      openWorksIndex();
       return;
     }
     window.dispatchEvent(new CustomEvent('linfeng-scroll-section', { detail: id }));

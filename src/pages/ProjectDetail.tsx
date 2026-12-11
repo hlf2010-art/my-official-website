@@ -15,6 +15,7 @@ import type { Chapter } from '../components/ChapterNav';
 import { LabelGlyph } from '../lib/labelIcons';
 import { publicAsset } from '../lib/publicAsset';
 import { lenisStore } from '../lib/lenis';
+import { openWorksIndex } from '../lib/worksIndex';
 import { srcSetFor } from '../lib/responsiveImage';
 
 interface Props {
@@ -116,7 +117,7 @@ export default function ProjectDetail({ project, onBack }: Props) {
   ];
 
   const openIndex = () => {
-    window.dispatchEvent(new CustomEvent('linfeng-open-works-index'));
+    openWorksIndex();
   };
 
   const swapFrame = (activate: boolean) => {
