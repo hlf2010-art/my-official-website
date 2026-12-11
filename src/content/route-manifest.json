@@ -5,7 +5,7 @@
       "name": "华临风",
       "siteName": "华临风 HUA LINFENG",
       "jobTitle": "资深数字专家",
-      "description": "现任 BCG 资深数字专家，前凯捷产品经理，拥有 8 年产品与设计经验，做 AI Agent 产品，解决真实业务里的问题。",
+      "description": "BCG 资深数字专家，前凯捷高级数字产品经理，拥有 8 年产品与设计经验，做 AI Agent 产品，解决真实业务里的问题。",
       "knowsAbout": [
         "AI Agent 产品设计",
         "多 Agent 协作",
@@ -20,7 +20,7 @@
       "name": "Linfeng Hua",
       "siteName": "Linfeng Hua",
       "jobTitle": "Senior Digital Expert",
-      "description": "Senior Digital Expert at BCG and former Product Manager at Capgemini, with 8 years across product and design, building AI agents for real business problems.",
+      "description": "Senior Digital Expert at BCG, Ex-Senior Digital Product Manager at Capgemini, with 8 years across product and design, building AI agents for real business problems.",
       "knowsAbout": [
         "AI agent product design",
         "Multi-agent collaboration",
@@ -61,14 +61,14 @@
       "locale": "zh",
       "kind": "home",
       "title": "华临风 HUA LINFENG｜资深数字专家，做 AI Agent 产品",
-      "description": "华临风的作品集。现任 BCG 资深数字专家，前凯捷产品经理，拥有 8 年产品与设计经验。做 AI Agent 产品，解决真实业务里的问题，独立完成从产品定义到上线的全流程；代表项目为多 Agent 空间画布 Sympo。常驻上海。"
+      "description": "华临风的作品集。BCG 资深数字专家，前凯捷高级数字产品经理，拥有 8 年产品与设计经验。做 AI Agent 产品，解决真实业务里的问题，独立完成从产品定义到上线的全流程；代表项目为多 Agent 空间画布 Sympo。常驻上海。"
     },
     {
       "path": "/en",
       "locale": "en",
       "kind": "home",
       "title": "Linfeng Hua｜Senior Digital Expert, Building AI Agent Products",
-      "description": "Portfolio of Linfeng Hua: Senior Digital Expert at BCG, former Product Manager at Capgemini, with 8 years across product and design. Builds AI agents for real business problems, and independently takes products from definition to launch. Flagship project: Sympo, a spatial multi-agent canvas. Based in Shanghai."
+      "description": "Portfolio of Linfeng Hua: Senior Digital Expert at BCG, Ex-Senior Digital Product Manager at Capgemini, with 8 years across product and design. Builds AI agents for real business problems, and independently takes products from definition to launch. Flagship project: Sympo, a spatial multi-agent canvas. Based in Shanghai."
     },
     {
       "path": "/zh/about",

@@ -24,7 +24,7 @@ export const siteConfig: SiteConfig = {
   language: "en",
   siteTitle: "Linfeng Hua｜Senior Digital Expert, Designing and Shipping AI Agents",
   siteDescription:
-    "Portfolio of Linfeng Hua: Senior Digital Expert at BCG, former Product Manager at Capgemini, with 8 years across product and design. Designs AI agents that hold up in real, complex business, and independently takes products from definition to launch. Flagship project: Sympo, a spatial multi-agent canvas. Based in Shanghai.",
+    "Portfolio of Linfeng Hua: Senior Digital Expert at BCG, Ex-Senior Digital Product Manager at Capgemini, with 8 years across product and design. Builds AI agents for real business problems, and independently takes products from definition to launch. Flagship project: Sympo, a spatial multi-agent canvas. Based in Shanghai.",
 }
 
 export const navigationConfig: NavigationConfig = {
@@ -46,7 +46,7 @@ export const heroConfig: HeroConfig = {
   titleLine2: "for real business problems.",
   titleMark: "AI agents",
   paragraphs: [
-    "I’m a Senior Digital Expert at BCG, previously a Product Manager at Capgemini.",
+    "Senior Digital Expert at BCG, Ex-Senior Digital Product Manager at Capgemini.",
     "I took Sympo from product definition to launch on my own.",
     "At BCG, I initiated DeckBuddy and secured internal investment.",
   ],

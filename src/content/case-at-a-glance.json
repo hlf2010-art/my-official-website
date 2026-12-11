@@ -1,6 +1,6 @@
 {
   "zh": {
-    "home": { "eyebrow": "", "headline": "我做 AI Agent 产品，解决真实业务里的问题。", "summary": "现任 BCG 资深数字专家，前凯捷产品经理。我独立完成了多 Agent 空间画布 Sympo 从产品定义到上线的全流程；在 BCG，我发起了 DeckBuddy，并争取到内部投资立项。", "proof": ["Sympo：独立产品，附可交互 demo", "BCG：制造业 Copilot、DeckBuddy", "BCG：跨境开发者招聘平台"], "contact": "下载简历或与我联系" },
+    "home": { "eyebrow": "", "headline": "我做 AI Agent 产品，解决真实业务里的问题。", "summary": "BCG 资深数字专家，前凯捷高级数字产品经理。我独立完成了多 Agent 空间画布 Sympo 从产品定义到上线的全流程；在 BCG，我发起了 DeckBuddy，并争取到内部投资立项。", "proof": ["Sympo：独立产品，附可交互 demo", "BCG：制造业 Copilot、DeckBuddy", "BCG：跨境开发者招聘平台"], "contact": "下载简历或与我联系" },
     "about": { "eyebrow": "关于华临风", "headline": "工业设计出身，习惯以原型推进设计，在真实场景中验证。", "summary": "CCA 工业设计毕业，回到上海后先后从事服务设计与数字产品管理，2022 年加入 BCG。工作之外部署本地模型，并独立开发 Sympo。", "proof": ["BCG", "CCA", "Sympo"], "contact": "获取英文简历" },
     "philosophy": { "eyebrow": "产品哲学", "headline": "注意力编排", "summary": "用户的注意力是有限的设计资源。设计的目标，是以最小必要的认知负担，实现清晰、自然且高效的用户体验。", "proof": ["克制", "注意力层级", "渐进式披露", "注意力转移", "上下文连续性" ] },
     "works": {
@@ -16,7 +16,7 @@
     }
   },
   "en": {
-    "home": { "eyebrow": "", "headline": "I build AI agents for real business problems.", "summary": "I’m a Senior Digital Expert at BCG, previously a Product Manager at Capgemini. I took Sympo, a spatial multi-agent canvas, from product definition to launch on my own. At BCG, I initiated DeckBuddy and secured internal investment.", "proof": ["Sympo: independent product, with an interactive demo", "BCG: a manufacturing copilot, DeckBuddy", "BCG: a cross-border developer hiring platform"], "contact": "Download the résumé or get in touch" },
+    "home": { "eyebrow": "", "headline": "I build AI agents for real business problems.", "summary": "Senior Digital Expert at BCG, Ex-Senior Digital Product Manager at Capgemini. I took Sympo, a spatial multi-agent canvas, from product definition to launch on my own. At BCG, I initiated DeckBuddy and secured internal investment.", "proof": ["Sympo: independent product, with an interactive demo", "BCG: a manufacturing copilot, DeckBuddy", "BCG: a cross-border developer hiring platform"], "contact": "Download the résumé or get in touch" },
     "about": { "eyebrow": "About Linfeng Hua", "headline": "Trained in industrial design, with a habit of turning ideas into things that can be tested.", "summary": "Graduated in industrial design from CCA, then worked in service design and digital product management in Shanghai before joining BCG in 2022. Outside work, deploys local models and develops Sympo independently.", "proof": ["BCG", "CCA", "Sympo"], "contact": "Get the English résumé" },
     "philosophy": { "eyebrow": "Product philosophy", "headline": "Attention orchestration", "summary": "A user's attention is a limited design resource. The goal is the clearest, most natural and efficient experience at the minimum necessary cognitive load.", "proof": ["Restraint", "Attention hierarchy", "Progressive disclosure", "Attention transition", "Context continuity" ] },
     "works": {

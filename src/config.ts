@@ -388,7 +388,7 @@ export const siteConfig: SiteConfig = {
   language: "zh-CN",
   siteTitle: "华临风 HUA LINFENG｜资深数字专家，设计并交付 AI Agent 产品",
   siteDescription:
-    "华临风的作品集。现任 BCG 资深数字专家，前凯捷产品经理，拥有 8 年产品与设计经验。在复杂的真实业务里设计能落地的 AI Agent，独立完成从产品定义到上线的全流程；代表项目为多 Agent 空间画布 Sympo。常驻上海。",
+    "华临风的作品集。BCG 资深数字专家，前凯捷高级数字产品经理，拥有 8 年产品与设计经验。做 AI Agent 产品，解决真实业务里的问题，独立完成从产品定义到上线的全流程；代表项目为多 Agent 空间画布 Sympo。常驻上海。",
 }
 
 export const navigationConfig: NavigationConfig = {
@@ -410,7 +410,7 @@ export const heroConfig: HeroConfig = {
   titleLine2: "解决真实业务里的问题。",
   titleMark: "真实业务",
   paragraphs: [
-    "现任 BCG 资深数字专家，前凯捷产品经理。",
+    "BCG 资深数字专家，前凯捷高级数字产品经理。",
     "我独立完成了 Sympo 从产品定义到上线的全流程。",
     "在 BCG，我发起了 DeckBuddy，并争取到内部投资立项。",
   ],
