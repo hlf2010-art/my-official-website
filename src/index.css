@@ -3182,8 +3182,8 @@ html[lang^="en"] .coda-line { max-width: 22em; font-size: clamp(28px, 3.5vw, 52p
   .mark-line { transform: none !important; animation: none !important; }
 }
 /* the positioning headline: English runs longer, so it sets a step smaller
-   to keep "Designing AI agents that hold up" on one line; on phones the
-   Chinese sets small enough that 真实业务 and 落地的 stay unbroken */
+   to keep "I build AI agent products" on one line; on phones the
+   Chinese sets small enough that each headline line stays unbroken */
 :lang(en) .foyer-center .foyer-title { font-size: clamp(40px, 4.9vw, 78px); }
 @media (min-width: 1024px) and (max-height: 780px) {
   :lang(en) .foyer-center .foyer-title { font-size: clamp(38px, 4.4vw, 66px); }

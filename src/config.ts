@@ -397,7 +397,7 @@ export const navigationConfig: NavigationConfig = {
   quickNavWord: "作品",
   links: [
     { label: "作品", targetId: "gallery" },
-    { label: "设计哲学", targetId: "method" },
+    { label: "产品哲学", targetId: "method" },
     { label: "关于", targetId: "about" },
     { label: "联系", targetId: "footer" },
   ],
@@ -406,12 +406,13 @@ export const navigationConfig: NavigationConfig = {
 export const heroConfig: HeroConfig = {
   wordmarkText: "华临风 HUA LINFENG",
   eyebrow: "",
-  titleLine1: "在复杂的真实业务里，",
-  titleLine2: "设计能落地的 AI Agent。",
-  titleMark: "落地",
+  titleLine1: "我做 AI Agent 产品，",
+  titleLine2: "解决真实业务里的问题。",
+  titleMark: "真实业务",
   paragraphs: [
-    "现任 BCG 资深数字专家，前凯捷产品经理，拥有 8 年产品与设计经验。",
-    "覆盖交互架构、产品体验设计及生产级前端开发，对端到端的产品交付与最终上线体验负责。",
+    "我目前在 BCG 担任资深数字专家，之前是凯捷的产品经理。",
+    "Sympo：独立完成从产品定义到上线的全流程。",
+    "DeckBuddy：在 BCG 发起项目，并争取到内部投资立项。",
   ],
   resumeLabel: "下载简历",
   ctaText: "查看作品",
@@ -583,7 +584,7 @@ export const galleryConfig: GalleryConfig = {
       image: "images/cases/copilot-ui.jpg",
       subtitle: "为生产排产与工艺调参这两项高度依赖资深经验的任务，设计 AI 辅助的工作方式。",
       meta: [
-        { label: "角色", value: "UX Lead" },
+        { label: "角色", value: "参与问题定义、现场研究与试点场景筛选" },
         { label: "客户", value: "某头部 EMS 制造商" },
         { label: "领域", value: "企业 AI，智能制造" },
         { label: "周期", value: "3 个月" },
@@ -720,7 +721,7 @@ export const galleryConfig: GalleryConfig = {
       image: "images/cases/recruiting-platform.jpg",
       subtitle: "为海外雇主与中国技术人才设计双边匹配体验：雇主能看到推荐依据，求职者能看到申请进度。",
       meta: [
-        { label: "角色", value: "产品体验设计" },
+        { label: "角色", value: "负责雇主端可解释匹配的设计，参与双边匹配体验" },
         { label: "客户", value: "一家头部机构投资的初创公司" },
         { label: "领域", value: "双边平台，AI 匹配" },
         { label: "成果", value: "双边核心体验从 0 到 1 设计并上线" },
@@ -1173,7 +1174,7 @@ export const aboutConfig: AboutConfig = {
 
 export const footerConfig: FooterConfig = {
   visionText:
-    "如果您的团队正在打造 AI\u00A0Agent 产品，并在寻找一位兼具产品判断与交付能力的设计负责人，欢迎与我联系。",
+    "如果您的团队正在打造 AI\u00A0Agent 产品，并在寻找一位兼具产品判断与交付能力的产品负责人，欢迎与我联系。",
   brandName: "HUA LINFENG",
   columns: [
     {
@@ -1472,7 +1473,7 @@ export const chatConfig: ChatConfig = {
   panelTitle: "问华临风",
   panelKicker: "AI 分身",
   greeting:
-    "您好，我是华临风的 AI 分身，可以回答关于他的项目、经历与设计理念的问题。现有资料未涉及的内容，我会如实说明，不作推测。",
+    "您好，我是华临风的 AI 分身，可以回答关于他的项目、经历与产品理念的问题。现有资料未涉及的内容，我会如实说明，不作推测。",
   placeholder: "请输入您的问题",
   suggestions: [
     { label: "他最擅长什么样的项目？", prompt: "他最擅长什么样的项目？" },

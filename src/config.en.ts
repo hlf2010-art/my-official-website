@@ -33,7 +33,7 @@ export const navigationConfig: NavigationConfig = {
   quickNavWord: "Work",
   links: [
     { label: "Work", targetId: "gallery" },
-    { label: "Design philosophy", targetId: "method" },
+    { label: "Product philosophy", targetId: "method" },
     { label: "About", targetId: "about" },
     { label: "Contact", targetId: "footer" },
   ],
@@ -42,11 +42,13 @@ export const navigationConfig: NavigationConfig = {
 export const heroConfig: HeroConfig = {
   wordmarkText: "LINFENG HUA",
   eyebrow: "",
-  titleLine1: "Designing AI agents that hold up",
-  titleLine2: "in real, complex business.",
-  titleMark: "hold up",
+  titleLine1: "I build AI agent products",
+  titleLine2: "to solve real business problems.",
+  titleMark: "real business",
   paragraphs: [
-    "Senior Digital Expert at BCG and former Product Manager at Capgemini, with 8 years across product and design, from interaction architecture to production frontend.",
+    "I am a Senior Digital Expert at BCG. Before that, I was a Product Manager at Capgemini.",
+    "Sympo: took it from product definition to launch on my own.",
+    "DeckBuddy: initiated the project at BCG and secured internal investment.",
   ],
   resumeLabel: "Download résumé",
   ctaText: "View work",
@@ -207,7 +209,7 @@ export const galleryConfig: GalleryConfig = {
       image: "images/cases/copilot-ui.jpg",
       subtitle: "Designing AI assistance for production scheduling and process tuning, two tasks that depend heavily on senior expertise.",
       meta: [
-        { label: "Role", value: "UX Lead" },
+        { label: "Role", value: "Took part in problem framing, field research and pilot selection" },
         { label: "Client", value: "Leading EMS manufacturer" },
         { label: "Domain", value: "Enterprise AI, Smart Manufacturing" },
         { label: "Duration", value: "3 months" },
@@ -344,7 +346,7 @@ export const galleryConfig: GalleryConfig = {
       image: "images/cases/recruiting-platform.jpg",
       subtitle: "A two-sided matching experience for overseas employers and Chinese tech talent: employers see the reasoning behind each recommendation, candidates see the status of each application.",
       meta: [
-        { label: "Role", value: "Product Experience Design" },
+        { label: "Role", value: "Responsible for explainable matching on the employer side; took part in the two-sided matching experience" },
         { label: "Client", value: "A startup backed by a top-tier investor" },
         { label: "Domain", value: "Two-sided Platform, AI Matching" },
         { label: "Outcome", value: "Core two-sided experience designed from 0 to 1 and launched" },
@@ -757,7 +759,7 @@ export const aboutConfig: AboutConfig = {
 
 export const footerConfig: FooterConfig = {
   visionText:
-    "If your team is building AI\u00A0agent products and looking for a design lead with both product judgment and hands-on build skills, I would welcome a conversation.",
+    "If your team is building AI\u00A0agent products and looking for a product lead with both product judgment and hands-on build skills, I would welcome a conversation.",
   brandName: "HUA LINFENG",
   columns: [
     {
@@ -1056,7 +1058,7 @@ export const chatConfig: ChatConfig = {
   panelTitle: "Ask Linfeng",
   panelKicker: "AI twin",
   greeting:
-    "Hello, I am Linfeng Hua's AI twin. I can answer questions about his experience, projects and design approach. Where his published materials do not cover something, I will say so rather than speculate.",
+    "Hello, I am Linfeng Hua's AI twin. I can answer questions about his experience, projects and product approach. Where his published materials do not cover something, I will say so rather than speculate.",
   placeholder: "Type your question",
   suggestions: [
     { label: "What projects is he best at?", prompt: "What kind of projects is Linfeng best at?" },

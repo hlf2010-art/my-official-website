@@ -105,14 +105,14 @@ tracked(x + 22, base, "华临风", F_NAME_CJK, IVORY, tracking=4)
 
 # Role / tagline
 tracked(MX, 336, "Senior Digital Expert @ BCG", F_ROLE, (169, 166, 158), tracking=1)
-d.text((MX, 386), "在复杂的真实业务里，设计能落地的 AI Agent。", font=F_TAG, fill=MUTED, anchor="ls")
+d.text((MX, 386), "我做 AI Agent 产品，解决真实业务里的问题。", font=F_TAG, fill=MUTED, anchor="ls")
 
 # Hairline
 d.line([(MX, 452), (MX + 560, 452)], fill=HAIRLINE, width=1)
 
 # URL + sub line
 tracked(MX, 502, "hualinfeng.com", F_URL, BONE, tracking=2)
-d.text((MX, 552), "八年产品与设计经验 · 设计并交付 AI Agent 产品", font=F_SMALL, fill=FAINT, anchor="ls")
+d.text((MX, 552), "八年产品与设计经验，代表项目 Sympo", font=F_SMALL, fill=FAINT, anchor="ls")
 
 # ---------- portrait panel (right) — the bio section's grammar ----------
 portrait_src = Image.open(ROOT / "public" / "images" / "avatar.jpg").convert("RGB")
