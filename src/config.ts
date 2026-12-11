@@ -584,7 +584,7 @@ export const galleryConfig: GalleryConfig = {
       image: "images/cases/copilot-ui.jpg",
       subtitle: "为生产排产与工艺调参这两项高度依赖资深经验的任务，设计 AI 辅助的工作方式。",
       meta: [
-        { label: "角色", value: "参与问题定义、现场研究与试点场景筛选" },
+        { label: "角色", value: "参与问题定义、现场研究、试点场景筛选与 AI 辅助工作流设计" },
         { label: "客户", value: "某头部 EMS 制造商" },
         { label: "领域", value: "企业 AI，智能制造" },
         { label: "周期", value: "3 个月" },

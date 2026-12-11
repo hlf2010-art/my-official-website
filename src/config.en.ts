@@ -209,7 +209,7 @@ export const galleryConfig: GalleryConfig = {
       image: "images/cases/copilot-ui.jpg",
       subtitle: "Designing AI assistance for production scheduling and process tuning, two tasks that depend heavily on senior expertise.",
       meta: [
-        { label: "Role", value: "Took part in problem framing, field research and pilot selection" },
+        { label: "Role", value: "Worked on problem framing, field research, pilot selection and the AI-assisted workflow design" },
         { label: "Client", value: "Leading EMS manufacturer" },
         { label: "Domain", value: "Enterprise AI, Smart Manufacturing" },
         { label: "Duration", value: "3 months" },
@@ -346,7 +346,7 @@ export const galleryConfig: GalleryConfig = {
       image: "images/cases/recruiting-platform.jpg",
       subtitle: "A two-sided matching experience for overseas employers and Chinese tech talent: employers see the reasoning behind each recommendation, candidates see the status of each application.",
       meta: [
-        { label: "Role", value: "Responsible for explainable matching on the employer side; took part in the two-sided matching experience" },
+        { label: "Role", value: "Designed the employer-side explainable matching experience; contributed to the two-sided experience" },
         { label: "Client", value: "A startup backed by a top-tier investor" },
         { label: "Domain", value: "Two-sided Platform, AI Matching" },
         { label: "Outcome", value: "Core two-sided experience designed from 0 to 1 and launched" },
