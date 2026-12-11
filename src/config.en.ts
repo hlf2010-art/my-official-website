@@ -42,13 +42,13 @@ export const navigationConfig: NavigationConfig = {
 export const heroConfig: HeroConfig = {
   wordmarkText: "LINFENG HUA",
   eyebrow: "",
-  titleLine1: "I build AI agent products",
-  titleLine2: "to solve real business problems.",
-  titleMark: "real business",
+  titleLine1: "I build AI agents",
+  titleLine2: "for real business problems.",
+  titleMark: "AI agents",
   paragraphs: [
-    "I am a Senior Digital Expert at BCG. Before that, I was a Product Manager at Capgemini.",
-    "Sympo: took it from product definition to launch on my own.",
-    "DeckBuddy: initiated the project at BCG and secured internal investment.",
+    "I’m a Senior Digital Expert at BCG, previously a Product Manager at Capgemini.",
+    "I took Sympo from product definition to launch on my own.",
+    "At BCG, I initiated DeckBuddy and secured internal investment.",
   ],
   resumeLabel: "Download résumé",
   ctaText: "View work",
@@ -759,7 +759,7 @@ export const aboutConfig: AboutConfig = {
 
 export const footerConfig: FooterConfig = {
   visionText:
-    "If your team is building AI\u00A0agent products and looking for a product lead with both product judgment and hands-on build skills, I would welcome a conversation.",
+    "If your team is building AI\u00A0agent products and looking for a product lead, I’d be glad to talk.",
   brandName: "HUA LINFENG",
   columns: [
     {

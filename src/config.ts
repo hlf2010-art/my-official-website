@@ -410,9 +410,9 @@ export const heroConfig: HeroConfig = {
   titleLine2: "解决真实业务里的问题。",
   titleMark: "真实业务",
   paragraphs: [
-    "我目前在 BCG 担任资深数字专家，之前是凯捷的产品经理。",
-    "Sympo：独立完成从产品定义到上线的全流程。",
-    "DeckBuddy：在 BCG 发起项目，并争取到内部投资立项。",
+    "现任 BCG 资深数字专家，前凯捷产品经理。",
+    "我独立完成了 Sympo 从产品定义到上线的全流程。",
+    "在 BCG，我发起了 DeckBuddy，并争取到内部投资立项。",
   ],
   resumeLabel: "下载简历",
   ctaText: "查看作品",
@@ -1174,7 +1174,7 @@ export const aboutConfig: AboutConfig = {
 
 export const footerConfig: FooterConfig = {
   visionText:
-    "如果您的团队正在打造 AI\u00A0Agent 产品，并在寻找一位兼具产品判断与交付能力的产品负责人，欢迎与我联系。",
+    "如果你的团队正在做 AI\u00A0Agent 产品，也在寻找产品负责人，欢迎与我联系。",
   brandName: "HUA LINFENG",
   columns: [
     {
