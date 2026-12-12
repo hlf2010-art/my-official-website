@@ -177,7 +177,7 @@ export default function SympoWalk({ src, poster, alt, label, onOpen }: { src: st
     <div ref={trackRef} className={`sympo-walk${pinned ? '' : ' is-still'}`}>
       <div ref={pinRef} className="sympo-walk-pin">
         <figure className="sympo-board sympo-board--walk">
-          <div ref={mountRef} className="mount sympo-stage">
+          <div ref={mountRef} className="mount sympo-stage" data-sheen="off">
             <span className="tape tape-tl" aria-hidden="true" />
             <span className="tape tape-br" aria-hidden="true" />
             <div className={`sympo-screen${ready ? ' is-ready' : ''}`} style={{ width: frame.w, height: frame.h }}>
