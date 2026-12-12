@@ -24,7 +24,7 @@ export const siteConfig: SiteConfig = {
   language: "en",
   siteTitle: "Linfeng Hua｜Senior Digital Expert, Designing and Shipping AI Agents",
   siteDescription:
-    "Portfolio of Linfeng Hua: Senior Digital Expert at BCG, former Product Manager at Capgemini, with 8 years across product and design. Designs AI agents that hold up in real, complex business, and independently takes products from definition to launch. Flagship project: Sympo, a spatial multi-agent canvas. Based in Shanghai.",
+    "Portfolio of Linfeng Hua: Senior Digital Expert at BCG, Ex-Senior Digital Product Manager at Capgemini, with 8 years across product and design. Builds AI agents for real business problems, and independently takes products from definition to launch. Flagship project: Sympo, a spatial multi-agent canvas. Based in Shanghai.",
 }
 
 export const navigationConfig: NavigationConfig = {
@@ -33,7 +33,7 @@ export const navigationConfig: NavigationConfig = {
   quickNavWord: "Work",
   links: [
     { label: "Work", targetId: "gallery" },
-    { label: "Design philosophy", targetId: "method" },
+    { label: "Product philosophy", targetId: "method" },
     { label: "About", targetId: "about" },
     { label: "Contact", targetId: "footer" },
   ],
@@ -42,11 +42,13 @@ export const navigationConfig: NavigationConfig = {
 export const heroConfig: HeroConfig = {
   wordmarkText: "LINFENG HUA",
   eyebrow: "",
-  titleLine1: "Designing AI agents that hold up",
-  titleLine2: "in real, complex business.",
-  titleMark: "hold up",
+  titleLine1: "I build AI agents",
+  titleLine2: "for real business problems.",
+  titleMark: "AI agents",
   paragraphs: [
-    "Senior Digital Expert at BCG and former Product Manager at Capgemini, with 8 years across product and design, from interaction architecture to production frontend.",
+    "Senior Digital Expert at BCG, Ex-Senior Digital Product Manager at Capgemini.",
+    "I took Sympo from product definition to launch on my own.",
+    "At BCG, I initiated DeckBuddy and secured internal investment.",
   ],
   resumeLabel: "Download résumé",
   ctaText: "View work",
@@ -207,7 +209,7 @@ export const galleryConfig: GalleryConfig = {
       image: "images/cases/copilot-ui.jpg",
       subtitle: "Designing AI assistance for production scheduling and process tuning, two tasks that depend heavily on senior expertise.",
       meta: [
-        { label: "Role", value: "UX Lead" },
+        { label: "Role", value: "Worked on problem framing, field research, pilot selection and the AI-assisted workflow design" },
         { label: "Client", value: "Leading EMS manufacturer" },
         { label: "Domain", value: "Enterprise AI, Smart Manufacturing" },
         { label: "Duration", value: "3 months" },
@@ -344,7 +346,7 @@ export const galleryConfig: GalleryConfig = {
       image: "images/cases/recruiting-platform.jpg",
       subtitle: "A two-sided matching experience for overseas employers and Chinese tech talent: employers see the reasoning behind each recommendation, candidates see the status of each application.",
       meta: [
-        { label: "Role", value: "Product Experience Design" },
+        { label: "Role", value: "Designed the employer-side explainable matching experience; contributed to the two-sided experience" },
         { label: "Client", value: "A startup backed by a top-tier investor" },
         { label: "Domain", value: "Two-sided Platform, AI Matching" },
         { label: "Outcome", value: "Core two-sided experience designed from 0 to 1 and launched" },
@@ -757,7 +759,7 @@ export const aboutConfig: AboutConfig = {
 
 export const footerConfig: FooterConfig = {
   visionText:
-    "If your team is building AI\u00A0agent products and looking for a design lead with both product judgment and hands-on build skills, I would welcome a conversation.",
+    "If your team is building AI\u00A0agent products and looking for a product lead, I’d be glad to talk.",
   brandName: "HUA LINFENG",
   columns: [
     {
@@ -1056,7 +1058,7 @@ export const chatConfig: ChatConfig = {
   panelTitle: "Ask Linfeng",
   panelKicker: "AI twin",
   greeting:
-    "Hello, I am Linfeng Hua's AI twin. I can answer questions about his experience, projects and design approach. Where his published materials do not cover something, I will say so rather than speculate.",
+    "Hello, I am Linfeng Hua's AI twin. I can answer questions about his experience, projects and product approach. Where his published materials do not cover something, I will say so rather than speculate.",
   placeholder: "Type your question",
   suggestions: [
     { label: "What projects is he best at?", prompt: "What kind of projects is Linfeng best at?" },

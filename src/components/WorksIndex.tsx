@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { worksIndexStore } from '../lib/worksIndex';
 import { isIndependent } from '../lib/ownership';
 import Lenis from 'lenis';
 import { useConfigs } from '../i18n-hooks';
@@ -45,7 +46,15 @@ export default function WorksIndex({ currentId }: Props) {
       setOpen(true);
     };
     window.addEventListener('linfeng-open-works-index', onOpen);
-    return () => window.removeEventListener('linfeng-open-works-index', onOpen);
+    worksIndexStore.mounted = true;
+    if (worksIndexStore.pending) {
+      worksIndexStore.pending = false;
+      onOpen();
+    }
+    return () => {
+      worksIndexStore.mounted = false;
+      window.removeEventListener('linfeng-open-works-index', onOpen);
+    };
   }, []);
 
   /* Entrance: let the closed state paint one frame, then flip to entered so

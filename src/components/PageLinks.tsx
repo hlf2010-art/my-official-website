@@ -1,6 +1,7 @@
 import { useConfigs } from '../i18n-hooks';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { LangToggle } from './Navigation';
+import { openWorksIndex } from '../lib/worksIndex';
 
 /**
  * Right side of the reading-page top bar (case study, about). Keeps the
@@ -18,7 +19,7 @@ export default function PageLinks({ current }: { current?: 'about' | 'method' })
 
   const go = (id: string) => {
     if (id === 'gallery') {
-      window.dispatchEvent(new CustomEvent('linfeng-open-works-index'));
+      openWorksIndex();
       return;
     }
     window.dispatchEvent(new CustomEvent('linfeng-scroll-section', { detail: id }));

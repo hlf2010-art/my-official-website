@@ -22,7 +22,7 @@ export default function Foyer({ revealed = true }: { revealed?: boolean }) {
             {heroConfig.eyebrow}
           </p>
         )}
-        <h1 id="foyer-title" className="foyer-title font-serif-display" aria-label={`${heroConfig.titleLine1}${heroConfig.titleLine2}`}>
+        <h1 id="foyer-title" className="foyer-title font-serif-display" aria-label={[heroConfig.titleLine1, heroConfig.titleLine2].join(/[A-Za-z,]$/.test(heroConfig.titleLine1) ? ' ' : '')}>
           {maskLines([heroConfig.titleLine1, heroConfig.titleLine2], heroConfig.titleMark)}
         </h1>
         <div className="foyer-body font-sans-body">
@@ -57,7 +57,13 @@ export default function Foyer({ revealed = true }: { revealed?: boolean }) {
 function maskLines(lines: string[], mark?: string) {
   let w = 0;
   const seg = typeof Intl !== 'undefined' && 'Segmenter' in Intl ? new Intl.Segmenter(undefined, { granularity: 'word' }) : null;
-  const words = (text: string) => (seg ? Array.from(seg.segment(text), (x) => x.segment) : [text]);
+  /* closing punctuation stays with the word before it, so a full stop never wraps onto a line of its own */
+  const words = (text: string) =>
+    (seg ? Array.from(seg.segment(text), (x) => x.segment) : [text]).reduce<string[]>((acc, part) => {
+      if (acc.length && /^[.,;:!?。，；：！？、）)]+$/.test(part)) acc[acc.length - 1] += part;
+      else acc.push(part);
+      return acc;
+    }, []);
   const renderWords = (text: string, keyPrefix: string) =>
     words(text).map((p, pi) =>
       /^\s+$/.test(p) ? (

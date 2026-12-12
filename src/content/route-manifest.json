@@ -5,7 +5,7 @@
       "name": "华临风",
       "siteName": "华临风 HUA LINFENG",
       "jobTitle": "资深数字专家",
-      "description": "现任 BCG 资深数字专家，前凯捷产品经理，拥有 8 年产品与设计经验，设计并交付 AI Agent 产品。",
+      "description": "BCG 资深数字专家，前凯捷高级数字产品经理，拥有 8 年产品与设计经验，做 AI Agent 产品，解决真实业务里的问题。",
       "knowsAbout": [
         "AI Agent 产品设计",
         "多 Agent 协作",
@@ -20,7 +20,7 @@
       "name": "Linfeng Hua",
       "siteName": "Linfeng Hua",
       "jobTitle": "Senior Digital Expert",
-      "description": "Senior Digital Expert at BCG and former Product Manager at Capgemini, with 8 years across product and design, designing and shipping AI agent products.",
+      "description": "Senior Digital Expert at BCG, Ex-Senior Digital Product Manager at Capgemini, with 8 years across product and design, building AI agents for real business problems.",
       "knowsAbout": [
         "AI agent product design",
         "Multi-agent collaboration",
@@ -60,15 +60,15 @@
       "path": "/zh",
       "locale": "zh",
       "kind": "home",
-      "title": "华临风 HUA LINFENG｜资深数字专家，设计并交付 AI Agent 产品",
-      "description": "华临风的作品集。现任 BCG 资深数字专家，前凯捷产品经理，拥有 8 年产品与设计经验。在复杂的真实业务里设计能落地的 AI Agent，独立完成从产品定义到上线的全流程；代表项目为多 Agent 空间画布 Sympo。常驻上海。"
+      "title": "华临风 HUA LINFENG｜资深数字专家，做 AI Agent 产品",
+      "description": "华临风的作品集。BCG 资深数字专家，前凯捷高级数字产品经理，拥有 8 年产品与设计经验。做 AI Agent 产品，解决真实业务里的问题，独立完成从产品定义到上线的全流程；代表项目为多 Agent 空间画布 Sympo。常驻上海。"
     },
     {
       "path": "/en",
       "locale": "en",
       "kind": "home",
-      "title": "Linfeng Hua｜Senior Digital Expert, Designing and Shipping AI Agents",
-      "description": "Portfolio of Linfeng Hua: Senior Digital Expert at BCG, former Product Manager at Capgemini, with 8 years across product and design. Designs AI agents that hold up in real, complex business, and independently takes products from definition to launch. Flagship project: Sympo, a spatial multi-agent canvas. Based in Shanghai."
+      "title": "Linfeng Hua｜Senior Digital Expert, Building AI Agent Products",
+      "description": "Portfolio of Linfeng Hua: Senior Digital Expert at BCG, Ex-Senior Digital Product Manager at Capgemini, with 8 years across product and design. Builds AI agents for real business problems, and independently takes products from definition to launch. Flagship project: Sympo, a spatial multi-agent canvas. Based in Shanghai."
     },
     {
       "path": "/zh/about",
@@ -88,15 +88,15 @@
       "path": "/zh/philosophy",
       "locale": "zh",
       "kind": "philosophy",
-      "title": "设计哲学｜华临风",
-      "description": "华临风的设计哲学：注意力编排。克制、注意力层级、渐进式披露、注意力转移与上下文连续性五项原则，及其在 Sympo 中的应用。"
+      "title": "产品哲学｜华临风",
+      "description": "华临风的产品哲学：注意力编排。克制、注意力层级、渐进式披露、注意力转移与上下文连续性五项原则，及其在 Sympo 中的应用。"
     },
     {
       "path": "/en/philosophy",
       "locale": "en",
       "kind": "philosophy",
-      "title": "Design Philosophy｜Linfeng Hua",
-      "description": "Linfeng Hua's design philosophy, attention orchestration: five principles (restraint, attention hierarchy, progressive disclosure, attention transition, context continuity) and how they apply in Sympo."
+      "title": "Product Philosophy｜Linfeng Hua",
+      "description": "Linfeng Hua's product philosophy, attention orchestration: five principles (restraint, attention hierarchy, progressive disclosure, attention transition, context continuity) and how they apply in Sympo."
     },
     {
       "path": "/zh/work/sympo",

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Personal Website Audit"
+  short_description: "Evidence-based 100-point audit of a personal website with independent reviewers"
+  default_prompt: "Run personal-website-audit in audit mode on this site."
+policy:
+  allow_implicit_invocation: true
